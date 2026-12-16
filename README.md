@@ -27,7 +27,7 @@ iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. Foundation
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.2.0"),
+    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.0"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: ["HADashboardKit"]),
@@ -100,19 +100,16 @@ The package does not fetch anything. Ask your server for a dashboard however you
 
 - **It never fails on what is inside a dashboard.** It only throws when the document is not a
   dashboard at all (`HADashboardParserError`: invalid YAML, invalid JSON, or not a mapping).
-- **It never drops what it does not know.** A card, badge or feature type with no model is kept in
-  its place as `.unknown`, with its `type` and its whole configuration in `raw`. An unknown action
+- **It never drops what it does not know.** A card, badge, feature or row type with no model is
+  kept in its place as `.unknown`, with its `type` and its whole configuration in `raw`. An unknown action
   or condition is `.unknown` too. `HADashboardCard.unknownTypes` and `HADashboardView.unknownCardTypes`
   list what was not read into the typed model. They say what the *parser* has no model for, never
   what a renderer can or cannot draw.
 - **A missing option takes the frontend's default**, and deprecated spellings are read into the
   current ones, so you only look at one: a tile's `name`, `hide_state` and `state_content` arrive
   as `primary` and `secondary`.
-- **Views, sections, cards, badges and features keep their raw configuration** (`raw`), for the
-  options the typed model does not carry.
-
-One gap: the special rows of an `entities` or `glance` card (`divider`, `section`, `button`…) are
-only named, in `unknownRowTypes`; their configuration is in the card's `raw`.
+- **Views, sections, cards, badges, features and rows keep their raw configuration** (`raw`), for
+  the options the typed model does not carry.
 
 ## What is modelled
 
@@ -124,6 +121,9 @@ is `TileCardConfig`).
   `media-control`, `entities`, `vertical-stack`, `horizontal-stack`, `grid`, `button`, `entity`,
   `glance`, `gauge`, `light`, `thermostat`, `sensor`, `weather-forecast`, `clock`, `picture`,
   `toggle-group`, `alert`, `logbook`, `starting` and `recovery-mode`.
+- **Rows of an `entities` card:** entity rows, `divider`, `section`, `text`, `weblink`, `button`,
+  `buttons`, `attribute`, `conditional`, and `perform-action` (`call-service`), all in order in
+  `HADashboardEntitiesCard.rows`.
 - **Badges:** `entity`, `shortcut`, `alert`; heading badges `entity` and `button`.
 - **Card features:** `light-brightness`, `cover-open-close`, `target-temperature`, `fan-speed`,
   `alarm-modes`, `lock-commands`, `toggle`, `trend-graph`.

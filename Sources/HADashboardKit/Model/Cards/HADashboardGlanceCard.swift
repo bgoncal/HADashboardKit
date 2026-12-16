@@ -4,9 +4,9 @@ import Foundation
 /// `GlanceCardConfig` in the frontend.
 public struct HADashboardGlanceCard: Equatable, Sendable {
     public let title: String?
+    /// The entities, in order. An entry that names none is not valid in the frontend either and
+    /// is left out; the card's raw configuration still has it.
     public let entities: [HADashboardEntityRow]
-    /// The types of the entries that are not an entity's and have no model, in order.
-    public let unknownRowTypes: [String]
     public let showsName: Bool
     public let showsIcon: Bool
     public let showsState: Bool
@@ -19,7 +19,6 @@ public struct HADashboardGlanceCard: Equatable, Sendable {
         self.entities = entities.enumerated().compactMap { index, row in
             HADashboardEntityRow(value: row, index: index)
         }
-        self.unknownRowTypes = entities.compactMap { $0["type"]?.stringValue }
         self.showsName = value["show_name"]?.boolValue ?? true
         self.showsIcon = value["show_icon"]?.boolValue ?? true
         self.showsState = value["show_state"]?.boolValue ?? true

@@ -3,17 +3,22 @@ import Foundation
 /// A list of entities, one per row: the frontend's `EntitiesCardConfig`.
 public struct HADashboardEntitiesCard: Equatable, Sendable {
     public let title: String?
-    public let rows: [HADashboardEntityRow]
-    /// The types of the rows that are not an entity's (a divider, a button, a section) and have no
-    /// model, in order.
-    public let unknownRowTypes: [String]
+    /// Every row, in order: entities, and the dividers, sections, buttons and other rows between
+    /// them.
+    public let rows: [HADashboardRow]
 
     public init(value: HADashboardValue) {
         self.title = value["title"]?.stringValue
-        let entities = value["entities"]?.arrayValue ?? []
-        self.rows = entities.enumerated().compactMap { index, row in
-            HADashboardEntityRow(value: row, index: index)
+        self.rows = HADashboardRow.list(from: value["entities"])
+    }
+
+    /// The rows that are an entity's, in order, for a reader that only wants those.
+    public var entityRows: [HADashboardEntityRow] {
+        rows.compactMap { row in
+            if case let .entity(entity) = row.content {
+                return entity
+            }
+            return nil
         }
-        self.unknownRowTypes = entities.compactMap { $0["type"]?.stringValue }
     }
 }

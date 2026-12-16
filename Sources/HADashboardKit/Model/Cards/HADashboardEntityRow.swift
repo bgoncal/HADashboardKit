@@ -1,10 +1,7 @@
 import Foundation
 
-/// A row of an entities card: the frontend's `EntitiesCardEntityConfig`.
-///
-/// Only entity rows are read. The special rows (`section`, `divider`, `weblink`, `button`…) have a
-/// `type` and no model yet: the card names them in its `unknownRowTypes`, and their configuration
-/// is in the card's raw one.
+/// An entity as a row of an entities card or an entry of a glance card: the frontend's
+/// `EntityConfig`.
 public struct HADashboardEntityRow: Equatable, Sendable, Identifiable {
     public let id: String
     public let entity: String
@@ -20,7 +17,7 @@ public struct HADashboardEntityRow: Equatable, Sendable, Identifiable {
             self.icon = nil
             self.tapAction = nil
         } else {
-            guard value["type"] == nil, let entity = value["entity"]?.stringValue else {
+            guard let entity = value["entity"]?.stringValue else {
                 return nil
             }
             self.entity = entity

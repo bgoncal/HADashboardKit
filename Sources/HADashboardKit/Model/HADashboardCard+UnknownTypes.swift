@@ -22,9 +22,7 @@ public extension HADashboardCard {
         case let .thermostat(thermostat):
             return unknown(thermostat.features)
         case let .entities(entities):
-            return entities.unknownRowTypes.map { "\(type):\($0)" }
-        case let .glance(glance):
-            return glance.unknownRowTypes.map { "\(type):\($0)" }
+            return entities.rows.flatMap(\.unknownTypes).map { "\(type):\($0)" }
         default:
             return []
         }
