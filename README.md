@@ -27,7 +27,7 @@ iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. Foundation
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.1.0"),
+    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.2.0"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: ["HADashboardKit"]),
