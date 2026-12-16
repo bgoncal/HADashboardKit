@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build
+  test:
+    name: Build and test
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -25,3 +25,6 @@ jobs:
 
       - name: Build
         run: swift build
+
+      - name: Test
+        run: swift test

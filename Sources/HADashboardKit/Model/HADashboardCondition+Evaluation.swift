@@ -39,9 +39,12 @@ public extension HADashboardCondition {
         case let .and(conditions):
             return conditions.areMet(in: context)
         case let .or(conditions):
-            return conditions.isEmpty || conditions.contains { $0.isMet(in: context) }
+            // An `or` with nothing in it does not hold, which is what the editor leaves behind
+            // until its first condition is added.
+            return conditions.contains { $0.isMet(in: context) }
         case let .not(conditions):
-            return !conditions.contains { $0.isMet(in: context) }
+            // "Not all of them": the frontend negates the whole list, not each condition.
+            return !conditions.areMet(in: context)
         case .unknown:
             return false
         }

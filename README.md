@@ -27,7 +27,7 @@ iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. Foundation
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.0"),
+    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.1"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: ["HADashboardKit"]),
@@ -163,13 +163,16 @@ let visible = view.allCards.filter { $0.visibility.areMet(in: context) }
 That is the whole change. Its size in a grid, how it is drawn and what words it shows belong to
 whoever renders it.
 
-## Building
+## Building and testing
 
 ```bash
 swift build
+swift test
 ```
 
-There are no tests yet.
+The tests hold the parser to what this page promises: the same model from YAML, JSON and values,
+nothing unknown dropped, the frontend's defaults and migrations, every card and row type in its
+case, and visibility conditions that hold when the frontend's would.
 
 ## License
 

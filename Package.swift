@@ -23,5 +23,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "HADashboardKit", dependencies: ["Yams"]),
+        .testTarget(name: "HADashboardKitTests", dependencies: ["HADashboardKit"]),
     ]
 )
