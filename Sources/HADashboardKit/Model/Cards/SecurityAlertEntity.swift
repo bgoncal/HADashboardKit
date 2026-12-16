@@ -12,7 +12,7 @@ public struct SecurityAlertEntity: Equatable, Sendable {
     }
 
     /// Reads the list a card or a strategy's options hold under `alert_entities`.
-    public static func list(from value: LovelaceValue?) -> [SecurityAlertEntity] {
+    public static func list(from value: HADashboardValue?) -> [SecurityAlertEntity] {
         (value?.arrayValue ?? []).compactMap { item in
             guard let entity = item["entity"]?.stringValue else {
                 return nil
@@ -25,7 +25,7 @@ public struct SecurityAlertEntity: Equatable, Sendable {
     }
 
     /// The entry as configuration, the way it is written.
-    public var value: LovelaceValue {
-        ["entity": .string(entity), "severity": LovelaceValue(severity?.rawValue)]
+    public var value: HADashboardValue {
+        ["entity": .string(entity), "severity": HADashboardValue(severity?.rawValue)]
     }
 }

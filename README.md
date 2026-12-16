@@ -39,7 +39,7 @@ targets: [
 ```swift
 import HADashboardKit
 
-let dashboard = try LovelaceParser.dashboard(yaml: """
+let dashboard = try HADashboardParser.dashboard(yaml: """
 views:
   - title: Home
     type: sections
@@ -72,22 +72,24 @@ for view in dashboard.views {
 
 ## Where a dashboard comes from
 
-Every source becomes a `LovelaceValue` tree first (the shape YAML and JSON share), so there is one
-parser whatever the dashboard came from:
+Every source becomes a `HADashboardValue` tree first (the shape YAML and JSON share), so there is
+one parser whatever the dashboard came from:
 
 ```
 YAML text ─┐
-JSON reply ─┼─▶ LovelaceValue ─▶ LovelaceParser ─▶ LovelaceDashboard ─▶ you
-in memory  ─┘                                        └ LovelaceView └ LovelaceSection └ LovelaceCard
+JSON reply ─┼─▶ HADashboardValue ─▶ HADashboardParser ─▶ HADashboard ─▶ you
+in memory  ─┘                                             └ HADashboardView
+                                                            └ HADashboardSection
+                                                              └ HADashboardCard
 ```
 
 ```swift
-let dashboard = try LovelaceParser.dashboard(yaml: text)    // a dashboard written by hand
-let dashboard = try LovelaceParser.dashboard(json: data)    // the `lovelace/config` WebSocket reply
-let dashboard = try LovelaceParser.dashboard(from: value)   // a `LovelaceValue` built in memory
-let view = LovelaceParser.view(from: value)                 // one view
-let card = LovelaceParser.card(from: value)                 // one card
-let card = try LovelaceParser.card(yaml: text)
+let dashboard = try HADashboardParser.dashboard(yaml: text)    // a dashboard written by hand
+let dashboard = try HADashboardParser.dashboard(json: data)    // the `lovelace/config` WebSocket reply
+let dashboard = try HADashboardParser.dashboard(from: value)   // a `HADashboardValue` built in memory
+let view = HADashboardParser.view(from: value)                 // one view
+let card = HADashboardParser.card(from: value)                 // one card
+let card = try HADashboardParser.card(yaml: text)
 ```
 
 The package does not fetch anything. Ask your server for a dashboard however you talk to it (the
@@ -97,10 +99,10 @@ The package does not fetch anything. Ask your server for a dashboard however you
 ## What the parser promises
 
 - **It never fails on what is inside a dashboard.** It only throws when the document is not a
-  dashboard at all (`LovelaceParserError`: invalid YAML, invalid JSON, or not a mapping).
+  dashboard at all (`HADashboardParserError`: invalid YAML, invalid JSON, or not a mapping).
 - **It never drops what it does not know.** A card, badge or feature type with no model is kept in
   its place as `.unknown`, with its `type` and its whole configuration in `raw`. An unknown action
-  or condition is `.unknown` too. `LovelaceCard.unknownTypes` and `LovelaceView.unknownCardTypes`
+  or condition is `.unknown` too. `HADashboardCard.unknownTypes` and `HADashboardView.unknownCardTypes`
   list what was not read into the typed model. They say what the *parser* has no model for, never
   what a renderer can or cannot draw.
 - **A missing option takes the frontend's default**, and deprecated spellings are read into the
@@ -114,7 +116,7 @@ only named, in `unknownRowTypes`; their configuration is in the card's `raw`.
 
 ## What is modelled
 
-The model mirrors the frontend's configuration types and is named after them (`LovelaceTileCard`
+The model mirrors the frontend's configuration types and is named after them (`HADashboardTileCard`
 is `TileCardConfig`).
 
 - **Cards:** `heading`, `tile`, `area`, `home-summary`, `shortcut`, `repairs`, `updates`,
@@ -136,7 +138,7 @@ condition holds for facts you hand it; it reads no state of its own and decides 
 a hidden card becomes.
 
 ```swift
-let context = LovelaceConditionContext(
+let context = HADashboardConditionContext(
     state: { entityId in states[entityId]?.state },
     screenWidth: 390,
     userId: currentUserId
@@ -150,13 +152,13 @@ let visible = view.allCards.filter { $0.visibility.areMet(in: context) }
 |---------|-------------|
 | Reading a dashboard from a server | yours |
 | Drawing, colours, icons, words | your renderer |
-| How big a card is in a grid when its configuration does not say | your renderer (`LovelaceGridOptions.merged(over:)` puts what the configuration says over your defaults) |
-| Generating the built-in dashboards (the frontend's strategies) | a strategy resolver of your own: it produces a `LovelaceValue`, which this package parses like any other |
+| How big a card is in a grid when its configuration does not say | your renderer (`HADashboardGridOptions.merged(over:)` puts what the configuration says over your defaults) |
+| Generating the built-in dashboards (the frontend's strategies) | a strategy resolver of your own: it produces a `HADashboardValue`, which this package parses like any other |
 
 ## Adding a card type
 
 1. Add its configuration struct under `Sources/HADashboardKit/Model/Cards`, with an `init(value:)`.
-2. Add a case to `LovelaceCardContent` and map its `type` there.
+2. Add a case to `HADashboardCardContent` and map its `type` there.
 
 That is the whole change. Its size in a grid, how it is drawn and what words it shows belong to
 whoever renders it.
