@@ -9,6 +9,8 @@ public struct HADashboardAttributeRow: Equatable, Sendable {
     /// Text written before and after the value.
     public let prefix: String?
     public let suffix: String?
+    public let image: String?
+    public let timeFormat: HADashboardTimestampFormat?
 
     init?(value: HADashboardValue) {
         guard let entity = value["entity"]?.stringValue, let attribute = value["attribute"]?.stringValue else {
@@ -20,5 +22,7 @@ public struct HADashboardAttributeRow: Equatable, Sendable {
         self.icon = value["icon"]?.stringValue
         self.prefix = value["prefix"]?.stringValue
         self.suffix = value["suffix"]?.stringValue
+        self.image = value["image"]?.stringValue
+        self.timeFormat = HADashboardTimestampFormat(value: value["time_format"])
     }
 }

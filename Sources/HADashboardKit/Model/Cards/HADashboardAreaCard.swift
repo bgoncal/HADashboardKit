@@ -13,6 +13,12 @@ public struct HADashboardAreaCard: Equatable, Sendable {
     public let isVertical: Bool
     public let features: [HADashboardCardFeature]
     public let tapAction: HADashboardAction?
+    public let cameraView: HADashboardCameraView?
+    /// The card's shape: `16:9`, `50%` or `1.78`.
+    public let aspectRatio: String?
+    public let featuresPosition: HADashboardCardFeaturePosition?
+    public let excludeEntities: [String]?
+    public let imageTapAction: HADashboardAction?
 
     public init?(value: HADashboardValue) {
         guard let area = value["area"]?.stringValue else {
@@ -39,5 +45,10 @@ public struct HADashboardAreaCard: Equatable, Sendable {
         } else {
             self.tapAction = nil
         }
+        self.cameraView = value.word("camera_view", unknown: .unknown)
+        self.aspectRatio = value["aspect_ratio"]?.stringValue
+        self.featuresPosition = value.word("features_position", unknown: .unknown)
+        self.excludeEntities = value["exclude_entities"]?.stringArrayValue
+        self.imageTapAction = HADashboardAction(value: value["image_tap_action"])
     }
 }

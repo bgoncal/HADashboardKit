@@ -1,7 +1,7 @@
 import Foundation
 
 /// What tapping something on a dashboard does: the frontend's `ActionConfig`.
-public enum HADashboardAction: Equatable, Sendable {
+public indirect enum HADashboardAction: Equatable, Sendable {
     case none
     /// Opens the details of an entity: the one named, or the card's own.
     case moreInfo(entityId: String?)
@@ -15,10 +15,24 @@ public enum HADashboardAction: Equatable, Sendable {
     /// An event for whatever hosts the dashboard. The home panel uses it for "add device" and
     /// "assign area", carried in the raw configuration.
     case fireDomEvent(HADashboardValue)
+    /// An action that asks before it runs: the action, and what it asks. An action configured
+    /// with a `confirmation` is read into this, around what it does.
+    case confirmed(HADashboardAction, HADashboardActionConfirmation)
     case unknown(String)
 
     init?(value: HADashboardValue?) {
-        guard let value, let action = value["action"]?.stringValue else {
+        guard let value, let action = HADashboardAction(unconfirmed: value) else {
+            return nil
+        }
+        if let confirmation = HADashboardActionConfirmation(value: value["confirmation"]), action != .none {
+            self = .confirmed(action, confirmation)
+        } else {
+            self = action
+        }
+    }
+
+    private init?(unconfirmed value: HADashboardValue) {
+        guard let action = value["action"]?.stringValue else {
             return nil
         }
         switch action {
@@ -60,6 +74,22 @@ public enum HADashboardAction: Equatable, Sendable {
 
     /// Whether a tap does anything: the frontend's `hasAction`.
     public var isActionable: Bool {
-        self != .none
+        unconfirmed != .none
+    }
+
+    /// What the action does, without what it asks first.
+    public var unconfirmed: HADashboardAction {
+        if case let .confirmed(action, _) = self {
+            return action.unconfirmed
+        }
+        return self
+    }
+
+    /// What the action asks before it runs, when it asks.
+    public var confirmation: HADashboardActionConfirmation? {
+        if case let .confirmed(_, confirmation) = self {
+            return confirmation
+        }
+        return nil
     }
 }

@@ -41,7 +41,7 @@ struct UnknownContentTests {
         entity: climate.living
         features:
           - type: target-temperature
-          - type: climate-hvac-modes
+          - type: custom:fancy-feature
             hvac_modes: [heat, cool]
         """)
         guard case let .tile(tile) = card.content else {
@@ -50,9 +50,9 @@ struct UnknownContentTests {
         }
         #expect(tile.features.count == 2)
         #expect(tile.features[0].kind == .targetTemperature)
-        #expect(tile.features[1].kind == .unknown("climate-hvac-modes"))
+        #expect(tile.features[1].kind == .unknown("custom:fancy-feature"))
         #expect(tile.features[1].raw["hvac_modes"]?.stringArrayValue == ["heat", "cool"])
-        #expect(card.unknownTypes == ["tile:climate-hvac-modes"])
+        #expect(card.unknownTypes == ["tile:custom:fancy-feature"])
     }
 
     @Test func anUnknownBadgeIsKeptWithItsTypeAndConfiguration() {
@@ -79,15 +79,15 @@ struct UnknownContentTests {
         tap_action:
           action: teleport
         visibility:
-          - condition: time
-            after: "08:00"
+          - condition: sun
+            after: sunset
         """)
         guard case let .tile(tile) = card.content else {
             Issue.record("not a tile")
             return
         }
         #expect(tile.tapAction == .unknown("teleport"))
-        #expect(card.visibility == [.unknown("time")])
+        #expect(card.visibility == [.unknown("sun", configuration: ["condition": "sun", "after": "sunset"])])
     }
 
     @Test func anUnknownViewTypeIsUnknown() {

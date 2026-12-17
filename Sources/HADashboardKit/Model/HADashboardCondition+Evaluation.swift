@@ -45,12 +45,68 @@ public extension HADashboardCondition {
         case let .not(conditions):
             // "Not all of them": the frontend negates the whole list, not each condition.
             return !conditions.areMet(in: context)
-        case .unknown:
+        case let .time(after, before, weekdays):
+            guard let now = context.now else {
+                return false
+            }
+            return Self.checkTime(
+                after: after,
+                before: before,
+                weekdays: weekdays,
+                now: now,
+                calendar: context.calendar
+            )
+        case .location, .unknown:
+            // Where the user is takes their person, its zones and the registries to tell, which
+            // this package does not have.
             return false
         }
     }
 
     private static let unknownState = "unknown"
+
+    /// The days of the week as a `time` condition names them, Sunday first as a calendar counts.
+    private static let weekdayNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+
+    /// Seconds since midnight of a time written `HH:MM` or `HH:MM:SS`.
+    private static func seconds(of time: String) -> Int? {
+        let parts = time.split(separator: ":").map { Int($0) }
+        guard parts.count == 2 || parts.count == 3, let hours = parts[0], let minutes = parts[1] else {
+            return nil
+        }
+        return hours * 3600 + minutes * 60 + (parts.count == 3 ? parts[2] ?? 0 : 0)
+    }
+
+    /// A port of the frontend's `checkTimeInRange`: the time of day is from `after` to `before`,
+    /// both included, over midnight when the window ends before it starts, on one of the days.
+    private static func checkTime(
+        after: String?,
+        before: String?,
+        weekdays: [String],
+        now: Date,
+        calendar: Calendar
+    ) -> Bool {
+        let parts = calendar.dateComponents([.weekday, .hour, .minute, .second], from: now)
+        if !weekdays.isEmpty {
+            let today = weekdayNames[((parts.weekday ?? 1) - 1) % 7]
+            guard weekdays.contains(today) else {
+                return false
+            }
+        }
+        let time = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+        let start = after.flatMap(seconds(of:))
+        let end = before.flatMap(seconds(of:))
+        switch (start, end) {
+        case let (start?, end?):
+            return start <= end ? time >= start && time <= end : time >= start || time <= end
+        case let (start?, nil):
+            return time >= start
+        case let (nil, end?):
+            return time <= end
+        case (nil, nil):
+            return true
+        }
+    }
 
     private static func checkState(
         entity: String?,

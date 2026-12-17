@@ -7,10 +7,14 @@ public struct HADashboardSystemSummaryCard: Equatable, Sendable {
     public let hidesWhenEmpty: Bool
     public let isVertical: Bool
     public let tapAction: HADashboardAction?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
 
     public init(value: HADashboardValue) {
         self.hidesWhenEmpty = value["hide_empty"]?.boolValue ?? false
         self.isVertical = value["vertical"]?.boolValue ?? false
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
     }
 }

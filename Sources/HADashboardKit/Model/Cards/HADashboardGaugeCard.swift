@@ -15,7 +15,13 @@ public struct HADashboardGaugeCard: Equatable, Sendable {
     /// The colours of the dial, by where each starts. `severity` is read into the same form, with
     /// the frontend's names for its three colours.
     public let segments: [HADashboardGaugeSegment]
+    /// The dial's colour when no band says otherwise: a colour of the theme or a CSS one.
+    public let color: String?
     public let tapAction: HADashboardAction?
+    /// The theme the card is drawn in, in place of the dashboard's.
+    public let theme: String?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
 
     public init?(value: HADashboardValue) {
         guard let entity = value["entity"]?.stringValue else {
@@ -28,20 +34,11 @@ public struct HADashboardGaugeCard: Equatable, Sendable {
         self.min = value["min"]?.doubleValue ?? 0
         self.max = value["max"]?.doubleValue ?? 100
         self.hasNeedle = value["needle"]?.boolValue ?? false
-        let segments = (value["segments"]?.arrayValue ?? []).compactMap { segment -> HADashboardGaugeSegment? in
-            guard let from = segment["from"]?.doubleValue, let color = segment["color"]?.stringValue else {
-                return nil
-            }
-            return HADashboardGaugeSegment(from: from, color: color)
-        }
-        if segments.isEmpty, let severity = value["severity"] {
-            self.segments = [("green", "success"), ("yellow", "warning"), ("red", "error")].compactMap { key, color in
-                severity[key]?.doubleValue.map { HADashboardGaugeSegment(from: $0, color: color) }
-            }
-            .sorted { $0.from < $1.from }
-        } else {
-            self.segments = segments.sorted { $0.from < $1.from }
-        }
+        self.segments = HADashboardGaugeSegment.list(segments: value["segments"], severity: value["severity"])
+        self.color = value["color"]?.stringValue
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.theme = value["theme"]?.stringValue
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
     }
 }

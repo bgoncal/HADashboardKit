@@ -151,8 +151,8 @@ struct ConditionTests {
     }
 
     @Test func aConditionWithNoModelNeverHolds() throws {
-        let unknown = try condition(yaml: "condition: time\nafter: '08:00'")
-        #expect(unknown == .unknown("time"))
+        let unknown = try condition(yaml: "condition: sun\nafter: sunset")
+        #expect(unknown == .unknown("sun", configuration: ["condition": "sun", "after": "sunset"]))
         #expect(!unknown.isMet(in: context))
     }
 }

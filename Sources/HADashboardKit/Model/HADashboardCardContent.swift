@@ -2,7 +2,7 @@ import Foundation
 
 /// What a card is, with the configuration of its type.
 ///
-/// The cases are the card types that have a model. Anything else, a custom card included, is
+/// The cases are the frontend's own card types. Anything else, a custom card included, is
 /// `unknown` and keeps its place in the dashboard with its type and raw configuration
 /// (``HADashboardCard/type``, ``HADashboardCard/raw``), for whoever reads the model to decide what to
 /// do with it.
@@ -38,6 +38,26 @@ public enum HADashboardCardContent: Equatable, Sendable {
     case toggleGroup(HADashboardToggleGroupCard)
     case alert(HADashboardAlertCard)
     case logbook(HADashboardLogbookCard)
+    case alarmPanel(HADashboardAlarmPanelCard)
+    case calendar(HADashboardCalendarCard)
+    case date(HADashboardDateCard)
+    case distribution(HADashboardDistributionCard)
+    /// One of the energy dashboard's cards; its ``HADashboardEnergyCard/kind`` says which.
+    case energy(HADashboardEnergyCard)
+    case entityFilter(HADashboardEntityFilterCard)
+    /// What the frontend shows in place of a card it could not create.
+    case error(HADashboardErrorCard)
+    case historyGraph(HADashboardHistoryGraphCard)
+    case humidifier(HADashboardHumidifierCard)
+    case iframe(HADashboardIframeCard)
+    case map(HADashboardMapCard)
+    case pictureElements(HADashboardPictureElementsCard)
+    case pictureGlance(HADashboardPictureGlanceCard)
+    case plantStatus(HADashboardPlantStatusCard)
+    case statistic(HADashboardStatisticCard)
+    case statisticsGraph(HADashboardStatisticsGraphCard)
+    case timerList(HADashboardTimerListCard)
+    case todoList(HADashboardTodoListCard)
     case starting
     /// Shown instead of the dashboard while Home Assistant is in recovery mode.
     case recoveryMode
@@ -64,7 +84,8 @@ public enum HADashboardCardContent: Equatable, Sendable {
         case "vertical-stack": .verticalStack(HADashboardStackCard(value: value))
         case "horizontal-stack": .horizontalStack(HADashboardStackCard(value: value))
         case "grid": .grid(HADashboardStackCard(value: value))
-        case "button": .button(HADashboardButtonCard(value: value))
+        // `entity-button` is what the button card was called at first.
+        case "button", "entity-button": .button(HADashboardButtonCard(value: value))
         case "entity": HADashboardEntityCard(value: value).map(HADashboardCardContent.entity)
         case "glance": .glance(HADashboardGlanceCard(value: value))
         case "gauge": HADashboardGaugeCard(value: value).map(HADashboardCardContent.gauge)
@@ -78,9 +99,28 @@ public enum HADashboardCardContent: Equatable, Sendable {
         case "toggle-group": .toggleGroup(HADashboardToggleGroupCard(value: value))
         case "alert": HADashboardAlertCard(value: value).map(HADashboardCardContent.alert)
         case "logbook": .logbook(HADashboardLogbookCard(value: value))
+        case "alarm-panel": HADashboardAlarmPanelCard(value: value).map(HADashboardCardContent.alarmPanel)
+        case "calendar": .calendar(HADashboardCalendarCard(value: value))
+        case "date": .date(HADashboardDateCard(value: value))
+        case "distribution": .distribution(HADashboardDistributionCard(value: value))
+        case "entity-filter": .entityFilter(HADashboardEntityFilterCard(value: value))
+        case "error": .error(HADashboardErrorCard(value: value))
+        case "history-graph": .historyGraph(HADashboardHistoryGraphCard(value: value))
+        case "humidifier": HADashboardHumidifierCard(value: value).map(HADashboardCardContent.humidifier)
+        case "iframe": HADashboardIframeCard(value: value).map(HADashboardCardContent.iframe)
+        case "map": .map(HADashboardMapCard(value: value))
+        case "picture-elements": .pictureElements(HADashboardPictureElementsCard(value: value))
+        case "picture-glance": .pictureGlance(HADashboardPictureGlanceCard(value: value))
+        case "plant-status": HADashboardPlantStatusCard(value: value).map(HADashboardCardContent.plantStatus)
+        case "statistic": .statistic(HADashboardStatisticCard(value: value))
+        case "statistics-graph": .statisticsGraph(HADashboardStatisticsGraphCard(value: value))
+        case "timer-list": .timerList(HADashboardTimerListCard(value: value))
+        // `shopping-list` is what the to-do list card was called at first.
+        case "todo-list", "shopping-list": .todoList(HADashboardTodoListCard(value: value))
         case "starting": .starting
         case "recovery-mode": .recoveryMode
-        default: nil
+        // The energy dashboard's cards, which share one model.
+        default: HADashboardEnergyCard(type: type, value: value).map(HADashboardCardContent.energy)
         }
         self = content ?? .unknown
     }

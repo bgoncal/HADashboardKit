@@ -11,6 +11,8 @@ public struct HADashboardButtonRow: Equatable, Sendable {
     public let tapAction: HADashboardAction?
     public let holdAction: HADashboardAction?
     public let doubleTapAction: HADashboardAction?
+    public let image: String?
+    public let timeFormat: HADashboardTimestampFormat?
 
     init(value: HADashboardValue) {
         self.entity = value["entity"]?.stringValue
@@ -20,5 +22,7 @@ public struct HADashboardButtonRow: Equatable, Sendable {
         self.tapAction = HADashboardAction(value: value["tap_action"])
         self.holdAction = HADashboardAction(value: value["hold_action"])
         self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
+        self.image = value["image"]?.stringValue
+        self.timeFormat = HADashboardTimestampFormat(value: value["time_format"])
     }
 }

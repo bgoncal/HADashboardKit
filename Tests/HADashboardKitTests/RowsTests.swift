@@ -69,7 +69,7 @@ struct RowsTests {
         #expect(entities.title == "Mixed")
         #expect(entities.rows.map { caseName($0.content) } == [
             "entity", "divider", "section", "entity", "weblink", "text", "button", "buttons", "attribute",
-            "performAction", "conditional", "entity", "unknown", "unknown",
+            "performAction", "conditional", "entity", "cast", "unknown",
         ])
         #expect(entities.rows.map(\.type) == [
             nil, "divider", "section", nil, "weblink", "text", "button", "buttons", "attribute", "call-service",
@@ -121,13 +121,12 @@ struct RowsTests {
 
     @Test func aRowWithNoModelKeepsItsTypeAndConfiguration() throws {
         let (card, entities) = try card()
-        let cast = entities.rows[12]
-        #expect(cast.content == .unknown)
-        #expect(cast.type == "cast")
-        #expect(cast.raw["view"]?.intValue == 0)
         // A weblink with no address cannot be one.
-        #expect(entities.rows[13].content == .unknown)
-        #expect(card.unknownTypes == ["entities:custom:fancy-row", "entities:cast", "entities:weblink"])
+        let weblink = entities.rows[13]
+        #expect(weblink.content == .unknown)
+        #expect(weblink.type == "weblink")
+        #expect(weblink.raw["type"]?.stringValue == "weblink")
+        #expect(card.unknownTypes == ["entities:custom:fancy-row", "entities:weblink"])
     }
 
     @Test func aRowThatNamesNothingIsUnknown() {

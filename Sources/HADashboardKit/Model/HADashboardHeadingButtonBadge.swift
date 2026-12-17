@@ -8,6 +8,8 @@ public struct HADashboardHeadingButtonBadge: Equatable, Sendable {
     public let icon: String?
     public let color: String?
     public let tapAction: HADashboardAction?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
 
     public init(value: HADashboardValue) {
         self.text = value["text"]?.stringValue
@@ -15,5 +17,7 @@ public struct HADashboardHeadingButtonBadge: Equatable, Sendable {
         self.icon = value["icon"]?.stringValue
         self.color = value["color"]?.stringValue
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
     }
 }

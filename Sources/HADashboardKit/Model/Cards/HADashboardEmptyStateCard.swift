@@ -8,6 +8,7 @@ public struct HADashboardEmptyStateCard: Equatable, Sendable {
     /// Draws the message alone, without a card around it.
     public let isContentOnly: Bool
     public let buttons: [HADashboardEmptyStateButton]
+    public let iconColor: String?
 
     public init(value: HADashboardValue) {
         self.icon = value["icon"]?.stringValue
@@ -17,5 +18,6 @@ public struct HADashboardEmptyStateCard: Equatable, Sendable {
         self.buttons = (value["buttons"]?.arrayValue ?? []).enumerated().map { index, button in
             HADashboardEmptyStateButton(value: button, index: index)
         }
+        self.iconColor = value["icon_color"]?.stringValue
     }
 }

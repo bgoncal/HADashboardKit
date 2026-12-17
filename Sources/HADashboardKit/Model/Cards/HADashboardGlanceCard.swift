@@ -12,6 +12,11 @@ public struct HADashboardGlanceCard: Equatable, Sendable {
     public let showsState: Bool
     /// `nil` when the card does not say: as many as there are entities, up to five.
     public let columns: Int?
+    /// The theme the card is drawn in, in place of the dashboard's.
+    public let theme: String?
+    /// The deprecated way to ask for the state's colour, which `color` replaced.
+    public let usesStateColor: Bool?
+    public let color: String?
 
     public init(value: HADashboardValue) {
         self.title = value["title"]?.stringValue
@@ -23,5 +28,8 @@ public struct HADashboardGlanceCard: Equatable, Sendable {
         self.showsIcon = value["show_icon"]?.boolValue ?? true
         self.showsState = value["show_state"]?.boolValue ?? true
         self.columns = value["columns"]?.intValue
+        self.theme = value["theme"]?.stringValue
+        self.usesStateColor = value["state_color"]?.boolValue
+        self.color = value["color"]?.stringValue
     }
 }

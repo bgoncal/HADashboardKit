@@ -14,6 +14,11 @@ public struct HADashboardConditionContext {
     public var userId: String?
     /// The entity a condition without one of its own is about: the card's.
     public var entityId: String?
+    /// The moment `time` conditions are checked against. `nil` when the reader has none to give,
+    /// which lets no `time` condition hold.
+    public var now: Date?
+    /// The calendar that says what time of day and which day of the week `now` is: the user's.
+    public var calendar: Calendar
 
     public init(
         state: @escaping (_ entityId: String) -> String?,
@@ -21,7 +26,9 @@ public struct HADashboardConditionContext {
         viewColumns: Int? = nil,
         screenWidth: Double? = nil,
         userId: String? = nil,
-        entityId: String? = nil
+        entityId: String? = nil,
+        now: Date? = nil,
+        calendar: Calendar = .current
     ) {
         self.state = state
         self.attribute = attribute
@@ -29,5 +36,7 @@ public struct HADashboardConditionContext {
         self.screenWidth = screenWidth
         self.userId = userId
         self.entityId = entityId
+        self.now = now
+        self.calendar = calendar
     }
 }

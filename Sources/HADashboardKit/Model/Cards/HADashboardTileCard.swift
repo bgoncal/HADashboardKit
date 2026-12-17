@@ -17,7 +17,13 @@ public struct HADashboardTileCard: Equatable, Sendable {
     public let features: [HADashboardCardFeature]
     public let featuresPosition: HADashboardCardFeaturePosition
     public let tapAction: HADashboardAction?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
     public let iconTapAction: HADashboardAction?
+    public let iconHoldAction: HADashboardAction?
+    public let iconDoubleTapAction: HADashboardAction?
+    /// How the state is written when it is a moment in time.
+    public let timeFormat: HADashboardTimestampFormat?
 
     public init(
         entity: String,
@@ -30,7 +36,12 @@ public struct HADashboardTileCard: Equatable, Sendable {
         features: [HADashboardCardFeature] = [],
         featuresPosition: HADashboardCardFeaturePosition = .bottom,
         tapAction: HADashboardAction? = nil,
-        iconTapAction: HADashboardAction? = nil
+        holdAction: HADashboardAction? = nil,
+        doubleTapAction: HADashboardAction? = nil,
+        iconTapAction: HADashboardAction? = nil,
+        iconHoldAction: HADashboardAction? = nil,
+        iconDoubleTapAction: HADashboardAction? = nil,
+        timeFormat: HADashboardTimestampFormat? = nil
     ) {
         self.entity = entity
         self.primary = primary
@@ -42,7 +53,12 @@ public struct HADashboardTileCard: Equatable, Sendable {
         self.features = features
         self.featuresPosition = featuresPosition
         self.tapAction = tapAction
+        self.holdAction = holdAction
+        self.doubleTapAction = doubleTapAction
         self.iconTapAction = iconTapAction
+        self.iconHoldAction = iconHoldAction
+        self.iconDoubleTapAction = iconDoubleTapAction
+        self.timeFormat = timeFormat
     }
 
     public init?(value: HADashboardValue) {
@@ -68,6 +84,11 @@ public struct HADashboardTileCard: Equatable, Sendable {
         self.featuresPosition = value["features_position"]?.stringValue
             .map { HADashboardCardFeaturePosition(rawValue: $0) ?? .unknown } ?? .bottom
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
         self.iconTapAction = HADashboardAction(value: value["icon_tap_action"])
+        self.iconHoldAction = HADashboardAction(value: value["icon_hold_action"])
+        self.iconDoubleTapAction = HADashboardAction(value: value["icon_double_tap_action"])
+        self.timeFormat = HADashboardTimestampFormat(value: value["time_format"])
     }
 }

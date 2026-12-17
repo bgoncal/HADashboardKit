@@ -9,6 +9,9 @@ public struct HADashboardHeadingEntityBadge: Equatable, Sendable {
     public let showsIcon: Bool
     public let color: String?
     public let tapAction: HADashboardAction?
+    public let name: String?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
 
     public init?(value: HADashboardValue) {
         guard let entity = value["entity"]?.stringValue else {
@@ -26,5 +29,8 @@ public struct HADashboardHeadingEntityBadge: Equatable, Sendable {
         self.showsIcon = value["show_icon"]?.boolValue ?? true
         self.color = value["color"]?.stringValue
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.name = value["name"]?.stringValue
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
     }
 }

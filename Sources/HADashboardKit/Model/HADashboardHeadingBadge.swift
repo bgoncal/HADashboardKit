@@ -30,6 +30,8 @@ public struct HADashboardHeadingBadge: Equatable, Sendable, Identifiable {
             } else {
                 self.content = .unknown
             }
+        case "error":
+            self.content = .error(value["error"]?.stringValue)
         default:
             self.content = .unknown
         }

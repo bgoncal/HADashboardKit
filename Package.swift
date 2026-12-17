@@ -23,6 +23,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "HADashboardKit", dependencies: ["Yams"]),
-        .testTarget(name: "HADashboardKitTests", dependencies: ["HADashboardKit"]),
+        .testTarget(
+            name: "HADashboardKitTests",
+            dependencies: ["HADashboardKit"],
+            // Read from where the tests are, next to the sources they are checked against.
+            exclude: ["Fixtures"]
+        ),
     ]
 )

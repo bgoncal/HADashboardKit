@@ -1,0 +1,939 @@
+{
+  "ignoredOptions": {
+    "type": "What says which model reads the rest; SchemaCoverageTests checks every type on its own.",
+    "index": "Where the editor found the card or view, which it adds while editing and never saves.",
+    "view_index": "As `index`.",
+    "origConfig": "The configuration the frontend could not build, which it keeps to itself."
+  },
+  "ownOptionsOnly": {
+    "ConditionalRowConfig": "Extends EntityConfig in name only: a conditional row has a row and conditions."
+  },
+  "models": {
+    "ActionRowConfig": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "ActionsConfig": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "AlarmModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "AlarmPanelCardConfig": [
+      "Model/Cards/HADashboardAlarmPanelCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "AlertBadgeConfig": [
+      "Model/Badges/HADashboardAlertBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "AlertCardConfig": [
+      "Model/Cards/HADashboardAlertCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "AndCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "AreaCardConfig": [
+      "Model/Cards/HADashboardAreaCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "AreaControlsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "AssistActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "AttributeRowConfig": [
+      "Model/Cards/HADashboardAttributeRow.swift"
+    ],
+    "BarGaugeCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift",
+      "Model/Cards/HADashboardGaugeSegment.swift"
+    ],
+    "BaseActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "BaseCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "ButtonCardConfig": [
+      "Model/Cards/HADashboardButtonCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ButtonCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ButtonHeadingBadgeConfig": [
+      "Model/HADashboardHeadingButtonBadge.swift",
+      "Model/HADashboardHeadingBadge.swift"
+    ],
+    "ButtonRowConfig": [
+      "Model/Cards/HADashboardButtonRow.swift"
+    ],
+    "ButtonsHeaderFooterConfig": [
+      "Model/Cards/HeaderFooter/HADashboardHeaderFooter.swift"
+    ],
+    "ButtonsRowConfig": [
+      "Model/Cards/HADashboardRowContent.swift"
+    ],
+    "CalendarCardConfig": [
+      "Model/Cards/HADashboardCalendarCard.swift",
+      "Model/Cards/HADashboardCalendarCardAddEventSize.swift",
+      "Model/Cards/HADashboardCalendarCardAddEventStyle.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "CallServiceActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "CallServiceConfig": [
+      "Model/Cards/HADashboardActionRow.swift"
+    ],
+    "CastConfig": [
+      "Model/Cards/HADashboardCastRow.swift"
+    ],
+    "ClimateFanModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ClimateHvacModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ClimatePresetModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ClimateSwingHorizontalModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ClimateSwingModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ClockCardConfig": [
+      "Model/Cards/HADashboardClockCard.swift",
+      "Model/Cards/HADashboardClockFaceStyle.swift",
+      "Model/Cards/HADashboardClockSecondsMotion.swift",
+      "Model/Cards/HADashboardClockTicks.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ConditionalCardConfig": [
+      "Model/Cards/HADashboardConditionalCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ConditionalElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "ConditionalRowConfig": [
+      "Model/Cards/HADashboardConditionalRow.swift"
+    ],
+    "ConfigEntity": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "ConfirmableRowConfig": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "ConfirmationRestrictionConfig": [
+      "Model/Common/HADashboardActionConfirmation.swift"
+    ],
+    "CounterActionsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverOpenCloseCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverPositionCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverPositionFavoriteCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverTiltCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverTiltFavoriteCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CoverTiltPositionCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "CustomActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "DateCardConfig": [
+      "Model/Cards/HADashboardDateCard.swift",
+      "Model/Cards/HADashboardDateCardDateSize.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "DateSetCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "DiscoveredDevicesCardConfig": [
+      "Model/Cards/HADashboardSystemSummaryCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "DistributionCardConfig": [
+      "Model/Cards/HADashboardDistributionCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "DistributionEntityConfig": [
+      "Model/Cards/Entities/HADashboardDistributionEntity.swift"
+    ],
+    "DividerConfig": [
+      "Model/Cards/HADashboardRowContent.swift"
+    ],
+    "EmptyStateButtonConfig": [
+      "Model/Cards/HADashboardButtonVariant.swift",
+      "Model/Cards/HADashboardEmptyStateButton.swift"
+    ],
+    "EmptyStateCardConfig": [
+      "Model/Cards/HADashboardEmptyStateCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyCarbonGaugeCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyCardBaseConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyCardSankeyConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyDateSelectorCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyDevicesDetailGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyDevicesGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyDistributionCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyGasGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyGridBalanceCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyGridNeutralityGaugeCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergySankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergySelfSufficiencyGaugeCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergySolarGaugeCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergySolarGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergySourcesTableCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyTotalBadgeConfig": [
+      "Model/Badges/HADashboardEnergyTotalBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "EnergyUsageGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EnergyWaterGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EntitiesCardConfig": [
+      "Model/Cards/HADashboardEntitiesCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EntitiesCardEntityConfig": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "EntityBadgeConfig": [
+      "Model/Badges/HADashboardEntityBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "EntityCardConfig": [
+      "Model/Cards/HADashboardEntityCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EntityConfig": [
+      "Model/Cards/Entities/HADashboardEntityConfig.swift",
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "EntityFilterBadgeConfig": [
+      "Model/Badges/HADashboardEntityFilterBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "EntityFilterCardConfig": [
+      "Model/Cards/HADashboardEntityFilterCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "EntityFilterEntityConfig": [
+      "Model/Cards/Entities/HADashboardFilterEntity.swift"
+    ],
+    "EntityHeadingBadgeConfig": [
+      "Model/HADashboardHeadingEntityBadge.swift",
+      "Model/HADashboardHeadingBadge.swift"
+    ],
+    "ErrorBadgeConfig": [
+      "Model/HADashboardHeadingBadgeContent.swift",
+      "Model/HADashboardHeadingBadge.swift"
+    ],
+    "ErrorCardConfig": [
+      "Model/Cards/HADashboardErrorCard.swift",
+      "Model/Cards/HADashboardErrorCardSeverity.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "FanDirectionCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "FanOscillateCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "FanPresetModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "FanSpeedCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "GasFlowSankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "GasSankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "GasTotalBadgeConfig": [
+      "Model/Badges/HADashboardEnergyTotalBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "GaugeCardConfig": [
+      "Model/Cards/HADashboardGaugeCard.swift",
+      "Model/Cards/HADashboardGaugeSegment.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "GaugeSegment": [
+      "Model/Cards/HADashboardGaugeSegment.swift"
+    ],
+    "GeoLocationSourceConfig": [
+      "Model/Cards/Entities/HADashboardGeoLocationSource.swift"
+    ],
+    "GlanceCardConfig": [
+      "Model/Cards/HADashboardGlanceCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "GlanceConfigEntity": [
+      "Model/Cards/HADashboardEntityRow.swift"
+    ],
+    "GraphEntityConfig": [
+      "Model/Cards/Entities/HADashboardGraphEntity.swift"
+    ],
+    "GraphHeaderFooterConfig": [
+      "Model/Cards/HeaderFooter/HADashboardGraphHeaderFooter.swift",
+      "Model/Common/HADashboardRange.swift"
+    ],
+    "GridCardConfig": [
+      "Model/Cards/HADashboardStackCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "HeadingCardConfig": [
+      "Model/Cards/HADashboardHeadingCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "HistoryGraphCardConfig": [
+      "Model/Cards/HADashboardHistoryGraphCard.swift",
+      "Model/Cards/HADashboardHistoryGraphCardLabelPosition.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "HomeSummaryCard": [
+      "Model/Cards/HADashboardHomeSummaryCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "HumidifierCardConfig": [
+      "Model/Cards/HADashboardHumidifierCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "HumidifierModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "HumidifierToggleCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "IconElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "IframeCardConfig": [
+      "Model/Cards/HADashboardIframeCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ImageElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "LawnMowerCommandsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LegacyCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "LightBrightnessCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LightCardConfig": [
+      "Model/Cards/HADashboardLightCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "LightColorCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LightColorFavoritesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LightColorTempCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LightEffectCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LocationCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "LockCommandsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LockOpenDoorCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "LogbookCardConfig": [
+      "Model/Cards/HADashboardLogbookCard.swift",
+      "Model/Cards/HADashboardLogbookNameDetail.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "LovelaceBadgeConfig": [
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "LovelaceBaseSectionConfig": [
+      "Model/Views/HADashboardSection.swift"
+    ],
+    "LovelaceBaseViewConfig": [
+      "Model/Views/HADashboardView.swift"
+    ],
+    "LovelaceCardConfig": [
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "LovelaceConfig": [
+      "Model/HADashboard.swift"
+    ],
+    "LovelaceDashboardStrategyConfig": [
+      "Model/HADashboard.swift"
+    ],
+    "LovelaceElementConfigBase": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "LovelaceGridOptions": [
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "LovelaceHeaderFooterConfig": [
+      "Model/Cards/HeaderFooter/HADashboardHeaderFooter.swift"
+    ],
+    "LovelaceHeadingBadgeConfig": [
+      "Model/HADashboardHeadingBadge.swift"
+    ],
+    "LovelaceLayoutOptions": [
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "LovelaceSectionBackgroundConfig": [
+      "Model/Views/HADashboardSectionBackground.swift"
+    ],
+    "LovelaceSectionConfig": [
+      "Model/Views/HADashboardSection.swift"
+    ],
+    "LovelaceStrategyConfig": [
+      "Model/HADashboardStrategyReference.swift"
+    ],
+    "LovelaceStrategySectionConfig": [
+      "Model/Views/HADashboardSection.swift"
+    ],
+    "LovelaceStrategyViewConfig": [
+      "Model/Views/HADashboardView.swift"
+    ],
+    "LovelaceViewBackgroundConfig": [
+      "Model/Views/HADashboardBackground.swift"
+    ],
+    "LovelaceViewConfig": [
+      "Model/Views/HADashboardView.swift"
+    ],
+    "LovelaceViewFooterConfig": [
+      "Model/Views/HADashboardViewFooter.swift"
+    ],
+    "LovelaceViewHeaderConfig": [
+      "Model/Views/HADashboardViewHeader.swift"
+    ],
+    "LovelaceViewSidebarConfig": [
+      "Model/Views/HADashboardViewSidebar.swift"
+    ],
+    "MapCardConfig": [
+      "Model/Cards/HADashboardMapCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "MapEntityConfig": [
+      "Model/Cards/Entities/HADashboardMapEntity.swift"
+    ],
+    "MarkdownCardConfig": [
+      "Model/Cards/HADashboardMarkdownCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "MediaControlCardConfig": [
+      "Model/Cards/HADashboardMediaControlCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "MediaPlayerPlaybackCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "MediaPlayerSoundModeCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "MediaPlayerSourceCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "MediaPlayerVolumeButtonsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "MediaPlayerVolumeSliderCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "MoreInfoActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "NavigateActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "NoActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "NotCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "NumericInputCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "NumericStateCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "OrCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "PictureCardConfig": [
+      "Model/Cards/HADashboardPictureCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PictureElementsCardConfig": [
+      "Model/Cards/HADashboardPictureElementsCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PictureEntityCardConfig": [
+      "Model/Cards/HADashboardImageFitMode.swift",
+      "Model/Cards/HADashboardPictureEntityCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PictureGlanceCardConfig": [
+      "Model/Cards/HADashboardPictureGlanceCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PictureGlanceEntityConfig": [
+      "Model/Cards/Entities/HADashboardPictureGlanceEntity.swift"
+    ],
+    "PictureHeaderFooterConfig": [
+      "Model/Cards/HeaderFooter/HADashboardPictureHeaderFooter.swift"
+    ],
+    "PlantStatusCardConfig": [
+      "Model/Cards/HADashboardPlantStatusCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PowerSankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PowerSourcesGraphCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "PowerTotalBadgeConfig": [
+      "Model/Badges/HADashboardEnergyTotalBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "PrecipitationForecastCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "RepairsCardConfig": [
+      "Model/Cards/HADashboardSystemSummaryCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "RestrictionConfig": [
+      "Model/Common/HADashboardActionConfirmation.swift"
+    ],
+    "ScreenCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "SectionConfig": [
+      "Model/Cards/HADashboardRowContent.swift"
+    ],
+    "SelectOptionsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "SensorCardConfig": [
+      "Model/Cards/HADashboardSensorCard.swift",
+      "Model/Common/HADashboardRange.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ServiceButtonElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "SeverityConfig": [
+      "Model/Cards/HADashboardGaugeSegment.swift"
+    ],
+    "ShortcutBadgeConfig": [
+      "Model/Badges/HADashboardShortcutBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "ShortcutCardConfig": [
+      "Model/Cards/HADashboardShortcutCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ShowViewConfig": [
+      "Model/Views/HADashboardViewVisibility.swift"
+    ],
+    "StackCardConfig": [
+      "Model/Cards/HADashboardStackCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "StateBadgeElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "StateCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "StateIconElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "StateLabelBadgeConfig": [
+      "Model/Badges/HADashboardStateLabelBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "StateLabelElementConfig": [
+      "Model/Cards/Elements/HADashboardElement.swift"
+    ],
+    "StatisticCardConfig": [
+      "Model/Cards/HADashboardStatisticCard.swift",
+      "Model/Cards/HADashboardStatisticCardPeriod.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "StatisticsGraphCardConfig": [
+      "Model/Cards/HADashboardStatisticsChartType.swift",
+      "Model/Cards/HADashboardStatisticsGraphCard.swift",
+      "Model/Cards/HADashboardStatisticsGraphPeriod.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "TargetHumidityCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "TargetTemperatureCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "TemperatureForecastCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "TextConfig": [
+      "Model/Cards/HADashboardTextRow.swift"
+    ],
+    "ThermostatCardConfig": [
+      "Model/Cards/HADashboardThermostatCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "TileActionsConfig": [
+      "Model/Cards/HADashboardTileCard.swift"
+    ],
+    "TileCardConfig": [
+      "Model/Cards/HADashboardTileCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "TimeCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "TimerActionsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "TimerListCardConfig": [
+      "Model/Cards/HADashboardTimerListCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "TimerPresetsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "TodoListCardConfig": [
+      "Model/Cards/HADashboardTodoListCard.swift",
+      "Model/Common/HADashboardCalendarPeriod.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "ToggleActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "ToggleCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ToggleGroupCardConfig": [
+      "Model/Cards/HADashboardToggleGroupCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "TrendGraphCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "UpdateActionsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "UpdatesCardConfig": [
+      "Model/Cards/HADashboardSystemSummaryCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "UrlActionConfig": [
+      "Model/HADashboardAction.swift",
+      "Model/HADashboardServiceCall.swift"
+    ],
+    "UserCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "VacuumCommandsCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "VacuumFanSpeedCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ValveOpenCloseCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ValvePositionCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ValvePositionFavoriteCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "ViewColumnsCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "VisibilityLogicalCondition": [
+      "Model/HADashboardCondition.swift",
+      "Model/HADashboardLocationCondition.swift"
+    ],
+    "WaterFlowSankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "WaterHeaterOperationModesCardFeatureConfig": [
+      "Model/Features/HADashboardCardFeature.swift",
+      "Model/Features/HADashboardCardFeatureKind.swift"
+    ],
+    "WaterSankeyCardConfig": [
+      "Model/Cards/Energy/HADashboardEnergyCardOptions.swift",
+      "Model/Cards/Energy/HADashboardEnergyCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "WaterTotalBadgeConfig": [
+      "Model/Badges/HADashboardEnergyTotalBadge.swift",
+      "Model/Badges/HADashboardBadge.swift"
+    ],
+    "WeatherForecastCardConfig": [
+      "Model/Cards/HADashboardWeatherForecastCard.swift",
+      "Model/HADashboardCard.swift",
+      "Model/HADashboardGridOptions.swift"
+    ],
+    "WeblinkConfig": [
+      "Model/Cards/HADashboardWeblinkRow.swift"
+    ]
+  }
+}

@@ -1,0 +1,5753 @@
+{
+  "frontend": "20261125.6",
+  "types": {
+    "card": [
+      "alarm-panel",
+      "alert",
+      "area",
+      "button",
+      "calendar",
+      "clock",
+      "conditional",
+      "date",
+      "discovered-devices",
+      "distribution",
+      "empty-state",
+      "energy-carbon-consumed-gauge",
+      "energy-compare",
+      "energy-date-selection",
+      "energy-devices-detail-graph",
+      "energy-devices-graph",
+      "energy-distribution",
+      "energy-gas-graph",
+      "energy-grid-balance",
+      "energy-grid-neutrality-gauge",
+      "energy-sankey",
+      "energy-self-sufficiency-gauge",
+      "energy-solar-consumed-gauge",
+      "energy-solar-graph",
+      "energy-sources-table",
+      "energy-usage-graph",
+      "energy-water-graph",
+      "entities",
+      "entity",
+      "entity-button",
+      "entity-filter",
+      "error",
+      "gas-flow-sankey",
+      "gas-sankey",
+      "gauge",
+      "glance",
+      "grid",
+      "heading",
+      "history-graph",
+      "home-summary",
+      "horizontal-stack",
+      "humidifier",
+      "iframe",
+      "light",
+      "logbook",
+      "map",
+      "markdown",
+      "media-control",
+      "picture",
+      "picture-elements",
+      "picture-entity",
+      "picture-glance",
+      "plant-status",
+      "power-sankey",
+      "power-sources-graph",
+      "recovery-mode",
+      "repairs",
+      "section",
+      "sensor",
+      "shopping-list",
+      "shortcut",
+      "starting",
+      "statistic",
+      "statistics-graph",
+      "thermostat",
+      "tile",
+      "timer-list",
+      "todo-list",
+      "toggle-group",
+      "updates",
+      "vertical-stack",
+      "water-flow-sankey",
+      "water-sankey",
+      "weather-forecast"
+    ],
+    "badge": [
+      "alert",
+      "entity",
+      "entity-filter",
+      "error",
+      "gas-total",
+      "power-total",
+      "shortcut",
+      "state-label",
+      "water-total"
+    ],
+    "feature": [
+      "alarm-modes",
+      "area-controls",
+      "bar-gauge",
+      "button",
+      "climate-fan-modes",
+      "climate-hvac-modes",
+      "climate-preset-modes",
+      "climate-swing-horizontal-modes",
+      "climate-swing-modes",
+      "counter-actions",
+      "cover-open-close",
+      "cover-position",
+      "cover-position-favorite",
+      "cover-tilt",
+      "cover-tilt-favorite",
+      "cover-tilt-position",
+      "date-set",
+      "fan-direction",
+      "fan-oscillate",
+      "fan-preset-modes",
+      "fan-speed",
+      "humidifier-modes",
+      "humidifier-toggle",
+      "lawn-mower-commands",
+      "light-brightness",
+      "light-color",
+      "light-color-favorites",
+      "light-color-temp",
+      "light-effect",
+      "lock-commands",
+      "lock-open-door",
+      "media-player-playback",
+      "media-player-sound-mode",
+      "media-player-source",
+      "media-player-volume-buttons",
+      "media-player-volume-slider",
+      "numeric-input",
+      "precipitation-forecast",
+      "select-options",
+      "target-humidity",
+      "target-temperature",
+      "temperature-forecast",
+      "timer-actions",
+      "timer-presets",
+      "toggle",
+      "trend-graph",
+      "update-actions",
+      "vacuum-commands",
+      "vacuum-fan-speed",
+      "valve-open-close",
+      "valve-position",
+      "valve-position-favorite",
+      "water-heater-operation-modes"
+    ],
+    "row": [
+      "attribute",
+      "button",
+      "button-entity",
+      "buttons",
+      "call-service",
+      "cast",
+      "climate-entity",
+      "conditional",
+      "cover-entity",
+      "date-entity",
+      "datetime-entity",
+      "divider",
+      "event-entity",
+      "fan-entity",
+      "group-entity",
+      "humidifier-entity",
+      "input-button-entity",
+      "input-datetime-entity",
+      "input-number-entity",
+      "input-select-entity",
+      "input-text-entity",
+      "lock-entity",
+      "media-player-entity",
+      "number-entity",
+      "scene-entity",
+      "script-entity",
+      "section",
+      "select-entity",
+      "sensor-entity",
+      "simple-entity",
+      "text",
+      "text-entity",
+      "time-entity",
+      "timer-entity",
+      "toggle-entity",
+      "update-entity",
+      "valve-entity",
+      "weather-entity",
+      "weblink"
+    ],
+    "element": [
+      "conditional",
+      "icon",
+      "image",
+      "service-button",
+      "state-badge",
+      "state-icon",
+      "state-label"
+    ],
+    "header-footer": [
+      "buttons",
+      "graph",
+      "picture"
+    ],
+    "heading-badge": [
+      "button",
+      "entity",
+      "error"
+    ],
+    "section": [
+      "grid"
+    ],
+    "view": [
+      "masonry",
+      "panel",
+      "sections",
+      "sidebar"
+    ]
+  },
+  "interfaces": {
+    "ActionRowConfig": {
+      "extends": [
+        "ConfirmableRowConfig"
+      ],
+      "fields": {
+        "action_name": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ActionsConfig": {
+      "extends": [],
+      "fields": {
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "AlarmModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"alarm-modes\"",
+          "optional": false
+        },
+        "modes": {
+          "type": "AlarmMode[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "AlarmPanelCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "states": {
+          "type": "AlarmPanelCardConfigState[]",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "AlertBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"alert\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "alert_color": {
+          "type": "string",
+          "optional": true
+        },
+        "clear_color": {
+          "type": "string",
+          "optional": true
+        },
+        "pulse": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "AlertCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"alert\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "alert_color": {
+          "type": "string",
+          "optional": true
+        },
+        "clear_color": {
+          "type": "string",
+          "optional": true
+        },
+        "pulse": {
+          "type": "boolean",
+          "optional": true
+        },
+        "hide_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "AndCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"and\"",
+          "optional": false
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "AreaCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "area": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "navigation_path": {
+          "type": "string",
+          "optional": true
+        },
+        "display_type": {
+          "type": "AreaCardDisplayType",
+          "optional": true
+        },
+        "show_camera": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "camera_view": {
+          "type": "HuiImage[\"cameraView\"]",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "sensor_classes": {
+          "type": "string[]",
+          "optional": true
+        },
+        "alert_classes": {
+          "type": "string[]",
+          "optional": true
+        },
+        "features": {
+          "type": "LovelaceCardFeatureConfig[]",
+          "optional": true
+        },
+        "features_position": {
+          "type": "LovelaceCardFeaturePosition",
+          "optional": true
+        },
+        "exclude_entities": {
+          "type": "string[]",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "image_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "AreaControlsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"area-controls\"",
+          "optional": false
+        },
+        "controls": {
+          "type": "AreaControl[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "AssistActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"assist\"",
+          "optional": false
+        },
+        "pipeline_id": {
+          "type": "string",
+          "optional": true
+        },
+        "start_listening": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "AttributeRowConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "attribute": {
+          "type": "string",
+          "optional": false
+        },
+        "prefix": {
+          "type": "string",
+          "optional": true
+        },
+        "suffix": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "BarGaugeCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"bar-gauge\"",
+          "optional": false
+        },
+        "min": {
+          "type": "number",
+          "optional": true
+        },
+        "max": {
+          "type": "number",
+          "optional": true
+        },
+        "severity": {
+          "type": "Partial<Record<\"green\" | \"yellow\" | \"red\", number>>",
+          "optional": true
+        },
+        "segments": {
+          "type": "{ from: number; color: string }[]",
+          "optional": true,
+          "fields": {
+            "from": {
+              "type": "number",
+              "optional": false
+            },
+            "color": {
+              "type": "string",
+              "optional": false
+            }
+          }
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "BaseActionConfig": {
+      "extends": [],
+      "fields": {
+        "action": {
+          "type": "string",
+          "optional": false
+        },
+        "confirmation": {
+          "type": "ConfirmationRestrictionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "BaseCondition": {
+      "extends": [],
+      "fields": {
+        "condition": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "ButtonCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "icon_height": {
+          "type": "string",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ButtonCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"button\"",
+          "optional": false
+        },
+        "action_name": {
+          "type": "string",
+          "optional": true
+        },
+        "data": {
+          "type": "ButtonCardData",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ButtonHeadingBadgeConfig": {
+      "extends": [
+        "LovelaceHeadingBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"button\"",
+          "optional": false
+        },
+        "text": {
+          "type": "string",
+          "optional": true
+        },
+        "label": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/heading-badges/types.ts"
+    },
+    "ButtonRowConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"button\"",
+          "optional": false
+        },
+        "action_name": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ButtonsHeaderFooterConfig": {
+      "extends": [
+        "LovelaceHeaderFooterConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"buttons\"",
+          "optional": false
+        },
+        "entities": {
+          "type": "(string | EntitiesCardEntityConfig)[]",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/header-footer/types.ts"
+    },
+    "ButtonsRowConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"buttons\"",
+          "optional": false
+        },
+        "entities": {
+          "type": "(string | EntityConfig)[]",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "CalendarCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entities": {
+          "type": "string[]",
+          "optional": false
+        },
+        "initial_view": {
+          "type": "FullCalendarView",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "show_add_event": {
+          "type": "boolean",
+          "optional": true
+        },
+        "add_event_style": {
+          "type": "\"below\" | \"on_top\" | \"header\"",
+          "optional": true
+        },
+        "add_event_size": {
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "CallServiceActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"call-service\" | \"perform-action\"",
+          "optional": false
+        },
+        "service": {
+          "type": "string",
+          "optional": true,
+          "deprecated": true
+        },
+        "perform_action": {
+          "type": "string",
+          "optional": false
+        },
+        "target": {
+          "type": "HassServiceTarget",
+          "optional": true
+        },
+        "service_data": {
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "deprecated": true
+        },
+        "data": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "CallServiceConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"call-service\" | \"perform-action\"",
+          "optional": false
+        },
+        "service": {
+          "type": "string",
+          "optional": true,
+          "deprecated": true
+        },
+        "action": {
+          "type": "string",
+          "optional": false
+        },
+        "data": {
+          "type": "Record<string, any>",
+          "optional": true
+        },
+        "service_data": {
+          "type": "Record<string, any>",
+          "optional": true,
+          "deprecated": true
+        },
+        "action_name": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "CastConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cast\"",
+          "optional": false
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "view": {
+          "type": "string | number",
+          "optional": true
+        },
+        "dashboard": {
+          "type": "string",
+          "optional": true
+        },
+        "hide_if_unavailable": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ClimateFanModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"climate-fan-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "fan_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ClimateHvacModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"climate-hvac-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "hvac_modes": {
+          "type": "HvacMode[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ClimatePresetModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"climate-preset-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "preset_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ClimateSwingHorizontalModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"climate-swing-horizontal-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "swing_horizontal_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ClimateSwingModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"climate-swing-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "swing_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ClockCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"clock\"",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "clock_style": {
+          "type": "\"digital\" | \"analog\"",
+          "optional": true
+        },
+        "clock_size": {
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "optional": true
+        },
+        "show_seconds": {
+          "type": "boolean | undefined",
+          "optional": true
+        },
+        "seconds_motion": {
+          "type": "\"continuous\" | \"tick\"",
+          "optional": true
+        },
+        "time_format": {
+          "type": "TimeFormat",
+          "optional": true
+        },
+        "time_zone": {
+          "type": "string",
+          "optional": true
+        },
+        "no_background": {
+          "type": "boolean",
+          "optional": true
+        },
+        "date_format": {
+          "type": "ClockCardDateFormat",
+          "optional": true
+        },
+        "border": {
+          "type": "boolean",
+          "optional": true
+        },
+        "ticks": {
+          "type": "\"none\" | \"quarter\" | \"hour\" | \"minute\"",
+          "optional": true
+        },
+        "face_style": {
+          "type": "\"markers\" | \"numbers_upright\" | \"roman\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ConditionalCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "card": {
+          "type": "LovelaceCardConfig",
+          "optional": false
+        },
+        "conditions": {
+          "type": "VisibilityCondition[]",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ConditionalElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "conditions": {
+          "type": "VisibilityCondition[]",
+          "optional": false
+        },
+        "elements": {
+          "type": "LovelaceElementConfigBase[]",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "ConditionalRowConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "row": {
+          "type": "EntityConfig",
+          "optional": false
+        },
+        "conditions": {
+          "type": "VisibilityCondition[]",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ConfigEntity": {
+      "extends": [
+        "EntityConfig",
+        "ActionsConfig"
+      ],
+      "fields": {},
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ConfirmableRowConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "confirmation": {
+          "type": "ConfirmationRestrictionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ConfirmationRestrictionConfig": {
+      "extends": [],
+      "fields": {
+        "text": {
+          "type": "string",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "confirm_text": {
+          "type": "string",
+          "optional": true
+        },
+        "dismiss_text": {
+          "type": "string",
+          "optional": true
+        },
+        "exemptions": {
+          "type": "RestrictionConfig[]",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "CounterActionsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"counter-actions\"",
+          "optional": false
+        },
+        "actions": {
+          "type": "CounterActions[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverOpenCloseCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-open-close\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverPositionCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-position\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverPositionFavoriteCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-position-favorite\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverTiltCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-tilt\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverTiltFavoriteCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-tilt-favorite\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CoverTiltPositionCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"cover-tilt-position\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "CustomActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"fire-dom-event\"",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "DateCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"date\"",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "date_size": {
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "optional": true
+        },
+        "date_format": {
+          "type": "ClockCardDateFormat",
+          "optional": true
+        },
+        "time_zone": {
+          "type": "string",
+          "optional": true
+        },
+        "no_background": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "DateSetCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"date-set\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "DiscoveredDevicesCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "hide_empty": {
+          "type": "boolean",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "DistributionCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"distribution\"",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "entities": {
+          "type": "(string | DistributionEntityConfig)[]",
+          "optional": false
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "DistributionEntityConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "DividerConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"divider\"",
+          "optional": false
+        },
+        "style": {
+          "type": "Record<string, string>",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "EmptyStateButtonConfig": {
+      "extends": [],
+      "fields": {
+        "text": {
+          "type": "string",
+          "optional": false
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "appearance": {
+          "type": "\"accent\" | \"filled\" | \"outlined\" | \"plain\"",
+          "optional": true
+        },
+        "variant": {
+          "type": "\"brand\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EmptyStateCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "content_only": {
+          "type": "boolean",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "icon_color": {
+          "type": "string",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "content": {
+          "type": "string",
+          "optional": true
+        },
+        "buttons": {
+          "type": "EmptyStateButtonConfig[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyCarbonGaugeCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-carbon-consumed-gauge\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyCardBaseConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "collection_key": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyCardConfig": {
+      "extends": [
+        "EnergyCardBaseConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyCardSankeyConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "layout": {
+          "type": "\"auto\" | \"vertical\" | \"horizontal\"",
+          "optional": true
+        },
+        "group_by_floor": {
+          "type": "boolean",
+          "optional": true
+        },
+        "group_by_area": {
+          "type": "boolean",
+          "optional": true
+        },
+        "max_devices": {
+          "type": "number",
+          "optional": true
+        },
+        "show_values": {
+          "type": "boolean",
+          "optional": true
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyDateSelectorCardConfig": {
+      "extends": [
+        "EnergyCardBaseConfig"
+      ],
+      "fields": {
+        "vertical_opening_direction": {
+          "type": "\"auto\" | \"up\" | \"down\"",
+          "optional": true
+        },
+        "opening_direction": {
+          "type": "\"auto\" | \"right\" | \"left\" | \"center\" | \"inline\"",
+          "optional": true
+        },
+        "disable_compare": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyDevicesDetailGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-devices-detail-graph\"",
+          "optional": false
+        },
+        "max_devices": {
+          "type": "number",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyDevicesGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-devices-graph\"",
+          "optional": false
+        },
+        "max_devices": {
+          "type": "number",
+          "optional": true
+        },
+        "hide_compound_stats": {
+          "type": "boolean",
+          "optional": true
+        },
+        "modes": {
+          "type": "(\"bar\" | \"pie\")[]",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyDistributionCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-distribution\"",
+          "optional": false
+        },
+        "link_dashboard": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyGasGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-gas-graph\"",
+          "optional": false
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyGridBalanceCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-grid-balance\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyGridNeutralityGaugeCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-grid-neutrality-gauge\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergySankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergySelfSufficiencyGaugeCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-self-sufficiency-gauge\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergySolarGaugeCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-solar-consumed-gauge\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergySolarGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-solar-graph\"",
+          "optional": false
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergySourcesTableCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-sources-table\"",
+          "optional": false
+        },
+        "types": {
+          "type": "(keyof EnergySourceByType)[]",
+          "optional": true
+        },
+        "show_only_totals": {
+          "type": "boolean",
+          "optional": true
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyTotalBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "collection_key": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "EnergyUsageGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-usage-graph\"",
+          "optional": false
+        },
+        "show_legend": {
+          "type": "boolean",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EnergyWaterGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"energy-water-graph\"",
+          "optional": false
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EntitiesCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"entities\"",
+          "optional": false
+        },
+        "show_header_toggle": {
+          "type": "boolean",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "entities": {
+          "type": "(LovelaceRowConfig | string)[]",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "header": {
+          "type": "LovelaceHeaderFooterConfig",
+          "optional": true
+        },
+        "footer": {
+          "type": "LovelaceHeaderFooterConfig",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EntitiesCardEntityConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": true
+        },
+        "secondary_info": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "action_name": {
+          "type": "string",
+          "optional": true
+        },
+        "action": {
+          "type": "string",
+          "optional": true
+        },
+        "service": {
+          "type": "string",
+          "optional": true,
+          "deprecated": true
+        },
+        "service_data": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        },
+        "data": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        },
+        "url": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EntityBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"entity\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_entity_picture": {
+          "type": "boolean",
+          "optional": true
+        },
+        "state_content": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "time_format": {
+          "type": "TimestampRenderingFormat",
+          "optional": true
+        },
+        "display_type": {
+          "type": "DisplayType",
+          "optional": true,
+          "deprecated": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "EntityCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EntityConfig": {
+      "extends": [],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "type": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "image": {
+          "type": "string",
+          "optional": true
+        },
+        "time_format": {
+          "type": "TimestampRenderingFormat",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "EntityFilterBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"entity-filter\"",
+          "optional": false
+        },
+        "entities": {
+          "type": "(EntityFilterEntityConfig | string)[]",
+          "optional": false
+        },
+        "state_filter": {
+          "type": "LegacyStateFilter[]",
+          "optional": true
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "EntityFilterCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"entity-filter\"",
+          "optional": false
+        },
+        "entities": {
+          "type": "(EntityFilterEntityConfig | string)[]",
+          "optional": false
+        },
+        "state_filter": {
+          "type": "LegacyStateFilter[]",
+          "optional": true
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": false
+        },
+        "card": {
+          "type": "Partial<LovelaceCardConfig>",
+          "optional": true
+        },
+        "show_empty": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "EntityFilterEntityConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "state_filter": {
+          "type": "LegacyStateFilter[]",
+          "optional": true
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "EntityHeadingBadgeConfig": {
+      "extends": [
+        "LovelaceHeadingBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"entity\"",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "state_content": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/heading-badges/types.ts"
+    },
+    "ErrorBadgeConfig": {
+      "extends": [
+        "LovelaceHeadingBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": false
+        },
+        "error": {
+          "type": "string",
+          "optional": false
+        },
+        "origConfig": {
+          "type": "LovelaceHeadingBadgeConfig",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/heading-badges/types.ts"
+    },
+    "ErrorCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "error": {
+          "type": "string",
+          "optional": true
+        },
+        "message": {
+          "type": "string",
+          "optional": true
+        },
+        "origConfig": {
+          "type": "LovelaceCardConfig",
+          "optional": true
+        },
+        "severity": {
+          "type": "\"warning\" | \"error\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "FanDirectionCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"fan-direction\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "FanOscillateCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"fan-oscillate\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "FanPresetModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"fan-preset-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "preset_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "FanSpeedCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"fan-speed\"",
+          "optional": false
+        },
+        "style": {
+          "type": "FanSpeedStyle",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "GasFlowSankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"gas-flow-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GasSankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"gas-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GasTotalBadgeConfig": {
+      "extends": [
+        "EnergyTotalBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"gas-total\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "GaugeCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "min": {
+          "type": "number",
+          "optional": true
+        },
+        "max": {
+          "type": "number",
+          "optional": true
+        },
+        "severity": {
+          "type": "SeverityConfig",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "needle": {
+          "type": "boolean",
+          "optional": true
+        },
+        "segments": {
+          "type": "GaugeSegment[]",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GaugeSegment": {
+      "extends": [],
+      "fields": {
+        "from": {
+          "type": "number",
+          "optional": false
+        },
+        "color": {
+          "type": "string",
+          "optional": false
+        },
+        "label": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GeoLocationSourceConfig": {
+      "extends": [],
+      "fields": {
+        "source": {
+          "type": "string",
+          "optional": false
+        },
+        "label_mode": {
+          "type": "MapCardMarkerLabelMode",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "focus": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GlanceCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_icon": {
+          "type": "boolean",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "entities": {
+          "type": "(string | GlanceConfigEntity)[]",
+          "optional": false
+        },
+        "columns": {
+          "type": "number",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GlanceConfigEntity": {
+      "extends": [
+        "ConfigEntity"
+      ],
+      "fields": {
+        "show_last_changed": {
+          "type": "boolean",
+          "optional": true
+        },
+        "image": {
+          "type": "string",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true,
+          "deprecated": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "time_format": {
+          "type": "TimestampRenderingFormat",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GraphEntityConfig": {
+      "extends": [],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "GraphHeaderFooterConfig": {
+      "extends": [
+        "LovelaceHeaderFooterConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"graph\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "detail": {
+          "type": "number",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "limits": {
+          "type": "{ min?: number; max?: number; }",
+          "optional": true,
+          "fields": {
+            "min": {
+              "type": "number",
+              "optional": true
+            },
+            "max": {
+              "type": "number",
+              "optional": true
+            }
+          }
+        }
+      },
+      "source": "src/panels/lovelace/header-footer/types.ts"
+    },
+    "GridCardConfig": {
+      "extends": [
+        "StackCardConfig"
+      ],
+      "fields": {
+        "columns": {
+          "type": "number",
+          "optional": true
+        },
+        "square": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "HeadingCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "heading_style": {
+          "type": "\"title\" | \"subtitle\"",
+          "optional": true
+        },
+        "heading": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "badges": {
+          "type": "LovelaceHeadingBadgeConfig[]",
+          "optional": true
+        },
+        "entities": {
+          "type": "LovelaceHeadingBadgeConfig[]",
+          "optional": true,
+          "deprecated": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "HistoryGraphCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entities": {
+          "type": "(GraphEntityConfig | string)[]",
+          "optional": false
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "show_names": {
+          "type": "boolean",
+          "optional": true
+        },
+        "label_position": {
+          "type": "\"side\" | \"below\"",
+          "optional": true
+        },
+        "logarithmic_scale": {
+          "type": "boolean",
+          "optional": true
+        },
+        "min_y_axis": {
+          "type": "number",
+          "optional": true
+        },
+        "max_y_axis": {
+          "type": "number",
+          "optional": true
+        },
+        "fit_y_data": {
+          "type": "boolean",
+          "optional": true
+        },
+        "split_device_classes": {
+          "type": "boolean",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "HomeSummaryCard": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "summary": {
+          "type": "HomeSummary",
+          "optional": false
+        },
+        "alert_entities": {
+          "type": "SecurityAlertEntityConfig[]",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "HumidifierCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "show_current_as_primary": {
+          "type": "boolean",
+          "optional": true
+        },
+        "features": {
+          "type": "LovelaceCardFeatureConfig[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "HumidifierModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"humidifier-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "HumidifierToggleCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"humidifier-toggle\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "IconElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "IframeCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "allow_open_top_navigation": {
+          "type": "boolean",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "disable_sandbox": {
+          "type": "boolean",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "allow": {
+          "type": "string",
+          "optional": true
+        },
+        "url": {
+          "type": "string",
+          "optional": false
+        },
+        "hide_background": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ImageElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "image_entity": {
+          "type": "string",
+          "optional": true
+        },
+        "state_image": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_image": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_view": {
+          "type": "HuiImage[\"cameraView\"]",
+          "optional": true
+        },
+        "dark_mode_image": {
+          "type": "string",
+          "optional": true
+        },
+        "dark_mode_filter": {
+          "type": "string",
+          "optional": true
+        },
+        "filter": {
+          "type": "string",
+          "optional": true
+        },
+        "state_filter": {
+          "type": "string",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "LawnMowerCommandsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"lawn-mower-commands\"",
+          "optional": false
+        },
+        "commands": {
+          "type": "LawnMowerCommand[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LegacyCondition": {
+      "extends": [],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "state": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "state_not": {
+          "type": "string | string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "LightBrightnessCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"light-brightness\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LightCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "LightColorCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"light-color\"",
+          "optional": false
+        },
+        "controls": {
+          "type": "LightColorCardFeatureControls",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LightColorFavoritesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"light-color-favorites\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LightColorTempCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"light-color-temp\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LightEffectCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"light-effect\"",
+          "optional": false
+        },
+        "effects": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LocationCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"location\"",
+          "optional": false
+        },
+        "locations": {
+          "type": "string[]",
+          "optional": true
+        },
+        "target": {
+          "type": "HassServiceTargetWithExclude",
+          "optional": true
+        },
+        "match_mode": {
+          "type": "LocationMatchMode",
+          "optional": true
+        },
+        "away": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "LockCommandsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"lock-commands\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LockOpenDoorCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"lock-open-door\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "LogbookCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"logbook\"",
+          "optional": false
+        },
+        "entities": {
+          "type": "string[]",
+          "optional": true,
+          "deprecated": true
+        },
+        "target": {
+          "type": "HassServiceTarget",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "state_filter": {
+          "type": "string[]",
+          "optional": true
+        },
+        "name_detail": {
+          "type": "\"auto\" | LogbookNameDetail",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "LovelaceBadgeConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": false
+        },
+        "visibility": {
+          "type": "VisibilityCondition[]",
+          "optional": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/badge.ts"
+    },
+    "LovelaceBaseSectionConfig": {
+      "extends": [],
+      "fields": {
+        "visibility": {
+          "type": "VisibilityCondition[]",
+          "optional": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        },
+        "column_span": {
+          "type": "number",
+          "optional": true
+        },
+        "row_span": {
+          "type": "number",
+          "optional": true
+        },
+        "background": {
+          "type": "boolean | LovelaceSectionBackgroundConfig",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true,
+          "deprecated": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/section.ts"
+    },
+    "LovelaceBaseViewConfig": {
+      "extends": [],
+      "fields": {
+        "index": {
+          "type": "number",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "path": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "show_icon_and_title": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "panel": {
+          "type": "boolean",
+          "optional": true
+        },
+        "background": {
+          "type": "LovelaceDashboardBackgroundConfig",
+          "optional": true
+        },
+        "visible": {
+          "type": "boolean | ShowViewConfig[]",
+          "optional": true
+        },
+        "subview": {
+          "type": "boolean",
+          "optional": true
+        },
+        "back_path": {
+          "type": "string",
+          "optional": true
+        },
+        "max_columns": {
+          "type": "number",
+          "optional": true
+        },
+        "dense_section_placement": {
+          "type": "boolean",
+          "optional": true
+        },
+        "top_margin": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceCardConfig": {
+      "extends": [],
+      "fields": {
+        "index": {
+          "type": "number",
+          "optional": true
+        },
+        "view_index": {
+          "type": "number",
+          "optional": true
+        },
+        "view_layout": {
+          "type": "any",
+          "optional": true
+        },
+        "layout_options": {
+          "type": "LovelaceLayoutOptions",
+          "optional": true,
+          "deprecated": true
+        },
+        "grid_options": {
+          "type": "LovelaceGridOptions",
+          "optional": true
+        },
+        "type": {
+          "type": "string",
+          "optional": false
+        },
+        "visibility": {
+          "type": "VisibilityCondition[]",
+          "optional": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/card.ts"
+    },
+    "LovelaceConfig": {
+      "extends": [
+        "LovelaceDashboardBaseConfig"
+      ],
+      "fields": {
+        "background": {
+          "type": "LovelaceDashboardBackgroundConfig",
+          "optional": true
+        },
+        "views": {
+          "type": "LovelaceViewRawConfig[]",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/types.ts"
+    },
+    "LovelaceDashboardStrategyConfig": {
+      "extends": [
+        "LovelaceDashboardBaseConfig"
+      ],
+      "fields": {
+        "strategy": {
+          "type": "LovelaceStrategyConfig",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/types.ts"
+    },
+    "LovelaceElementConfigBase": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": false
+        },
+        "style": {
+          "type": "Record<string, string>",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "LovelaceGridOptions": {
+      "extends": [],
+      "fields": {
+        "columns": {
+          "type": "number | \"full\"",
+          "optional": true
+        },
+        "rows": {
+          "type": "number | \"auto\"",
+          "optional": true
+        },
+        "max_columns": {
+          "type": "number",
+          "optional": true
+        },
+        "min_columns": {
+          "type": "number",
+          "optional": true
+        },
+        "min_rows": {
+          "type": "number",
+          "optional": true
+        },
+        "max_rows": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/types.ts"
+    },
+    "LovelaceHeaderFooterConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"buttons\" | \"graph\" | \"picture\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/header-footer/types.ts"
+    },
+    "LovelaceHeadingBadgeConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": true
+        },
+        "visibility": {
+          "type": "VisibilityCondition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/heading-badges/types.ts"
+    },
+    "LovelaceLayoutOptions": {
+      "extends": [],
+      "fields": {
+        "grid_columns": {
+          "type": "number | \"full\"",
+          "optional": true
+        },
+        "grid_rows": {
+          "type": "number | \"auto\"",
+          "optional": true
+        },
+        "grid_max_columns": {
+          "type": "number",
+          "optional": true
+        },
+        "grid_min_columns": {
+          "type": "number",
+          "optional": true
+        },
+        "grid_min_rows": {
+          "type": "number",
+          "optional": true
+        },
+        "grid_max_rows": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/types.ts"
+    },
+    "LovelaceSectionBackgroundConfig": {
+      "extends": [],
+      "fields": {
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "opacity": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/section.ts"
+    },
+    "LovelaceSectionConfig": {
+      "extends": [
+        "LovelaceBaseSectionConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": true
+        },
+        "cards": {
+          "type": "LovelaceCardConfig[]",
+          "optional": true
+        },
+        "badges": {
+          "type": "LovelaceBadgeConfig[]",
+          "optional": true
+        },
+        "sections": {
+          "type": "LovelaceSectionRawConfig[]",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/section.ts"
+    },
+    "LovelaceStrategyConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/strategy.ts"
+    },
+    "LovelaceStrategySectionConfig": {
+      "extends": [
+        "LovelaceBaseSectionConfig"
+      ],
+      "fields": {
+        "strategy": {
+          "type": "LovelaceStrategyConfig",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/section.ts"
+    },
+    "LovelaceStrategyViewConfig": {
+      "extends": [
+        "LovelaceBaseViewConfig"
+      ],
+      "fields": {
+        "strategy": {
+          "type": "LovelaceStrategyConfig",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceViewBackgroundConfig": {
+      "extends": [],
+      "fields": {
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "opacity": {
+          "type": "number",
+          "optional": true
+        },
+        "size": {
+          "type": "\"auto\" | \"cover\" | \"contain\"",
+          "optional": true
+        },
+        "alignment": {
+          "type": "| \"top left\" | \"top center\" | \"top right\" | \"center left\" | \"center\" | \"center right\" | \"bottom left\" | \"bottom center\" | \"bottom right\"",
+          "optional": true
+        },
+        "repeat": {
+          "type": "\"repeat\" | \"no-repeat\"",
+          "optional": true
+        },
+        "attachment": {
+          "type": "\"scroll\" | \"fixed\"",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceViewConfig": {
+      "extends": [
+        "LovelaceBaseViewConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "string",
+          "optional": true
+        },
+        "badges": {
+          "type": "LovelaceBadgeConfig[]",
+          "optional": true
+        },
+        "cards": {
+          "type": "LovelaceCardConfig[]",
+          "optional": true
+        },
+        "sections": {
+          "type": "LovelaceSectionRawConfig[]",
+          "optional": true
+        },
+        "header": {
+          "type": "LovelaceViewHeaderConfig",
+          "optional": true
+        },
+        "footer": {
+          "type": "LovelaceViewFooterConfig",
+          "optional": true
+        },
+        "sidebar": {
+          "type": "LovelaceViewSidebarConfig",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceViewFooterConfig": {
+      "extends": [],
+      "fields": {
+        "card": {
+          "type": "LovelaceCardConfig",
+          "optional": true
+        },
+        "max_width": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceViewHeaderConfig": {
+      "extends": [],
+      "fields": {
+        "card": {
+          "type": "LovelaceCardConfig",
+          "optional": true
+        },
+        "layout": {
+          "type": "\"start\" | \"center\" | \"responsive\"",
+          "optional": true
+        },
+        "badges_position": {
+          "type": "\"bottom\" | \"top\"",
+          "optional": true
+        },
+        "badges_wrap": {
+          "type": "\"wrap\" | \"scroll\"",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "LovelaceViewSidebarConfig": {
+      "extends": [],
+      "fields": {
+        "sections": {
+          "type": "LovelaceSectionConfig[]",
+          "optional": true
+        },
+        "content_label": {
+          "type": "string",
+          "optional": true
+        },
+        "sidebar_label": {
+          "type": "string",
+          "optional": true
+        },
+        "visibility": {
+          "type": "VisibilityCondition[]",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "MapCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"map\"",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "auto_fit": {
+          "type": "boolean",
+          "optional": true
+        },
+        "fit_zones": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_zone_radius": {
+          "type": "boolean",
+          "optional": true
+        },
+        "default_zoom": {
+          "type": "number",
+          "optional": true
+        },
+        "show_all": {
+          "type": "boolean",
+          "optional": true
+        },
+        "entities": {
+          "type": "(MapEntityConfig | string)[]",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "geo_location_sources": {
+          "type": "(GeoLocationSourceConfig | string)[]",
+          "optional": true
+        },
+        "dark_mode": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme_mode": {
+          "type": "ThemeMode",
+          "optional": true
+        },
+        "map_style": {
+          "type": "MapStyleConfig",
+          "optional": true
+        },
+        "cluster": {
+          "type": "boolean",
+          "optional": true
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        },
+        "scale_ruler": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "MapEntityConfig": {
+      "extends": [
+        "EntityConfig"
+      ],
+      "fields": {
+        "label_mode": {
+          "type": "MapCardMarkerLabelMode",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "focus": {
+          "type": "boolean",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "MarkdownCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"markdown\"",
+          "optional": false
+        },
+        "content": {
+          "type": "string",
+          "optional": false
+        },
+        "text_only": {
+          "type": "boolean",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "card_size": {
+          "type": "number",
+          "optional": true
+        },
+        "entity_ids": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "show_empty": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "MediaControlCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "MediaPlayerPlaybackCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"media-player-playback\"",
+          "optional": false
+        },
+        "controls": {
+          "type": "MediaPlayerPlaybackControl[]",
+          "optional": true
+        },
+        "hide_disabled_controls": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "MediaPlayerSoundModeCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"media-player-sound-mode\"",
+          "optional": false
+        },
+        "sound_modes": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "MediaPlayerSourceCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"media-player-source\"",
+          "optional": false
+        },
+        "sources": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "MediaPlayerVolumeButtonsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"media-player-volume-buttons\"",
+          "optional": false
+        },
+        "step": {
+          "type": "number",
+          "optional": true
+        },
+        "show_mute_button": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "MediaPlayerVolumeSliderCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"media-player-volume-slider\"",
+          "optional": false
+        },
+        "show_mute_button": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "MoreInfoActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"more-info\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "NavigateActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"navigate\"",
+          "optional": false
+        },
+        "navigation_path": {
+          "type": "string",
+          "optional": false
+        },
+        "navigation_replace": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "NoActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"none\"",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "NotCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"not\"",
+          "optional": false
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "NumericInputCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"numeric-input\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"buttons\" | \"slider\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "NumericStateCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"numeric_state\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "below": {
+          "type": "string | number",
+          "optional": true
+        },
+        "above": {
+          "type": "string | number",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "OrCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"or\"",
+          "optional": false
+        },
+        "conditions": {
+          "type": "Condition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "PictureCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "image_entity": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "alt_text": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PictureElementsCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "image_entity": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_image": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_view": {
+          "type": "HuiImage[\"cameraView\"]",
+          "optional": true
+        },
+        "state_image": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        },
+        "state_filter": {
+          "type": "string[]",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "elements": {
+          "type": "LovelaceElementConfig[]",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "dark_mode_image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "dark_mode_filter": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PictureEntityCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "show_entity_picture": {
+          "type": "boolean",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "camera_image": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_view": {
+          "type": "HuiImage[\"cameraView\"]",
+          "optional": true
+        },
+        "state_image": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        },
+        "state_filter": {
+          "type": "string[]",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "fit_mode": {
+          "type": "\"cover\" | \"contain\" | \"fill\"",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PictureGlanceCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entities": {
+          "type": "(string | PictureGlanceEntityConfig)[]",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "image": {
+          "type": "string | MediaSelectorValue",
+          "optional": true
+        },
+        "image_entity": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_image": {
+          "type": "string",
+          "optional": true
+        },
+        "camera_view": {
+          "type": "HuiImage[\"cameraView\"]",
+          "optional": true
+        },
+        "state_image": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        },
+        "state_filter": {
+          "type": "string[]",
+          "optional": true
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "optional": true
+        },
+        "fit_mode": {
+          "type": "\"cover\" | \"contain\" | \"fill\"",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PictureGlanceEntityConfig": {
+      "extends": [
+        "ConfigEntity"
+      ],
+      "fields": {
+        "show_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "prefix": {
+          "type": "string",
+          "optional": true
+        },
+        "suffix": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PictureHeaderFooterConfig": {
+      "extends": [
+        "LovelaceHeaderFooterConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"picture\"",
+          "optional": false
+        },
+        "image": {
+          "type": "string",
+          "optional": false
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "alt_text": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/header-footer/types.ts"
+    },
+    "PlantStatusCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PowerSankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"power-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PowerSourcesGraphCardConfig": {
+      "extends": [
+        "EnergyCardConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"power-sources-graph\"",
+          "optional": false
+        },
+        "show_legend": {
+          "type": "boolean",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        },
+        "combine_sources": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "PowerTotalBadgeConfig": {
+      "extends": [
+        "EnergyTotalBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"power-total\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "PrecipitationForecastCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"precipitation-forecast\"",
+          "optional": false
+        },
+        "forecast_type": {
+          "type": "ForecastResolution",
+          "optional": true
+        },
+        "days_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "precipitation_type": {
+          "type": "ForecastPrecipitationType",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_labels": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "RepairsCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "hide_empty": {
+          "type": "boolean",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "RestrictionConfig": {
+      "extends": [],
+      "fields": {
+        "user": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "ScreenCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"screen\"",
+          "optional": false
+        },
+        "media_query": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "SectionConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"section\"",
+          "optional": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "SelectOptionsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"select-options\"",
+          "optional": false
+        },
+        "options": {
+          "type": "string[]",
+          "optional": true
+        },
+        "style": {
+          "type": "\"dropdown\" | \"buttons\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "SensorCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "graph": {
+          "type": "string",
+          "optional": true
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "detail": {
+          "type": "number",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "limits": {
+          "type": "{ min?: number; max?: number; }",
+          "optional": true,
+          "fields": {
+            "min": {
+              "type": "number",
+              "optional": true
+            },
+            "max": {
+              "type": "number",
+              "optional": true
+            }
+          }
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ServiceButtonElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "service": {
+          "type": "string",
+          "optional": true,
+          "deprecated": true
+        },
+        "action": {
+          "type": "string",
+          "optional": true
+        },
+        "target": {
+          "type": "HassServiceTarget",
+          "optional": true
+        },
+        "service_data": {
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "deprecated": true
+        },
+        "data": {
+          "type": "Record<string, unknown>",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "SeverityConfig": {
+      "extends": [],
+      "fields": {
+        "green": {
+          "type": "number",
+          "optional": true
+        },
+        "yellow": {
+          "type": "number",
+          "optional": true
+        },
+        "red": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ShortcutBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "text": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "ShortcutCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "label": {
+          "type": "string",
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ShowViewConfig": {
+      "extends": [],
+      "fields": {
+        "user": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/data/lovelace/config/view.ts"
+    },
+    "StackCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "cards": {
+          "type": "LovelaceCardConfig[]",
+          "optional": false
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "StateBadgeElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "StateCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"state\"",
+          "optional": false
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "state": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "state_not": {
+          "type": "string | string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "StateIconElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "state_color": {
+          "type": "boolean",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "StateLabelBadgeConfig": {
+      "extends": [
+        "LovelaceBadgeConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "image": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_name": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "StateLabelElementConfig": {
+      "extends": [
+        "LovelaceElementConfigBase"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "attribute": {
+          "type": "string",
+          "optional": true
+        },
+        "prefix": {
+          "type": "string",
+          "optional": true
+        },
+        "suffix": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "title": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/elements/types.ts"
+    },
+    "StatisticCardConfig": {
+      "extends": [
+        "EnergyCardBaseConfig"
+      ],
+      "fields": {
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "entities": {
+          "type": "(EntityConfig | string)[]",
+          "optional": false
+        },
+        "period": {
+          "type": "| { fixed_period?: { start: string; end: string }; calendar?: { period: string; offset?: number }; rolling_window?: { duration: HaDurationData; offset: HaDurationData }; } | \"energy_date_selection\"",
+          "optional": false,
+          "fields": {
+            "fixed_period": {
+              "type": "{ start: string; end: string }",
+              "optional": true,
+              "fields": {
+                "start": {
+                  "type": "string",
+                  "optional": false
+                },
+                "end": {
+                  "type": "string",
+                  "optional": false
+                }
+              }
+            },
+            "calendar": {
+              "type": "{ period: string; offset?: number }",
+              "optional": true,
+              "fields": {
+                "period": {
+                  "type": "string",
+                  "optional": false
+                },
+                "offset": {
+                  "type": "number",
+                  "optional": true
+                }
+              }
+            },
+            "rolling_window": {
+              "type": "{ duration: HaDurationData; offset: HaDurationData }",
+              "optional": true,
+              "fields": {
+                "duration": {
+                  "type": "HaDurationData",
+                  "optional": false
+                },
+                "offset": {
+                  "type": "HaDurationData",
+                  "optional": false
+                }
+              }
+            }
+          }
+        },
+        "energy_date_selection": {
+          "type": "boolean",
+          "optional": true
+        },
+        "stat_type": {
+          "type": "keyof Statistic",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "StatisticsGraphCardConfig": {
+      "extends": [
+        "EnergyCardBaseConfig"
+      ],
+      "fields": {
+        "entities": {
+          "type": "(GraphEntityConfig | string)[]",
+          "optional": false
+        },
+        "unit": {
+          "type": "string",
+          "optional": true
+        },
+        "days_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "period": {
+          "type": "\"auto\" | StatisticPeriod",
+          "optional": true
+        },
+        "stat_types": {
+          "type": "StatisticType | StatisticType[]",
+          "optional": true
+        },
+        "chart_type": {
+          "type": "\"line\" | \"bar\" | \"line-stack\" | \"bar-stack\"",
+          "optional": true
+        },
+        "min_y_axis": {
+          "type": "number",
+          "optional": true
+        },
+        "max_y_axis": {
+          "type": "number",
+          "optional": true
+        },
+        "fit_y_data": {
+          "type": "boolean",
+          "optional": true
+        },
+        "hide_legend": {
+          "type": "boolean",
+          "optional": true
+        },
+        "logarithmic_scale": {
+          "type": "boolean",
+          "optional": true
+        },
+        "energy_date_selection": {
+          "type": "boolean",
+          "optional": true
+        },
+        "expand_legend": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TargetHumidityCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"target-humidity\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"buttons\" | \"slider\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "TargetTemperatureCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"target-temperature\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"buttons\" | \"slider\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "TemperatureForecastCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"temperature-forecast\"",
+          "optional": false
+        },
+        "forecast_type": {
+          "type": "ForecastResolution",
+          "optional": true
+        },
+        "days_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_labels": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "TextConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"text\"",
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "optional": false
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "text": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    },
+    "ThermostatCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "show_current_as_primary": {
+          "type": "boolean",
+          "optional": true
+        },
+        "features": {
+          "type": "LovelaceCardFeatureConfig[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TileActionsConfig": {
+      "extends": [],
+      "fields": {
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "icon_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "icon_hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "icon_double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TileCardConfig": {
+      "extends": [
+        "LovelaceCardConfig",
+        "TileActionsConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "hide_state": {
+          "type": "boolean",
+          "optional": true
+        },
+        "state_content": {
+          "type": "string | string[]",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "show_entity_picture": {
+          "type": "boolean",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "features": {
+          "type": "LovelaceCardFeatureConfig[]",
+          "optional": true
+        },
+        "features_position": {
+          "type": "LovelaceCardFeaturePosition",
+          "optional": true
+        },
+        "time_format": {
+          "type": "TimestampRenderingFormat",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TimeCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"time\"",
+          "optional": false
+        },
+        "after": {
+          "type": "string",
+          "optional": true
+        },
+        "before": {
+          "type": "string",
+          "optional": true
+        },
+        "weekdays": {
+          "type": "WeekdayShort[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "TimerActionsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"timer-actions\"",
+          "optional": false
+        },
+        "actions": {
+          "type": "TimerActions[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "TimerListCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "hide_create": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TimerPresetsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"timer-presets\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"buttons\" | \"dropdown\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "TodoListCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "entity": {
+          "type": "string",
+          "optional": true
+        },
+        "hide_completed": {
+          "type": "boolean",
+          "optional": true
+        },
+        "hide_create": {
+          "type": "boolean",
+          "optional": true
+        },
+        "hide_section_headers": {
+          "type": "boolean",
+          "optional": true
+        },
+        "sort": {
+          "type": "string",
+          "optional": true
+        },
+        "due_date_period": {
+          "type": "{ calendar?: { period: string; offset?: number }; }",
+          "optional": true,
+          "fields": {
+            "calendar": {
+              "type": "{ period: string; offset?: number }",
+              "optional": true,
+              "fields": {
+                "period": {
+                  "type": "string",
+                  "optional": false
+                },
+                "offset": {
+                  "type": "number",
+                  "optional": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "ToggleActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"toggle\"",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "ToggleCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"toggle\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ToggleGroupCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "title": {
+          "type": "string",
+          "optional": false
+        },
+        "entities": {
+          "type": "string[]",
+          "optional": false
+        },
+        "color": {
+          "type": "string",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "TrendGraphCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"trend-graph\"",
+          "optional": false
+        },
+        "hours_to_show": {
+          "type": "number",
+          "optional": true
+        },
+        "detail": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "UpdateActionsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"update-actions\"",
+          "optional": false
+        },
+        "backup": {
+          "type": "\"yes\" | \"no\" | \"ask\"",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "UpdatesCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "hide_empty": {
+          "type": "boolean",
+          "optional": true
+        },
+        "vertical": {
+          "type": "boolean",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "UrlActionConfig": {
+      "extends": [
+        "BaseActionConfig"
+      ],
+      "fields": {
+        "action": {
+          "type": "\"url\"",
+          "optional": false
+        },
+        "url_path": {
+          "type": "string",
+          "optional": false
+        }
+      },
+      "source": "src/data/lovelace/config/action.ts"
+    },
+    "UserCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"user\"",
+          "optional": false
+        },
+        "users": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "VacuumCommandsCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"vacuum-commands\"",
+          "optional": false
+        },
+        "commands": {
+          "type": "VacuumCommand[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "VacuumFanSpeedCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"vacuum-fan-speed\"",
+          "optional": false
+        },
+        "fan_speeds": {
+          "type": "string[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ValveOpenCloseCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"valve-open-close\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ValvePositionCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"valve-position\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ValvePositionFavoriteCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"valve-position-favorite\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "ViewColumnsCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"view_columns\"",
+          "optional": false
+        },
+        "min": {
+          "type": "number",
+          "optional": true
+        },
+        "max": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "VisibilityLogicalCondition": {
+      "extends": [
+        "BaseCondition"
+      ],
+      "fields": {
+        "condition": {
+          "type": "\"and\" | \"or\" | \"not\"",
+          "optional": false
+        },
+        "conditions": {
+          "type": "VisibilityCondition | VisibilityCondition[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/common/validate-condition.ts"
+    },
+    "WaterFlowSankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"water-flow-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "WaterHeaterOperationModesCardFeatureConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"water-heater-operation-modes\"",
+          "optional": false
+        },
+        "style": {
+          "type": "\"dropdown\" | \"icons\"",
+          "optional": true
+        },
+        "operation_modes": {
+          "type": "OperationMode[]",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/card-features/types.ts"
+    },
+    "WaterSankeyCardConfig": {
+      "extends": [
+        "EnergyCardSankeyConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"water-sankey\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "WaterTotalBadgeConfig": {
+      "extends": [
+        "EnergyTotalBadgeConfig"
+      ],
+      "fields": {
+        "type": {
+          "type": "\"water-total\"",
+          "optional": false
+        }
+      },
+      "source": "src/panels/lovelace/badges/types.ts"
+    },
+    "WeatherForecastCardConfig": {
+      "extends": [
+        "LovelaceCardConfig"
+      ],
+      "fields": {
+        "entity": {
+          "type": "string",
+          "optional": false
+        },
+        "name": {
+          "type": "string | EntityNameItem | EntityNameItem[]",
+          "optional": true
+        },
+        "show_current": {
+          "type": "boolean",
+          "optional": true
+        },
+        "show_forecast": {
+          "type": "boolean",
+          "optional": true
+        },
+        "forecast_type": {
+          "type": "ForecastType",
+          "optional": true
+        },
+        "forecast_slots": {
+          "type": "number",
+          "optional": true
+        },
+        "secondary_info_attribute": {
+          "type": "keyof TranslationDict[\"ui\"][\"card\"][\"weather\"][\"attributes\"]",
+          "optional": true
+        },
+        "round_temperature": {
+          "type": "boolean",
+          "optional": true
+        },
+        "theme": {
+          "type": "string",
+          "optional": true
+        },
+        "tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "hold_action": {
+          "type": "ActionConfig",
+          "optional": true
+        },
+        "double_tap_action": {
+          "type": "ActionConfig",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/cards/types.ts"
+    },
+    "WeblinkConfig": {
+      "extends": [],
+      "fields": {
+        "type": {
+          "type": "\"weblink\"",
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "icon": {
+          "type": "string",
+          "optional": true
+        },
+        "url": {
+          "type": "string",
+          "optional": false
+        },
+        "new_tab": {
+          "type": "boolean",
+          "optional": true
+        },
+        "download": {
+          "type": "boolean",
+          "optional": true
+        }
+      },
+      "source": "src/panels/lovelace/entity-rows/types.ts"
+    }
+  },
+  "unions": {
+    "AREA_CONTROL_DOMAINS": [
+      "light",
+      "fan",
+      "cover-shutter",
+      "cover-blind",
+      "cover-curtain",
+      "cover-shade",
+      "cover-awning",
+      "cover-garage",
+      "cover-gate",
+      "cover-door",
+      "cover-window",
+      "cover-damper",
+      "switch"
+    ],
+    "AlarmPanelCardConfigState": [
+      "arm_away",
+      "arm_home",
+      "arm_night",
+      "arm_vacation",
+      "arm_custom_bypass"
+    ],
+    "AreaCardDisplayType": [
+      "compact",
+      "icon",
+      "picture",
+      "camera"
+    ],
+    "COUNTER_ACTIONS": [
+      "decrement",
+      "reset",
+      "increment"
+    ],
+    "ClockCardDatePart": [
+      "weekday-short",
+      "weekday-long",
+      "day-numeric",
+      "day-2-digit",
+      "month-short",
+      "month-long",
+      "month-numeric",
+      "month-2-digit",
+      "year-2-digit",
+      "year-numeric",
+      "separator-dash",
+      "separator-slash",
+      "separator-dot",
+      "separator-comma",
+      "separator-new-line"
+    ],
+    "ClockCardDatePreset": [
+      "short",
+      "medium",
+      "long",
+      "full",
+      "iso"
+    ],
+    "ForecastResolution": [
+      "daily",
+      "twice_daily",
+      "hourly"
+    ],
+    "LAWN_MOWER_COMMANDS": [
+      "start_pause",
+      "stop",
+      "dock"
+    ],
+    "LIGHT_COLOR_CONTROLS": [
+      "hue",
+      "saturation",
+      "hue_saturation"
+    ],
+    "LOCATION_MATCH_MODES": [
+      "any_zone",
+      "active_zone"
+    ],
+    "LOVELACE_BUILTIN_DASHBOARD_STRATEGY_TYPES": [
+      "original-states",
+      "map",
+      "iframe",
+      "areas",
+      "home",
+      "energy"
+    ],
+    "LovelaceCardFeaturePosition": [
+      "bottom",
+      "inline"
+    ],
+    "MEDIA_PLAYER_PLAYBACK_CONTROLS": [
+      "turn_on",
+      "turn_off",
+      "power",
+      "media_play",
+      "media_pause",
+      "media_play_pause",
+      "media_stop",
+      "media_previous_track",
+      "media_next_track",
+      "volume_down",
+      "volume_up",
+      "volume_mute",
+      "shuffle",
+      "repeat"
+    ],
+    "TIMER_ACTIONS": [
+      "start",
+      "pause",
+      "cancel",
+      "finish"
+    ],
+    "TIMESTAMP_RENDERING_FORMATS": [
+      "relative",
+      "total",
+      "date",
+      "time",
+      "datetime"
+    ],
+    "VACUUM_COMMANDS": [
+      "start_pause",
+      "stop",
+      "clean_spot",
+      "locate",
+      "return_home"
+    ]
+  }
+}

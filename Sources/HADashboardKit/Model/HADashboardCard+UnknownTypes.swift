@@ -21,6 +21,10 @@ public extension HADashboardCard {
             return unknown(area.features)
         case let .thermostat(thermostat):
             return unknown(thermostat.features)
+        case let .humidifier(humidifier):
+            return unknown(humidifier.features)
+        case let .pictureElements(picture):
+            return picture.elements.flatMap(\.unknownTypes).map { "\(type):\($0)" }
         case let .entities(entities):
             return entities.rows.flatMap(\.unknownTypes).map { "\(type):\($0)" }
         default:

@@ -5,8 +5,8 @@ public enum HADashboardRowContent: Equatable, Sendable {
     /// An entity, which is what a row with no `type` is. The frontend's typed entity rows
     /// (`simple-entity`, `cover-entity`…) are entity rows too; the row's `type` says which.
     case entity(HADashboardEntityRow)
-    /// A line between rows.
-    case divider
+    /// A line between rows, drawn with the CSS its `style` gives it when it gives any.
+    case divider(style: [String: String])
     /// A line with a label over the rows that follow.
     case section(label: String?)
     case text(HADashboardTextRow)
@@ -19,9 +19,11 @@ public enum HADashboardRowContent: Equatable, Sendable {
     case attribute(HADashboardAttributeRow)
     /// A button that performs an action: `perform-action`, or `call-service` as it was called.
     case performAction(HADashboardActionRow)
+    /// A row that casts a dashboard to a Google Cast device.
+    case cast(HADashboardCastRow)
     /// A row shown only while its conditions hold.
     indirect case conditional(HADashboardConditionalRow)
-    /// A row type with no model (`cast`, a custom row), or one whose configuration is missing
+    /// A row type with no model (a custom row), or one whose configuration is missing
     /// what it cannot do without. Its type and configuration are in ``HADashboardRow/type`` and
     /// ``HADashboardRow/raw``.
     case unknown
@@ -31,7 +33,7 @@ public enum HADashboardRowContent: Equatable, Sendable {
         case nil:
             HADashboardEntityRow(value: value, index: index).map(HADashboardRowContent.entity)
         case "divider":
-            .divider
+            .divider(style: value["style"]?.objectValue?.compactMapValues(\.stringValue) ?? [:])
         case "section":
             .section(label: value["label"]?.stringValue)
         case "text":
@@ -48,6 +50,8 @@ public enum HADashboardRowContent: Equatable, Sendable {
             HADashboardAttributeRow(value: value).map(HADashboardRowContent.attribute)
         case "perform-action", "call-service":
             HADashboardActionRow(value: value).map(HADashboardRowContent.performAction)
+        case "cast":
+            .cast(HADashboardCastRow(value: value))
         case "conditional":
             HADashboardConditionalRow(value: value, index: index).map(HADashboardRowContent.conditional)
         case let type? where type.hasSuffix("-entity") && !type.hasPrefix("custom:"):

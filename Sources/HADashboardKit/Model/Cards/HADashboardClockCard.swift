@@ -12,6 +12,11 @@ public struct HADashboardClockCard: Equatable, Sendable {
     public let timeZone: String?
     public let hasBackground: Bool
     public let showsDate: Bool
+    public let secondsMotion: HADashboardClockSecondsMotion?
+    public let timeFormat: HADashboardTimeFormat?
+    public let hasBorder: Bool?
+    public let ticks: HADashboardClockTicks?
+    public let faceStyle: HADashboardClockFaceStyle?
 
     public init(value: HADashboardValue) {
         self.title = value["title"]?.stringValue
@@ -21,5 +26,10 @@ public struct HADashboardClockCard: Equatable, Sendable {
         self.timeZone = value["time_zone"]?.stringValue
         self.hasBackground = !(value["no_background"]?.boolValue ?? false)
         self.showsDate = value["date_format"] != nil
+        self.secondsMotion = value.word("seconds_motion", unknown: .unknown)
+        self.timeFormat = value.word("time_format", unknown: .unknown)
+        self.hasBorder = value["border"]?.boolValue
+        self.ticks = value.word("ticks", unknown: .unknown)
+        self.faceStyle = value.word("face_style", unknown: .unknown)
     }
 }

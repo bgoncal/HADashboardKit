@@ -11,6 +11,12 @@ public struct HADashboardEntityCard: Equatable, Sendable {
     public let attribute: String?
     public let unit: String?
     public let tapAction: HADashboardAction?
+    /// The theme the card is drawn in, in place of the dashboard's.
+    public let theme: String?
+    /// The deprecated way to ask for the state's colour, which `color` replaced.
+    public let usesStateColor: Bool?
+    public let holdAction: HADashboardAction?
+    public let doubleTapAction: HADashboardAction?
 
     public init?(value: HADashboardValue) {
         guard let entity = value["entity"]?.stringValue else {
@@ -23,5 +29,9 @@ public struct HADashboardEntityCard: Equatable, Sendable {
         self.attribute = value["attribute"]?.stringValue
         self.unit = value["unit"]?.stringValue
         self.tapAction = HADashboardAction(value: value["tap_action"])
+        self.theme = value["theme"]?.stringValue
+        self.usesStateColor = value["state_color"]?.boolValue
+        self.holdAction = HADashboardAction(value: value["hold_action"])
+        self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
     }
 }

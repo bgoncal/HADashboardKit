@@ -27,7 +27,7 @@ iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. Foundation
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.1"),
+    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: ["HADashboardKit"]),
@@ -100,11 +100,11 @@ The package does not fetch anything. Ask your server for a dashboard however you
 
 - **It never fails on what is inside a dashboard.** It only throws when the document is not a
   dashboard at all (`HADashboardParserError`: invalid YAML, invalid JSON, or not a mapping).
-- **It never drops what it does not know.** A card, badge, feature or row type with no model is
-  kept in its place as `.unknown`, with its `type` and its whole configuration in `raw`. An unknown action
-  or condition is `.unknown` too. `HADashboardCard.unknownTypes` and `HADashboardView.unknownCardTypes`
-  list what was not read into the typed model. They say what the *parser* has no model for, never
-  what a renderer can or cannot draw.
+- **It never drops what it does not know.** A card, badge, feature, row or element type with no
+  model is kept in its place as `.unknown`, with its `type` and its whole configuration in `raw`.
+  An unknown action or condition is `.unknown` too. `HADashboardCard.unknownTypes` and
+  `HADashboardView.unknownCardTypes` list what was not read into the typed model. They say what
+  the *parser* has no model for, never what a renderer can or cannot draw.
 - **A missing option takes the frontend's default**, and deprecated spellings are read into the
   current ones, so you only look at one: a tile's `name`, `hide_state` and `state_content` arrive
   as `primary` and `secondary`.
@@ -113,23 +113,41 @@ The package does not fetch anything. Ask your server for a dashboard however you
 
 ## What is modelled
 
-The model mirrors the frontend's configuration types and is named after them (`HADashboardTileCard`
-is `TileCardConfig`).
+Everything a dashboard's configuration can hold. The model mirrors the frontend's configuration
+types and is named after them (`HADashboardTileCard` is `TileCardConfig`), and the tests hold it
+to the frontend's own list of them, option by option (see [Keeping up with the
+frontend](#keeping-up-with-the-frontend)).
 
-- **Cards:** `heading`, `tile`, `area`, `home-summary`, `shortcut`, `repairs`, `updates`,
-  `discovered-devices`, `markdown`, `empty-state`, `conditional`, `picture-entity`,
-  `media-control`, `entities`, `vertical-stack`, `horizontal-stack`, `grid`, `button`, `entity`,
-  `glance`, `gauge`, `light`, `thermostat`, `sensor`, `weather-forecast`, `clock`, `picture`,
-  `toggle-group`, `alert`, `logbook`, `starting` and `recovery-mode`.
+- **Cards:** every card the frontend can build. `heading`, `tile`, `area`, `home-summary`,
+  `shortcut`, `repairs`, `updates`, `discovered-devices`, `markdown`, `empty-state`,
+  `conditional`, `picture`, `picture-entity`, `picture-glance`, `picture-elements`,
+  `media-control`, `entities`, `entity-filter`, `vertical-stack`, `horizontal-stack`, `grid`,
+  `button`, `entity`, `glance`, `gauge`, `light`, `thermostat`, `humidifier`, `sensor`,
+  `weather-forecast`, `clock`, `date`, `calendar`, `todo-list`, `timer-list`, `toggle-group`,
+  `alert`, `alarm-panel`, `logbook`, `history-graph`, `statistic`, `statistics-graph`,
+  `distribution`, `map`, `iframe`, `plant-status`, `error`, `starting`, `recovery-mode`, and the
+  energy dashboard's cards (`energy-…`, `power-…`, `water-…`, `gas-…`), which share one model
+  (`HADashboardEnergyCard`) that says which of them it is.
 - **Rows of an `entities` card:** entity rows, `divider`, `section`, `text`, `weblink`, `button`,
-  `buttons`, `attribute`, `conditional`, and `perform-action` (`call-service`), all in order in
-  `HADashboardEntitiesCard.rows`.
-- **Badges:** `entity`, `shortcut`, `alert`; heading badges `entity` and `button`.
-- **Card features:** `light-brightness`, `cover-open-close`, `target-temperature`, `fan-speed`,
-  `alarm-modes`, `lock-commands`, `toggle`, `trend-graph`.
-- **Views:** `sections`, `panel`, `masonry`, `sidebar`, with their headers, badges and sidebars.
-- **Actions** (`tap_action` and friends), **visibility conditions**, **grid options** and
-  **strategy references** (the `strategy:` mapping of a generated dashboard or view, as written).
+  `buttons`, `attribute`, `conditional`, `cast` and `perform-action` (`call-service`), all in
+  order in `HADashboardEntitiesCard.rows`, with the card's `header` and `footer` (`picture`,
+  `buttons`, `graph`).
+- **Elements of a `picture-elements` card:** `state-badge`, `state-icon`, `state-label`,
+  `service-button`, `icon`, `image` and `conditional`, as `HADashboardElement`.
+- **Badges:** `entity`, `shortcut`, `alert`, `state-label`, `entity-filter`, `power-total`,
+  `water-total`, `gas-total`; heading badges `entity` and `button`.
+- **Card features:** all of them, as `HADashboardCardFeature`: what it is (`kind`) and the
+  options the frontend gives that kind (the choices it is limited to, its style, its range…).
+- **Views:** `sections`, `panel`, `masonry`, `sidebar`, with their headers, footers, badges,
+  sidebars, backgrounds, themes and who may see them. **Sections** with their background, spans,
+  badges and the sections inside them.
+- **Actions** (`tap_action` and friends) with the confirmation they ask for, **visibility
+  conditions** (`state`, `numeric_state`, `screen`, `view_columns`, `user`, `time`, `location`,
+  `and`, `or`, `not`), **grid options** and **strategy references** (the `strategy:` mapping of a
+  generated dashboard or view, as written).
+
+An option that is one of a fixed list of words is an enum with an `unknown` case, so a word a
+newer frontend adds is told apart from the option having been left out.
 
 ## Visibility conditions
 
@@ -141,10 +159,17 @@ a hidden card becomes.
 let context = HADashboardConditionContext(
     state: { entityId in states[entityId]?.state },
     screenWidth: 390,
-    userId: currentUserId
+    userId: currentUserId,
+    now: Date()
 )
 let visible = view.allCards.filter { $0.visibility.areMet(in: context) }
 ```
+
+A `time` condition needs `now` (and takes the days of the week from `calendar`, the current one
+unless you say otherwise); without it no `time` condition holds. A `location` condition is read
+and never holds: telling where the user is takes their person, its zones and the registries,
+which this package does not have. Conditions the server checks (`sun`, `template`…) are
+`.unknown` with their configuration, and never hold either.
 
 ## What is not here
 
@@ -155,10 +180,39 @@ let visible = view.allCards.filter { $0.visibility.areMet(in: context) }
 | How big a card is in a grid when its configuration does not say | your renderer (`HADashboardGridOptions.merged(over:)` puts what the configuration says over your defaults) |
 | Generating the built-in dashboards (the frontend's strategies) | a strategy resolver of your own: it produces a `HADashboardValue`, which this package parses like any other |
 
+## Keeping up with the frontend
+
+`Scripts/frontend_schema.py` reads the configuration types out of a checkout of
+[home-assistant/frontend](https://github.com/home-assistant/frontend): every type of card,
+badge, feature, row, element, view and section it can build, and every option each of its
+configuration interfaces declares.
+
+```bash
+python3 Scripts/frontend_schema.py ~/frontend > Tests/HADashboardKitTests/Fixtures/frontend-schema.json
+swift test
+```
+
+The result is a fixture the tests check the model against (`SchemaCoverageTests`,
+`VocabularyTests`). After a frontend release, run the script on it and the tests name what the
+release added:
+
+- a type with no case (`everyCardTypeHasAModel`, and the same for badges, features, rows…),
+- an interface no file reads, or an option of an interface that its file does not read
+  (`everyOptionOfAnInterfaceIsRead`),
+- a word an enum has no case for (`theFrontendsWordsAreCases`).
+
+`Tests/HADashboardKitTests/Fixtures/schema-models.json` says which source files read each
+interface, and lists the few options no model has to read, each with why. It is kept by hand:
+a new interface goes there with the file that models it.
+
+The fixture in the repository was read from frontend 20261125.6.
+
 ## Adding a card type
 
-1. Add its configuration struct under `Sources/HADashboardKit/Model/Cards`, with an `init(value:)`.
+1. Add its configuration struct under `Sources/HADashboardKit/Model/Cards`, with an `init(value:)`
+   that reads every option its interface declares.
 2. Add a case to `HADashboardCardContent` and map its `type` there.
+3. Name the file under its interface in `schema-models.json`.
 
 That is the whole change. Its size in a grid, how it is drawn and what words it shows belong to
 whoever renders it.
@@ -171,8 +225,9 @@ swift test
 ```
 
 The tests hold the parser to what this page promises: the same model from YAML, JSON and values,
-nothing unknown dropped, the frontend's defaults and migrations, every card and row type in its
-case, and visibility conditions that hold when the frontend's would.
+nothing unknown dropped, the frontend's defaults and migrations, every type the frontend can
+build in its case, every option its interfaces declare read, and visibility conditions that hold
+when the frontend's would.
 
 ## License
 

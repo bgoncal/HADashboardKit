@@ -12,6 +12,11 @@ public struct HADashboardCard: Equatable, Sendable, Identifiable {
     /// what its type asks for, which is for whoever lays the cards out to say.
     public let gridOptions: HADashboardGridOptions
     public let visibility: [HADashboardCondition]
+    /// A strategy can hand back a card it wants left out.
+    public let isDisabled: Bool
+    /// Where the card goes in a view that places its cards itself: a `sidebar` view's
+    /// `position: sidebar`, or what a custom layout reads.
+    public let viewLayout: HADashboardValue?
     /// The whole configuration, for what the typed model does not carry.
     public let raw: HADashboardValue
 
@@ -20,6 +25,8 @@ public struct HADashboardCard: Equatable, Sendable, Identifiable {
         self.content = HADashboardCardContent(type: type, value: value)
         self.gridOptions = HADashboardGridOptions(card: value)
         self.visibility = HADashboardCondition.list(from: value["visibility"])
+        self.isDisabled = value["disabled"]?.boolValue ?? false
+        self.viewLayout = value["view_layout"]
         self.raw = value
         let subject = value["entity"]?.stringValue ?? value["area"]?.stringValue
             ?? value["summary"]?.stringValue ?? value["heading"]?.stringValue ?? ""

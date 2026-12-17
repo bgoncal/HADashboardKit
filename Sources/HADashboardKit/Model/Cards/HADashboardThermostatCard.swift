@@ -7,6 +7,8 @@ public struct HADashboardThermostatCard: Equatable, Sendable {
     /// Whether the large number is the measured temperature rather than the target.
     public let showsCurrentAsPrimary: Bool
     public let features: [HADashboardCardFeature]
+    /// The theme the card is drawn in, in place of the dashboard's.
+    public let theme: String?
 
     public init?(value: HADashboardValue) {
         guard let entity = value["entity"]?.stringValue else {
@@ -16,5 +18,6 @@ public struct HADashboardThermostatCard: Equatable, Sendable {
         self.name = HADashboardEntityContent(name: value["name"])
         self.showsCurrentAsPrimary = value["show_current_as_primary"]?.boolValue ?? false
         self.features = HADashboardCardFeature.list(from: value["features"])
+        self.theme = value["theme"]?.stringValue
     }
 }
