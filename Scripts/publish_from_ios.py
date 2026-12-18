@@ -32,7 +32,7 @@ KIT = Path(__file__).resolve().parent.parent
 STANDALONE = {
     'HAVocabulary': '0.1.0',
     'HAIconic': '0.1.0',
-    'HADesignSystem': '0.1.0',
+    'HADesignSystem': '0.1.1',
 }
 
 # The packages that become targets of this repository, in the order they depend on each other.

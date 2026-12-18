@@ -39,7 +39,7 @@ let package = Package(
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
         .package(url: "https://github.com/bgoncal/HAVocabulary.git", from: "0.1.0"),
         .package(url: "https://github.com/bgoncal/HAIconic.git", from: "0.1.0"),
-        .package(url: "https://github.com/bgoncal/HADesignSystem.git", from: "0.1.0"),
+        .package(url: "https://github.com/bgoncal/HADesignSystem.git", from: "0.1.1"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
