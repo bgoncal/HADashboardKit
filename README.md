@@ -1,11 +1,27 @@
 # HADashboardKit
 
-Read a [Home Assistant](https://www.home-assistant.io/) dashboard (Lovelace) configuration into a
-typed Swift model.
+[Home Assistant](https://www.home-assistant.io/) dashboards in Swift, from the configuration to the
+screen, one product per layer. Take only the layers you need: a product's dependencies are fetched
+only when it is used.
 
-That is all it does. It is the dashboard parser of the
+| Product | What it does | Platforms |
+|---|---|---|
+| `HADashboardKit` | Reads a dashboard (Lovelace) configuration into a typed model. Nothing else. | all |
+| `HAEntityDisplay` | Writes an entity's state and attributes as the frontend does. | all |
+| `HADashboardStrategies` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
+| `HADashboardRuntime` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
+| `HADashboardUI` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
+| `HADashboardPanels` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
+
+The parser is the dashboard parser of the
 [Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS), as a Swift package
-that knows nothing about that app, so any project can add it as is.
+that knows nothing about that app, so any project can add it as is. The other layers are developed in
+that app's repository, where they are tested together with it, and published here by
+`Scripts/publish_from_ios.py`; their own documentation is in `Docs/`, and each has a demo app in
+`Examples/`. The drawing layers use [HADesignSystem](https://github.com/bgoncal/HADesignSystem),
+[HAIconic](https://github.com/bgoncal/HAIconic) and [HAVocabulary](https://github.com/bgoncal/HAVocabulary).
+
+The rest of this page is about the parser:
 
 - **Feature agnostic.** It knows what a dashboard configuration is, not what any app does with
   one. Nothing in it is about a screen, a setting or a product feature.
@@ -16,8 +32,8 @@ that knows nothing about that app, so any project can add it as is.
 
 ## Requirements
 
-iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. Foundation and
-[Yams](https://github.com/jpsim/Yams) (for YAML) are its only dependencies.
+iOS 16.4, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. The parser's only
+dependencies are Foundation and [Yams](https://github.com/jpsim/Yams) (for YAML).
 
 ## Adding it to a project
 
@@ -219,9 +235,17 @@ whoever renders it.
 
 ## Building and testing
 
+The parser and the other Foundation layers build with SwiftPM anywhere:
+
 ```bash
-swift build
-swift test
+swift build --target HADashboardKit
+```
+
+Every layer's tests, snapshots included, run in an iOS simulator. The snapshot references are recorded
+on an iPhone 17 running iOS 27.0, as in the Home Assistant iOS app's CI:
+
+```bash
+xcodebuild test -scheme HADashboardKit-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
 ```
 
 The tests hold the parser to what this page promises: the same model from YAML, JSON and values,
