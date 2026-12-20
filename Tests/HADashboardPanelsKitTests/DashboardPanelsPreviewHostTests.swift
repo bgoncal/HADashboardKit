@@ -118,9 +118,11 @@ struct DashboardPanelsPreviewHostTests {
 
         #expect(items.compactMap { $0["summary"]?.stringValue } == [
             "Milk",
-            "Sourdough bread",
             "Coffee beans",
+            "Sourdough bread",
+            "AA batteries",
             "Apples",
+            "Eggs",
         ])
         #expect(events.count == 3)
     }

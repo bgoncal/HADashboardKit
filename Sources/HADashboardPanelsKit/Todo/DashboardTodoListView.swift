@@ -18,6 +18,24 @@ struct DashboardTodoListView: View {
     @State private var isConfirmingClear = false
     @State private var error: String?
     @FocusState private var isAdding: Bool
+    /// The add field's icon, as large as an item's tick so the field's text starts where theirs does.
+    @ScaledMetric(relativeTo: .body) private var addIconSize = HATodoItemRow.checkboxSize
+
+    /// An item's row, edge to edge: it pads itself vertically, and sits `--ha-row-item-padding-inline`
+    /// from the card's sides like everything else on the page.
+    private static let rowInsets = EdgeInsets(
+        top: .zero,
+        leading: HATodoItemRow.horizontalPadding,
+        bottom: .zero,
+        trailing: HATodoItemRow.horizontalPadding
+    )
+    /// A section's header, in line with the rows' ticks and trailing edge, `--ha-space-2` above its card.
+    private static let headerInsets = EdgeInsets(
+        top: DesignSystem.Spaces.two,
+        leading: HATodoItemRow.horizontalPadding,
+        bottom: DesignSystem.Spaces.one,
+        trailing: HATodoItemRow.horizontalPadding
+    )
 
     private var calendar: Calendar {
         var calendar = Calendar.current
@@ -66,27 +84,35 @@ struct DashboardTodoListView: View {
         List {
             if supports(.createItem) {
                 Section {
-                    HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+                    HStack(spacing: HATodoItemRow.spacing) {
                         Image(systemSymbol: .plusCircleFill)
-                            .font(.title2)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: addIconSize, height: addIconSize)
                             .foregroundStyle(Color.haPrimary)
                         TextField(strings.todoAddItem, text: $newItem)
                             .focused($isAdding)
                             .submitLabel(.done)
                             .onSubmit(add)
                     }
+                    .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+                    .listRowInsets(Self.rowInsets)
                 }
             }
-            Section(strings.todoActive) {
+            Section {
                 if split.active.isEmpty {
                     Text(strings.todoNoItems)
                         .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+                        .listRowInsets(Self.rowInsets)
                 }
                 ForEach(split.active) { item in
                     row(item)
                 }
                 .onMove(perform: supports(.moveItem) ? { from, to in move(split.active, from: from, to: to) } : nil)
                 .onDelete(perform: supports(.deleteItem) ? { remove(split.active, at: $0) } : nil)
+            } header: {
+                header(strings.todoActive)
             }
             if !split.completed.isEmpty {
                 Section {
@@ -95,15 +121,12 @@ struct DashboardTodoListView: View {
                     }
                     .onDelete(perform: supports(.deleteItem) ? { remove(split.completed, at: $0) } : nil)
                 } header: {
-                    HStack {
-                        Text(strings.todoCompleted)
-                        Spacer(minLength: .zero)
+                    header(strings.todoCompleted) {
                         if supports(.deleteItem) {
                             Button(strings.todoClearItems, role: .destructive) {
                                 isConfirmingClear = true
                             }
-                            .font(.subheadline)
-                            .textCase(nil)
+                            .buttonStyle(.borderless)
                             .confirmationDialog(
                                 strings.todoClearConfirmTitle,
                                 isPresented: $isConfirmingClear,
@@ -123,6 +146,22 @@ struct DashboardTodoListView: View {
         .listStyle(.insetGrouped)
     }
 
+    /// A section's title (`.header h2`: the text's size, medium weight, the primary colour), with what
+    /// acts on the section at the other end.
+    private func header(_ title: String, @ViewBuilder trailing: () -> some View = { EmptyView() }) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .fontWeight(.medium)
+                .foregroundStyle(Color(uiColor: .label))
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: DesignSystem.Spaces.two)
+            trailing()
+        }
+        .font(.subheadline)
+        .textCase(nil)
+        .listRowInsets(Self.headerInsets)
+    }
+
     private func row(_ item: TodoItem) -> some View {
         DashboardTodoItemRow(item: item, onToggle: supports(.updateItem) ? {
             context.perform(.performAction(TodoActions.setCompleted(
@@ -137,6 +176,7 @@ struct DashboardTodoListView: View {
                     editing = item
                 }
             }
+            .listRowInsets(Self.rowInsets)
     }
 
     // MARK: - Acting

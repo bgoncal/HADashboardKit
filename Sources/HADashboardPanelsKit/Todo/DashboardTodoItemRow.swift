@@ -1,8 +1,9 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// An item of a to-do list, as Reminders lists one: a round tick to finish it, what it is, its
-/// description and when it is due, in red once it is late.
+/// An item of a to-do list, drawn by the design system's ``HATodoItemRow``: what it is, its
+/// description, and when it is due, written in the server's language and zone, as "Today" for a day
+/// that is today, and in the warning colour once it is late.
 struct DashboardTodoItemRow: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -11,41 +12,16 @@ struct DashboardTodoItemRow: View {
     let onToggle: (() -> Void)?
 
     var body: some View {
-        let presenter = context.presenter
         var calendar = Calendar.current
-        calendar.timeZone = presenter.timeZone
-        let isOverdue = item.isOverdue(now: Date(), calendar: calendar)
-        return HStack(alignment: .top, spacing: DesignSystem.Spaces.oneAndHalf) {
-            Button {
-                onToggle?()
-            } label: {
-                Image(systemSymbol: item.status.isCompleted ? .checkmarkCircleFill : .circle)
-                    .font(.title2)
-                    .foregroundStyle(item.status.isCompleted ? Color.haPrimary : Color(uiColor: .tertiaryLabel))
-            }
-            .buttonStyle(.borderless)
-            .disabled(onToggle == nil)
-            .accessibilityLabel(Text(item.summary))
-            .accessibilityAddTraits(item.status.isCompleted ? .isSelected : [])
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.summary)
-                    .foregroundStyle(Color(uiColor: item.status.isCompleted ? .secondaryLabel : .label))
-                if let description = item.description {
-                    Text(description)
-                        .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
-                        .lineLimit(3)
-                }
-                if let due = item.due {
-                    Label(dueText(due, calendar: calendar), systemSymbol: .clock)
-                        .font(.subheadline)
-                        .foregroundStyle(isOverdue ? Color.haErrorColor : Color(uiColor: .secondaryLabel))
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .padding(.vertical, DesignSystem.Spaces.half)
+        calendar.timeZone = context.presenter.timeZone
+        return HATodoItemRow(
+            summary: item.summary,
+            description: item.description,
+            due: item.due.map { dueText($0, calendar: calendar) },
+            isOverdue: item.isOverdue(now: Date(), calendar: calendar),
+            isCompleted: item.status.isCompleted,
+            onToggle: onToggle
+        )
     }
 
     /// A day as "Today" or its date, a moment as its date and time.

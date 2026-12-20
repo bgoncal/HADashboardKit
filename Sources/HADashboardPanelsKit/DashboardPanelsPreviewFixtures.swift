@@ -157,9 +157,17 @@ public enum DashboardPanelsPreviewFixtures {
     public static let todoItems: [String: [HADashboardValue]] = [
         "todo.shopping": [
             ["uid": "milk", "summary": "Milk", "status": "needs_action"],
+            [
+                "uid": "coffee",
+                "summary": "Coffee beans",
+                "status": "needs_action",
+                "description": "Whole beans, medium roast",
+                "due": "2026-06-01",
+            ],
             ["uid": "bread", "summary": "Sourdough bread", "status": "needs_action", "description": "From the bakery"],
-            ["uid": "coffee", "summary": "Coffee beans", "status": "needs_action", "due": "2026-06-01"],
+            ["uid": "batteries", "summary": "AA batteries", "status": "needs_action", "due": "2036-01-15T18:00:00Z"],
             ["uid": "apples", "summary": "Apples", "status": "completed"],
+            ["uid": "eggs", "summary": "Eggs", "status": "completed", "due": "2026-05-20"],
         ],
         "todo.chores": [
             ["uid": "plants", "summary": "Water the plants", "status": "needs_action"],
