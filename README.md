@@ -7,19 +7,17 @@ only when it is used.
 | Product | What it does | Platforms |
 |---|---|---|
 | `HADashboardKit` | Reads a dashboard (Lovelace) configuration into a typed model. Nothing else. | all |
-| `HAEntityDisplay` | Writes an entity's state and attributes as the frontend does. | all |
-| `HADashboardStrategies` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
-| `HADashboardRuntime` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
-| `HADashboardUI` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
-| `HADashboardPanels` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
+| `HAEntityDisplayKit` | Writes an entity's state and attributes as the frontend does. | all |
+| `HADashboardStrategiesKit` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
+| `HADashboardRuntimeKit` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
+| `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
+| `HADashboardPanelsKit` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
 
-The parser is the dashboard parser of the
-[Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS), as a Swift package
-that knows nothing about that app, so any project can add it as is. The other layers are developed in
-that app's repository, where they are tested together with it, and published here by
-`Scripts/publish_from_ios.py`; their own documentation is in `Docs/`, and each has a demo app in
-`Examples/`. The drawing layers use [HADesignSystem](https://github.com/bgoncal/HADesignSystem),
-[HAIconic](https://github.com/bgoncal/HAIconic) and [HAVocabulary](https://github.com/bgoncal/HAVocabulary).
+Every layer is developed here and used by the
+[Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS); none of them knows
+anything about that app, so any project can add them as they are. Their own documentation is in
+`Docs/`, and each layer has a demo app in `Examples/`. The drawing layers use [HADesignSystemKit](https://github.com/bgoncal/HADesignSystemKit),
+[HAIconicKit](https://github.com/bgoncal/HAIconicKit) and [HAVocabularyKit](https://github.com/bgoncal/HAVocabularyKit).
 
 The rest of this page is about the parser:
 
@@ -43,7 +41,7 @@ dependencies are Foundation and [Yams](https://github.com/jpsim/Yams) (for YAML)
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
+    .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.6.0"),
 ],
 targets: [
     .target(name: "MyTarget", dependencies: ["HADashboardKit"]),
@@ -242,7 +240,7 @@ swift build --target HADashboardKit
 ```
 
 Every layer's tests, snapshots included, run in an iOS simulator. The snapshot references are recorded
-on an iPhone 17 running iOS 27.0, as in the Home Assistant iOS app's CI:
+on an iPhone 17 running iOS 27.0, as in CI:
 
 ```bash
 xcodebuild test -scheme HADashboardKit-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'

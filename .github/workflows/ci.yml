@@ -27,12 +27,11 @@ jobs:
       - name: Build
         run: |
           swift build --target HADashboardKit
-          swift build --target HADashboardStrategies
-          swift build --target HAEntityDisplay
+          swift build --target HADashboardStrategiesKit
+          swift build --target HAEntityDisplayKit
 
   # Every layer's tests, snapshots included, on the same Xcode and simulator as the Home Assistant iOS
-  # app's CI, where the runtime, the renderer and the pages are developed: their snapshot references are
-  # recorded on an iPhone 17 running iOS 27.0.
+  # app's CI: the snapshot references are recorded on an iPhone 17 running iOS 27.0.
   test:
     name: All layers on iOS
     runs-on: xcode-27

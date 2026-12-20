@@ -1,0 +1,42 @@
+name: HADashboardStrategiesKitDemo
+options:
+  bundleIdPrefix: io.home-assistant
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  HADashboardKit:
+    path: ../..
+targets:
+  HADashboardStrategiesKitDemo:
+    type: application
+    platform: iOS
+    sources:
+      - HADashboardStrategiesKitDemo
+    dependencies:
+      - package: HADashboardKit
+        product: HADashboardStrategiesKit
+      - package: HADashboardKit
+        product: HADashboardKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.home-assistant.hadashboardstrategies.demo
+        PRODUCT_NAME: HADashboardStrategiesKitDemo
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Strategies
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        # Runs on the simulator without a signing team.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+schemes:
+  HADashboardStrategiesKitDemo:
+    build:
+      targets:
+        HADashboardStrategiesKitDemo: all
+    run:
+      config: Debug

@@ -35,7 +35,7 @@ FILES = [
 ]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_PATH = REPO_ROOT / "Sources/HADashboardRuntime/Theme/FrontendThemeDefaults.swift"
+OUTPUT_PATH = REPO_ROOT / "Sources/HADashboardRuntimeKit/Theme/FrontendThemeDefaults.swift"
 
 # An exported `css` template literal: its name and its body.
 BLOCK_RE = re.compile(r"export const (\w+)\s*=\s*css`(.*?)`;", re.DOTALL)

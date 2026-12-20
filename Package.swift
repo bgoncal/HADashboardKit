@@ -5,17 +5,16 @@ import PackageDescription
 //
 // - HADashboardKit reads a dashboard's configuration into a typed model, and does nothing else.
 //   Foundation and Yams (for YAML) only, every platform.
-// - HAEntityDisplay writes an entity's state and attributes as the frontend does.
-// - HADashboardStrategies generates the dashboards the frontend generates (the home overview, an
+// - HAEntityDisplayKit writes an entity's state and attributes as the frontend does.
+// - HADashboardStrategiesKit generates the dashboards the frontend generates (the home overview, an
 //   area, the summaries).
-// - HADashboardRuntime holds what a dashboard runs on, without drawing it: the states, the rules of
+// - HADashboardRuntimeKit holds what a dashboard runs on, without drawing it: the states, the rules of
 //   each kind of entity, the server's answers.
-// - HADashboardUI draws a dashboard with SwiftUI, and HADashboardPanels the built-in pages beside
+// - HADashboardUIKit draws a dashboard with SwiftUI, and HADashboardPanelsKit the built-in pages beside
 //   the dashboards (calendar, to-do lists, energy, history, logbook, map, settings pages).
 //
-// Take only the layers you need: a product's dependencies are fetched only when it is used. The
-// last four are developed in the Home Assistant iOS app's repository and published here by
-// Scripts/publish_from_ios.py. See README.md.
+// Take only the layers you need: a product's dependencies are fetched only when it is used. See
+// README.md.
 let package = Package(
     name: "HADashboardKit",
     platforms: [
@@ -27,19 +26,19 @@ let package = Package(
     ],
     products: [
         .library(name: "HADashboardKit", targets: ["HADashboardKit"]),
-        .library(name: "HAEntityDisplay", targets: ["HAEntityDisplay"]),
-        .library(name: "HADashboardStrategies", targets: ["HADashboardStrategies"]),
-        .library(name: "HADashboardRuntime", targets: ["HADashboardRuntime"]),
-        .library(name: "HADashboardUI", targets: ["HADashboardUI"]),
-        .library(name: "HADashboardPanels", targets: ["HADashboardPanels"]),
+        .library(name: "HAEntityDisplayKit", targets: ["HAEntityDisplayKit"]),
+        .library(name: "HADashboardStrategiesKit", targets: ["HADashboardStrategiesKit"]),
+        .library(name: "HADashboardRuntimeKit", targets: ["HADashboardRuntimeKit"]),
+        .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
+        .library(name: "HADashboardPanelsKit", targets: ["HADashboardPanelsKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", .upToNextMajor(from: "6.0.0")),
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
-        .package(url: "https://github.com/bgoncal/HAVocabulary.git", from: "0.1.1"),
-        .package(url: "https://github.com/bgoncal/HAIconic.git", from: "0.1.0"),
-        .package(url: "https://github.com/bgoncal/HADesignSystem.git", from: "0.1.3"),
+        .package(url: "https://github.com/bgoncal/HAVocabularyKit.git", from: "0.2.0"),
+        .package(url: "https://github.com/bgoncal/HAIconicKit.git", from: "0.2.0"),
+        .package(url: "https://github.com/bgoncal/HADesignSystemKit.git", from: "0.2.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
@@ -51,18 +50,18 @@ let package = Package(
             exclude: ["Fixtures"]
         ),
 
-        .target(name: "HAEntityDisplay"),
+        .target(name: "HAEntityDisplayKit"),
         .testTarget(
-            name: "HAEntityDisplayTests",
-            dependencies: ["HAEntityDisplay", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
+            name: "HAEntityDisplayKitTests",
+            dependencies: ["HAEntityDisplayKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
             exclude: ["__Snapshots__"]
         ),
 
-        .target(name: "HADashboardStrategies", dependencies: ["HADashboardKit"]),
+        .target(name: "HADashboardStrategiesKit", dependencies: ["HADashboardKit"]),
         .testTarget(
-            name: "HADashboardStrategiesTests",
+            name: "HADashboardStrategiesKitTests",
             dependencies: [
-                "HADashboardStrategies",
+                "HADashboardStrategiesKit",
                 "HADashboardKit",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ],
@@ -70,50 +69,50 @@ let package = Package(
         ),
 
         .target(
-            name: "HADashboardRuntime",
+            name: "HADashboardRuntimeKit",
             dependencies: [
                 "HADashboardKit",
-                "HADashboardStrategies",
-                "HAEntityDisplay",
-                "HAIconic",
-                "HAVocabulary",
+                "HADashboardStrategiesKit",
+                "HAEntityDisplayKit",
+                "HAIconicKit",
+                "HAVocabularyKit",
                 .product(name: "HAKit", package: "HAKit"),
             ]
         ),
         .testTarget(
-            name: "HADashboardRuntimeTests",
-            dependencies: ["HADashboardRuntime", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
+            name: "HADashboardRuntimeKitTests",
+            dependencies: ["HADashboardRuntimeKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
             exclude: ["__Snapshots__"]
         ),
 
         .target(
-            name: "HADashboardUI",
+            name: "HADashboardUIKit",
             dependencies: [
                 "HADashboardKit",
-                "HADashboardRuntime",
-                "HADashboardStrategies",
-                "HADesignSystem",
-                "HAEntityDisplay",
-                "HAIconic",
-                "HAVocabulary",
+                "HADashboardRuntimeKit",
+                "HADashboardStrategiesKit",
+                "HADesignSystemKit",
+                "HAEntityDisplayKit",
+                "HAIconicKit",
+                "HAVocabularyKit",
                 "SFSafeSymbols",
                 .product(name: "HAKit", package: "HAKit"),
             ]
         ),
         .testTarget(
-            name: "HADashboardUITests",
-            dependencies: ["HADashboardUI", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
+            name: "HADashboardUIKitTests",
+            dependencies: ["HADashboardUIKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
             exclude: ["__Snapshots__"]
         ),
 
         .target(
-            name: "HADashboardPanels",
-            dependencies: ["HADashboardUI", "SFSafeSymbols", .product(name: "HAKit", package: "HAKit")]
+            name: "HADashboardPanelsKit",
+            dependencies: ["HADashboardUIKit", "SFSafeSymbols", .product(name: "HAKit", package: "HAKit")]
         ),
         .testTarget(
-            name: "HADashboardPanelsTests",
+            name: "HADashboardPanelsKitTests",
             dependencies: [
-                "HADashboardPanels",
+                "HADashboardPanelsKit",
                 "SFSafeSymbols",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ],
