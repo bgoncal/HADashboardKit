@@ -30,9 +30,9 @@ KIT = Path(__file__).resolve().parent.parent
 # The packages that are repositories of their own, in the order they depend on each other, with the
 # version of each that the others ask for.
 STANDALONE = {
-    'HAVocabulary': '0.1.0',
+    'HAVocabulary': '0.1.1',
     'HAIconic': '0.1.0',
-    'HADesignSystem': '0.1.1',
+    'HADesignSystem': '0.1.2',
 }
 
 # The packages that become targets of this repository, in the order they depend on each other.

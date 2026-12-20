@@ -10,6 +10,10 @@ struct DashboardCardFeaturesView: View {
     /// How many features share a row: one, or two under a tile whose first feature is beside its
     /// name.
     var columns = 1
+    /// The area of an area card, for the features that work a whole area.
+    var areaId: String?
+    /// The entities that area card leaves out.
+    var excludedEntities: [String]?
 
     /// `--feature-height`: how tall one feature is on a card.
     static let height: CGFloat = 42
@@ -60,6 +64,62 @@ struct DashboardCardFeaturesView: View {
                         DashboardCommandsFeatureView(entity: entity, domain: .counter) { state, strings in
                             FeatureCommands.counter(state, actions: feature.choices, strings: strings)
                         }
+                    // Covers, valves and actions
+                    case .coverPosition, .coverTiltPosition, .valvePosition:
+                        if let slider = PositionSliderFeature(kind: feature.kind) {
+                            DashboardPositionSliderFeatureView(slider: slider, entity: entity)
+                        }
+                    case .coverPositionFavorite, .coverTiltFavorite, .valvePositionFavorite:
+                        if let favorites = FavoritePositionsFeature(kind: feature.kind) {
+                            DashboardFavoritePositionsFeatureView(favorites: favorites, entity: entity)
+                        }
+                    case .coverTilt:
+                        DashboardCommandsFeatureView(entity: entity, domain: .cover) { state, strings in
+                            FeatureCommands.coverTilt(state, strings: strings)
+                        }
+                    case .valveOpenClose:
+                        DashboardValveOpenCloseFeatureView(entity: entity)
+                    case .lockOpenDoor:
+                        DashboardLockOpenDoorFeatureView(entity: entity)
+                    case .button:
+                        DashboardButtonFeatureView(feature: feature, entity: entity)
+                    case .updateActions:
+                        DashboardUpdateActionsFeatureView(feature: feature, entity: entity)
+                    case .dateSet:
+                        DashboardDateSetFeatureView(entity: entity)
+                    // Lights, media, climate and more
+                    case .lightColorTemp:
+                        DashboardLightColorTempFeatureView(entity: entity)
+                    case .lightColor:
+                        DashboardLightColorFeatureView(feature: feature, entity: entity)
+                    case .lightColorFavorites:
+                        DashboardLightColorFavoritesFeatureView(entity: entity)
+                    case .mediaPlayerVolumeSlider, .mediaPlayerVolumeButtons:
+                        DashboardMediaPlayerVolumeFeatureView(feature: feature, entity: entity)
+                    case .fanOscillate:
+                        DashboardFanOscillateFeatureView(entity: entity)
+                    case .targetHumidity:
+                        DashboardTargetHumidityFeatureView(entity: entity)
+                    case .humidifierToggle:
+                        DashboardHumidifierToggleFeatureView(entity: entity)
+                    case .timerActions:
+                        DashboardCommandsFeatureView(entity: entity, domain: .timer) { state, strings in
+                            FeatureCommands.timer(state, actions: feature.choices, strings: strings)
+                        }
+                    case .timerPresets:
+                        DashboardTimerPresetsFeatureView(feature: feature, entity: entity)
+                    case .temperatureForecast, .precipitationForecast:
+                        DashboardForecastFeatureView(feature: feature, entity: entity)
+                    case .areaControls:
+                        if let areaId {
+                            DashboardAreaControlsFeatureView(
+                                feature: feature,
+                                areaId: areaId,
+                                excludedEntities: excludedEntities
+                            )
+                        }
+                    case .barGauge:
+                        DashboardBarGaugeFeatureView(feature: feature, entity: entity)
                     default:
                         if let mode = ModeSelectFeature(kind: feature.kind) {
                             DashboardModeSelectFeatureView(feature: feature, mode: mode, entity: entity)
