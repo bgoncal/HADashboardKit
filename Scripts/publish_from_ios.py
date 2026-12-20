@@ -22,6 +22,7 @@ import argparse
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 OWNER = 'bgoncal'
@@ -32,7 +33,7 @@ KIT = Path(__file__).resolve().parent.parent
 STANDALONE = {
     'HAVocabulary': '0.1.1',
     'HAIconic': '0.1.0',
-    'HADesignSystem': '0.1.2',
+    'HADesignSystem': '0.1.3',
 }
 
 # The packages that become targets of this repository, in the order they depend on each other.
@@ -152,9 +153,15 @@ def main():
     parser.add_argument('--ios', type=Path, required=True, help="checkout of the iOS app's repository")
     parser.add_argument('--repos', type=Path, required=True, help='folder with a clone of each standalone package')
     parser.add_argument('--only', nargs='*', help='package names to publish, all by default')
+    parser.add_argument('--ref', default='HEAD', help='the commit of the iOS repository to publish')
     arguments = parser.parse_args()
-    ios = arguments.ios.expanduser().resolve()
-    ios_commit = run('git', 'rev-parse', '--short', 'HEAD', cwd=ios)
+    checkout = arguments.ios.expanduser().resolve()
+    ios_commit = run('git', 'rev-parse', '--short', arguments.ref, cwd=checkout)
+    # What is published is a commit, never the checkout's uncommitted changes.
+    snapshot = tempfile.TemporaryDirectory()
+    ios = Path(snapshot.name)
+    archive = subprocess.run(['git', 'archive', arguments.ref, 'Sources'], cwd=checkout, check=True, capture_output=True)
+    subprocess.run(['tar', '-x', '-C', snapshot.name], input=archive.stdout, check=True)
     only = set(arguments.only or list(STANDALONE) + KIT_TARGETS)
 
     for name in STANDALONE:
