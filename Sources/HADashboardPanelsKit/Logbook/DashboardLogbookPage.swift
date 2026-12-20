@@ -98,9 +98,21 @@ public struct DashboardLogbookPage<
                 .sheet(isPresented: $isPickingRange) {
                     DashboardDateRangeSheet(interval: $interval, presenter: context.presenter)
                 }
-                .sheet(item: $openEntry) { entry in
-                    DashboardLogbookEntryDetails(entry: entry.entry, now: now)
-                        .environmentObject(context)
+                // A row has a chevron, so it pushes its details onto the page's stack rather than
+                // opening a sheet over it, as the details dialog's rows do.
+                .navigationDestination(isPresented: Binding(
+                    get: { openEntry != nil },
+                    set: {
+                        if !$0 {
+                            openEntry = nil
+                        }
+                    }
+                )) {
+                    if let entry = openEntry {
+                        DashboardLogbookEntryDetails(entry: entry.entry, now: now, isPushed: true)
+                            .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                            .environmentObject(context)
+                    }
                 }
         }
         .modifier(host.surroundings())
