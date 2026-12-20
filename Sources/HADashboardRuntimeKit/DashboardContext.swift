@@ -121,6 +121,18 @@ public final class DashboardContext: ObservableObject {
     /// when it failed.
     public var changeCalendarEvent: (_ action: CalendarEventAction) async -> String? = { _ in nil }
 
+    /// Has the server render a template, and render it again whenever what it reads changes, for
+    /// as long as the stream is read: the server's `render_template`. The stream finishes without
+    /// a result when the server cannot render it. Set by whoever hosts the dashboard.
+    public var renderTemplate: (_ request: DashboardTemplateRequest) -> AsyncStream<DashboardTemplateResult> = { _ in
+        AsyncStream { $0.finish() }
+    }
+
+    /// What each template last rendered to, by its request's ``DashboardTemplateRequest/cacheKey``:
+    /// what a card shown again starts from while the server renders it again, as the frontend's
+    /// markdown card keeps its `templateCache`.
+    public var renderedTemplates: [String: String] = [:]
+
     private var updateEntityIds: [String] = []
 
     /// `UpdateEntityFeature.INSTALL`.

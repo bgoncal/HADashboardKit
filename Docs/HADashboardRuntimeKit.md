@@ -27,7 +27,7 @@ and whoever shows the dashboard answers.
 | How things are written | `DashboardWording`: the user's language and formats, the server's translations, units and time zone |
 | States | `context.states.update(_:)` |
 | Registries | `DashboardServerData` reads the server's answers; `context.update(hass:platformIcons:wording:)` takes its snapshot |
-| The server | the context's closures: `perform`, `loadImageData`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`, and the ones behind an entity's own screens |
+| The server | the context's closures: `perform`, `loadImageData`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`, `renderTemplate` (the server's `render_template`, for a markdown card), and the ones behind an entity's own screens |
 
 ## What a renderer hooks into
 

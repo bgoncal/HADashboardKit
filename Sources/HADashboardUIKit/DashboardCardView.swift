@@ -40,7 +40,7 @@ struct DashboardCardView: View {
         case let .discoveredDevices(summary):
             DashboardSystemSummaryCardView(kind: .discoveredDevices, card: summary, states: states)
         case let .markdown(markdown):
-            DashboardMarkdownCardView(card: markdown)
+            DashboardMarkdownCardView(card: markdown, config: card.raw)
         case let .emptyState(emptyState):
             DashboardEmptyStateCardView(card: emptyState)
         case let .conditional(conditional):
