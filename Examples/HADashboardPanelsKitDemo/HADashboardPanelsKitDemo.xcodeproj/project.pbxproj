@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		019B0B532AB8A343D3DCC920 /* DemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28AF2D125D1F47CB4FB8497F /* DemoPage.swift */; };
+		5E77A0C1D3B54F0A8C2D9E11 /* DemoConfigDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77A0C1D3B54F0A8C2D9E12 /* DemoConfigDestination.swift */; };
 		1BCD83B23BFB3FB425C4D2C6 /* DemoRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A68F70240245573B8F25F9 /* DemoRootView.swift */; };
 		2B38416079441C65863F3C95 /* HADashboardPanelsKit in Frameworks */ = {isa = PBXBuildFile; productRef = D20310288DC38835A98B6714 /* HADashboardPanelsKit */; };
 		43F849DCB61E98EFFE6E7B22 /* HADashboardPanelsKitDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50485DF258568C3C3492ACE /* HADashboardPanelsKitDemoApp.swift */; };
@@ -18,6 +19,7 @@
 /* Begin PBXFileReference section */
 		1DFA1CF48C88AF277ADF1714 /* DemoPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPageView.swift; sourceTree = "<group>"; };
 		28AF2D125D1F47CB4FB8497F /* DemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPage.swift; sourceTree = "<group>"; };
+		5E77A0C1D3B54F0A8C2D9E12 /* DemoConfigDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoConfigDestination.swift; sourceTree = "<group>"; };
 		6B422210653FF873712B9EB3 /* HADashboardPanelsKitDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HADashboardPanelsKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8B4E67B4C38010108A05BE0F /* HADashboardKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HADashboardKit; path = ../..; sourceTree = SOURCE_ROOT; };
 		D6A68F70240245573B8F25F9 /* DemoRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRootView.swift; sourceTree = "<group>"; };
@@ -56,6 +58,7 @@
 		E5343DEC4E46F8987130DD36 /* HADashboardPanelsKitDemo */ = {
 			isa = PBXGroup;
 			children = (
+				5E77A0C1D3B54F0A8C2D9E12 /* DemoConfigDestination.swift */,
 				28AF2D125D1F47CB4FB8497F /* DemoPage.swift */,
 				1DFA1CF48C88AF277ADF1714 /* DemoPageView.swift */,
 				D6A68F70240245573B8F25F9 /* DemoRootView.swift */,
@@ -139,6 +142,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5E77A0C1D3B54F0A8C2D9E11 /* DemoConfigDestination.swift in Sources */,
 				019B0B532AB8A343D3DCC920 /* DemoPage.swift in Sources */,
 				CAB3B0A4376C8A40AB5A3CCC /* DemoPageView.swift in Sources */,
 				1BCD83B23BFB3FB425C4D2C6 /* DemoRootView.swift in Sources */,

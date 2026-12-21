@@ -56,6 +56,16 @@ struct DemoPageView: View {
             settings { DashboardRepairsPage(host: host) }
         case .discoveredDevices:
             settings { DashboardDiscoveredDevicesPage(host: host) }
+        case .system:
+            settings { DashboardSystemPage(host: host) }
+        case .voiceAssistants:
+            settings { DashboardVoiceAssistantsPage(host: host) }
+        case .dashboards:
+            settings { DashboardDashboardsPage(host: host) }
+        case .energyConfiguration:
+            settings { DashboardEnergyConfigurationPage(host: host) }
+        case .tools:
+            settings { DashboardToolsPage(host: host) }
         }
     }
 
@@ -65,6 +75,8 @@ struct DemoPageView: View {
             page()
                 .toolbar { closeItem }
         }
+        // The rows of a settings page lead to the other pages of the kit, by their addresses.
+        .environment(\.dashboardConfigDestination, DemoConfigDestination.make(host: host))
     }
 
     @ToolbarContentBuilder

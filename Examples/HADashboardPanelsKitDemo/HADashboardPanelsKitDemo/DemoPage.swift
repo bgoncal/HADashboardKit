@@ -13,6 +13,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
     case discoveredDevices = "discovered_devices"
     case media
     case profile
+    case system
+    case voiceAssistants = "voice_assistants"
+    case dashboards
+    case energyConfiguration = "energy_configuration"
+    case tools
 
     var id: String {
         rawValue
@@ -31,6 +36,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .discoveredDevices: "Discovered devices"
         case .media: "Media"
         case .profile: "Profile"
+        case .system: "System"
+        case .voiceAssistants: "Voice assistants"
+        case .dashboards: "Dashboards"
+        case .energyConfiguration: "Energy configuration"
+        case .tools: "Developer tools"
         }
     }
 
@@ -47,6 +57,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .discoveredDevices: .antennaRadiowavesLeftAndRight
         case .media: .playRectangle
         case .profile: .personCropCircle
+        case .system: .gearshape
+        case .voiceAssistants: .mic
+        case .dashboards: .squareGrid2x2
+        case .energyConfiguration: .boltCircle
+        case .tools: .hammer
         }
     }
 
@@ -55,7 +70,8 @@ enum DemoPage: String, CaseIterable, Identifiable {
     var hasOwnNavigation: Bool {
         switch self {
         case .calendar, .todo, .energy, .history, .logbook, .map, .media, .profile: true
-        case .updates, .repairs, .discoveredDevices: false
+        case .updates, .repairs, .discoveredDevices, .system, .voiceAssistants, .dashboards, .energyConfiguration,
+             .tools: false
         }
     }
 }

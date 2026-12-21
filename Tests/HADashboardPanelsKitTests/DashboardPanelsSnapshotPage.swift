@@ -27,6 +27,31 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case mediaBrowserFolder = "media-browser-folder"
     case profileGeneral = "profile-general"
     case profileSecurity = "profile-security"
+    case system
+    case systemGeneral = "system-general"
+    case systemAbout = "system-about"
+    case systemLogs = "system-logs"
+    case systemLogEntry = "system-log-entry"
+    case systemRawLog = "system-raw-log"
+    case systemNetwork = "system-network"
+    case systemStorage = "system-storage"
+    case systemHardware = "system-hardware"
+    case systemBackups = "system-backups"
+    case systemBackup = "system-backup"
+    case systemAnalytics = "system-analytics"
+    case configSummary = "config-summary"
+    case voiceAssistants = "voice-assistants"
+    case voicePipeline = "voice-pipeline"
+    case voiceExposedEntities = "voice-exposed-entities"
+    case dashboards
+    case energyConfiguration = "energy-configuration"
+    case tools
+    case toolsStates = "tools-states"
+    case toolsState = "tools-state"
+    case toolsTemplate = "tools-template"
+    case toolsEvents = "tools-events"
+    case toolsActions = "tools-actions"
+    case toolsStatistics = "tools-statistics"
 
     /// The page on a host of its own, as the app would show it.
     @MainActor
@@ -127,7 +152,138 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
                 DashboardDiscoveredDevicesPage(host: host)
             }
             .environmentObject(host.context)
+        default:
+            systemPage(host: host)
+                .environmentObject(host.context)
+                .environment(\.dashboardPanelNow, DashboardSystemPreviewServer.now)
         }
+    }
+
+    /// The system's pages, the dashboards' and voice assistants' settings and the developer
+    /// tools, at the fixtures' noon.
+    @MainActor
+    @ViewBuilder
+    private func systemPage(host: DashboardPanelsPreviewHost) -> some View {
+        NavigationStack {
+            switch self {
+            case .system:
+                DashboardSystemPage(host: host)
+            case .systemGeneral:
+                DashboardGeneralPage(host: host)
+            case .systemAbout:
+                DashboardAboutPage(host: host, appVersion: "2026.12 (1)")
+            case .systemLogs:
+                DashboardLogsPage(host: host)
+            case .systemLogEntry:
+                DashboardLogEntryView(entry: Self.logEntry)
+            case .systemRawLog:
+                DashboardRawLogView(host: host)
+            case .systemNetwork:
+                DashboardNetworkPage(host: host)
+            case .systemStorage:
+                DashboardStoragePage(host: host)
+            case .systemHardware:
+                DashboardHardwarePage(host: host)
+            case .systemBackups:
+                DashboardBackupsPage(host: host)
+            case .systemBackup:
+                DashboardBackupDetailView(backup: Self.backup)
+            case .systemAnalytics:
+                DashboardAnalyticsPage(host: host)
+            case .configSummary:
+                List {
+                    DashboardConfigSummarySections(host: host)
+                }
+                .navigationTitle("Settings")
+            case .voiceAssistants:
+                DashboardVoiceAssistantsPage(host: host)
+            case .voicePipeline:
+                DashboardAssistPipelineView(
+                    pipeline: AssistPipeline(
+                        id: "local",
+                        name: "Local",
+                        language: "nl",
+                        conversationEngine: "homeassistant",
+                        speechToTextEngine: "stt.faster_whisper",
+                        textToSpeechEngine: "tts.piper",
+                        textToSpeechVoice: "nl_NL-mls-medium",
+                        wakeWordEntity: "wake_word.openwakeword"
+                    ),
+                    isPreferred: false
+                )
+            case .voiceExposedEntities:
+                DashboardExposedEntitiesPage(
+                    assistant: .assist,
+                    entityIds: ["light.ceiling", "light.floor_lamp", "cover.blinds"]
+                )
+            case .dashboards:
+                DashboardDashboardsPage(host: host)
+            case .energyConfiguration:
+                DashboardEnergyConfigurationPage(host: host)
+            case .tools:
+                DashboardToolsPage(host: host)
+            case .toolsStates:
+                DashboardStatesToolPage(host: host)
+            case .toolsState:
+                DashboardStateDetailView(entityId: "light.ceiling")
+            case .toolsTemplate:
+                DashboardTemplateToolPage(host: Self.rendering(host))
+            case .toolsEvents:
+                DashboardEventsToolPage(host: host, subscribeTo: "state_changed", isListening: true)
+            case .toolsActions:
+                DashboardActionsToolPage(
+                    host: host,
+                    yaml: "action: light.turn_on\ntarget:\n  entity_id: light.ceiling\ndata:\n  brightness_pct: 47"
+                )
+            case .toolsStatistics:
+                DashboardStatisticsToolPage(host: host)
+            default:
+                EmptyView()
+            }
+        }
+    }
+
+    /// The fixtures' automatic backup, kept here and in the cloud.
+    private static var backup: BackupSummary {
+        BackupSummary(
+            id: "a1b2c3",
+            name: "Automatic backup 2026.12.1",
+            date: DashboardSystemPreviewServer.now.addingTimeInterval(-6 * 3600),
+            locations: [
+                BackupLocation(agentId: "backup.local", size: 412_000_000, isProtected: true),
+                BackupLocation(agentId: "cloud.cloud", size: 412_000_000, isProtected: false),
+            ],
+            isAutomatic: true,
+            homeAssistantVersion: "2026.12.1",
+            apps: ["Mosquitto broker"],
+            folders: ["media", "share"]
+        )
+    }
+
+    /// A host whose templates render to the demo template's first line.
+    @MainActor
+    private static func rendering(_ host: DashboardPanelsPreviewHost) -> DashboardPanelsPreviewHost {
+        host.context.renderTemplate = { _ in
+            AsyncStream { continuation in
+                continuation.yield(.rendered("The temperature is 25 °C.\n\nThe sun rose 6 hours ago."))
+                continuation.finish()
+            }
+        }
+        return host
+    }
+
+    /// The fixtures' entry of a custom integration.
+    private static var logEntry: SystemLogEntry {
+        SystemLogEntry(
+            name: "homeassistant.components.hue.light",
+            messages: ["Unable to reach bridge 192.0.2.30", "Bridge 192.0.2.30 timed out"],
+            level: .error,
+            source: ("components/hue/light.py", 112),
+            exception: "TimeoutError: timed out",
+            count: 4,
+            timestamp: DashboardSystemPreviewServer.now.addingTimeInterval(-600),
+            firstOccurred: DashboardSystemPreviewServer.now.addingTimeInterval(-3 * 3600)
+        )
     }
 
     /// How much of the page is drawn: a phone's screen, or all of a long settings page.
@@ -135,6 +291,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
         switch self {
         case .profileGeneral: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1800)
         case .profileSecurity: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1600)
+        case .systemAbout, .systemStorage, .toolsActions, .toolsTemplate, .toolsEvents:
+            CGSize(width: PanelSnapshotRenderer.phone.width, height: 1200)
         default: PanelSnapshotRenderer.phone
         }
     }
