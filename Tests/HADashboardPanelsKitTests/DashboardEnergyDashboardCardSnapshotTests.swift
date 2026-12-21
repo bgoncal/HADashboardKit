@@ -57,6 +57,8 @@ struct DashboardEnergyDashboardCardSnapshotTests {
             .frame(width: PanelSnapshotRenderer.phone.width)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(FrontendColors.primaryBackgroundColor.color)
+            // From the top of the window, not under a status bar a card has none of.
+            .ignoresSafeArea()
             .environmentObject(host.context)
             .environment(\.locale, Locale(identifier: "en_US"))
             .environment(\.timeZone, Self.timeZone)
