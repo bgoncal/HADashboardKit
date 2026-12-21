@@ -217,23 +217,8 @@ public struct DashboardEnergyPage<
         )
     }
 
-    /// The period selector's title (`_simpleRange`): "Thu, Dec 18", "December", "Oct–Dec", "2026",
-    /// "Dec 11–Dec 18".
     private var rangeTitle: String {
-        func format(_ date: Date, _ template: String) -> String {
-            let formatter = DateFormatter()
-            formatter.locale = presenter.language
-            formatter.timeZone = presenter.timeZone
-            formatter.setLocalizedDateFormatFromTemplate(template)
-            return formatter.string(from: date)
-        }
-        switch range.kind(calendar: calendar) {
-        case .day: return format(range.start, "EEEMMMd")
-        case .month: return format(range.start, "MMMM")
-        case .year: return format(range.start, "y")
-        case .quarter, .twelveMonths, .months: return "\(format(range.start, "MMM"))–\(format(range.end, "MMM"))"
-        case .other: return "\(format(range.start, "MMMd"))–\(format(range.end, "MMMd"))"
-        }
+        range.title(presenter: presenter, calendar: calendar)
     }
 
     // MARK: - Reading
@@ -270,28 +255,10 @@ public struct DashboardEnergyPage<
         hasFailed = false
     }
 
-    /// `downloadEnergyData`: a row per statistic with its change at each time, as `energy.csv`.
     private func downloadData() {
-        guard let data else {
-            return
+        if let url = data?.downloadFile() {
+            download = DashboardShareItem(items: [url])
         }
-        let starts = data.changes.starts
-        let formatter = ISO8601DateFormatter()
-        var lines = ["entity_id,type,unit," + starts.map { formatter.string(from: $0) }.joined(separator: ",")]
-        for (statistic, changes) in data.changes.byStatistic.sorted(by: { $0.key < $1.key }) {
-            let byStart = Dictionary(changes.map { ($0.start, $0.value) }, uniquingKeysWith: { first, _ in first })
-            let unit = data.metadata[statistic]?.unit ?? ""
-            lines
-                .append(
-                    "\(statistic),,\(unit)," + starts.map { byStart[$0].map { String($0) } ?? "" }
-                        .joined(separator: ",")
-                )
-        }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("energy.csv")
-        guard (try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)) != nil else {
-            return
-        }
-        download = DashboardShareItem(items: [url])
     }
 }
 

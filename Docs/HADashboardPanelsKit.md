@@ -11,6 +11,10 @@ environment), presentations and view picker. The pages say their words through `
 English unless the host sets its translations in `\.dashboardPanelStrings`, and each page takes the bar
 items the host wants beside its own.
 
+The energy cards a dashboard places (`energy-distribution`, `energy-usage-graph`, `energy-date-selection`…) are
+drawn by the energy page's views over the same data when the host applies `dashboardEnergyCards(host:)` around
+its dashboards: each `collection_key` shares a period, which an `energy-date-selection` card moves.
+
 `DashboardPanelsPreviewHost` is a host with fixture data and no server, for previews, tests and the demo.
 
 ## Tests

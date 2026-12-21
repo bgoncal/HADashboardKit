@@ -19,6 +19,8 @@ struct DashboardEnergyCardView: View {
     let combineFlag: Bool?
     let isComparing: Bool
     let currency: String?
+    /// The title a dashboard's configuration gives the card, over the energy dashboard's own.
+    var titleOverride: String?
 
     private var labels: DashboardEnergyLabels {
         DashboardEnergyLabels(context: context, metadata: data.metadata, strings: strings)
@@ -163,7 +165,7 @@ struct DashboardEnergyCardView: View {
         )
         let unit = values.sharedUnit
         return HAEnergyDistributionCard(
-            title: strings.energyDistribution,
+            title: titleOverride ?? strings.energyDistribution,
             labels: HAEnergyDistributionLabels(
                 lowCarbon: strings.energyPhraseLowCarbon,
                 solar: strings.energySolar,
@@ -216,7 +218,7 @@ struct DashboardEnergyCardView: View {
         let exported = amount(balance.exported, unit: "kWh")
         let net = amount(abs(balance.net), unit: "kWh")
         return HAEnergyGridBalance(
-            title: strings.energyCardGridBalance,
+            title: titleOverride ?? strings.energyCardGridBalance,
             imported: balance.imported,
             exported: balance.exported,
             importedText: imported,
@@ -292,7 +294,7 @@ struct DashboardEnergyCardView: View {
             waterUnit: waterUnit
         )
         return HAEnergySourcesTable(
-            title: strings.energyTotals,
+            title: titleOverride ?? strings.energyTotals,
             columns: HAEnergySourcesTableColumns(
                 source: strings.energyTableSource,
                 energy: strings.energyTableEnergy,
@@ -382,7 +384,7 @@ struct DashboardEnergyCardView: View {
             )
         }
         let isEmpty = series.allSatisfy(\.points.isEmpty)
-        return HAEnergyGraphCard(title: strings.energyUsage, noDataText: isEmpty ? noDataText : nil) {
+        return HAEnergyGraphCard(title: titleOverride ?? strings.energyUsage, noDataText: isEmpty ? noDataText : nil) {
             HStack(spacing: DesignSystem.Spaces.one) {
                 if let total = graph.totalConsumption, total > 0 {
                     HAEnergyGraphChip(
@@ -440,7 +442,7 @@ struct DashboardEnergyCardView: View {
             )]
         }
         let total = data.changes.total(sources.map(\.statistic))
-        return HAEnergyGraphCard(title: title, noDataText: series.allSatisfy(\.points.isEmpty) ? noDataText : nil) {
+        return HAEnergyGraphCard(title: titleOverride ?? title, noDataText: series.allSatisfy(\.points.isEmpty) ? noDataText : nil) {
             if total > 0 {
                 HAEnergyGraphChip(
                     amount(total, unit: unit),
@@ -482,7 +484,7 @@ struct DashboardEnergyCardView: View {
         let values = Dictionary(uniqueKeysWithValues: series.map { line in
             (line.id, amount(line.points.reduce(0) { $0 + $1.value }, unit: "kWh"))
         })
-        return HAEnergyGraphCard(title: strings.energyCardDevicesDetail) {
+        return HAEnergyGraphCard(title: titleOverride ?? strings.energyCardDevicesDetail) {
             chart(series, unit: "kWh", legendValues: values)
         }
     }
@@ -495,7 +497,7 @@ struct DashboardEnergyCardView: View {
             includesUntracked: preferences.hasEnergySource
         )
         return HAEnergyDevicesChart(
-            title: strings.energyDevices,
+            title: titleOverride ?? strings.energyDevices,
             items: totals.entries.map { entry in
                 HAEnergyDevicesChartItem(
                     id: entry.statistic ?? labels.text(entry.label),
