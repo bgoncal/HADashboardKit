@@ -172,6 +172,20 @@ public enum DashboardPreviewFixtures {
         context.connectRenderer()
         context.repairsCount = 1
         context.discoveredDevicesCount = 0
+        // Made-up history, for the charts of the cards that show the past.
+        context.loadStateHistory = { entityId, hours in
+            context.states.entity(entityId).map { stateHistory(of: $0, hours: hours, until: Date()) } ?? []
+        }
+        context.loadStatisticsDuringPeriod = { request in
+            request.statisticIds.reduce(into: [:]) { loaded, statisticId in
+                if let entity = context.states.entity(statisticId) {
+                    loaded[statisticId] = statistics(of: entity, request: request, until: Date())
+                }
+            }
+        }
+        context.loadStatisticDuringPeriod = { request in
+            context.states.entity(request.statisticId).map { statistic(of: $0, until: Date()) }
+        }
         return context
     }()
 

@@ -144,6 +144,29 @@ enum DashboardSnapshotFixtures {
             "remaining": "0:12:00",
         ]),
         // A daily forecast.
+        // What the charts are drawn from: power meters and a door.
+        DashboardPreviewFixtures.entity("sensor.washer_power", "420", [
+            "friendly_name": "Washer power",
+            "device_class": "power",
+            "state_class": "measurement",
+            "unit_of_measurement": "W",
+        ]),
+        DashboardPreviewFixtures.entity("sensor.dryer_power", "250", [
+            "friendly_name": "Dryer power",
+            "device_class": "power",
+            "state_class": "measurement",
+            "unit_of_measurement": "W",
+        ]),
+        DashboardPreviewFixtures.entity("sensor.fridge_power", "90", [
+            "friendly_name": "Fridge power",
+            "device_class": "power",
+            "state_class": "measurement",
+            "unit_of_measurement": "W",
+        ]),
+        DashboardPreviewFixtures.entity("binary_sensor.back_door", "off", [
+            "friendly_name": "Back door",
+            "device_class": "door",
+        ]),
         DashboardPreviewFixtures.entity("weather.forecast", "rainy", [
             "friendly_name": "Forecast",
             "temperature": 14,
@@ -213,6 +236,15 @@ enum DashboardSnapshotFixtures {
         return hass
     }()
 
+    /// The moment the charts are drawn up to: Monday 14 December 2026, noon, UTC.
+    static let now = Date(timeIntervalSince1970: 1_797_249_600)
+
+    /// The entities whose past the charts read. Only theirs: the details of the others are drawn
+    /// as they were, without a history.
+    static let chartEntityIds: Set<String> = [
+        "sensor.washer_power", "sensor.dryer_power", "sensor.fridge_power", "binary_sensor.back_door",
+    ]
+
     /// A context over the home, in UTC, with one repair and two updates waiting. Taps go nowhere.
     static let context: DashboardContext = {
         let context = DashboardContext(
@@ -225,6 +257,26 @@ enum DashboardSnapshotFixtures {
         context.repairsCount = 1
         context.discoveredDevicesCount = 2
         context.loadEntitySettings = { entitySettings[$0] }
+        context.loadStateHistory = { entityId, hours in
+            guard chartEntityIds.contains(entityId), let entity = context.states.entity(entityId) else {
+                return []
+            }
+            return DashboardPreviewFixtures.stateHistory(of: entity, hours: hours, until: now)
+        }
+        context.loadStatisticsDuringPeriod = { request in
+            request.statisticIds.reduce(into: [:]) { loaded, statisticId in
+                if chartEntityIds.contains(statisticId), let entity = context.states.entity(statisticId) {
+                    loaded[statisticId] = DashboardPreviewFixtures.statistics(of: entity, request: request, until: now)
+                }
+            }
+        }
+        context.loadStatisticDuringPeriod = { request in
+            guard chartEntityIds.contains(request.statisticId), let entity = context.states.entity(request.statisticId)
+            else {
+                return nil
+            }
+            return DashboardPreviewFixtures.statistic(of: entity, until: now)
+        }
         context.forecasts = { entityId, type in
             AsyncStream { continuation in
                 if entityId == "weather.forecast", type == "daily" {

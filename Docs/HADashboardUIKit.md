@@ -20,7 +20,8 @@ environment.
 | An entity's icon | `DashboardEntityDescriber` | The app knows the icon font and each server's component icons. |
 | How things are written | `DashboardWording` | The user's language and formats (`frontend/get_user_data`, key `language`), the server's translations (`frontend/get_translations`), its units and its time zone, as they came. |
 | Icon names | `DashboardIconNames.normalize` | The app knows the icons the font has renamed. |
-| The server | the context's closures (`perform`, `loadImageData`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`) | A card never talks to a server. It asks, and whoever shows the dashboard answers. |
+| The server | the context's closures (`perform`, `loadImageData`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`, and for the statistics cards `loadStatisticsDuringPeriod`, `loadStatisticDuringPeriod`, `loadStatisticsMetadata`) | A card never talks to a server. It asks, and whoever shows the dashboard answers. |
+| Energy cards | `\.dashboardEnergyCards`, which `HADashboardPanelsKit`'s `dashboardEnergyCards(host:)` sets | They read the energy dashboard's preferences and statistics, which the host of the built-in pages reads. Without it they are said not to be available. |
 | States and registries | `context.states.update(_:)`, `context.update(hass:platformIcons:wording:)` | The app holds the connection. |
 
 ```swift

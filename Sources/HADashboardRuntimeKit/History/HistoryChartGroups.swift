@@ -28,9 +28,13 @@ public struct HistoryChartGroups: Equatable, Sendable {
         self.timeline = timeline
     }
 
-    /// - Parameter entity: the entity of an identifier, `nil` for one the server no longer has,
-    ///   which is drawn on the timeline.
-    public init(entityIds: [String], entity: (String) -> HAEntity?) {
+    /// - Parameters:
+    ///   - entity: the entity of an identifier, `nil` for one the server no longer has, which is
+    ///     drawn on the timeline.
+    ///   - splitsDeviceClasses: whether entities in one unit but of different device classes get
+    ///     charts of their own, as on the history page. A history graph card shares one chart per
+    ///     unit unless its `split_device_classes` says otherwise.
+    public init(entityIds: [String], splitsDeviceClasses: Bool = true, entity: (String) -> HAEntity?) {
         struct Key: Hashable {
             let unit: String?
             let deviceClass: String?
@@ -46,7 +50,7 @@ public struct HistoryChartGroups: Equatable, Sendable {
             let attributes = found.attributes.dictionary
             let key = Key(
                 unit: attributes["unit_of_measurement"] as? String,
-                deviceClass: attributes["device_class"] as? String
+                deviceClass: splitsDeviceClasses ? attributes["device_class"] as? String : nil
             )
             if byKey[key] == nil {
                 keys.append(key)

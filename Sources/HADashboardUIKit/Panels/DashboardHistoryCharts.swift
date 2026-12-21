@@ -11,6 +11,7 @@ public struct DashboardHistoryCharts: View {
     private let history: [String: [DashboardHistoryPoint]]
     private let interval: DateInterval
     private let now: Date
+    private let options: DashboardHistoryChartOptions
     /// What the charts are drawn from, worked out once for what was read rather than again each
     /// time the states move.
     @State private var model: Model?
@@ -18,11 +19,19 @@ public struct DashboardHistoryCharts: View {
     /// - Parameters:
     ///   - history: the states each entity went through, oldest first.
     ///   - interval: the stretch of time the charts span.
-    public init(entityIds: [String], history: [String: [DashboardHistoryPoint]], interval: DateInterval, now: Date) {
+    ///   - options: how a card's configuration draws them, the page's way by default.
+    public init(
+        entityIds: [String],
+        history: [String: [DashboardHistoryPoint]],
+        interval: DateInterval,
+        now: Date,
+        options: DashboardHistoryChartOptions = DashboardHistoryChartOptions()
+    ) {
         self.entityIds = entityIds
         self.history = history
         self.interval = interval
         self.now = now
+        self.options = options
     }
 
     public var body: some View {
@@ -47,7 +56,9 @@ public struct DashboardHistoryCharts: View {
     }
 
     private func makeModel() -> Model {
-        let groups = HistoryChartGroups(entityIds: entityIds) { context.states.entity($0) }
+        let groups = HistoryChartGroups(entityIds: entityIds, splitsDeviceClasses: options.splitsDeviceClasses) {
+            context.states.entity($0)
+        }
         return Model(timelineRows: timelineRows(groups.timeline), lines: groups.lines.compactMap(line))
     }
 
@@ -66,7 +77,7 @@ public struct DashboardHistoryCharts: View {
                     HAHistoryTimeline(
                         rows: timelineRows,
                         rowHeight: Self.timelineBarHeight,
-                        showsNames: true,
+                        showsNames: options.showsNames,
                         showsSegmentLabels: true,
                         showsAxis: true,
                         cornerRadius: .zero,
@@ -76,7 +87,8 @@ public struct DashboardHistoryCharts: View {
                         isAxisLabelEmphasized: isAxisLabelEmphasized,
                         domain: interval.start ... end,
                         approximateTickCount: Self.tickCount,
-                        namesBelowBars: true
+                        namesBelowBars: !options.namesBesideTimeline,
+                        namesBesideBars: options.namesBesideTimeline
                     )
                 }
                 ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
@@ -97,7 +109,12 @@ public struct DashboardHistoryCharts: View {
                         domain: interval.start ... end,
                         approximateTickCount: Self.tickCount,
                         legendValues: line.values,
-                        onLegendLabel: { series in context.run(.moreInfo(entityId: series.id)) }
+                        onLegendLabel: { series in context.run(.moreInfo(entityId: series.id)) },
+                        minimumValue: options.minimumValue,
+                        maximumValue: options.maximumValue,
+                        fitsValues: options.fitsValues,
+                        isLogarithmic: options.isLogarithmic,
+                        showsLegend: options.showsNames
                     )
                     .padding(.top, DesignSystem.Spaces.one)
                 }
@@ -119,7 +136,10 @@ public struct DashboardHistoryCharts: View {
     }
 
     private func name(of entityId: String) -> String {
-        context.states.entity(entityId).map { context.presenter.name(entityId: entityId, entity: $0) } ?? entityId
+        if let name = options.names[entityId] {
+            return name
+        }
+        return context.states.entity(entityId).map { context.presenter.name(entityId: entityId, entity: $0) } ?? entityId
     }
 
     private func timelineRows(_ entityIds: [String]) -> [HAHistoryTimeline.Row] {
@@ -164,7 +184,7 @@ public struct DashboardHistoryCharts: View {
             return HAChartSeries(
                 id: entityId,
                 name: name(of: entityId),
-                color: Self.palette[index % Self.palette.count].color,
+                color: options.colors[entityId] ?? Self.palette[index % Self.palette.count].color,
                 points: points + [HAChartSeries.Point(date: end, value: last.value)]
             )
         }

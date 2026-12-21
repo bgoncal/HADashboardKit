@@ -10,6 +10,10 @@ public struct DashboardStatisticsPoint: Equatable, Sendable {
     public let max: Double?
     /// The reading at the end of the stretch, for what is counted rather than measured.
     public let state: Double?
+    /// What was counted from the start of the recording to the end of the stretch.
+    public let sum: Double?
+    /// What was counted over the stretch.
+    public let change: Double?
 
     public init(
         start: Date,
@@ -17,7 +21,9 @@ public struct DashboardStatisticsPoint: Equatable, Sendable {
         mean: Double? = nil,
         min: Double? = nil,
         max: Double? = nil,
-        state: Double? = nil
+        state: Double? = nil,
+        sum: Double? = nil,
+        change: Double? = nil
     ) {
         self.start = start
         self.end = end
@@ -25,6 +31,8 @@ public struct DashboardStatisticsPoint: Equatable, Sendable {
         self.min = min
         self.max = max
         self.state = state
+        self.sum = sum
+        self.change = change
     }
 
     /// One stretch as `recorder/statistics_during_period` sends it, its times in milliseconds.
@@ -38,7 +46,9 @@ public struct DashboardStatisticsPoint: Equatable, Sendable {
             mean: value["mean"]?.doubleValue,
             min: value["min"]?.doubleValue,
             max: value["max"]?.doubleValue,
-            state: value["state"]?.doubleValue
+            state: value["state"]?.doubleValue,
+            sum: value["sum"]?.doubleValue,
+            change: value["change"]?.doubleValue
         )
     }
 
@@ -46,6 +56,19 @@ public struct DashboardStatisticsPoint: Equatable, Sendable {
     /// none.
     public var value: Double? {
         mean ?? state
+    }
+
+    /// One figure of the stretch, by the frontend's name for it.
+    public func value(of type: HADashboardStatisticType) -> Double? {
+        switch type {
+        case .mean: mean
+        case .min: min
+        case .max: max
+        case .state: state
+        case .sum: sum
+        case .change: change
+        case .unknown: nil
+        }
     }
 
     /// Whether an entity is one the frontend draws from statistics in its details: a sensor that

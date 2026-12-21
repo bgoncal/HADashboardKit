@@ -143,6 +143,31 @@ public struct DashboardStrings {
     public var activity = "Activity"
     public var showMore = "Show more"
     public var historyAggregate = "5-minute aggregated"
+    /// `ui.components.history_charts.loading_history`.
+    public var historyLoading = "Loading state history…"
+    /// `ui.components.statistics_charts.loading_statistics`.
+    public var statisticsLoading = "Loading statistics…"
+    /// `ui.components.statistics_charts.no_statistics_found`.
+    public var statisticsEmpty = "No statistics found."
+    /// `ui.components.statistics_charts.statistic_types.*`: what a line of a statistics graph
+    /// shows of its statistic, after the statistic's name.
+    public var statisticType: (_ type: HADashboardStatisticType) -> String = { $0.rawValue }
+    /// `ui.panel.lovelace.cards.distribution.*`.
+    public var distributionAddEntities = "Add entities to display in the distribution chart"
+    public var distributionNoData = "No data to display. All entities are hidden or have zero values."
+    public var distributionDomainMismatch: (_ domains: String) -> String = {
+        "All entities must be from the same domain. Found: \($0)"
+    }
+
+    public var distributionDeviceClassMismatch: (_ classes: String) -> String = {
+        "All entities must have the same device class. Found: \($0)"
+    }
+
+    /// `ui.components.history_charts.expand_legend` and `collapse_legend`.
+    public var legendMore = "More"
+    public var legendLess = "Less"
+    /// `ui.panel.lovelace.cards.map.reset_focus`.
+    public var mapResetFocus = "Reset focus"
 
     // What stands in for something with no native version.
     public var cardNotAvailable = "Card not available"
