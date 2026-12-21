@@ -23,11 +23,6 @@ public struct DashboardViewScreen: View {
     private var screen: some View {
         GeometryReader { proxy in
             ScrollView {
-                if let statusMessage {
-                    // What is drawn was saved from the last launch, and the server has yet to answer.
-                    HAStatusLine(statusMessage)
-                        .padding(.top, DesignSystem.Spaces.one)
-                }
                 switch view.type {
                 case .sections:
                     DashboardSectionsView(view: view, width: proxy.size.width)
@@ -65,9 +60,23 @@ public struct DashboardViewScreen: View {
                 }
             }
         }
+        // What is drawn was saved from the last launch, and the server has yet to answer: it is
+        // drawn without colour until it does. Nothing is put above the content to say so, which
+        // would move the grid when it went: whoever shows the dashboard says it in its bar.
+        .saturation(Self.saturation(whileWaitingFor: statusMessage))
+        .animation(.easeInOut(duration: Self.colourDuration), value: statusMessage == nil)
         .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
         .accessibilityHidden(isObscured)
     }
+
+    /// How much of its colour a view is drawn with: none while it waits for the server, all of it
+    /// once the server has answered.
+    static func saturation(whileWaitingFor statusMessage: String?) -> Double {
+        statusMessage == nil ? 1 : 0
+    }
+
+    /// How long the colours take to come back once the server has answered.
+    private static let colourDuration: TimeInterval = 0.35
 }
 
 #Preview("Overview") {
