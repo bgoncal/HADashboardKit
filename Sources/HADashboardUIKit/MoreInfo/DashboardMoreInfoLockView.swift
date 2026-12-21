@@ -4,10 +4,14 @@ import SwiftUI
 /// The details of a lock: one large switch between locked and unlocked. The app's side of the
 /// frontend's `more-info-lock`.
 ///
-/// A lock that asks for a code cannot be worked from here yet: the keypad has no native
-/// version, which is said rather than sending the lock a command it would refuse.
+/// A lock that asks for a code asks for it before each command, in an alert of the system's, as
+/// an alarm's details do: the frontend's `showEnterCodeDialog`, with a number pad for a code of
+/// digits.
 struct DashboardMoreInfoLockView: View {
     @EnvironmentObject private var context: DashboardContext
+    /// The command waiting for the code to be typed.
+    @State private var pendingService: Service?
+    @State private var code = ""
 
     let entity: HAEntity
     let now: Date
@@ -20,7 +24,8 @@ struct DashboardMoreInfoLockView: View {
         let needsCode = attributes.string("code_format")?.isEmpty == false
         let call: (Service) -> Void = { service in
             if needsCode {
-                context.perform(.unavailable(.lockCode))
+                code = ""
+                pendingService = service
             } else {
                 context.callService(domain: .lock, service: service, entityId: entity.entityId)
             }
@@ -44,6 +49,31 @@ struct DashboardMoreInfoLockView: View {
             ),
             onOpen: attributes.supports(Self.openFeature) ? { call(.open) } : nil
         )
+        .alert(
+            context.strings.alarmEnterCode,
+            isPresented: Binding(get: { pendingService != nil }, set: { isPresented in
+                if !isPresented {
+                    pendingService = nil
+                }
+            })
+        ) {
+            SecureField(context.strings.alarmCode, text: $code)
+                .keyboardType(attributes.string("code_format") == "^\\d+$" ? .numberPad : .default)
+            Button(context.strings.cancel, role: .cancel) {
+                code = ""
+            }
+            Button(context.strings.ok) {
+                if let pendingService {
+                    context.callService(
+                        domain: .lock,
+                        service: pendingService,
+                        entityId: entity.entityId,
+                        data: ["code": .string(code)]
+                    )
+                }
+                code = ""
+            }
+        }
     }
 }
 

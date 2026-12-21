@@ -8,8 +8,8 @@ import SwiftUI
 /// A domain with controls gets them; any other gets its row over its history and activity. The
 /// buttons of the frontend's dialog header are in the bar, each opening a screen of the sheet:
 /// the entity's history, its settings, what it is related to and everything the server says of
-/// it. What has no native version yet (adding the entity to something, a lock's keypad, the
-/// media browser) is asked of whoever shows the dashboard by name, as a
+/// it. What has no native version yet (labels, voice assistants, joining media players) is asked
+/// of whoever shows the dashboard by name, as a
 /// ``DashboardUnavailableFeature``, to be said rather than swapped for something else.
 public struct DashboardMoreInfoView: View {
     @EnvironmentObject private var context: DashboardContext
@@ -31,14 +31,7 @@ public struct DashboardMoreInfoView: View {
 
     /// Whether an entity's details can be shown natively, as it is now.
     public static func isNative(_ entity: HAEntity?) -> Bool {
-        guard let entity else {
-            return false
-        }
-        // A lock that asks for a code is worked from the frontend's dialog, which has the keypad.
-        if entity.domain == Domain.lock.rawValue {
-            return DashboardEntityAttributes(entity).string("code_format")?.isEmpty != false
-        }
-        return true
+        entity != nil
     }
 
     public var body: some View {
