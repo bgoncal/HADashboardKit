@@ -55,7 +55,7 @@ extension HADashboardCard {
                 minColumns: 6,
                 minRows: 2
             )
-        case .thermostat, .weatherForecast:
+        case .thermostat, .humidifier, .weatherForecast:
             return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
         case .alert:
             return Self.tileGridOptions(isVertical: false)
@@ -63,12 +63,50 @@ extension HADashboardCard {
             return HADashboardGridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1)
         case .clock:
             return HADashboardGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
+        case .calendar:
+            // `hui-calendar-card.getGridOptions`, as tall as the view it shows rather than six rows.
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 4)
+        case let .date(date):
+            // `hui-date-card.getGridOptions`.
+            switch date.dateSize {
+            case .medium:
+                return HADashboardGridOptions(
+                    columns: .count(6),
+                    rows: .count(2),
+                    minColumns: 5,
+                    minRows: date.title == nil ? 1 : 2,
+                    maxRows: 4
+                )
+            case .large:
+                return HADashboardGridOptions(
+                    columns: .count(12),
+                    rows: .count(3),
+                    minColumns: 6,
+                    minRows: 2,
+                    maxRows: 4
+                )
+            case .small, .unknown, nil:
+                return HADashboardGridOptions(
+                    columns: .count(6),
+                    rows: .count(1),
+                    minColumns: 4,
+                    minRows: 1,
+                    maxRows: 4
+                )
+            }
+        case let .entityFilter(filter):
+            // The card it shows, as the frontend's `hui-card` sizes it.
+            let inner = DashboardEntityFilterCardView.innerCard(filter.card, entities: [])
+            return inner.gridOptions.merged(over: inner.defaultGridOptions)
+        case .error:
+            // `hui-error-card.getGridOptions`, out of the editor's preview.
+            return HADashboardGridOptions(columns: .count(6), rows: .count(1), minColumns: 6, minRows: 1)
         case .iframe:
             // `hui-iframe-card.getGridOptions`.
             return HADashboardGridOptions(columns: .full, rows: .count(4), minColumns: 3, minRows: 2)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
-             .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .alarmPanel, .calendar,
-             .date, .distribution, .energy, .entityFilter, .error, .historyGraph, .humidifier, .map,
+             .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .alarmPanel,
+             .distribution, .energy, .historyGraph, .map,
              .pictureElements, .pictureGlance, .plantStatus, .statistic, .statisticsGraph, .timerList, .todoList,
              .unknown:
             // No `getGridOptions` in the frontend: the full width of one section column, and as

@@ -138,6 +138,31 @@ enum DashboardSnapshotFixtures {
             "max_humidity": 80,
             "device_class": "humidifier",
         ]),
+        // Humidifying towards its target, from a drier room.
+        DashboardPreviewFixtures.entity("humidifier.living_room", "on", [
+            "friendly_name": "Living room humidifier",
+            "humidity": 50,
+            "current_humidity": 42,
+            "action": "humidifying",
+            "min_humidity": 30,
+            "max_humidity": 80,
+            "device_class": "humidifier",
+        ]),
+        DashboardPreviewFixtures.entity("calendar.family", "off", [
+            "friendly_name": "Family",
+            "supported_features": 7,
+        ]),
+        DashboardPreviewFixtures.entity("calendar.work", "on", ["friendly_name": "Work"]),
+        // Create, pause, cancel, add time to and remove timers.
+        DashboardPreviewFixtures.entity("timer_list.kitchen", "2", [
+            "friendly_name": "Kitchen timers",
+            "supported_features": 1 | 2 | 4 | 8 | 16,
+        ]),
+        // Add, remove, change and move items, with descriptions and due times.
+        DashboardPreviewFixtures.entity("todo.shopping_list", "2", [
+            "friendly_name": "Shopping list",
+            "supported_features": 1 | 2 | 4 | 8 | 32 | 64,
+        ]),
         DashboardPreviewFixtures.entity("timer.laundry", "paused", [
             "friendly_name": "Laundry",
             "duration": "0:30:00",
@@ -180,6 +205,82 @@ enum DashboardSnapshotFixtures {
             "precipitation_probability": values.3,
         ])
     }
+
+    /// What the cards that show a day count as now: Wednesday 16 December 2026, noon UTC.
+    static let now = Date(timeIntervalSince1970: 1_797_422_400)
+
+    /// The items of `todo.shopping_list`: two to do, one late, one with no status the app knows and
+    /// one done.
+    static let todoItems: [HADashboardValue] = {
+        let formatter = ISO8601DateFormatter()
+        return [
+            HADashboardValue(any: [
+                "uid": "milk",
+                "summary": "Milk",
+                "status": "needs_action",
+                "due": formatter.string(from: now.addingTimeInterval(2 * 86400 + 3600)),
+            ]),
+            HADashboardValue(any: [
+                "uid": "filter",
+                "summary": "Change the water filter",
+                "status": "needs_action",
+                "description": "Under the sink",
+                "due": formatter.string(from: now.addingTimeInterval(-3 * 3600 - 60)),
+            ]),
+            HADashboardValue(any: ["uid": "bread", "summary": "Bread", "status": "waiting"]),
+            HADashboardValue(any: ["uid": "eggs", "summary": "Eggs", "status": "completed"]),
+        ]
+    }()
+
+    /// The timers of `timer_list.kitchen` at `now`: one finished a minute ago, one running with
+    /// a name, one paused with none, one cancelled, which is not shown.
+    static let timerListTimers: [HADashboardValue] = [
+        HADashboardValue(any: [
+            "timer_id": "eggs", "name": "Eggs", "status": "finished", "created_duration": 420,
+            "total_duration": 420, "ended_at": "2026-12-16T11:59:00+00:00",
+        ]),
+        HADashboardValue(any: [
+            "timer_id": "pasta", "name": "Pasta", "status": "active", "created_duration": 600,
+            "total_duration": 660, "finishes_at": "2026-12-16T12:09:53+00:00",
+        ]),
+        HADashboardValue(any: [
+            "timer_id": "bread", "status": "paused", "created_duration": 5400,
+            "total_duration": 5400, "paused_remaining": 3725,
+        ]),
+        HADashboardValue(any: [
+            "timer_id": "tea", "name": "Tea", "status": "cancelled", "created_duration": 240,
+            "total_duration": 240, "ended_at": "2026-12-16T11:58:00+00:00",
+        ]),
+    ]
+
+    /// The events of the calendar cards' week, around `now`: a day out, an appointment that has
+    /// been, a match to come, a holiday across the weekend.
+    static let calendarEvents: [String: [HADashboardValue]] = [
+        "calendar.family": [
+            HADashboardValue(any: ["uid": "bins", "summary": "Bins out", "start": "2026-12-16", "end": "2026-12-17"]),
+            HADashboardValue(any: [
+                "uid": "dentist",
+                "summary": "Dentist",
+                "start": "2026-12-16T09:00:00+00:00",
+                "end": "2026-12-16T10:00:00+00:00",
+            ]),
+            HADashboardValue(any: [
+                "uid": "football",
+                "summary": "Football",
+                "start": "2026-12-18T18:00:00+00:00",
+                "end": "2026-12-18T20:00:00+00:00",
+            ]),
+        ],
+        "calendar.work": [
+            HADashboardValue(any: ["uid": "holiday", "summary": "Holiday", "start": "2026-12-19", "end": "2026-12-23"]),
+            HADashboardValue(any: [
+                "uid": "standup",
+                "summary": "Stand-up",
+                "start": "2026-12-16T13:30:00+00:00",
+                "end": "2026-12-16T13:45:00+00:00",
+            ]),
+        ],
+    ]
 
     /// Every entity, changed two hours before the tests run: the details say how long ago an
     /// entity changed, which for a fixed date would read differently each month.
@@ -225,6 +326,28 @@ enum DashboardSnapshotFixtures {
         context.repairsCount = 1
         context.discoveredDevicesCount = 2
         context.loadEntitySettings = { entitySettings[$0] }
+        context.todoItems = { entityId in
+            AsyncStream { continuation in
+                if entityId == "todo.shopping_list" {
+                    continuation.yield(todoItems)
+                }
+                continuation.finish()
+            }
+        }
+        context.calendarEvents = { entityId, _, _ in
+            AsyncStream { continuation in
+                continuation.yield(calendarEvents[entityId] ?? [])
+                continuation.finish()
+            }
+        }
+        context.timerListTimers = { entityId in
+            AsyncStream { continuation in
+                if entityId == "timer_list.kitchen" {
+                    continuation.yield(timerListTimers)
+                }
+                continuation.finish()
+            }
+        }
         context.forecasts = { entityId, type in
             AsyncStream { continuation in
                 if entityId == "weather.forecast", type == "daily" {

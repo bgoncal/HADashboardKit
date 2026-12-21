@@ -11,6 +11,9 @@ public struct HADashboardTodoListCard: Equatable, Sendable {
     public let hidesCreate: Bool?
     public let hidesSectionHeaders: Bool?
     public let sort: String?
+    /// The order of the items: `display_order`, or `sort` as the card's type declares it.
+    public let displayOrder: HADashboardTodoListDisplayOrder?
+    public let itemTapAction: HADashboardTodoListItemTapAction?
     /// Shows only the items due in this period.
     public let dueDatePeriod: HADashboardCalendarPeriod?
 
@@ -22,6 +25,9 @@ public struct HADashboardTodoListCard: Equatable, Sendable {
         self.hidesCreate = value["hide_create"]?.boolValue
         self.hidesSectionHeaders = value["hide_section_headers"]?.boolValue
         self.sort = value["sort"]?.stringValue
+        let order: HADashboardTodoListDisplayOrder? = value.word("display_order", unknown: .unknown)
+        self.displayOrder = order ?? value.word("sort", unknown: .unknown)
+        self.itemTapAction = value.word("item_tap_action", unknown: HADashboardTodoListItemTapAction.unknown)
         self.dueDatePeriod = HADashboardCalendarPeriod(value: value["due_date_period"]?["calendar"])
     }
 }

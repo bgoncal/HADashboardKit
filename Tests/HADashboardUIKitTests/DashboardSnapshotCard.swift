@@ -32,6 +32,19 @@ enum DashboardSnapshotCard: String, CaseIterable {
     case toggleGroup = "toggle-group"
     case alert
     case logbook
+    case humidifier
+    case humidifierCurrentAsPrimary = "humidifier-current-as-primary"
+    case todoList = "todo-list"
+    case calendarMonth = "calendar-month"
+    case calendarDay = "calendar-day"
+    case calendarList = "calendar-list"
+    case timerList = "timer-list"
+    case date
+    case dateLarge = "date-large"
+    case entityFilter = "entity-filter"
+    case error
+    case errorWarning = "error-warning"
+    case pictureElements = "picture-elements"
     case unsupported
 
     var yaml: String {
@@ -172,6 +185,78 @@ enum DashboardSnapshotCard: String, CaseIterable {
             "type: alert\nentity: sensor.remote_battery"
         case .logbook:
             "type: logbook\nentities:\n  - lock.front_door"
+        case .humidifier:
+            """
+            type: humidifier
+            entity: humidifier.living_room
+            features:
+              - type: humidifier-toggle
+            """
+        case .humidifierCurrentAsPrimary:
+            "type: humidifier\nentity: humidifier.living_room\nshow_current_as_primary: true"
+        case .todoList:
+            "type: todo-list\ntitle: Shopping\nentity: todo.shopping_list"
+        case .calendarMonth:
+            "type: calendar\nentities: [calendar.family, calendar.work]\nshow_add_event: true"
+        case .calendarDay:
+            "type: calendar\ntitle: Today\nentities: [calendar.family, calendar.work]\ninitial_view: dayGridDay"
+        case .calendarList:
+            "type: calendar\nentities: [calendar.family, calendar.work]\ninitial_view: listWeek"
+        case .timerList:
+            "type: timer-list\ntitle: Kitchen\nentity: timer_list.kitchen"
+        case .date:
+            "type: date"
+        case .dateLarge:
+            """
+            type: date
+            title: Today
+            date_size: large
+            date_format: [weekday-long, separator-new-line, day-numeric, month-long]
+            """
+        case .entityFilter:
+            """
+            type: entity-filter
+            entities: [light.ceiling, light.floor_lamp, switch.coffee_machine, lock.front_door]
+            state_filter: ["on", "unlocked"]
+            card:
+              title: On now
+            """
+        case .error:
+            "type: error\nerror: No card type configured"
+        case .errorWarning:
+            "type: error\nseverity: warning"
+        case .pictureElements:
+            """
+            type: picture-elements
+            title: Living room
+            image: /local/floorplan.png
+            aspect_ratio: "16:9"
+            elements:
+              - type: state-icon
+                entity: light.ceiling
+                style: {top: 30%, left: 20%}
+              - type: state-badge
+                entity: sensor.living_room_temperature
+                style: {top: 45%, left: 50%}
+              - type: state-label
+                entity: lock.front_door
+                prefix: "Door: "
+                style: {top: 85%, left: 80%}
+              - type: icon
+                icon: mdi:fan
+                style: {top: 12px, left: 12px, transform: none, color: var(--primary-color)}
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: switch.coffee_machine
+                    state: "on"
+                elements:
+                  - type: service-button
+                    title: Coffee
+                    action: switch.turn_off
+                    target: {entity_id: switch.coffee_machine}
+                    style: {top: 80%, left: 20%}
+            """
         case .unsupported:
             "type: custom:button-card\nentity: light.ceiling"
         }

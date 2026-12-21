@@ -11,6 +11,9 @@ public struct DashboardStrings {
     /// What is asked before an action whose configuration says to ask and gives no question.
     public var confirmAction: (_ action: String) -> String = { "Are you sure you want to run action “\($0)”?" }
     public var entityNotFound = "Entity not found"
+    /// What an `error` card says when it names no error: `ui.errors.config`.
+    public var configurationError = "Configuration error"
+    public var configurationWarning = "Configuration warning"
     public var areaNotFound = "Area not found"
     public var details = "Details"
     public var run = "Run"
@@ -355,6 +358,12 @@ public struct DashboardStrings {
     public var frontendString: (_ key: String) -> String? = { _ in nil }
     /// The words the home dashboard's strategies write into it, which name its summaries too.
     public var home = HomeDashboardStrings()
+    /// The words of the `todo-list` card.
+    public var todoList = TodoListCardStrings()
+    /// The words of the `calendar` card.
+    public var calendarCard = CalendarCardStrings()
+    /// The words of the `timer-list` card.
+    public var timerList = TimerListCardStrings()
 
     public init() {}
 }

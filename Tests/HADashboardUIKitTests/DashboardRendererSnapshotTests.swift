@@ -77,6 +77,7 @@ struct DashboardRendererSnapshotTests {
             .environmentObject(context)
             .environment(\.locale, Locale(identifier: "en_US"))
             .environment(\.timeZone, Self.timeZone)
+            .environment(\.dashboardNow, DashboardSnapshotFixtures.now)
         for style in [UIUserInterfaceStyle.light, .dark] {
             let image = await DashboardSnapshotRenderer.image(
                 of: view,

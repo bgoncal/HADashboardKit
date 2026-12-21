@@ -118,9 +118,25 @@ struct DashboardCardView: View {
             DashboardPlantStatusCardView(card: plant, entity: states.observable(for: plant.entity))
         case let .pictureGlance(glance):
             DashboardPictureGlanceCardView(card: glance, states: states)
-        case .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
-             .humidifier, .map, .pictureElements, .statistic,
-             .statisticsGraph, .timerList, .todoList, .unknown:
+        case let .humidifier(humidifier):
+            DashboardHumidifierCardView(card: humidifier, entity: states.observable(for: humidifier.entity))
+        case let .calendar(calendar):
+            DashboardCalendarCardView(card: calendar)
+        case let .timerList(timers):
+            DashboardTimerListCardView(card: timers, entity: states.observable(for: timers.entity ?? ""))
+        case let .date(date):
+            DashboardDateCardView(card: date)
+        case let .entityFilter(filter):
+            DashboardEntityFilterCardView(card: filter, raw: card.raw, states: states)
+        case let .error(error):
+            DashboardErrorCardView(card: error)
+        case let .pictureElements(picture):
+            DashboardPictureElementsCardView(card: picture, states: states)
+        case let .todoList(todo):
+            DashboardTodoListCardView(card: todo, entity: states.observable(for: todo.entity ?? ""))
+        case .distribution, .energy, .historyGraph,
+             .map, .statistic,
+             .statisticsGraph, .unknown:
             // Read by the parser and with no native view yet, or a custom card: said in place.
             DashboardUnsupportedCardView(type: card.type)
         }

@@ -22,6 +22,8 @@ environment.
 | Icon names | `DashboardIconNames.normalize` | The app knows the icons the font has renamed. |
 | The server | the context's closures (`perform`, `loadImageData`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`) | A card never talks to a server. It asks, and whoever shows the dashboard answers. |
 | States and registries | `context.states.update(_:)`, `context.update(hass:platformIcons:wording:)` | The app holds the connection. |
+| A to-do item's editor, a calendar event's details, a new event's editor | `dashboardTodoItemEditor`, `dashboardCalendarEventDetails`, `dashboardCalendarEventEditor` in the environment; `dashboardPanelsEditors()` of `HADashboardPanelsKit` sets the pages' own | The `todo-list` and `calendar` cards open what the to-do and calendar pages open. Without them an item's tap ticks it off and an event's tap opens its calendar. |
+| A timer list's timers | `context.timerListTimers` (`timer_list/item/subscribe`, messages applied with `TimerListMessage.applying`) | The `timer-list` card follows them. |
 
 ```swift
 let context = DashboardContext(strings: myStrings, describer: myDescriber)
