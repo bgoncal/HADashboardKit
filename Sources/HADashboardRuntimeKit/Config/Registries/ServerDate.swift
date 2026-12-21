@@ -11,7 +11,13 @@ enum ServerDate {
         }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) {
+        // The server writes microseconds, which the formatter does not read past milliseconds.
+        let milliseconds = text.replacingOccurrences(
+            of: #"(\.\d{3})\d+"#,
+            with: "$1",
+            options: .regularExpression
+        )
+        if let date = formatter.date(from: milliseconds) {
             return date
         }
         formatter.formatOptions = [.withInternetDateTime]
