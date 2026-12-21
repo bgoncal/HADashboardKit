@@ -244,7 +244,10 @@ enum DashboardSnapshotCard: String, CaseIterable {
                 style: {top: 85%, left: 80%}
               - type: icon
                 icon: mdi:fan
-                style: {top: 12px, left: 12px, transform: none, color: var(--primary-color)}
+                style: {top: 12px, left: 12px, transform: none}
+              - type: icon
+                icon: mdi:weather-night
+                style: {top: 20%, left: 80%, color: var(--primary-color)}
               - type: conditional
                 conditions:
                   - condition: state

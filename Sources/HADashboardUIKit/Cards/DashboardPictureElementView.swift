@@ -71,6 +71,7 @@ struct DashboardPictureElementView: View {
                 icon: MaterialDesignIcons(serversideValueNamed: element.icon ?? "", fallback: .helpCircleOutlineIcon),
                 size: style.iconSize ?? 24
             )
+            .frame(width: style.iconSize ?? 24, height: style.iconSize ?? 24)
         case .image:
             let source = PictureElementsImage.source(
                 cameraImage: element.cameraImage,
@@ -127,8 +128,17 @@ struct DashboardPictureElementView: View {
             return nil
         }
         if css.hasPrefix("var("), let end = css.firstIndex(of: ")") {
-            let name = css[css.index(css.startIndex, offsetBy: 4) ..< end].split(separator: ",").first
-            return name.flatMap { FrontendColors(rawValue: $0.trimmingCharacters(in: .whitespaces))?.color }
+            guard let variable = css[css.index(css.startIndex, offsetBy: 4) ..< end].split(separator: ",").first?
+                .trimmingCharacters(in: .whitespaces) else {
+                return nil
+            }
+            // A theme colour's variable (`--primary-color`, `--red-color`) reads as the colour's name,
+            // which follows the theme; any other variable as itself.
+            if variable.hasPrefix("--"), variable.hasSuffix("-color"),
+               let named = DashboardColor.color(named: String(variable.dropFirst(2).dropLast(6))) {
+                return named
+            }
+            return FrontendColors(rawValue: variable)?.color
         }
         return DashboardColor.color(named: css)
     }

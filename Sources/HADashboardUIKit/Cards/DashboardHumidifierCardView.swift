@@ -35,7 +35,7 @@ struct DashboardHumidifierCardView: View {
             let label: String? = if isUnavailable {
                 presenter.stateText(humidifier)
             } else if let action, action != .off {
-                presenter.attributeText("action", of: humidifier)
+                presenter.attributeText("action", of: humidifier).leadingCapitalized
             } else if showsCurrentAsPrimary || humidity != nil {
                 presenter.stateText(humidifier)
             } else {
