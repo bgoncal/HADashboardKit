@@ -94,6 +94,16 @@ enum DashboardSystemPreviewFixtures {
             ["sensor.solar_production": [["type": "units_changed", "data": [
                 "statistic_id": "sensor.solar_production", "state_unit": "Wh", "metadata_unit": "kWh",
             ]]]]
+        case .parseSentences:
+            ["results": [
+                [
+                    "match": true, "sentence_template": "turn on [the] {name}", "source": "builtin",
+                    "intent": ["name": "HassTurnOn"],
+                    "slots": ["name": "ceiling light"],
+                    "details": ["name": ["name": "name", "value": "light.ceiling", "text": "ceiling light"]],
+                ],
+                .null,
+            ]]
         case .fireEvent:
             ["context": ["id": "01JX0000000000000000000000"]]
         case .assistPipelines:

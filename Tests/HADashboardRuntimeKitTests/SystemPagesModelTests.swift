@@ -235,6 +235,24 @@ struct SystemPagesModelTests {
         #expect(ConfigurationCheck.reloadableDomains(in: actions) == ["automation", "zone"])
     }
 
+    @Test func parsedSentencesKeepTheirOrderAndSayWhatMatched() {
+        let results = ParsedSentence.results(
+            sentences: ["turn on the lamp", "nonsense", "beyond the answer"],
+            value: ["results": [
+                [
+                    "intent": ["name": "HassTurnOn"], "slots": ["name": "lamp"],
+                    "details": ["name": ["value": "light.lamp", "text": "lamp"]], "source": "builtin",
+                ],
+                .null,
+            ]]
+        )
+        #expect(results.map(\.intent) == ["HassTurnOn", nil, nil])
+        #expect(results[0].slots == ["name": "lamp"])
+        #expect(SystemServerRequest.parseSentences(["a"], language: "en").data == [
+            "sentences": ["a"], "language": "en",
+        ])
+    }
+
     @Test func toolsTabsAreFoundByAddress() {
         #expect(ToolsTab(path: "/config/tools/state") == .state)
         #expect(ToolsTab(path: "/developer-tools/service") == .action)

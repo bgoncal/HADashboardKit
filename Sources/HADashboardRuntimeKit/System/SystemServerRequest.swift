@@ -58,6 +58,9 @@ public enum SystemServerRequest: Equatable, Sendable {
     case validateStatistics
     /// Makes an event happen, with its data (`fire_event`).
     case fireEvent(type: String, data: HADashboardValue)
+    /// How Assist's own agent understands sentences, without acting on them
+    /// (`conversation/agent/homeassistant/debug`).
+    case parseSentences([String], language: String)
 
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
@@ -80,6 +83,8 @@ public enum SystemServerRequest: Equatable, Sendable {
             )
         case .statisticIds:
             ["statistic_type": .null]
+        case let .parseSentences(sentences, language):
+            ["sentences": .array(sentences.map(HADashboardValue.string)), "language": .string(language)]
         case let .databaseUsage(refresh):
             ["refresh": .bool(refresh)]
         case let .fireEvent(type, data):

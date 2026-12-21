@@ -605,6 +605,19 @@ public struct DashboardSystemStrings {
         "universal": "Universal media player entities",
         "zone": "Zones",
     ]
+    /// `ui.panel.config.tools.tabs.assist.title`
+    public var assistTitle = "Sentences parser"
+    /// `ui.panel.config.tools.tabs.assist.description`
+    public var assistDescription = "Enter sentences and see how they will be parsed by Home Assistant. Each line "
+        + "will be processed as an individual sentence. Intents will not be executed on your instance."
+    /// `ui.panel.config.tools.tabs.assist.sentences`
+    public var assistSentences = "Sentences"
+    /// `ui.panel.config.tools.tabs.assist.parse_sentences`
+    public var assistParse = "Parse sentences"
+    /// What the intent a sentence matched is called (`tools-assist`'s "Intent" line).
+    public var assistIntent = "Intent"
+    /// `ui.panel.config.tools.tabs.assist.no_match`
+    public var assistNoMatch = "No intent matched"
     /// `ui.panel.config.tools.tabs.states.entity`
     public var statesEntity = "Entity"
     /// `ui.panel.config.tools.tabs.states.state`
