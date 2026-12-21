@@ -296,12 +296,14 @@ public final class DashboardContext: ObservableObject {
             }
         case .toggle:
             if let entityId {
-                // A tap that acts is felt, as in the frontend's `handleAction`; one that only
-                // goes to another page is not.
+                // A tap that acts is felt, as in the frontend's `handleAction`.
                 feedback(.tap)
                 perform(.toggle(entityId: entityId))
             }
         case let .navigate(path, _):
+            // A tap that opens another page of the app is felt too: an area's card opening its
+            // area, a summary opening its panel. The frontend has no such feedback.
+            feedback(.tap)
             perform(.navigate(path: path, origin: origin))
         case let .url(path):
             perform(.openURL(path))

@@ -74,13 +74,12 @@ struct DashboardContextTests {
         #expect(requests().last == .toggle(entityId: "light.b"))
     }
 
-    @Test func anActionThatActsIsFeltAndOneThatOnlyGoesSomewhereIsNot() {
+    @Test func anActionThatActsIsFeltAndOneThatLeavesTheAppIsNot() {
         let (context, _) = context()
         var felt: [DashboardFeedback] = []
         context.feedback = { felt.append($0) }
         let call = HADashboardServiceCall(domain: "scene", service: "turn_on")
 
-        context.run(.navigate(path: "/home", replace: false))
         context.run(.url(path: "https://example.com"))
         // Details with no entity to open them for are not opened, and nothing is felt.
         context.run(.moreInfo(entityId: nil))
@@ -91,6 +90,18 @@ struct DashboardContextTests {
         context.run(.confirmed(.performAction(call), HADashboardActionConfirmation(text: "Sure?")))
         #expect(felt == [.tap, .tap, .warning])
         #expect(DashboardFeedback.allCases.map(\.rawValue) == ["tap", "warning"])
+    }
+
+    @Test func aTapThatOpensAnotherPageIsFelt() {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+
+        // An area's card opening its area.
+        context.run(.navigate(path: "/home/areas-kitchen", replace: false))
+
+        #expect(felt == [.tap])
+        #expect(requests() == [.navigate(path: "/home/areas-kitchen", origin: .card)])
     }
 
     @Test func aTapThatOpensAnEntitysDetailsIsFelt() {
