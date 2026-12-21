@@ -6,6 +6,7 @@ import SwiftUI
 struct DashboardMoreInfoUpdateView: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var createsBackup = true
+    @State private var isExplainingAutoUpdate = false
 
     let entity: HAEntity
     let now: Date
@@ -57,10 +58,17 @@ struct DashboardMoreInfoUpdateView: View {
                 isOn: $createsBackup
             ) : nil,
             isSkipped: isSkipped,
-            canSkip: isAvailable && attributes.bool("auto_update") != true,
+            // Not while installing; one that installs itself says why it cannot be skipped.
+            canSkip: isAvailable && attributes.bool("in_progress") != true,
             // `updateButtonIsDisabled`: a version that was skipped can still be installed.
             canInstall: (isAvailable || isSkipped) && attributes.supports(Feature.install),
-            onSkip: { call(.skip, [:]) },
+            onSkip: {
+                if attributes.bool("auto_update") == true {
+                    isExplainingAutoUpdate = true
+                } else {
+                    call(.skip, [:])
+                }
+            },
             onClearSkipped: { call(.clearSkipped, [:]) },
             onInstall: attributes.supports(Feature.install) ? {
                 var data: [String: HADashboardValue] = [:]
@@ -74,6 +82,11 @@ struct DashboardMoreInfoUpdateView: View {
                 call(.install, data)
             } : nil
         )
+        .alert(context.strings.updateAutoUpdateTitle, isPresented: $isExplainingAutoUpdate) {
+            Button(context.strings.ok) {}
+        } message: {
+            Text(context.strings.updateAutoUpdateText)
+        }
     }
 }
 

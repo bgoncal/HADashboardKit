@@ -253,6 +253,11 @@ public struct DashboardStrings {
     public var updateInstalledVersion = "Installed version"
     public var updateLatestVersion = "Latest version"
     public var updateBackup = "Create backup before updating"
+    /// `ui.dialogs.more_info_control.update.auto_update_enabled_*`: what Skip says of an update
+    /// that installs itself.
+    public var updateAutoUpdateTitle = "Cannot skip version"
+    public var updateAutoUpdateText = "Automatic updates for this item have been enabled; skipping it is, therefore, "
+        + "unavailable. You can either install this update now or wait for Home Assistant to do it automatically."
     // Covers, valves and actions: the features under a tile.
     public var valveOpenLabel = "Open valve"
     public var valveCloseLabel = "Close valve"
