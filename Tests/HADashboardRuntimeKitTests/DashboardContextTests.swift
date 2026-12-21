@@ -81,7 +81,9 @@ struct DashboardContextTests {
         let call = HADashboardServiceCall(domain: "scene", service: "turn_on")
 
         context.run(.navigate(path: "/home", replace: false))
-        context.run(.moreInfo(entityId: "light.a"))
+        context.run(.url(path: "https://example.com"))
+        // Details with no entity to open them for are not opened, and nothing is felt.
+        context.run(.moreInfo(entityId: nil))
         #expect(felt.isEmpty)
 
         context.run(.toggle, entityId: "light.a")
@@ -89,6 +91,19 @@ struct DashboardContextTests {
         context.run(.confirmed(.performAction(call), HADashboardActionConfirmation(text: "Sure?")))
         #expect(felt == [.tap, .tap, .warning])
         #expect(DashboardFeedback.allCases.map(\.rawValue) == ["tap", "warning"])
+    }
+
+    @Test func aTapThatOpensAnEntitysDetailsIsFelt() {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+
+        // A tile's default tap, and a card configured to open another entity's details.
+        context.run(nil, entityId: "light.a", fallback: .moreInfo(entityId: nil))
+        context.run(.moreInfo(entityId: "light.b"), entityId: "light.a")
+
+        #expect(felt == [.tap, .tap])
+        #expect(requests() == [.moreInfo(entityId: "light.a"), .moreInfo(entityId: "light.b")])
     }
 
     @Test func aCardsOwnControlsCallAnActionOnTheirEntity() {

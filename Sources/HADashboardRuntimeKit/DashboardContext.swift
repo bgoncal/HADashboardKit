@@ -289,12 +289,15 @@ public final class DashboardContext: ObservableObject {
             }
         case let .moreInfo(actionEntityId):
             if let entityId = actionEntityId ?? entityId {
+                // A tap that opens an entity's details is felt: the details come up over the
+                // dashboard, and the tap is what brought them. The frontend has no such feedback.
+                feedback(.tap)
                 perform(.moreInfo(entityId: entityId))
             }
         case .toggle:
             if let entityId {
                 // A tap that acts is felt, as in the frontend's `handleAction`; one that only
-                // goes somewhere is not.
+                // goes to another page is not.
                 feedback(.tap)
                 perform(.toggle(entityId: entityId))
             }
