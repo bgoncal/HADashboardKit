@@ -6,6 +6,7 @@ import SwiftUI
 /// view for is drawn as a note saying so.
 struct DashboardCardView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.dashboardEnergyCards) private var energyCards
 
     let card: HADashboardCard
 
@@ -118,9 +119,29 @@ struct DashboardCardView: View {
             DashboardPlantStatusCardView(card: plant, entity: states.observable(for: plant.entity))
         case let .pictureGlance(glance):
             DashboardPictureGlanceCardView(card: glance, states: states)
-        case .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
-             .humidifier, .map, .pictureElements, .statistic,
-             .statisticsGraph, .timerList, .todoList, .unknown:
+        case let .historyGraph(graph):
+            DashboardHistoryGraphCardView(card: graph)
+        case let .statisticsGraph(graph):
+            DashboardStatisticsGraphCardView(card: graph)
+        case let .statistic(statistic):
+            DashboardStatisticCardView(
+                card: statistic,
+                config: card.raw,
+                entity: states.observable(for: statistic.entity)
+            )
+        case let .distribution(distribution):
+            DashboardDistributionCardView(card: distribution, states: states)
+        case let .energy(energy):
+            if let energyCards {
+                energyCards.draw(energy)
+            } else {
+                DashboardUnsupportedCardView(type: card.type)
+            }
+        case let .map(map):
+            DashboardMapCardView(card: map, states: states)
+        case .calendar, .date, .entityFilter, .error,
+             .humidifier, .pictureElements,
+             .timerList, .todoList, .unknown:
             // Read by the parser and with no native view yet, or a custom card: said in place.
             DashboardUnsupportedCardView(type: card.type)
         }

@@ -5,6 +5,7 @@ import Foundation
 public struct HADashboardStatisticsGraphCard: Equatable, Sendable {
     /// Which energy period selection the card follows, on a dashboard with several.
     public let collectionKey: String?
+    public let title: String?
     public let entities: [HADashboardGraphEntity]
     public let unit: String?
     public let daysToShow: Double?
@@ -21,6 +22,7 @@ public struct HADashboardStatisticsGraphCard: Equatable, Sendable {
 
     public init(value: HADashboardValue) {
         self.collectionKey = value["collection_key"]?.stringValue
+        self.title = value["title"]?.stringValue
         self.entities = HADashboardGraphEntity.list(from: value["entities"])
         self.unit = value["unit"]?.stringValue
         self.daysToShow = value["days_to_show"]?.doubleValue

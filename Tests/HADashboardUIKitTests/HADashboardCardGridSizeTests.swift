@@ -107,4 +107,47 @@ struct HADashboardCardGridSizeTests {
           entity: light.ceiling
         """) == HADashboardCardGridSize(columns: .count(6), rows: .count(1)))
     }
+
+    @Test func aHistoryGraphIsTheFullWidthAndAtLeastHalfOfIt() {
+        #expect(size("type: history-graph\nentities:\n  - sensor.power") == HADashboardCardGridSize(
+            columns: .count(12),
+            rows: .auto
+        ))
+        #expect(size("""
+        type: history-graph
+        entities:
+          - sensor.power
+        grid_options:
+          columns: 3
+          rows: 1
+        """) == HADashboardCardGridSize(columns: .count(6), rows: .count(2)))
+    }
+
+    @Test func aStatisticsGraphIsTheFullWidthAndAtLeastThreeRows() {
+        #expect(size("""
+        type: statistics-graph
+        entities:
+          - sensor.power
+        grid_options:
+          rows: 1
+        """) == HADashboardCardGridSize(columns: .count(12), rows: .count(3)))
+    }
+
+    @Test func aStatisticIsHalfAWidthAndTwoRows() {
+        #expect(size("type: statistic\nentity: sensor.energy\nstat_type: change") == HADashboardCardGridSize(
+            columns: .count(6),
+            rows: .count(2)
+        ))
+    }
+
+    @Test func aDistributionIsTheFullWidthAndAsTallAsItsLegend() {
+        #expect(size("type: distribution\nentities:\n  - sensor.power") == HADashboardCardGridSize(
+            columns: .count(12),
+            rows: .auto
+        ))
+    }
+
+    @Test func aMapIsTheFullWidthAndFourRows() {
+        #expect(size("type: map\nshow_all: true") == HADashboardCardGridSize(columns: .full, rows: .count(4)))
+    }
 }

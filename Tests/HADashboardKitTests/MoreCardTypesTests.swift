@@ -34,6 +34,43 @@ struct MoreCardTypesTests {
         #expect(energy.kind == kind)
     }
 
+    @Test func aStatisticReadsTheEntityTheFrontendShows() throws {
+        // The frontend's type lists `entities`; its card reads `entity`, `icon` and `unit`.
+        let card = try HADashboardParser.card(yaml: """
+        type: statistic
+        entity: sensor.energy
+        icon: mdi:flash
+        unit: Wh
+        stat_type: change
+        period:
+          calendar:
+            period: month
+        """)
+        guard case let .statistic(statistic) = card.content else {
+            Issue.record("not a statistic card")
+            return
+        }
+        #expect(statistic.entity == "sensor.energy")
+        #expect(statistic.icon == "mdi:flash")
+        #expect(statistic.unit == "Wh")
+        #expect(statistic.statType == .change)
+        guard case let .calendar(calendar) = statistic.period else {
+            Issue.record("not a calendar period")
+            return
+        }
+        #expect(calendar.period == "month")
+    }
+
+    @Test func aStatisticsGraphReadsItsTitle() throws {
+        let card = try HADashboardParser.card(yaml: "type: statistics-graph\ntitle: Energy\nentities: [sensor.energy]")
+        guard case let .statisticsGraph(graph) = card.content else {
+            Issue.record("not a statistics graph")
+            return
+        }
+        #expect(graph.title == "Energy")
+        #expect(graph.entities.map(\.entity) == ["sensor.energy"])
+    }
+
     @Test func aMapReadsItsEntitiesAndSources() throws {
         let card = try HADashboardParser.card(yaml: """
         type: map

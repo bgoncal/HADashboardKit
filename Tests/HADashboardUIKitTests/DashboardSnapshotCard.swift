@@ -2,7 +2,9 @@
 ///
 /// Not among them: the clock, which shows the time the test runs at, the iframe card, a web view
 /// the layer capture does not draw, the picture card, whose picture comes from the network, and
-/// the card shown while Home Assistant starts, whose spinner is never still.
+/// the card shown while Home Assistant starts, whose spinner is never still, and the map card,
+/// whose tiles come from the network after the capture (what it shows is `MapCardPlacesTests`').
+/// The charts are drawn up to `DashboardSnapshotFixtures.now`, over its made-up history.
 enum DashboardSnapshotCard: String, CaseIterable {
     case heading
     case tile
@@ -32,6 +34,13 @@ enum DashboardSnapshotCard: String, CaseIterable {
     case toggleGroup = "toggle-group"
     case alert
     case logbook
+    case historyGraph = "history-graph"
+    case historyGraphOptions = "history-graph-options"
+    case statisticsGraph = "statistics-graph"
+    case statisticsGraphBars = "statistics-graph-bars"
+    case statistic
+    case distribution
+    case distributionMismatch = "distribution-mismatch"
     case unsupported
 
     var yaml: String {
@@ -172,6 +181,81 @@ enum DashboardSnapshotCard: String, CaseIterable {
             "type: alert\nentity: sensor.remote_battery"
         case .logbook:
             "type: logbook\nentities:\n  - lock.front_door"
+        case .historyGraph:
+            """
+            type: history-graph
+            title: Laundry
+            hours_to_show: 12
+            entities:
+              - binary_sensor.back_door
+              - sensor.washer_power
+              - entity: sensor.dryer_power
+                name: Dryer
+            """
+        case .statistic:
+            """
+            type: statistic
+            entity: sensor.washer_power
+            name: Washer this month
+            stat_type: mean
+            period:
+              calendar:
+                period: month
+            """
+        case .distribution:
+            """
+            type: distribution
+            title: Laundry room
+            entities:
+              - sensor.washer_power
+              - sensor.dryer_power
+              - entity: sensor.fridge_power
+                color: teal
+            """
+        case .distributionMismatch:
+            """
+            type: distribution
+            entities:
+              - sensor.washer_power
+              - sensor.living_room_temperature
+            """
+        case .historyGraphOptions:
+            """
+            type: history-graph
+            label_position: below
+            min_y_axis: 0
+            max_y_axis: 400
+            entities:
+              - binary_sensor.back_door
+              - entity: sensor.washer_power
+                color: deep-orange
+              - sensor.fridge_power
+            """
+        case .statisticsGraph:
+            """
+            type: statistics-graph
+            title: Washer
+            days_to_show: 2
+            period: hour
+            stat_types:
+              - mean
+              - min
+              - max
+            entities:
+              - sensor.washer_power
+            """
+        case .statisticsGraphBars:
+            """
+            type: statistics-graph
+            chart_type: bar
+            period: day
+            days_to_show: 7
+            stat_types: change
+            entities:
+              - sensor.washer_power
+              - entity: sensor.dryer_power
+                name: Dryer
+            """
         case .unsupported:
             "type: custom:button-card\nentity: light.ceiling"
         }

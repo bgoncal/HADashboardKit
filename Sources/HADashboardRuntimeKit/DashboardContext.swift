@@ -45,6 +45,23 @@ public final class DashboardContext: ObservableObject {
     /// time, oldest first. `nil` when it keeps none of that entity. Set by whoever hosts the
     /// dashboard.
     public var loadStatistics: (_ entityId: String, _ hours: Int) async -> [DashboardStatisticsPoint]? = { _, _ in nil }
+    /// Reads the recorder's statistics of several entities or external statistics over a stretch,
+    /// one period at a time, oldest first, by statistic: the server's
+    /// `recorder/statistics_during_period` with the request's ``DashboardStatisticsRequest/message``.
+    /// `nil` when the server could not be asked. Set by whoever hosts the dashboard; read by the
+    /// `statistics-graph` card.
+    public var loadStatisticsDuringPeriod: (_ request: DashboardStatisticsRequest) async
+        -> [String: [DashboardStatisticsPoint]]? = { _ in nil }
+    /// Reads one statistic's figures over a period, by their names (`mean`, `min`, `max`,
+    /// `change`): the server's `recorder/statistic_during_period` with the request's
+    /// ``DashboardStatisticRequest/message``. `nil` when the server could not be asked. Set by
+    /// whoever hosts the dashboard; read by the `statistic` card.
+    public var loadStatisticDuringPeriod: (_ request: DashboardStatisticRequest) async
+        -> [String: Double]? = { _ in nil }
+    /// What the recorder says of some statistics, by statistic: the server's
+    /// `recorder/get_statistics_metadata`. Set by whoever hosts the dashboard.
+    public var loadStatisticsMetadata: (_ statisticIds: [String]) async
+        -> [String: DashboardStatisticMetadata] = { _ in [:] }
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }

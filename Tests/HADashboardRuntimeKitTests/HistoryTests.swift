@@ -225,4 +225,36 @@ struct HistoryTests {
             timeline: ["light.kitchen", "sensor.gone"]
         ))
     }
+
+    @Test func aCardSharesOneLineChartPerUnitUnlessItSplitsDeviceClasses() throws {
+        let entities = try [
+            #require(Fixtures.entity("sensor.humidity", "50", ["unit_of_measurement": "%", "device_class": "humidity"])),
+            #require(Fixtures.entity("sensor.battery", "80", ["unit_of_measurement": "%", "device_class": "battery"])),
+        ]
+        let groups = HistoryChartGroups(entityIds: ["sensor.humidity", "sensor.battery"], splitsDeviceClasses: false) {
+            entityId in entities.first { $0.entityId == entityId }
+        }
+        #expect(groups == HistoryChartGroups(
+            lines: [.init(unit: "%", entityIds: ["sensor.humidity", "sensor.battery"])],
+            timeline: []
+        ))
+    }
+
+    @Test func aStretchStartsWithTheStateTheEntityWasInThen() {
+        let start = Date(timeIntervalSince1970: 10000)
+        let points = [
+            DashboardHistoryPoint(date: start.addingTimeInterval(-600), state: "off"),
+            DashboardHistoryPoint(date: start.addingTimeInterval(-300), state: "on"),
+            DashboardHistoryPoint(date: start.addingTimeInterval(300), state: "off"),
+        ]
+        #expect(DashboardHistoryPoint.clipped(points, from: start) == [
+            DashboardHistoryPoint(date: start, state: "on"),
+            DashboardHistoryPoint(date: start.addingTimeInterval(300), state: "off"),
+        ])
+        #expect(DashboardHistoryPoint.clipped(Array(points.prefix(2)), from: start) == [
+            DashboardHistoryPoint(date: start, state: "on"),
+        ])
+        #expect(DashboardHistoryPoint.clipped(Array(points.suffix(1)), from: start) == Array(points.suffix(1)))
+        #expect(DashboardHistoryPoint.clipped([], from: start).isEmpty)
+    }
 }

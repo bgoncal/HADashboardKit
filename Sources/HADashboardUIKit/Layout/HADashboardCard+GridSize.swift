@@ -66,10 +66,25 @@ extension HADashboardCard {
         case .iframe:
             // `hui-iframe-card.getGridOptions`.
             return HADashboardGridOptions(columns: .full, rows: .count(4), minColumns: 3, minRows: 2)
+        case .historyGraph:
+            // `hui-history-graph-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 6, minRows: 2)
+        case .statisticsGraph:
+            // `hui-statistics-graph-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 6, minRows: 3)
+        case .statistic:
+            // `hui-statistic-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2)
+        case .distribution:
+            // `hui-distribution-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case .map:
+            // `hui-map-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .full, rows: .count(4), minColumns: 6, minRows: 2)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
              .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .alarmPanel, .calendar,
-             .date, .distribution, .energy, .entityFilter, .error, .historyGraph, .humidifier, .map,
-             .pictureElements, .pictureGlance, .plantStatus, .statistic, .statisticsGraph, .timerList, .todoList,
+             .date, .energy, .entityFilter, .error, .humidifier,
+             .pictureElements, .pictureGlance, .plantStatus, .timerList, .todoList,
              .unknown:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
             // tall as the content.
