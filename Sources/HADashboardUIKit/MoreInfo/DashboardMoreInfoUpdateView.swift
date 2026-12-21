@@ -6,6 +6,7 @@ import SwiftUI
 struct DashboardMoreInfoUpdateView: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var createsBackup = true
+    @State private var isExplainingAutoUpdate = false
 
     let entity: HAEntity
     let now: Date
@@ -13,6 +14,7 @@ struct DashboardMoreInfoUpdateView: View {
     /// The bits of `UpdateEntityFeature` the dialog depends on.
     private enum Feature {
         static let install = 1
+        static let specificVersion = 2
         static let progress = 4
         static let backup = 8
     }
@@ -21,7 +23,12 @@ struct DashboardMoreInfoUpdateView: View {
         let attributes = DashboardEntityAttributes(entity)
         let installed = attributes.string("installed_version")
         let latest = attributes.string("latest_version")
+        let isSkipped = latest != nil && attributes.string("skipped_version") == latest
         let isAvailable = entity.state == "on"
+        let unknownVersion = context.presenter.stateName(
+            Domain.State.unavailable.rawValue,
+            domain: Domain.update.rawValue
+        )
         let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: .update, service: service, entityId: entity.entityId, data: data)
         }
@@ -33,32 +40,53 @@ struct DashboardMoreInfoUpdateView: View {
             now: now,
             state: context.presenter.stateText(entity),
             title: attributes.string("title"),
+            // Both, always: a version the integration does not know is "Unavailable".
             versions: [
-                installed.map {
-                    HAMoreInfoUpdate.Version(label: context.strings.updateInstalledVersion, value: $0)
-                },
-                latest.map {
-                    HAMoreInfoUpdate.Version(label: context.strings.updateLatestVersion, value: $0)
-                },
-            ].compactMap { $0 },
+                HAMoreInfoUpdate.Version(
+                    label: context.strings.updateInstalledVersion,
+                    value: installed ?? unknownVersion
+                ),
+                HAMoreInfoUpdate.Version(label: context.strings.updateLatestVersion, value: latest ?? unknownVersion),
+            ],
             releaseURL: attributes.string("release_url").flatMap(URL.init(string:)),
             releaseNotes: attributes.string("release_summary"),
             isInstalling: attributes.bool("in_progress") == true,
-            progress: attributes.supports(Feature.progress) ? attributes.number("update_percentage")
-                .map { $0 / 100 } : nil,
+            // From 0 to 100, as `ha-progress-bar` takes it and the server sends it.
+            progress: attributes.supports(Feature.progress) ? attributes.number("update_percentage") : nil,
             backup: attributes.supports(Feature.backup) ? HAMoreInfoUpdate.Backup(
                 title: context.strings.updateBackup,
                 isOn: $createsBackup
             ) : nil,
-            isSkipped: latest != nil && attributes.string("skipped_version") == latest,
-            canSkip: isAvailable && attributes.bool("auto_update") != true,
-            canInstall: isAvailable && attributes.supports(Feature.install),
-            onSkip: { call(.skip, [:]) },
+            isSkipped: isSkipped,
+            // Not while installing; one that installs itself says why it cannot be skipped.
+            canSkip: isAvailable && attributes.bool("in_progress") != true,
+            // `updateButtonIsDisabled`: a version that was skipped can still be installed.
+            canInstall: (isAvailable || isSkipped) && attributes.supports(Feature.install),
+            onSkip: {
+                if attributes.bool("auto_update") == true {
+                    isExplainingAutoUpdate = true
+                } else {
+                    call(.skip, [:])
+                }
+            },
             onClearSkipped: { call(.clearSkipped, [:]) },
             onInstall: attributes.supports(Feature.install) ? {
-                call(.install, attributes.supports(Feature.backup) ? ["backup": .bool(createsBackup)] : [:])
+                var data: [String: HADashboardValue] = [:]
+                if attributes.supports(Feature.backup) {
+                    data["backup"] = .bool(createsBackup)
+                }
+                // The version shown, for an integration that can install any.
+                if attributes.supports(Feature.specificVersion), let latest {
+                    data["version"] = .string(latest)
+                }
+                call(.install, data)
             } : nil
         )
+        .alert(context.strings.updateAutoUpdateTitle, isPresented: $isExplainingAutoUpdate) {
+            Button(context.strings.ok) {}
+        } message: {
+            Text(context.strings.updateAutoUpdateText)
+        }
     }
 }
 

@@ -6,6 +6,7 @@ import SwiftUI
 public struct DashboardLogbookEntryDetails: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dashboardMoreInfoPush) private var push
     @State private var previousState: String?
     @State private var chain: [HADashboardValue]?
     @State private var hasFailed = false
@@ -221,6 +222,12 @@ public struct DashboardLogbookEntryDetails: View {
     }
 
     private func openDetails(ofEntity entityId: String) {
+        // A row with a chevron pushes: within an entity's details, the other entity's details go
+        // onto the same stack, as the frontend's dialog opens them in itself.
+        if let push {
+            push(DashboardMoreInfoDestination(entityId: entityId, route: nil))
+            return
+        }
         dismiss()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))

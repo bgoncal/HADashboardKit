@@ -23,6 +23,7 @@ public struct DashboardCalendarPage<
     @State private var editor: EditorTarget?
 
     private let title: String
+    private let today: Date
     private let barItems: BarItems
     private let menuItems: MenuItems
 
@@ -32,17 +33,20 @@ public struct DashboardCalendarPage<
         let event: CalendarEvent?
     }
 
+    /// - Parameter today: the day the page opens on and marks as today.
     public init(
         host: Host,
         title: String,
+        today: Date = Date(),
         @ToolbarContentBuilder barItems: () -> BarItems,
         @ToolbarContentBuilder menuItems: () -> MenuItems
     ) {
         self.host = host
         self.states = host.context.states
+        self.today = today
         var calendar = Calendar.current
         calendar.timeZone = host.context.presenter.timeZone
-        let today = calendar.dateComponents([.year, .month, .day], from: Date())
+        let today = calendar.dateComponents([.year, .month, .day], from: today)
         self._selection = State(initialValue: today)
         self._visibleMonth = State(initialValue: DateComponents(year: today.year, month: today.month))
         let hidden = UserDefaults.standard.stringArray(forKey: Self.hiddenKey(host)) ?? []
@@ -72,7 +76,7 @@ public struct DashboardCalendarPage<
         let shown = sources.filter { !hidden.contains($0.entityId) }
         let colors = Dictionary(uniqueKeysWithValues: sources.map { ($0.entityId, color(of: $0)) })
         let allEvents = shown.flatMap { events[$0.entityId] ?? [] }
-        let day = calendar.date(from: selection) ?? Date()
+        let day = calendar.date(from: selection) ?? today
         NavigationStack {
             Group {
                 if sources.isEmpty {
@@ -81,21 +85,22 @@ public struct DashboardCalendarPage<
                 } else {
                     List {
                         Section {
-                            HACalendarMonthView(
+                            HACalendarMonthGrid(
                                 selection: $selection,
                                 visibleMonth: $visibleMonth,
                                 dots: dots(allEvents, colors: colors),
                                 calendar: calendar,
-                                locale: context.presenter.language
+                                locale: context.presenter.language,
+                                today: today
                             )
                             // The month keeps its own margins above its name and under its last
                             // week, so the row adds none; at the sides, enough for the month's
                             // name and arrows to sit off the card's edges.
                             .listRowInsets(EdgeInsets(
                                 top: .zero,
-                                leading: DesignSystem.Spaces.oneAndHalf,
+                                leading: DesignSystem.Spaces.one,
                                 bottom: .zero,
-                                trailing: DesignSystem.Spaces.oneAndHalf
+                                trailing: DesignSystem.Spaces.one
                             ))
                         }
                         Section {
@@ -190,9 +195,9 @@ public struct DashboardCalendarPage<
             .font(.headline)
             .foregroundStyle(Color(uiColor: .label))
             Spacer(minLength: .zero)
-            if !calendar.isDateInToday(day) {
+            if !calendar.isDate(day, inSameDayAs: today) {
                 Button(strings.calendarToday) {
-                    selection = calendar.dateComponents([.year, .month, .day], from: Date())
+                    selection = calendar.dateComponents([.year, .month, .day], from: today)
                 }
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)

@@ -22,9 +22,13 @@ struct DashboardMoreInfoDateTimeView: View {
             calendar: calendar
         )
         let usesAmPm = context.presenter.usesAmPm
+        let isUnavailable = entity.state == Domain.State.unavailable.rawValue
+        // A helper keeps its fields while unavailable, greyed out (`more-info-input_datetime`); a
+        // date, time or date and time entity has none then.
+        let showsFields = !isUnavailable || entity.domain == Domain.inputDatetime.rawValue
         VStack(alignment: .trailing, spacing: DesignSystem.Spaces.two) {
             DashboardMoreInfoStateView(entity: entity, now: now)
-            if let value, entity.state != Domain.State.unavailable.rawValue {
+            if let value, showsFields {
                 HStack(spacing: DesignSystem.Spaces.half) {
                     if value.hasDay {
                         HADateInput(
@@ -65,6 +69,7 @@ struct DashboardMoreInfoDateTimeView: View {
                         .fixedSize()
                     }
                 }
+                .disabled(isUnavailable)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

@@ -8,6 +8,7 @@ struct DashboardMoreInfoClimateView: View {
     @StateObject private var target = DashboardControlValue(delay: .seconds(1))
     @StateObject private var low = DashboardControlValue(delay: .seconds(1))
     @StateObject private var high = DashboardControlValue(delay: .seconds(1))
+    @StateObject private var humidity = DashboardControlValue(delay: .seconds(1))
 
     let entity: HAEntity
     let now: Date
@@ -15,6 +16,7 @@ struct DashboardMoreInfoClimateView: View {
     var body: some View {
         let climate = ClimateControlState(state: entity.state, attributes: entity.attributes.dictionary)
         let unit = context.presenter.temperatureUnit
+        let attributes = DashboardEntityAttributes(entity)
         let isUnavailable = entity.state == "unavailable"
         let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: .climate, service: service, entityId: entity.entityId, data: data)
@@ -95,6 +97,32 @@ struct DashboardMoreInfoClimateView: View {
             actionColor: context.climateActionColor(climate, of: entity),
             isActive: climate.hvacMode != "off",
             isUnavailable: isUnavailable,
+            // `TARGET_HUMIDITY`: a second dial, in the humidifier's colour, and the toggle to it.
+            humidity: !climate.supportsTargetHumidity || climate.targetHumidity == nil
+                ? nil
+                : HAMoreInfoClimate.Humidity(
+                    target: Binding(
+                        get: { humidity.value },
+                        set: { newValue in
+                            humidity.set(newValue) { call(.setHumidity, ["humidity": .number($0.rounded())]) }
+                        }
+                    ),
+                    scale: HACircularSliderScale(
+                        min: climate.minHumidity,
+                        max: max(climate.maxHumidity, climate.minHumidity + 1),
+                        step: 1
+                    ),
+                    current: climate.currentHumidity,
+                    // The humidifier's colour while on; off, the colour of anything inactive.
+                    color: (
+                        climate.hvacMode != "off"
+                            ? FrontendColors.stateHumidifierOnColor
+                            : FrontendColors.stateInactiveColor
+                    ).color,
+                    label: context.strings.climateHumidityTarget,
+                    temperatureToggleLabel: context.strings.climateTemperature,
+                    humidityToggleLabel: context.strings.climateHumidity
+                ),
             selects: [
                 climate.supportsHvacModes ? HAMoreInfoSelect(
                     id: "hvac_mode",
@@ -126,13 +154,24 @@ struct DashboardMoreInfoClimateView: View {
                 climate.supportsSwingMode ? select(
                     "swing_mode", .arrowOscillatingIcon, climate.swingModes, climate.swingMode, .setSwingMode
                 ) : nil,
+                // `ClimateEntityFeature.SWING_HORIZONTAL_MODE`, with the modes to pick from.
+                attributes.supports(ClimateEntityFeature.swingHorizontalMode.rawValue)
+                    && !attributes.strings("swing_horizontal_modes").isEmpty ? select(
+                        "swing_horizontal_mode",
+                        .arrowOscillatingIcon,
+                        attributes.strings("swing_horizontal_modes"),
+                        attributes.string("swing_horizontal_mode"),
+                        .setSwingHorizontalMode
+                    ) : nil,
             ].compactMap { $0 }
         )
         .onAppear {
             target.sync(climate.targetTemperature ?? climate.minTemperature)
             low.sync(climate.targetTemperatureLow ?? climate.minTemperature)
             high.sync(climate.targetTemperatureHigh ?? climate.maxTemperature)
+            humidity.sync(climate.targetHumidity ?? climate.minHumidity)
         }
+        .onChange(of: climate.targetHumidity) { humidity.sync($0 ?? climate.minHumidity) }
         .onChange(of: climate.targetTemperature) { target.sync($0 ?? climate.minTemperature) }
         .onChange(of: climate.targetTemperatureLow) { low.sync($0 ?? climate.minTemperature) }
         .onChange(of: climate.targetTemperatureHigh) { high.sync($0 ?? climate.maxTemperature) }

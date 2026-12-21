@@ -84,14 +84,9 @@ struct DashboardVocabularyTests {
         #expect(Domain(entityId: "not_a_domain.thing") == nil)
     }
 
-    @Test func detailsThatStayTheFrontends() {
-        let domains = Domain.allCases.filter(\.hasFrontendOnlyDetails)
-        #expect(Set(domains) == [.camera, .calendar, .todo, .image, .conversation, .assistSatellite, .event])
-    }
-
     @Test func detailsThatAreOneSwitch() {
         // An automation and a group have a row with a switch and more under it, as in the frontend.
-        #expect(Set(Domain.allCases.filter(\.detailsAreASwitch)) == [.switch, .inputBoolean, .siren])
+        #expect(Set(Domain.allCases.filter(\.detailsAreASwitch)) == [.switch, .inputBoolean])
     }
 
     @Test func rowsDrawnWithASwitch() {

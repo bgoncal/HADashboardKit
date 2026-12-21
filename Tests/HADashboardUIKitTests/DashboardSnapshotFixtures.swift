@@ -1,6 +1,7 @@
 import Foundation
 import HADashboardUIKit
 import HAKit
+import UIKit
 
 /// The preview home of `DashboardPreviewFixtures`, with the entities a few features need besides
 /// (a vacuum, a mower, a counter, a number, a select, a thermostat with modes, a fan with presets,
@@ -151,6 +152,28 @@ enum DashboardSnapshotFixtures {
             "precipitation_unit": "mm",
             "supported_features": 1,
         ]),
+        DashboardPreviewFixtures.entity("camera.front_door", "idle", ["friendly_name": "Front door camera"]),
+        DashboardPreviewFixtures.entity("image.doorbell", "2026-12-21T08:00:00+00:00", [
+            "friendly_name": "Doorbell snapshot",
+            "access_token": "token",
+        ]),
+        // Tones, volume and duration.
+        DashboardPreviewFixtures.entity("siren.hallway", "off", [
+            "friendly_name": "Hallway siren",
+            "available_tones": ["fire", "doorbell"],
+            "supported_features": 1 | 2 | 4 | 8 | 16,
+        ]),
+        DashboardPreviewFixtures.entity("event.doorbell", "2026-12-21T07:45:00.000+00:00", [
+            "friendly_name": "Doorbell",
+            "event_type": "pressed",
+            "event_types": ["pressed"],
+            "device_class": "doorbell",
+        ]),
+        DashboardPreviewFixtures.entity("conversation.home_assistant", "unknown", [
+            "friendly_name": "Home Assistant",
+        ]),
+        DashboardPreviewFixtures.entity("assist_satellite.kitchen", "idle", ["friendly_name": "Kitchen satellite"]),
+        DashboardPreviewFixtures.entity("calendar.family", "off", ["friendly_name": "Family"]),
     ].compactMap { $0 }
 
     /// The saved favourites of `light.desk`, one of each form, and the presets of `timer.laundry`:
@@ -225,6 +248,27 @@ enum DashboardSnapshotFixtures {
         context.repairsCount = 1
         context.discoveredDevicesCount = 2
         context.loadEntitySettings = { entitySettings[$0] }
+        // A camera's still and an image entity's picture: a picture of a sunset.
+        context.loadImageData = { source in
+            switch source {
+            case .camera(entityId: "camera.front_door"):
+                picture(size: CGSize(width: 640, height: 360))
+            case let .serverPath(path) where path.hasPrefix("/api/image_proxy/image.doorbell"):
+                picture(size: CGSize(width: 480, height: 480))
+            default:
+                nil
+            }
+        }
+        // The family's next days: an event today, an all-day one and another tomorrow. Only
+        // today and tomorrow, whose titles do not change with the day the tests run.
+        context.calendarEvents = { entityId, start, _ in
+            AsyncStream { continuation in
+                if entityId == "calendar.family" {
+                    continuation.yield(familyEvents(from: start))
+                }
+                continuation.finish()
+            }
+        }
         context.forecasts = { entityId, type in
             AsyncStream { continuation in
                 if entityId == "weather.forecast", type == "daily" {
@@ -235,4 +279,56 @@ enum DashboardSnapshotFixtures {
         }
         return context
     }()
+
+    /// A picture of a sunset, drawn rather than read from a file: a sky going from orange to
+    /// purple over a dark ground, with the sun on the horizon.
+    static func picture(size: CGSize) -> Data? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let colors = [UIColor.systemOrange.cgColor, UIColor.systemPurple.cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil) {
+                context.cgContext.drawLinearGradient(
+                    gradient,
+                    start: CGPoint(x: 0, y: size.height * 0.7),
+                    end: .zero,
+                    options: []
+                )
+            }
+            UIColor.systemYellow.setFill()
+            let sun = size.height * 0.2
+            context.cgContext.fillEllipse(in: CGRect(
+                x: size.width / 2 - sun / 2,
+                y: size.height * 0.7 - sun / 2,
+                width: sun,
+                height: sun
+            ))
+            UIColor.black.withAlphaComponent(0.8).setFill()
+            context.fill(CGRect(x: 0, y: size.height * 0.7, width: size.width, height: size.height * 0.3))
+        }
+        .pngData()
+    }
+
+    /// Three events of the family's calendar, from the day `start` is in.
+    static func familyEvents(from start: Date) -> [HADashboardValue] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        let today = calendar.startOfDay(for: start)
+        let formatter = ISO8601DateFormatter()
+        let day = DateFormatter()
+        day.calendar = calendar
+        day.timeZone = calendar.timeZone
+        day.dateFormat = "yyyy-MM-dd"
+        func at(_ days: Int, _ hours: Int) -> String {
+            formatter.string(from: today.addingTimeInterval(TimeInterval(days * 86400 + hours * 3600)))
+        }
+        func date(_ days: Int) -> String {
+            day.string(from: today.addingTimeInterval(TimeInterval(days * 86400)))
+        }
+        return [
+            HADashboardValue(any: ["summary": "Football practice", "start": at(0, 18), "end": at(0, 19)]),
+            HADashboardValue(any: ["summary": "Bins out", "start": date(1), "end": date(2)]),
+            HADashboardValue(any: ["summary": "Dentist", "start": at(1, 9), "end": at(1, 10)]),
+        ]
+    }
 }

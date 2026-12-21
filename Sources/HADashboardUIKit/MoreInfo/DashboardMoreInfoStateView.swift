@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The row at the top of the details of an entity with no design of its own: its icon and name,
 /// when it last changed, and what it reads, or the switch that turns it on and off. The app's
-/// side of the frontend's `state-card-display` and `state-card-toggle`.
+/// side of the frontend's `state-card-display`, `state-card-toggle` and `state-card-event`.
 struct DashboardMoreInfoStateView: View {
     @EnvironmentObject private var context: DashboardContext
 
@@ -21,6 +21,17 @@ struct DashboardMoreInfoStateView: View {
         ) {
             if let toggle = StateCardToggle(entity: entity, member: context.states.entity) {
                 DashboardEntityToggle(entity: entity, toggle: toggle)
+            } else if entity.domain == Domain.event.rawValue {
+                // `state-card-event`: when it last fired, over what fired.
+                VStack(alignment: .trailing, spacing: .zero) {
+                    Text(presenter.stateText(entity))
+                        .foregroundStyle(Color(uiColor: .label))
+                    if entity.attributes.dictionary["event_type"] != nil {
+                        Text(presenter.attributeText("event_type", of: entity))
+                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    }
+                }
+                .multilineTextAlignment(.trailing)
             } else {
                 Text(presenter.stateText(entity))
                     .foregroundStyle(Color(uiColor: .label))

@@ -11,4 +11,11 @@ enum DashboardSnapshotMoreInfo: String, CaseIterable {
     case `switch` = "switch.coffee_machine"
     case vacuum = "vacuum.robot"
     case sensor = "sensor.living_room_temperature"
+    case camera = "camera.front_door"
+    case image = "image.doorbell"
+    case siren = "siren.hallway"
+    case event = "event.doorbell"
+    case conversation = "conversation.home_assistant"
+    case assistSatellite = "assist_satellite.kitchen"
+    case calendar = "calendar.family"
 }
