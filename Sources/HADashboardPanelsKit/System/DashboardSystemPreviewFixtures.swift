@@ -15,6 +15,8 @@ enum DashboardSystemPreviewFixtures {
             hardware
         case .databaseUsage:
             databaseUsage(now: now)
+        case .checkConfiguration:
+            ["result": "valid", "errors": .null, "warnings": .null]
         case .errorLog:
             .string([
                 "2026-06-01 11:50:00.123 WARNING (MainThread) [custom_components.solar_forecast.sensor] Forecast for "
@@ -51,6 +53,8 @@ enum DashboardSystemPreviewFixtures {
                                                       "example": "47"]],
                     ],
                 ],
+                "automation": ["reload": ["name": "Reload", "description": "Reloads the automations."]],
+                "template": ["reload": ["name": "Reload", "description": "Reloads template entities."]],
                 "weather": [
                     "get_forecasts": [
                         "name": "Get forecasts", "description": "Gets weather forecasts.", "target": ["entity": []],

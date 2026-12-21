@@ -18,6 +18,7 @@ enum DemoConfigDestination {
             case "/config/storage": AnyView(DashboardStoragePage(host: host))
             case "/config/hardware": AnyView(DashboardHardwarePage(host: host))
             case "/config/info": AnyView(DashboardAboutPage(host: host, appVersion: "Demo"))
+            case "/config/tools/yaml": AnyView(DashboardYAMLToolPage(host: host))
             case "/config/tools/state": AnyView(DashboardStatesToolPage(host: host))
             case "/config/tools/action": AnyView(DashboardActionsToolPage(host: host))
             case "/config/tools/template": AnyView(DashboardTemplateToolPage(host: host))

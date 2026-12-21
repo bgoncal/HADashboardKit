@@ -543,6 +543,68 @@ public struct DashboardSystemStrings {
     public var toolsStatistics = "Statistics"
     /// `ui.panel.config.tools.tabs.assist.tab`
     public var toolsAssist = "Assist"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.heading`
+    public var yamlCheckHeading = "Check and restart"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.introduction`
+    public var yamlCheckIntroduction = "A basic validation of the configuration is automatically done before "
+        + "restarting. The basic validation ensures the YAML configuration doesn't have errors which will prevent "
+        + "Home Assistant or any integration from starting. It's also possible to only do the basic validation check "
+        + "without restarting."
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.check_config`
+    public var yamlCheckConfig = "Check configuration"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.valid`
+    public var yamlValid = "Configuration will not prevent Home Assistant from starting!"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.invalid`
+    public var yamlInvalid = "Configuration invalid!"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.warnings`
+    public var yamlWarnings = "Configuration warnings"
+    /// `ui.panel.config.tools.tabs.yaml.section.validation.errors`
+    public var yamlErrors = "Configuration errors"
+    /// `ui.panel.config.tools.tabs.yaml.section.reloading.heading`
+    public var yamlReloadHeading = "YAML configuration reloading"
+    /// `ui.panel.config.tools.tabs.yaml.section.reloading.introduction`
+    public var yamlReloadIntroduction = "Some parts of Home Assistant can reload without requiring a restart. "
+        + "Selecting one of the options below will unload their current YAML configuration and load the new one."
+    /// `ui.panel.config.tools.tabs.yaml.section.reloading.all`
+    public var yamlReloadAll = "All YAML configuration"
+    /// `ui.panel.config.tools.tabs.yaml.section.reloading.core`
+    public var yamlReloadCore = "Location & customizations"
+    /// `ui.panel.config.tools.tabs.yaml.section.reloading.*`: what reloading a domain's YAML reloads,
+    /// by the domain (`themes` for the frontend's themes).
+    public var yamlReloadNames: [String: String] = [
+        "automation": "Automations",
+        "command_line": "Command line entities",
+        "filesize": "File size entities",
+        "filter": "Filter entities",
+        "generic": "Generic IP camera entities",
+        "generic_thermostat": "Generic thermostat entities",
+        "group": "Groups, group entities, and notify services",
+        "history_stats": "History stats entities",
+        "homekit": "HomeKit",
+        "input_boolean": "Input booleans",
+        "input_button": "Input buttons",
+        "input_datetime": "Input datetimes",
+        "input_number": "Input numbers",
+        "input_select": "Input selects",
+        "input_text": "Input texts",
+        "min_max": "Min/max entities",
+        "mqtt": "Manually configured MQTT entities",
+        "person": "People",
+        "ping": "Ping binary sensor entities",
+        "rest": "REST entities and notify services",
+        "rpi_gpio": "Raspberry Pi GPIO entities",
+        "scene": "Scenes",
+        "script": "Scripts",
+        "smtp": "SMTP notify services",
+        "statistics": "Statistics entities",
+        "telegram": "Telegram notify services",
+        "template": "Template entities",
+        "themes": "Themes",
+        "timer": "Timers",
+        "trend": "Trend entities",
+        "universal": "Universal media player entities",
+        "zone": "Zones",
+    ]
     /// `ui.panel.config.tools.tabs.states.entity`
     public var statesEntity = "Entity"
     /// `ui.panel.config.tools.tabs.states.state`

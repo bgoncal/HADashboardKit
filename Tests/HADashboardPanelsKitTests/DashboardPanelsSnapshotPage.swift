@@ -52,6 +52,7 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case toolsEvents = "tools-events"
     case toolsActions = "tools-actions"
     case toolsStatistics = "tools-statistics"
+    case toolsYAML = "tools-yaml"
 
     /// The page on a host of its own, as the app would show it.
     @MainActor
@@ -241,6 +242,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
                 )
             case .toolsStatistics:
                 DashboardStatisticsToolPage(host: host)
+            case .toolsYAML:
+                DashboardYAMLToolPage(host: host)
             default:
                 EmptyView()
             }

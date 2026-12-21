@@ -10,6 +10,8 @@ public enum SystemServerRequest: Equatable, Sendable {
     case systemLog
     /// The server's log file, as text (`GET /api/error_log`), answered as a string.
     case errorLog
+    /// Checks the YAML configuration (`POST /api/config/core/check_config`).
+    case checkConfiguration
     /// The server's network adapters and which of them it listens on (`network`).
     case network
     /// The addresses the server is reached at (`network/url`).
@@ -60,7 +62,7 @@ public enum SystemServerRequest: Equatable, Sendable {
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
         switch self {
-        case .coreConfiguration, .systemLog, .errorLog, .network, .networkURLs, .hardware, .backups, .createBackup,
+        case .coreConfiguration, .systemLog, .errorLog, .checkConfiguration, .network, .networkURLs, .hardware, .backups, .createBackup,
              .analytics,
              .assistPipelines, .exposedEntities, .dashboards, .panels, .actions, .validateStatistics:
             [:]

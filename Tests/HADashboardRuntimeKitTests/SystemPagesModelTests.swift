@@ -226,6 +226,15 @@ struct SystemPagesModelTests {
         #expect(statistics[0].issues == ["no_state"])
     }
 
+    @Test func theConfigurationCheckAndTheReloadableDomainsAreRead() {
+        #expect(ConfigurationCheck(value: ["result": "valid", "errors": .null]) == ConfigurationCheck(isValid: true))
+        #expect(ConfigurationCheck(value: ["result": "invalid", "errors": "bad"]).errors == "bad")
+        let actions = ServerAction.actions(in: [
+            "zone": ["reload": [:]], "automation": ["reload": [:], "trigger": [:]], "light": ["turn_on": [:]],
+        ])
+        #expect(ConfigurationCheck.reloadableDomains(in: actions) == ["automation", "zone"])
+    }
+
     @Test func toolsTabsAreFoundByAddress() {
         #expect(ToolsTab(path: "/config/tools/state") == .state)
         #expect(ToolsTab(path: "/developer-tools/service") == .action)
