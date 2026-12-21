@@ -62,9 +62,9 @@ public enum SystemServerRequest: Equatable, Sendable {
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
         switch self {
-        case .coreConfiguration, .systemLog, .errorLog, .checkConfiguration, .network, .networkURLs, .hardware, .backups, .createBackup,
-             .analytics,
-             .assistPipelines, .exposedEntities, .dashboards, .panels, .actions, .validateStatistics:
+        case .coreConfiguration, .systemLog, .errorLog, .checkConfiguration, .network, .networkURLs, .hardware,
+             .backups, .createBackup, .analytics, .assistPipelines, .exposedEntities, .dashboards, .panels, .actions,
+             .validateStatistics:
             [:]
         case let .supervisor(endpoint):
             ["endpoint": .string(endpoint.rawValue), "method": "get"]
