@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Where a row of the settings that leads to another of their pages goes, by the page's address
-/// on the server (`/config/logs`). The host knows which pages it draws: those it hands back are
-/// pushed; for any other, the row says the page has no native version yet.
+/// Where a row that leads to a page of the server's settings goes, by the page's address on the
+/// server (`/config/logs`, `/config/devices/device/abc`). The host knows which pages it draws:
+/// those it hands back are pushed where the row is, a settings page's stack or an entity's
+/// details; for any other, whoever asked says the page has no native version yet.
 public struct DashboardConfigDestination {
     private let destination: @MainActor (String) -> AnyView?
 

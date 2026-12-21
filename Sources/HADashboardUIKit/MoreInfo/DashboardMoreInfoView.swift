@@ -62,6 +62,8 @@ public struct DashboardMoreInfoView: View {
     ) -> some View {
         let observable = states.observable(for: destination.entityId)
         switch destination.route {
+        case nil where destination.address != nil:
+            DashboardMoreInfoHostScreen(address: destination.address ?? "")
         case nil:
             DashboardMoreInfoScreen(entity: observable)
         case .history:

@@ -5,7 +5,7 @@ private struct DashboardConfigDestinationKey: EnvironmentKey {
 }
 
 public extension EnvironmentValues {
-    /// Where the settings' rows lead, which the host sets.
+    /// Where the rows that lead to a page of the server's settings go, which the host sets.
     var dashboardConfigDestination: DashboardConfigDestination {
         get { self[DashboardConfigDestinationKey.self] }
         set { self[DashboardConfigDestinationKey.self] = newValue }

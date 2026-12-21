@@ -10,6 +10,8 @@ import SwiftUI
 /// entity to something.
 struct DashboardMoreInfoMenu: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.dashboardMoreInfoPush) private var push
+    @Environment(\.dashboardConfigDestination) private var configDestination
 
     let entity: HAEntity
     /// Opens a screen of the details.
@@ -54,7 +56,13 @@ struct DashboardMoreInfoMenu: View {
                 }
                 if let device = place.device {
                     Button {
-                        context.perform(.navigate(path: RelatedItemKind.device.settingsPath(for: device.id) ?? ""))
+                        // Onto the details, when the host draws the device's page.
+                        DashboardMoreInfoPageLink(
+                            entityId: entity.entityId,
+                            context: context,
+                            destination: configDestination,
+                            push: push
+                        ).open(RelatedItemKind.device.settingsPath(for: device.id) ?? "")
                     } label: {
                         Label(context.strings.moreInfoDeviceInfo, systemSymbol: .laptopcomputerAndIphone)
                     }

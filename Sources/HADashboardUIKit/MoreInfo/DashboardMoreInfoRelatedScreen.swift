@@ -6,10 +6,12 @@ import SwiftUI
 /// side of the frontend's `ha-more-info-related`, drawn as the frontend draws it.
 ///
 /// An entity among them opens its own details. A floor, an area, a device or an integration
-/// leads to its page of the server's settings, which has no native version yet and says so.
+/// leads to its page of the server's settings: pushed onto these details when the host draws it,
+/// so that it shows over the sheet rather than under it.
 struct DashboardMoreInfoRelatedScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardMoreInfoPush) private var push
+    @Environment(\.dashboardConfigDestination) private var configDestination
     @State private var related: [RelatedItemKind: [String]]?
 
     let entityId: String
@@ -29,7 +31,12 @@ struct DashboardMoreInfoRelatedScreen: View {
                         ForEach(places) { place in
                             if let path = place.path {
                                 HAListItemButton(label: place.label, value: place.value, valueIcon: place.icon) {
-                                    context.perform(.navigate(path: path))
+                                    DashboardMoreInfoPageLink(
+                                        entityId: entityId,
+                                        context: context,
+                                        destination: configDestination,
+                                        push: push
+                                    ).open(path)
                                 }
                             } else {
                                 HAListItemValue(label: place.label, value: place.value)
