@@ -22,6 +22,8 @@ public struct DashboardHistoryChartOptions {
     public var isLogarithmic: Bool
     /// Whether entities in one unit but of different device classes get line charts of their own.
     public var splitsDeviceClasses: Bool
+    /// About how many round times the time axes mark: fewer on a card than across a page.
+    public var approximateTickCount: Int
 
     public init(
         names: [String: String] = [:],
@@ -32,8 +34,10 @@ public struct DashboardHistoryChartOptions {
         maximumValue: Double? = nil,
         fitsValues: Bool = false,
         isLogarithmic: Bool = false,
-        splitsDeviceClasses: Bool = true
+        splitsDeviceClasses: Bool = true,
+        approximateTickCount: Int = 5
     ) {
+        self.approximateTickCount = approximateTickCount
         self.names = names
         self.colors = colors
         self.showsNames = showsNames

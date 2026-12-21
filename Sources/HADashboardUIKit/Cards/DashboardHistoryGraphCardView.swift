@@ -14,6 +14,8 @@ struct DashboardHistoryGraphCardView: View {
 
     /// `DEFAULT_HOURS_TO_SHOW`.
     static let defaultHours: Double = 24
+    /// About as many round times as the frontend's axis fits on a card on a phone.
+    static let tickCount = 3
     /// The frontend redraws the graph every minute, for its axis to keep up with the time.
     private static let refreshInterval: Duration = .seconds(60)
 
@@ -95,7 +97,8 @@ struct DashboardHistoryGraphCardView: View {
             maximumValue: card.maxYAxis,
             fitsValues: card.fitsYData == true,
             isLogarithmic: card.usesLogarithmicScale == true,
-            splitsDeviceClasses: card.splitsDeviceClasses == true
+            splitsDeviceClasses: card.splitsDeviceClasses == true,
+            approximateTickCount: Self.tickCount
         )
     }
 

@@ -105,6 +105,8 @@ struct DashboardStatisticsGraphCardView: View {
                 timeZone: context.presenter.timeZone,
                 unit: unit,
                 axisLabel: axisLabel,
+                isAxisLabelEmphasized: isAxisLabelEmphasized,
+                approximateTickCount: DashboardHistoryGraphCardView.tickCount,
                 minimumValue: card.minYAxis,
                 maximumValue: card.maxYAxis,
                 fitsValues: card.fitsYData == true,
@@ -225,6 +227,10 @@ struct DashboardStatisticsGraphCardView: View {
 
     private func axisLabel(_ date: Date) -> String {
         context.presenter.axisText(date, spanning: days * 86400)
+    }
+
+    private func isAxisLabelEmphasized(_ date: Date) -> Bool {
+        context.presenter.isAxisTextEmphasized(date, spanning: days * 86400)
     }
 
     // MARK: - Reading

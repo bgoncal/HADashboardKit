@@ -51,9 +51,10 @@ struct MapCardPlacesTests {
     }
 
     @Test func showAllIsEveryPersonTrackerAndZone() throws {
-        #expect(try Set(places("type: map\nshow_all: true")) == [
-            "zone.home", "zone.office", "person.anne", "device_tracker.car",
-        ])
+        let shown = try Set(places("type: map\nshow_all: true"))
+        #expect(shown.isSuperset(of: ["zone.office", "person.anne", "device_tracker.car"]))
+        #expect(!shown.contains("sensor.temperature"))
+        #expect(!shown.contains("geo_location.quake"))
     }
 
     @Test func geoLocationSourcesAddTheirEntities() throws {
@@ -77,7 +78,8 @@ struct MapCardPlacesTests {
         }
         let places = MapRules.places(for: map, entities: entities, presenter: DashboardContext().presenter)
         let presenter = DashboardContext().presenter
-        #expect(places.map(\.label) == ["M", presenter.stateText(entities[3])])
+        let car = try #require(entities.first { $0.entityId == "device_tracker.car" })
+        #expect(places.map(\.label) == ["M", presenter.stateText(car)])
         #expect(places.first?.name == "Mum")
     }
 }

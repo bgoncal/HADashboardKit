@@ -86,7 +86,7 @@ public struct DashboardHistoryCharts: View {
                         axisLabel: axisLabel,
                         isAxisLabelEmphasized: isAxisLabelEmphasized,
                         domain: interval.start ... end,
-                        approximateTickCount: Self.tickCount,
+                        approximateTickCount: options.approximateTickCount,
                         namesBelowBars: !options.namesBesideTimeline,
                         namesBesideBars: options.namesBesideTimeline
                     )
@@ -107,7 +107,7 @@ public struct DashboardHistoryCharts: View {
                         axisLabel: axisLabel,
                         isAxisLabelEmphasized: isAxisLabelEmphasized,
                         domain: interval.start ... end,
-                        approximateTickCount: Self.tickCount,
+                        approximateTickCount: options.approximateTickCount,
                         legendValues: line.values,
                         onLegendLabel: { series in context.run(.moreInfo(entityId: series.id)) },
                         minimumValue: options.minimumValue,
@@ -208,8 +208,6 @@ public struct DashboardHistoryCharts: View {
     private static let chartHeight: CGFloat = 200
     /// `bars 20px`, in rows of 64 with the name under the bar.
     private static let timelineBarHeight: CGFloat = 20
-    /// About as many round times as the frontend's axis fits on a phone.
-    private static let tickCount = 5
 }
 
 #Preview {
