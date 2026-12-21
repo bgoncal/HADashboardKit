@@ -36,7 +36,8 @@ struct PictureElementsPlacementTests {
                 entity: light.ceiling
         """)?.elements ?? []
         let context = DashboardPreviewFixtures.context.conditionContext(viewColumns: 1)
-        #expect(DashboardPictureElementsCardView.visible(elements, context: context).map(\.type) == ["icon", "state-icon"])
+        let visible = DashboardPictureElementsCardView.visible(elements, context: context)
+        #expect(visible.map(\.type) == ["icon", "state-icon"])
     }
 
     @Test func anElementIsPlacedByItsStyle() {
