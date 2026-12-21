@@ -2,7 +2,11 @@ import Foundation
 
 /// Every word the pages say, in English unless the host hands translations in through
 /// `\.dashboardPanelStrings`. A value with arguments is a function of them.
-public struct DashboardPanelStrings {
+///
+/// A class, so that a page holding it in its environment holds one reference: as a value, its
+/// hundreds of words were copied into every closure of a page, which ran past the stack of a
+/// device's main thread.
+public final class DashboardPanelStrings {
     public var calendarAddEvent = "Add event"
     public var calendarAllDay = "All day"
     public var calendarCalendar = "Calendar"
