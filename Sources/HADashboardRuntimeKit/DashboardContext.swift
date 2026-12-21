@@ -134,6 +134,13 @@ public final class DashboardContext: ObservableObject {
         _, _, _ in AsyncStream { $0.finish() }
     }
 
+    /// Follows the timers of a timer list for as long as the stream is read
+    /// (`timer_list/item/subscribe`): each element is every timer, the list's `timers` message with
+    /// each `change` applied, as the server sends them. Set by whoever hosts the dashboard.
+    public var timerListTimers: (_ entityId: String) -> AsyncStream<[HADashboardValue]> = { _ in
+        AsyncStream { $0.finish() }
+    }
+
     /// Creates, changes or removes an event. Set by whoever hosts the dashboard; the error to say
     /// when it failed.
     public var changeCalendarEvent: (_ action: CalendarEventAction) async -> String? = { _ in nil }

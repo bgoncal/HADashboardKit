@@ -24,6 +24,8 @@ environment.
 | Energy cards | `\.dashboardEnergyCards`, which `HADashboardPanelsKit`'s `dashboardEnergyCards(host:)` sets | They read the energy dashboard's preferences and statistics, which the host of the built-in pages reads. Without it they are said not to be available. |
 | States and registries | `context.states.update(_:)`, `context.update(hass:platformIcons:wording:)` | The app holds the connection. |
 | Views only the app can draw | the environment's `dashboardWebFrame` (iframe cards), `dashboardCameraStream` (a camera's live stream in its details) and `dashboardAssistChat` (a chat with a conversation agent in its details) | Each needs the app's player, web view or Assist. Without them, a card says it has no native version, a camera shows its still fetched every few seconds, and a conversation agent offers Assist. |
+| A to-do item's editor, a calendar event's details, a new event's editor | `dashboardTodoItemEditor`, `dashboardCalendarEventDetails`, `dashboardCalendarEventEditor` in the environment; `dashboardPanelsEditors()` of `HADashboardPanelsKit` sets the pages' own | The `todo-list` and `calendar` cards open what the to-do and calendar pages open. Without them an item's tap ticks it off and an event's tap opens its calendar. |
+| A timer list's timers | `context.timerListTimers` (`timer_list/item/subscribe`, messages applied with `TimerListMessage.applying`) | The `timer-list` card follows them. |
 
 ```swift
 let context = DashboardContext(strings: myStrings, describer: myDescriber)
