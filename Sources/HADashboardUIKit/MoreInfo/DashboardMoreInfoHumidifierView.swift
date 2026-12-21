@@ -76,7 +76,10 @@ struct DashboardMoreInfoHumidifierView: View {
                     label: context.strings.mode,
                     icon: .tuneVariantIcon,
                     options: modes.map {
-                        HAControlSelectOption(id: $0, label: ClimateControlState.displayName(forMode: $0))
+                        HAControlSelectOption(
+                            id: $0,
+                            label: context.presenter.attributeText("mode", of: entity, value: $0)
+                        )
                     },
                     selection: Binding(
                         get: { attributes.string("mode") },
@@ -86,7 +89,8 @@ struct DashboardMoreInfoHumidifierView: View {
                             }
                         }
                     ),
-                    isDisabled: isUnavailable || !isOn
+                    // Only while it is unavailable: a mode can be set while it is off.
+                    isDisabled: isUnavailable
                 ),
             ] : [])
         )

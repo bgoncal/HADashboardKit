@@ -1,8 +1,9 @@
 import HAKit
 import SwiftUI
 
-/// The details of an alarm: its state over the modes it can be put in. The app's side of the
-/// frontend's `more-info-alarm_control_panel`.
+/// The details of an alarm: its state over the modes it can be put in, or, while it is going off
+/// or about to, its icon pulsing over a button that disarms it. The app's side of the frontend's
+/// `more-info-alarm_control_panel`.
 ///
 /// Where the frontend opens its keypad for an alarm that asks for a code, this asks for it in an
 /// alert of the system's.
@@ -33,43 +34,44 @@ struct DashboardMoreInfoAlarmView: View {
                 data: code.map { ["code": .string($0)] } ?? [:]
             )
         }
-        HAMoreInfoLayout {
-            HAMoreInfoStateHeader(
-                state: context.presenter.stateText(entity),
-                lastChanged: entity.lastChanged,
-                now: now
-            )
-        } controls: {
-            HAControlSelect(
-                options: modes.map { mode in
-                    HAControlSelectOption(
-                        id: mode.rawValue,
-                        label: mode.label(context.strings),
-                        icon: mode.icon
+        let header = HAMoreInfoStateHeader(
+            state: context.presenter.stateText(entity),
+            lastChanged: entity.lastChanged,
+            now: now
+        )
+        Group {
+            if AlarmTransitionState.contains(entity.state) {
+                HAMoreInfoLayout {
+                    header
+                } controls: {
+                    HAMoreInfoAlarmStatus(
+                        icon: context.presenter.icon(entityId: entity.entityId, entity: entity),
+                        color: context.presenter.color(entity: entity),
+                        label: context.presenter.stateText(entity)
                     )
-                },
-                selection: Binding(
-                    get: { entity.state },
-                    set: { selected in
-                        guard let mode = modes.first(where: { $0.rawValue == selected }),
-                              mode.rawValue != entity.state else {
-                            return
-                        }
-                        if mode == .disarmed ? hasCode : needsCodeToArm {
+                } footer: {
+                    // `ha-control-button.disarm { height: 60px; min-width: 130px; max-width: 200px }`.
+                    HAControlButton(
+                        title: context.strings.alarmDisarm,
+                        cornerRadius: DesignSystem.CornerRadius.three
+                    ) {
+                        if hasCode {
                             code = ""
-                            pendingService = mode.service
+                            pendingService = AlarmMode.disarmed.service
                         } else {
-                            send(mode.service, nil)
+                            send(AlarmMode.disarmed.service, nil)
                         }
                     }
-                ),
-                vertical: true,
-                isDisabled: entity.state == Domain.State.unavailable.rawValue,
-                tint: context.presenter.color(entity: entity),
-                thickness: DesignSystem.StateControl.thickness,
-                cornerRadius: DesignSystem.StateControl.cornerRadius
-            )
-            .frame(height: max(DesignSystem.StateControl.length, Self.modeHeight * CGFloat(modes.count)))
+                    .frame(minWidth: 130, maxWidth: 200)
+                    .frame(height: 60)
+                }
+            } else {
+                HAMoreInfoLayout {
+                    header
+                } controls: {
+                    modeSelect(modes: modes, hasCode: hasCode, needsCodeToArm: needsCodeToArm, send: send)
+                }
+            }
         }
         .alert(
             context.strings.alarmEnterCode,
@@ -91,6 +93,46 @@ struct DashboardMoreInfoAlarmView: View {
                 code = ""
             }
         }
+    }
+
+    /// The modes the alarm can be put in, one above the other:
+    /// `ha-state-control-alarm_control_panel-modes`.
+    private func modeSelect(
+        modes: [AlarmMode],
+        hasCode: Bool,
+        needsCodeToArm: Bool,
+        send: @escaping (Service, String?) -> Void
+    ) -> some View {
+        HAControlSelect(
+            options: modes.map { mode in
+                HAControlSelectOption(
+                    id: mode.rawValue,
+                    label: mode.label(context.strings),
+                    icon: mode.icon
+                )
+            },
+            selection: Binding(
+                get: { entity.state },
+                set: { selected in
+                    guard let mode = modes.first(where: { $0.rawValue == selected }),
+                          mode.rawValue != entity.state else {
+                        return
+                    }
+                    if mode == .disarmed ? hasCode : needsCodeToArm {
+                        code = ""
+                        pendingService = mode.service
+                    } else {
+                        send(mode.service, nil)
+                    }
+                }
+            ),
+            vertical: true,
+            isDisabled: entity.state == Domain.State.unavailable.rawValue,
+            tint: context.presenter.color(entity: entity),
+            thickness: DesignSystem.StateControl.thickness,
+            cornerRadius: DesignSystem.StateControl.cornerRadius
+        )
+        .frame(height: max(DesignSystem.StateControl.length, Self.modeHeight * CGFloat(modes.count)))
     }
 }
 

@@ -37,7 +37,11 @@ struct DashboardMoreInfoLockView: View {
             isUnknown: entity.state == "unknown",
             isJammed: entity.state == "jammed",
             isUnavailable: entity.state == "unavailable",
-            canOpen: attributes.supports(Self.openFeature),
+            // `canOpen`: not while it is open or on its way somewhere, unless its state is a guess.
+            canOpen: attributes.supports(Self.openFeature) && (
+                attributes.bool("assumed_state") == true
+                    || ![Domain.State.open, .opening, .unlocking, .locking].map(\.rawValue).contains(entity.state)
+            ),
             onOpen: attributes.supports(Self.openFeature) ? { call(.open) } : nil
         )
     }

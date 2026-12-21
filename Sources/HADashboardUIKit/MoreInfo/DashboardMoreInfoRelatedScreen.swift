@@ -9,6 +9,7 @@ import SwiftUI
 /// leads to its page of the server's settings, which has no native version yet and says so.
 struct DashboardMoreInfoRelatedScreen: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.dashboardMoreInfoPush) private var push
     @State private var related: [RelatedItemKind: [String]]?
 
     let entityId: String
@@ -50,7 +51,14 @@ struct DashboardMoreInfoRelatedScreen: View {
                                 headline: context.presenter.name(entityId: id, entity: context.states.entity(id)),
                                 icon: context.presenter.icon(entityId: id, entity: context.states.entity(id))
                             ) {
-                                context.perform(.moreInfo(entityId: id))
+                                // The row has a chevron: the entity's details are pushed onto
+                                // these, as the frontend's dialog opens them in itself with a way
+                                // back. Outside an entity's details, they are opened as anywhere.
+                                if let push {
+                                    push(DashboardMoreInfoDestination(entityId: id, route: nil))
+                                } else {
+                                    context.perform(.moreInfo(entityId: id))
+                                }
                             }
                         }
                     }

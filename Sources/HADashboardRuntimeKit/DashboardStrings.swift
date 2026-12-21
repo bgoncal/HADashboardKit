@@ -137,6 +137,23 @@ public struct DashboardStrings {
     public var logbookDetailsFailed = "Could not load activity"
     /// `ui.dialogs.more_info_control.person.create_zone`.
     public var createZone = "Create zone"
+    /// `ui.components.siren.*`: a siren's details, and what it can be set to before it sounds.
+    public var sirenMoreControls = "More controls"
+    public var sirenTone = "Tone"
+    public var sirenVolume = "Volume"
+    public var sirenDuration = "Duration"
+    /// `ui.card.common.turn_on` and `turn_off`.
+    public var turnOn = "Turn on"
+    public var turnOff = "Turn off"
+    /// `ui.dialogs.more_info_control.calendar.*`: a calendar's details, its next seven days.
+    public var calendarUpcomingEvents = "Upcoming events"
+    public var calendarNoUpcomingEvents = "No events in the next 7 days"
+    public var calendarToday = "Today"
+    public var calendarTomorrow = "Tomorrow"
+    public var calendarAllDay = "All day"
+    /// What a conversation agent's details offer where the dashboard's host has no chat to show
+    /// in them: Assist, the app's own.
+    public var conversationOpenAssist = "Open Assist"
     /// `ui.components.history_charts.no_history_found`.
     public var historyEmpty = "No state history found."
     public var history = "History"
@@ -185,6 +202,11 @@ public struct DashboardStrings {
     public var effect = "Effect"
     public var currentTemperature = "Current temperature"
     public var currentHumidity = "Current humidity"
+    /// `ui.dialogs.more_info_control.climate.*`: the toggle between a thermostat's two dials.
+    public var climateTemperature = "Temperature"
+    public var climateHumidity = "Humidity"
+    /// `ui.card.climate.humidity_target`: over the number of a thermostat's humidity dial.
+    public var climateHumidityTarget = "Humidity target"
     public var lawnMowerStart = "Start mowing"
     public var lawnMowerPause = "Pause"
     public var lawnMowerStop = "Stop"
@@ -331,6 +353,9 @@ public struct DashboardStrings {
     public var alarmModeVacation = "Vacation"
     public var alarmModeCustomBypass = "Custom"
     public var alarmModeDisarmed = "Disarmed"
+    /// `ui.card.alarm_control_panel.disarm`: what an alarm that is going off, or about to, is
+    /// stopped with.
+    public var alarmDisarm = "Disarm"
 
     /// The name of a thermostat's mode (`heat`, `heat_cool`), for the modes the app has words for.
     public var hvacModeName: (_ mode: String) -> String = { ClimateControlState.displayName(forMode: $0) }

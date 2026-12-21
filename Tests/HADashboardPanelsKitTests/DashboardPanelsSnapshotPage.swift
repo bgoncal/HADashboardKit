@@ -7,12 +7,13 @@ import SwiftUI
 /// Each page the snapshot tests draw, on the fixture host, in the state it is drawn in.
 ///
 /// The map is not among them: its tiles come from Apple's servers after the page is drawn. The
-/// calendar is drawn without calendars, because the system's month view it shows otherwise always
-/// opens on, and marks, the day the test runs on. Its event details are drawn on their own. The
+/// calendar opens on 1 June 2026, the day the history and activity pages are pointed at, with the
+/// family's events in the middle of the weeks it reads; its event details are drawn on their own. The
 /// energy dashboard opens on today, whose date it writes, so it is drawn before it is set up; its
 /// cards are drawn on their own, over a fixed day, by `DashboardEnergyCardSnapshotTests`.
 enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case calendarWithoutCalendars = "calendar-without-calendars"
+    case calendar
     case calendarEvent = "calendar-event"
     case todo
     case energyNotSetUp = "energy-not-set-up"
@@ -38,6 +39,12 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             DashboardCalendarPage(
                 host: DashboardPanelsPreviewHost(context: DashboardPreviewFixtures.context),
                 title: "Calendar"
+            ) { Self.barItems } menuItems: { Self.menuItems }
+        case .calendar:
+            DashboardCalendarPage(
+                host: host,
+                title: "Calendar",
+                today: DashboardPanelsPreviewFixtures.morning.start
             ) { Self.barItems } menuItems: { Self.menuItems }
         case .calendarEvent:
             Self.calendarEventDetail

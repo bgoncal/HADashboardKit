@@ -2,19 +2,11 @@
 /// How a dashboard treats an entity because of its domain: the frontend's tables of domains,
 /// one question each.
 public extension Domain {
-    /// Whether the entity's details stay the frontend's: what they show there is something the
-    /// app has no native version of (a live picture, a calendar, a list).
-    var hasFrontendOnlyDetails: Bool {
-        switch self {
-        case .camera, .calendar, .todo, .image, .conversation, .assistSatellite, .event: return true
-        default: return false
-        }
-    }
-
-    /// Whether the entity is only on or off, so that its details are one large switch.
+    /// Whether the entity is only on or off, so that its details are one large switch. A siren's
+    /// switch has its own details, with what else it can be set to beside it.
     var detailsAreASwitch: Bool {
         switch self {
-        case .switch, .inputBoolean, .siren: return true
+        case .switch, .inputBoolean: return true
         default: return false
         }
     }

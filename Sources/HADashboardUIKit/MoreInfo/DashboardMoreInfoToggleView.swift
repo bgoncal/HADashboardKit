@@ -8,6 +8,8 @@ struct DashboardMoreInfoToggleView: View {
 
     let entity: HAEntity
     let now: Date
+    /// What the plain button under the switch opens, for a siren with more to set than on and off.
+    var onMoreControls: (() -> Void)?
 
     var body: some View {
         let isUnavailable = entity.state == "unavailable"
@@ -41,6 +43,13 @@ struct DashboardMoreInfoToggleView: View {
                 isAssumedState: DashboardEntityAttributes(entity).bool("assumed_state") == true,
                 isDisabled: isUnavailable
             )
+            if let onMoreControls {
+                // `ha-button appearance="plain" size="s"`, as a scene's Activate is drawn.
+                Button(context.strings.sirenMoreControls, action: onMoreControls)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.haPrimary)
+                    .frame(minHeight: 32)
+            }
         }
     }
 }
