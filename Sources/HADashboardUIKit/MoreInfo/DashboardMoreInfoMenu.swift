@@ -30,6 +30,17 @@ struct DashboardMoreInfoMenu: View {
     var body: some View {
         let place = context.hass.context(of: entity.entityId)
         Menu {
+            if domain == .camera {
+                // The camera's still as it is now, to save or send.
+                ShareLink(
+                    item: DashboardCameraSnapshot { [context, entityId = entity.entityId] in
+                        await context.loadImageData(.camera(entityId: entityId))
+                    },
+                    preview: SharePreview(context.presenter.name(entityId: entity.entityId, entity: entity))
+                ) {
+                    Label(context.strings.moreInfoDownloadSnapshot, systemSymbol: .squareAndArrowDown)
+                }
+            }
             Button {
                 onOpen(.addTo)
             } label: {

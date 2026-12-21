@@ -19,6 +19,8 @@ public struct DashboardStrings {
     public var moreInfoSettings = "Settings"
     public var moreInfoMenu = "Menu"
     public var moreInfoAddTo = "Add to…"
+    /// `ui.dialogs.more_info_control.camera.download_snapshot`.
+    public var moreInfoDownloadSnapshot = "Download snapshot"
     public var moreInfoDeviceInfo = "Device info"
     public var moreInfoRelated = "Related"
     public var moreInfoDetails = "Details"
