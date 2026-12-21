@@ -13,6 +13,19 @@ enum DemoPage: String, CaseIterable, Identifiable {
     case discoveredDevices = "discovered_devices"
     case media
     case profile
+    case areas
+    case devices
+    case entities
+    case integrations
+    case automations
+    case scenes
+    case scripts
+    case helpers
+    case labels
+    case tags
+    case people
+    case zones
+    case users
 
     var id: String {
         rawValue
@@ -31,6 +44,19 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .discoveredDevices: "Discovered devices"
         case .media: "Media"
         case .profile: "Profile"
+        case .areas: "Areas"
+        case .devices: "Devices"
+        case .entities: "Entities"
+        case .integrations: "Integrations"
+        case .automations: "Automations"
+        case .scenes: "Scenes"
+        case .scripts: "Scripts"
+        case .helpers: "Helpers"
+        case .labels: "Labels"
+        case .tags: "Tags"
+        case .people: "People"
+        case .zones: "Zones"
+        case .users: "Users"
         }
     }
 
@@ -47,6 +73,19 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .discoveredDevices: .antennaRadiowavesLeftAndRight
         case .media: .playRectangle
         case .profile: .personCropCircle
+        case .areas: .sofa
+        case .devices: .lightbulb2
+        case .entities: .squareStack3dUp
+        case .integrations: .puzzlepiece
+        case .automations: .gearshape2
+        case .scenes: .paintpalette
+        case .scripts: .scroll
+        case .helpers: .wrench
+        case .labels: .tag
+        case .tags: .wave3Right
+        case .people: .person2
+        case .zones: .mappin
+        case .users: .personBadgeKey
         }
     }
 
@@ -56,6 +95,17 @@ enum DemoPage: String, CaseIterable, Identifiable {
         switch self {
         case .calendar, .todo, .energy, .history, .logbook, .map, .media, .profile: true
         case .updates, .repairs, .discoveredDevices: false
+        case .areas, .devices, .entities, .integrations, .automations, .scenes, .scripts, .helpers, .labels, .tags,
+             .people, .zones, .users: false
+        }
+    }
+
+    /// Whether the page is one about the home's registries, drawn on their fixtures.
+    var isRegistryPage: Bool {
+        switch self {
+        case .areas, .devices, .entities, .integrations, .automations, .scenes, .scripts, .helpers, .labels, .tags,
+             .people, .zones, .users: true
+        default: false
         }
     }
 }
