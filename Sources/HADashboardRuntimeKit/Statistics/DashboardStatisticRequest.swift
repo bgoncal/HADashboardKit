@@ -22,8 +22,21 @@ public struct DashboardStatisticRequest: Equatable, Sendable {
         ])])
     }
 
-    /// The command's fields, as the frontend's `fetchStatistic` sends them.
+    /// The command's fields, as the frontend's `fetchStatistic` sends them: the period's kind
+    /// (`calendar`, `fixed_period`, `rolling_window`) beside the statistic, a fixed period's
+    /// `start` and `end` as the server's `start_time` and `end_time`.
     public var message: [String: HADashboardValue] {
-        ["statistic_id": .string(statisticId), "period": .object(period)]
+        var message: [String: HADashboardValue] = ["statistic_id": .string(statisticId)]
+        for (kind, value) in period {
+            guard kind == "fixed_period", let fixed = value.objectValue else {
+                message[kind] = value
+                continue
+            }
+            var times: [String: HADashboardValue] = [:]
+            times["start_time"] = fixed["start_time"] ?? fixed["start"]
+            times["end_time"] = fixed["end_time"] ?? fixed["end"]
+            message[kind] = .object(times)
+        }
+        return message
     }
 }

@@ -217,7 +217,7 @@ public struct DashboardMoreInfoSettingsScreen: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .disabled(isSaving)
-        .safeAreaInset(edge: .bottom, spacing: .zero) {
+        .modifier(DashboardBottomBar {
             HAMoreInfoSettingsButtons(
                 deleteTitle: context.strings.settingsDelete,
                 updateTitle: context.strings.settingsUpdate,
@@ -232,7 +232,7 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 onDelete: delete,
                 onUpdate: { save(changes) }
             )
-        }
+        })
     }
 
     private func areaSelect(_ binding: Binding<EntitySettingsDraft>) -> some View {

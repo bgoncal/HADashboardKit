@@ -51,14 +51,13 @@ struct DashboardHistorySourcesSheet: View {
                 }
                 .padding(DesignSystem.Spaces.two)
             }
-            .safeAreaInset(edge: .bottom) {
+            .modifier(DashboardBottomBar {
                 Button(target.isEmpty ? strings.closeLabel : strings.historyShowResults(resultCount)) {
                     dismiss()
                 }
                 .buttonStyle(.primaryButton)
                 .padding(DesignSystem.Spaces.two)
-                .background(.bar)
-            }
+            })
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

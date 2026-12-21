@@ -91,8 +91,11 @@ struct StatisticsGraphSeriesTests {
         )
         #expect(single.message == [
             "statistic_id": "sensor.power",
-            "period": ["fixed_period": ["start": "1970-01-01T00:00:00.000Z", "end": "1970-01-02T00:00:00.000Z"]],
+            "fixed_period": ["start_time": "1970-01-01T00:00:00.000Z", "end_time": "1970-01-02T00:00:00.000Z"],
         ])
+        // The server reads the period's kind beside the statistic, not under a `period` key.
+        let calendar = DashboardStatisticRequest(statisticId: "sensor.power", period: ["calendar": ["period": "day"]])
+        #expect(calendar.message == ["statistic_id": "sensor.power", "calendar": ["period": "day"]])
     }
 
     @Test func metadataIsReadFromTheServersAnswer() {
