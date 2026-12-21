@@ -120,10 +120,10 @@ struct DashboardTodoListCardView: View {
             titleVisibility: .visible
         ) {
             Button(strings.delete, role: .destructive) {
-                context.perform(.performAction(TodoActions.remove(
+                context.changeTodoList(TodoActions.remove(
                     uids: sections.checked.map(\.uid),
                     entityId: entityId
-                )))
+                ))
             }
             Button(context.strings.cancel, role: .cancel) {}
         } message: {
@@ -135,11 +135,11 @@ struct DashboardTodoListCardView: View {
         let canUpdate = TodoListFeature.updateItem.isSupported(by: features) && !isUnavailable
         let canDelete = TodoListFeature.deleteItem.isSupported(by: features) && !isUnavailable
         let toggle: (() -> Void)? = canUpdate ? {
-            context.perform(.performAction(TodoActions.setCompleted(
+            context.changeTodoList(TodoActions.setCompleted(
                 !item.status.isCompleted,
                 uid: item.uid,
                 entityId: entityId
-            )))
+            ))
         } : nil
         let deadline = TodoListCardSections.deadline(of: item, calendar: calendar)
         return HATodoListRow(
@@ -155,7 +155,7 @@ struct DashboardTodoListCardView: View {
             },
             // A list that can remove items but not change them has a bin on each.
             onDelete: canDelete && !TodoListFeature.updateItem.isSupported(by: features) ? {
-                context.perform(.performAction(TodoActions.remove(uids: [item.uid], entityId: entityId)))
+                context.changeTodoList(TodoActions.remove(uids: [item.uid], entityId: entityId))
             } : nil
         )
     }
@@ -177,7 +177,7 @@ struct DashboardTodoListCardView: View {
         guard !summary.isEmpty else {
             return
         }
-        context.perform(.performAction(TodoActions.add(summary: summary, entityId: entityId, calendar: calendar)))
+        context.changeTodoList(TodoActions.add(summary: summary, entityId: entityId, calendar: calendar))
         newItem = ""
     }
 }

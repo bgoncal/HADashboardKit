@@ -80,10 +80,10 @@ struct DashboardTodoItemEditor: View {
                             titleVisibility: .visible
                         ) {
                             Button(strings.todoDeleteItem, role: .destructive) {
-                                context.perform(.performAction(TodoActions.remove(
+                                context.changeTodoList(TodoActions.remove(
                                     uids: [item.uid],
                                     entityId: entityId
-                                )))
+                                ))
                                 dismiss()
                             }
                         }
@@ -112,7 +112,7 @@ struct DashboardTodoItemEditor: View {
         let due: TodoItemDue? = !hasDue ? nil : hasTime
             ? .dateTime(dueDate)
             : .date(calendar.dateComponents([.year, .month, .day], from: dueDate))
-        context.perform(.performAction(TodoActions.update(
+        context.changeTodoList(TodoActions.update(
             uid: item.uid,
             summary: summary.trimmingCharacters(in: .whitespaces),
             description: description,
@@ -120,7 +120,7 @@ struct DashboardTodoItemEditor: View {
             features: features,
             entityId: entityId,
             calendar: calendar
-        )))
+        ))
         dismiss()
     }
 }

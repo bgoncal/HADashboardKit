@@ -106,6 +106,18 @@ struct DashboardContextTests {
         #expect(requests() == [.moreInfo(entityId: "light.a"), .moreInfo(entityId: "light.b")])
     }
 
+    @Test func aChangeToATodoListIsSentAndFelt() {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+        let call = TodoActions.setCompleted(true, uid: "milk", entityId: "todo.shopping")
+
+        context.changeTodoList(call)
+
+        #expect(felt == [.tap])
+        #expect(requests() == [.performAction(call)])
+    }
+
     @Test func aCardsOwnControlsCallAnActionOnTheirEntity() {
         let (context, requests) = context()
 

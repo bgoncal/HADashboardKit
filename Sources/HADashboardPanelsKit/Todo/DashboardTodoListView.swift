@@ -133,7 +133,7 @@ struct DashboardTodoListView: View {
                                 titleVisibility: .visible
                             ) {
                                 Button(strings.todoClearItems, role: .destructive) {
-                                    context.perform(.performAction(TodoActions.removeCompleted(entityId: entityId)))
+                                    context.changeTodoList(TodoActions.removeCompleted(entityId: entityId))
                                 }
                             } message: {
                                 Text(strings.todoClearConfirmMessage)
@@ -164,11 +164,11 @@ struct DashboardTodoListView: View {
 
     private func row(_ item: TodoItem) -> some View {
         DashboardTodoItemRow(item: item, onToggle: supports(.updateItem) ? {
-            context.perform(.performAction(TodoActions.setCompleted(
+            context.changeTodoList(TodoActions.setCompleted(
                 !item.status.isCompleted,
                 uid: item.uid,
                 entityId: entityId
-            )))
+            ))
         } : nil)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -186,7 +186,7 @@ struct DashboardTodoListView: View {
         guard !summary.isEmpty else {
             return
         }
-        context.perform(.performAction(TodoActions.add(summary: summary, entityId: entityId, calendar: calendar)))
+        context.changeTodoList(TodoActions.add(summary: summary, entityId: entityId, calendar: calendar))
         newItem = ""
         // Ready for the next one, as a list being written goes.
         isAdding = true
@@ -194,7 +194,7 @@ struct DashboardTodoListView: View {
 
     private func remove(_ items: [TodoItem], at offsets: IndexSet) {
         let uids = offsets.map { items[$0].uid }
-        context.perform(.performAction(TodoActions.remove(uids: uids, entityId: entityId)))
+        context.changeTodoList(TodoActions.remove(uids: uids, entityId: entityId))
     }
 
     /// `moveItem`: the item goes after the one now before it, or to the top.
