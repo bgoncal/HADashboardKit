@@ -88,24 +88,30 @@ public struct DashboardPanelStrings {
     public var energyGaugeEntityNotFound = "Entity not found"
     public var energyGaugeLowCarbonConsumed = "Low-carbon electricity consumed"
     public var energyGaugeLowCarbonNotCalculated = "Consumed low-carbon electricity couldn't be calculated"
-    public var energyGaugeLowCarbonTooltip = "This card indicates how much of the electricity consumed by your home was generated using non-fossil fuels like solar, wind, and nuclear. The higher, the better!"
+    public var energyGaugeLowCarbonTooltip =
+        "This card indicates how much of the electricity consumed by your home was generated using non-fossil fuels like solar, wind, and nuclear. The higher, the better!"
     public var energyGaugeNetConsumedGrid = "Net imported from the grid"
     public var energyGaugeNetReturnedGrid = "Net exported to the grid"
-    public var energyGaugeNeutralityColors = "If the needle is in the purple, you exported more energy to the grid than you imported from it. If it's in the blue, you imported more energy from the grid than you exported."
+    public var energyGaugeNeutralityColors =
+        "If the needle is in the purple, you exported more energy to the grid than you imported from it. If it's in the blue, you imported more energy from the grid than you exported."
     public var energyGaugeNeutralityNotCalculated = "Grid neutrality could not be calculated"
     public var energyGaugeNeutralityTooltip = "This card indicates your grid energy usage."
     public var energyGaugeNotProducedSolar = "You have not produced any solar energy"
     public var energyGaugeSelfConsumedSolar = "Self-consumed solar energy"
     public var energyGaugeSelfSufficiency = "Self-sufficiency"
     public var energyGaugeSelfSufficiencyNotCalculated = "Self-sufficiency couldn't be calculated"
-    public var energyGaugeSelfSufficiencyTooltip = "This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries)."
-    public var energyGaugeSolarConsumedBatteryTooltip = "If this number is typically very low, indicating excess solar production, you might want to consider charging a home battery or electric car from your solar panels at times of high solar production."
+    public var energyGaugeSelfSufficiencyTooltip =
+        "This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries)."
+    public var energyGaugeSolarConsumedBatteryTooltip =
+        "If this number is typically very low, indicating excess solar production, you might want to consider charging a home battery or electric car from your solar panels at times of high solar production."
     public var energyGaugeSolarConsumedNotCalculated = "Self-consumed solar energy couldn't be calculated"
-    public var energyGaugeSolarConsumedTooltip = "This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid."
+    public var energyGaugeSolarConsumedTooltip =
+        "This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid."
     public var energyGraphChangeChartType = "Change chart type"
     /// "Net grid cost %@"
     public var energyGraphNetCost: (String) -> String = { String(format: "Net grid cost %@", $0) }
-    public var energyGraphNoData = "There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard."
+    public var energyGraphNoData =
+        "There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard."
     public var energyGraphNoDataPeriod = "There is no data for this period."
     /// "Production %@"
     public var energyGraphProduction: (String) -> String = { String(format: "Production %@", $0) }
@@ -156,7 +162,8 @@ public struct DashboardPanelStrings {
     public var historyChangeSources = "Change sources"
     public var historyClearFilter = "Clear filter"
     public var historyFailed = "The history could not be read."
-    public var historyNoResults = "No history for the current selection. Try changing the targets, filters, or time range."
+    public var historyNoResults =
+        "No history for the current selection. Try changing the targets, filters, or time range."
     public var historyNoResultsTitle = "No results found"
     public var historyNoTargets = "No targets selected"
     public var historyRangeLast12Hours = "Last 12 hours"
@@ -189,7 +196,8 @@ public struct DashboardPanelStrings {
     public var historyTargetNoTargets = "No targets"
     public var historyTargetRemove = "Remove"
     public var logbookFailed = "The logbook could not be read."
-    public var logbookNoResults = "No activity for the current selection. Try changing the targets, filters, or time range."
+    public var logbookNoResults =
+        "No activity for the current selection. Try changing the targets, filters, or time range."
     public var logbookNoTargets = "Showing all activity. Add targets to narrow it down."
     public var mapActivity = "Activity"
     public var mapActivityUnavailable = "Activity couldn't be loaded"

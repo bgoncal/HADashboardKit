@@ -31,14 +31,18 @@ public struct HelpersTable: Equatable, Sendable {
                 )
             }
         let listed = Set(rows.map(\.entityId))
-        let helperEntryDomains = Dictionary(helperEntries.map { ($0.entryId, $0.domain) }, uniquingKeysWith: { first, _ in first })
+        let helperEntryDomains = Dictionary(
+            helperEntries.map { ($0.entryId, $0.domain) },
+            uniquingKeysWith: { first, _ in first }
+        )
         for entity in registries.entities where !listed.contains(entity.entityId) {
             guard let entryId = entity.configEntryId, let domain = helperEntryDomains[entryId] else {
                 continue
             }
             rows.append(HelpersTableRow(
                 entityId: entity.entityId,
-                name: hass.states[entity.entityId] != nil ? name(entity.entityId) : entity.name ?? entity.originalName ?? entity.entityId,
+                name: hass.states[entity.entityId] != nil ? name(entity.entityId) : entity.name ?? entity
+                    .originalName ?? entity.entityId,
                 type: domain,
                 isEditable: true,
                 categoryId: entity.categories[scope]

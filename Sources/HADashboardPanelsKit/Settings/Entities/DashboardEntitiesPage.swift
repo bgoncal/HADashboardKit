@@ -84,7 +84,10 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
         return List {
             Section {
                 if rows.isEmpty {
-                    DashboardConfigEmptyRow(text: query.isEmpty ? strings.config.entitiesNoEntities : strings.config.noResults)
+                    DashboardConfigEmptyRow(
+                        text: query.isEmpty ? strings.config.entitiesNoEntities : strings.config
+                            .noResults
+                    )
                 }
                 ForEach(rows) { row in
                     NavigationLink {

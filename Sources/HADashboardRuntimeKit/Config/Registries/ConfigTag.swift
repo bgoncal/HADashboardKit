@@ -9,7 +9,13 @@ public struct ConfigTag: Identifiable, Equatable, Sendable {
     /// The device that last scanned it.
     public let deviceId: String?
 
-    public init(id: String, name: String? = nil, description: String? = nil, lastScanned: Date? = nil, deviceId: String? = nil) {
+    public init(
+        id: String,
+        name: String? = nil,
+        description: String? = nil,
+        lastScanned: Date? = nil,
+        deviceId: String? = nil
+    ) {
         self.id = id
         self.name = name
         self.description = description

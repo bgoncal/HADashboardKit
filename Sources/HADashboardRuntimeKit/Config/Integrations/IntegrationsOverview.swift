@@ -25,8 +25,8 @@ public struct IntegrationsOverview: Equatable, Sendable {
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         }
         let entries = registries.configEntries
-        configured = cards(entries.filter { !$0.isIgnored && !$0.isDisabled })
-        ignored = cards(entries.filter(\.isIgnored))
-        disabled = cards(entries.filter { !$0.isIgnored && $0.isDisabled })
+        self.configured = cards(entries.filter { !$0.isIgnored && !$0.isDisabled })
+        self.ignored = cards(entries.filter(\.isIgnored))
+        self.disabled = cards(entries.filter { !$0.isIgnored && $0.isDisabled })
     }
 }

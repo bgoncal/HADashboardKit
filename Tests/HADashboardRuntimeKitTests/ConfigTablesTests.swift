@@ -32,7 +32,13 @@ struct ConfigTablesTests {
                 disabledBy: .integration
             ),
             ConfigEntity(entityId: "select.lamp_startup", platform: "hue", deviceId: "lamp", entityCategory: .config),
-            ConfigEntity(entityId: "sensor.rssi", platform: "hue", deviceId: "lamp", isHidden: true, entityCategory: .diagnostic),
+            ConfigEntity(
+                entityId: "sensor.rssi",
+                platform: "hue",
+                deviceId: "lamp",
+                isHidden: true,
+                entityCategory: .diagnostic
+            ),
             ConfigEntity(entityId: "event.button", platform: "hue", deviceId: "lamp"),
             ConfigEntity(entityId: "tts.speaker", platform: "cloud"),
             ConfigEntity(
@@ -41,7 +47,12 @@ struct ConfigTablesTests {
                 areaId: "kitchen",
                 categories: ["automation": "lighting"]
             ),
-            ConfigEntity(entityId: "sensor.comfort", originalName: "Comfort", platform: "template", configEntryId: "tpl"),
+            ConfigEntity(
+                entityId: "sensor.comfort",
+                originalName: "Comfort",
+                platform: "template",
+                configEntryId: "tpl"
+            ),
         ],
         configEntries: [
             ConfigEntry(entryId: "hue", domain: "hue", title: "Hue"),
@@ -218,7 +229,10 @@ struct ConfigTablesTests {
         let groups = table.groups(matching: "", categories: [ConfigCategory(categoryId: "lighting", name: "Lighting")])
         #expect(groups.map(\.category?.name) == ["Lighting", nil])
         #expect(groups.map { $0.rows.map(\.entityId) } == [["automation.morning"], ["automation.leaving"]])
-        #expect(table.groups(matching: "leav", categories: []).map { $0.rows.map(\.entityId) } == [["automation.leaving"]])
+        #expect(
+            table.groups(matching: "leav", categories: [])
+                .map { $0.rows.map(\.entityId) } == [["automation.leaving"]]
+        )
 
         let scenes = AutomationsTable(kind: .scene, registries: registries, hass: hass) { $0 }
         #expect(scenes.rows.map(\.lastTriggered) == [Date(timeIntervalSince1970: 1_780_300_800)])

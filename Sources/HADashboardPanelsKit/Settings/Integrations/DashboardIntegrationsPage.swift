@@ -59,9 +59,13 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                         DashboardDiscoveredDevicesPage(host: host)
                             .modifier(host.surroundings())
                     } label: {
-                        Label(strings.config.integrationsDiscovered, systemSymbol: .magnifyingglass)
+                        HStack {
+                            Label(strings.config.integrationsDiscovered, systemSymbol: .magnifyingglass)
+                            Spacer()
+                            Text(host.discoveredFlowIds.count, format: .number)
+                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        }
                     }
-                    .badge(host.discoveredFlowIds.count)
                 }
             }
             Section {

@@ -15,7 +15,8 @@ struct DashboardEntityStateRow: View {
             context.perform(.moreInfo(entityId: entityId))
         } label: {
             DashboardConfigRow(
-                title: entity.map { context.presenter.name(entityId: entityId, entity: $0) } ?? fallbackName ?? entityId,
+                title: entity
+                    .map { context.presenter.name(entityId: entityId, entity: $0) } ?? fallbackName ?? entityId,
                 isDimmed: entity == nil
             ) {
                 DashboardConfigIcon(icon: context.presenter.icon(entityId: entityId, entity: entity))

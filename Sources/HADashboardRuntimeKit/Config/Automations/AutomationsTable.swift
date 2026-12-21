@@ -19,7 +19,7 @@ public struct AutomationsTable: Equatable, Sendable {
     ) {
         self.kind = kind
         let entries = Dictionary(registries.entities.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
-        rows = hass.entityIds
+        self.rows = hass.entityIds
             .filter { Domain(entityId: $0) == kind.domain }
             .compactMap { entityId in
                 guard let state = hass.states[entityId] else {

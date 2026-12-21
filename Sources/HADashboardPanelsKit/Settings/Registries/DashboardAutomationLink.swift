@@ -17,7 +17,8 @@ struct DashboardAutomationLink<Host: DashboardPanelsHost>: View {
             DashboardConfigRow(title: context.entityName(entityId), isDimmed: entity == nil) {
                 DashboardConfigIcon(icon: context.presenter.icon(entityId: entityId, entity: entity))
             } trailing: {
-                if let entity {
+                // A scene's state is when it was last activated, which its own page says.
+                if let entity, Domain(entityId: entityId) != .scene {
                     Text(context.presenter.stateText(entity))
                         .foregroundStyle(Color(uiColor: .secondaryLabel))
                         .lineLimit(1)

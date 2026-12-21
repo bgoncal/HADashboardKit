@@ -94,6 +94,7 @@ public struct DashboardConfigStrings {
         }
         return "The \(type) is disabled by \(by)"
     }
+
     public var entitiesControl = "Controls"
     public var entitiesSensor = "Sensors"
     public var entitiesNotify = "Notifiers"

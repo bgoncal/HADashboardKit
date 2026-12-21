@@ -28,7 +28,10 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
             if entry.isDisabled || entry.state != .loaded {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.isDisabled ? strings.config.integrationsDisabled : strings.config.entryState(entry.state))
+                        Text(
+                            entry.isDisabled ? strings.config.integrationsDisabled : strings.config
+                                .entryState(entry.state)
+                        )
                         if let reason = entry.reason {
                             Text(reason)
                                 .font(.subheadline)

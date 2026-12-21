@@ -13,10 +13,10 @@ public struct AreasOverview: Equatable, Sendable {
     /// `getAreasFloorHierarchy` and `_processAreasStats`, over what the server holds.
     public init(hass: HomeAssistantSnapshot) {
         let floorIds = Set(hass.floors.map(\.floorId))
-        floors = hass.floors.map { floor in
+        self.floors = hass.floors.map { floor in
             AreasOverviewFloor(floor: floor, areas: hass.areas.filter { $0.floorId == floor.floorId })
         }
-        otherAreas = hass.areas.filter { area in
+        self.otherAreas = hass.areas.filter { area in
             area.floorId.map { !floorIds.contains($0) } ?? true
         }
         var stats: [String: AreaStats] = [:]

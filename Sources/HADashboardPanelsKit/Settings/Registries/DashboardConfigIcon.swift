@@ -11,7 +11,7 @@ struct DashboardConfigIcon: View {
 
     /// An icon the server names (`mdi:sofa`), else the fallback.
     init(named name: String?, fallback: MaterialDesignIcons, color: Color? = nil) {
-        icon = name.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: fallback) } ?? fallback
+        self.icon = name.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: fallback) } ?? fallback
         self.color = color
     }
 

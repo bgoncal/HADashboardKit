@@ -13,8 +13,8 @@ public struct ConfigRegistries: Equatable, Sendable {
         self.devices = devices
         self.entities = entities
         self.configEntries = configEntries
-        devicesById = Dictionary(devices.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        entriesById = Dictionary(configEntries.map { ($0.entryId, $0) }, uniquingKeysWith: { first, _ in first })
+        self.devicesById = Dictionary(devices.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        self.entriesById = Dictionary(configEntries.map { ($0.entryId, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     public func device(_ id: String?) -> ConfigDevice? {

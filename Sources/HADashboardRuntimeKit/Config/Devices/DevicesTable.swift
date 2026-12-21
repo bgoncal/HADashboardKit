@@ -18,7 +18,7 @@ public struct DevicesTable: Equatable, Sendable {
         state: (String) -> HAEntity?
     ) {
         let name: (ConfigDevice) -> String = { $0.displayName ?? unnamed }
-        rows = registries.devices.map { device in
+        self.rows = registries.devices.map { device in
             let area = hass.area(device.areaId)
             let domains = registries.domains(of: device)
             let battery = registries.entities(ofDevice: device.id)

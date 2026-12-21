@@ -33,7 +33,12 @@ struct ConfigRegistriesTests {
     }
 
     @Test func entryStatesThatFailedAreErrors() {
-        #expect(ConfigEntryState.allCases.filter(\.isError) == [.setupError, .migrationError, .setupRetry, .failedUnload])
+        #expect(ConfigEntryState.allCases.filter(\.isError) == [
+            .setupError,
+            .migrationError,
+            .setupRetry,
+            .failedUnload,
+        ])
     }
 
     @Test func requestsAreSentWithTheFrontendsFields() {
@@ -109,7 +114,10 @@ struct ConfigRegistriesTests {
         let zones = ConfigZone.list(from: [["id": "z", "name": "Gym", "radius": 50, "passive": true, "latitude": 1]])
         #expect(zones == [ConfigZone(id: "z", name: "Gym", latitude: 1, radius: 50, isPassive: true)])
 
-        let tags = ConfigTag.list(from: [["id": "t", "last_scanned": "2026-06-01T08:00:00+00:00"], ["id": "u", "name": "Door"]])
+        let tags = ConfigTag.list(from: [
+            ["id": "t", "last_scanned": "2026-06-01T08:00:00+00:00"],
+            ["id": "u", "name": "Door"],
+        ])
         #expect(tags.map(\.displayName) == ["t", "Door"])
         #expect(tags[0].lastScanned == Date(timeIntervalSince1970: 1_780_300_800))
 
@@ -120,7 +128,10 @@ struct ConfigRegistriesTests {
         #expect(users.map(\.name) == ["Bruno", "Zoe"])
         #expect(users.map(\.isAdmin) == [true, false])
 
-        let labels = ConfigLabel.list(from: [["label_id": "b", "name": "Security"], ["label_id": "a", "name": "Energy"]])
+        let labels = ConfigLabel.list(from: [
+            ["label_id": "b", "name": "Security"],
+            ["label_id": "a", "name": "Energy"],
+        ])
         #expect(labels.map(\.labelId) == ["a", "b"])
     }
 
@@ -179,7 +190,10 @@ struct ConfigRegistriesTests {
     @Test func anAreasPageSplitsItsAutomationsAssignedFromTargeting() {
         let members = AreaMembers(
             areaId: "kitchen",
-            devices: [ConfigDevice(id: "b", name: "B", areaId: "kitchen"), ConfigDevice(id: "a", name: "A", areaId: "kitchen")],
+            devices: [
+                ConfigDevice(id: "b", name: "B", areaId: "kitchen"),
+                ConfigDevice(id: "a", name: "A", areaId: "kitchen"),
+            ],
             entities: [
                 ConfigEntity(entityId: "light.direct", platform: "hue", areaId: "kitchen"),
                 ConfigEntity(entityId: "light.through_device", platform: "hue", deviceId: "a"),

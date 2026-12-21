@@ -20,7 +20,11 @@ public struct ConfigCategory: Identifiable, Equatable, Sendable {
         guard let categoryId = value["category_id"]?.stringValue else {
             return nil
         }
-        self.init(categoryId: categoryId, name: value["name"]?.stringValue ?? categoryId, icon: value["icon"]?.stringValue)
+        self.init(
+            categoryId: categoryId,
+            name: value["name"]?.stringValue ?? categoryId,
+            icon: value["icon"]?.stringValue
+        )
     }
 
     /// Reads the reply to `config/category_registry/list`, sorted by name.

@@ -17,13 +17,13 @@ public struct IntegrationCard: Identifiable, Equatable, Sendable {
         self.domain = domain
         self.name = name
         self.entries = entries
-        state = IntegrationCardSummary.state(of: entries)
+        self.state = IntegrationCardSummary.state(of: entries)
         let entryIds = Set(entries.map(\.entryId))
         let devices = registries.devices.filter { device in device.configEntries.contains(where: entryIds.contains) }
         let entityCount = devices.isEmpty
             ? registries.entities.filter { $0.configEntryId.map(entryIds.contains) ?? false }.count
             : 0
-        summary = IntegrationCardSummary(entries: entries, devices: devices, entityCount: entityCount)
+        self.summary = IntegrationCardSummary(entries: entries, devices: devices, entityCount: entityCount)
     }
 
     /// Whether a search finds it: by its name, its domain or one of its entries' titles.

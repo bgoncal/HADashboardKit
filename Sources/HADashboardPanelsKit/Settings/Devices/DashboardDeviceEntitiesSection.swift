@@ -26,7 +26,10 @@ struct DashboardDeviceEntitiesSection: View {
                         )
                     }
                 }
-                Button(showsDisabled ? strings.config.entitiesShowLess : strings.config.entitiesDisabled(disabled.count)) {
+                Button(
+                    showsDisabled ? strings.config.entitiesShowLess : strings.config
+                        .entitiesDisabled(disabled.count)
+                ) {
                     withAnimation {
                         showsDisabled.toggle()
                     }
@@ -42,7 +45,12 @@ struct DashboardDeviceEntitiesSection: View {
             title: "Controls",
             entities: [
                 ConfigEntity(entityId: "light.ceiling", platform: "hue"),
-                ConfigEntity(entityId: "sensor.power", originalName: "Power", platform: "hue", disabledBy: .integration),
+                ConfigEntity(
+                    entityId: "sensor.power",
+                    originalName: "Power",
+                    platform: "hue",
+                    disabledBy: .integration
+                ),
             ]
         )
     }
