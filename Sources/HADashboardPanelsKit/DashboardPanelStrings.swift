@@ -456,6 +456,9 @@ public struct DashboardPanelStrings {
     public var updatesTitle = "Updates"
     public var updatesUpdate = "Update"
     public var updatesUpdateAll = "Update all"
+    /// The words of the system's pages, the dashboards' and voice assistants' settings and the
+    /// developer tools.
+    public var system = DashboardSystemStrings()
 
     public init() {}
 }

@@ -26,6 +26,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
     case people
     case zones
     case users
+    case system
+    case voiceAssistants = "voice_assistants"
+    case dashboards
+    case energyConfiguration = "energy_configuration"
+    case tools
 
     var id: String {
         rawValue
@@ -57,6 +62,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .people: "People"
         case .zones: "Zones"
         case .users: "Users"
+        case .system: "System"
+        case .voiceAssistants: "Voice assistants"
+        case .dashboards: "Dashboards"
+        case .energyConfiguration: "Energy configuration"
+        case .tools: "Developer tools"
         }
     }
 
@@ -86,6 +96,11 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .people: .person2
         case .zones: .mappin
         case .users: .personBadgeKey
+        case .system: .gearshape
+        case .voiceAssistants: .mic
+        case .dashboards: .squareGrid2x2
+        case .energyConfiguration: .boltCircle
+        case .tools: .hammer
         }
     }
 
@@ -106,6 +121,8 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .areas, .devices, .entities, .integrations, .automations, .scenes, .scripts, .helpers, .labels, .tags,
              .people, .zones, .users: true
         default: false
+        case .updates, .repairs, .discoveredDevices, .system, .voiceAssistants, .dashboards, .energyConfiguration,
+             .tools: false
         }
     }
 }
