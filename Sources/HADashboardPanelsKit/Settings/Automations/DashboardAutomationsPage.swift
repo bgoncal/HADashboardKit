@@ -1,0 +1,136 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// The automations, scenes or scripts page of Home Assistant's settings (`ha-automation-picker`,
+/// `ha-scene-dashboard`, `ha-script-picker`), drawn the way the app's settings are: each with when
+/// it last ran, grouped by category, an automation with its switch, a scene with Activate and a
+/// script with Run. A row pushes a read-only page about it.
+///
+/// Creating and editing them are the editors' work, which have no native version: the page
+/// offers neither.
+public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
+    @Environment(\.dashboardPanelStrings) private var strings
+    @EnvironmentObject private var context: DashboardContext
+    @ObservedObject private var host: Host
+    private let kind: ConfigAutomationKind
+    @State private var registries: ConfigRegistries?
+    @State private var categories: [ConfigCategory] = []
+    @State private var hasFailed = false
+    @State private var query = ""
+
+    public init(host: Host, kind: ConfigAutomationKind) {
+        self.host = host
+        self.kind = kind
+    }
+
+    private var title: String {
+        switch kind {
+        case .automation: strings.config.automationsTitle
+        case .scene: strings.config.scenesTitle
+        case .script: strings.config.scriptsTitle
+        }
+    }
+
+    public var body: some View {
+        Group {
+            if let registries {
+                list(AutomationsTable(kind: kind, registries: registries, hass: context.hass) { entityId in
+                    context.entityName(entityId)
+                })
+            } else if hasFailed {
+                HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    DashboardCategoriesPage(host: host, scope: kind.categoryScope)
+                        .modifier(host.surroundings())
+                } label: {
+                    Label(strings.config.categoriesTitle, systemSymbol: .tag)
+                }
+            }
+        }
+        .task(id: kind) {
+            await load()
+        }
+    }
+
+    private func list(_ table: AutomationsTable) -> some View {
+        let groups = table.groups(matching: query, categories: categories)
+        let search = switch kind {
+        case .automation: strings.config.automationsSearch(table.rows.count)
+        case .scene: strings.config.scenesSearch(table.rows.count)
+        case .script: strings.config.scriptsSearch(table.rows.count)
+        }
+        let none = switch kind {
+        case .automation: strings.config.automationsNoneFound
+        case .scene: strings.config.scenesNoneFound
+        case .script: strings.config.scriptsNoneFound
+        }
+        return List {
+            if groups.isEmpty {
+                Section {
+                    DashboardConfigEmptyRow(text: query.isEmpty ? none : strings.config.noResults)
+                }
+            }
+            ForEach(groups) { group in
+                Section {
+                    ForEach(group.rows) { row in
+                        NavigationLink {
+                            DashboardAutomationDetailPage(host: host, entityId: row.entityId)
+                                .modifier(host.surroundings())
+                        } label: {
+                            DashboardAutomationRow(kind: kind, row: row)
+                        }
+                    }
+                } header: {
+                    if categories.isEmpty {
+                        EmptyView()
+                    } else if let category = group.category {
+                        Label {
+                            Text(category.name)
+                        } icon: {
+                            if let icon = category.icon {
+                                MaterialDesignIconsImage(
+                                    icon: MaterialDesignIcons(serversideValueNamed: icon, fallback: .tagIcon),
+                                    size: 16
+                                )
+                            }
+                        }
+                    } else {
+                        Text(strings.config.ungrouped)
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .searchable(text: $query, prompt: search)
+        .refreshable {
+            await load()
+        }
+    }
+
+    private func load() async {
+        let loaded = await ConfigRegistries.load(from: host)
+        let loadedCategories = await host.config(.categories(scope: kind.categoryScope), ConfigCategory.list(from:))
+        hasFailed = loaded == nil
+        registries = loaded ?? registries
+        categories = loadedCategories ?? categories
+    }
+}
+
+#Preview {
+    NavigationStack {
+        DashboardAutomationsPage(
+            host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+            kind: .automation
+        )
+    }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}
