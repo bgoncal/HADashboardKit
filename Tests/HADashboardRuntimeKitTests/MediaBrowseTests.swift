@@ -124,4 +124,23 @@ struct MediaBrowseTests {
         ]))?.isImage == true)
         #expect(ResolvedMedia(value: .object(["mime_type": .string("audio/mpeg")])) == nil)
     }
+
+    /// A link names the folders to open on as the frontend writes them, each `type,id` encoded.
+    @Test func aLinksFoldersAreReadAsTheFrontendWritesThem() {
+        let folders = MediaBrowseItem.folders(
+            inAddress: "/media-browser/media_player.bedroom/app%2Cmedia-source%3A%2F%2Fmedia_source/"
+                + "directory%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fa%2Cb?x=1"
+        )
+        #expect(folders.map(\.contentType) == ["app", "directory"])
+        #expect(folders.map(\.contentId) == [
+            "media-source://media_source",
+            "media-source://media_source/local/a,b",
+        ])
+        #expect(folders.map(\.canExpand) == [true, true])
+        #expect(folders.first?.title == "media-source://media_source")
+        #expect(MediaBrowseItem.folders(inAddress: "/media-browser/browser").isEmpty)
+        #expect(MediaBrowseItem.folders(inAddress: nil).isEmpty)
+        #expect(MediaBrowseItem(addressComponent: "no-comma") == nil)
+        #expect(MediaBrowseItem(addressComponent: "music,") == nil)
+    }
 }

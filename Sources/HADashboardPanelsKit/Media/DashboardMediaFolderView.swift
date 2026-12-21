@@ -25,10 +25,19 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
 
     var body: some View {
         content
-            .navigationTitle(item?.title ?? rootTitle)
+            .navigationTitle(title)
             .task(id: "\(player.addressComponent)|\(item?.id ?? "")") {
                 await load()
             }
+    }
+
+    /// The folder's title as the server gives it once read: one opened from an address is known
+    /// only by its id until then.
+    private var title: String {
+        if item != nil, case let .loaded(folder) = phase {
+            return folder.title
+        }
+        return item?.title ?? rootTitle
     }
 
     @ViewBuilder private var content: some View {

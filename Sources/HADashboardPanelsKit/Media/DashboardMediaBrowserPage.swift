@@ -23,7 +23,8 @@ public struct DashboardMediaBrowserPage<
     private let barItems: BarItems
     private let menuItems: MenuItems
 
-    /// - Parameter address: the page's address, `/media-browser/<player>`, which names the player.
+    /// - Parameter address: the page's address, `/media-browser/<player>/<folder>/…`, which names
+    ///   the player and the folders to open on.
     public init(
         host: Host,
         address: String?,
@@ -37,6 +38,7 @@ public struct DashboardMediaBrowserPage<
         self
             ._player =
             State(initialValue: MediaBrowsePlayer(addressComponent: components.dropFirst().first.map(String.init)))
+        self._path = State(initialValue: MediaBrowseItem.folders(inAddress: address))
         self.title = title
         self.barItems = barItems()
         self.menuItems = menuItems()
