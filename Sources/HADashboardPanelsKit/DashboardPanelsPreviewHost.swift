@@ -25,6 +25,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     public let profileServer: DashboardProfilePreviewServer
     /// How many times the profile asked to log out.
     @Published public private(set) var logOutRequests = 0
+    /// What the system's pages and the developer tools read and change.
+    public let systemServer = DashboardSystemPreviewServer()
 
     public init(context: DashboardContext = DashboardPanelsPreviewFixtures.context) {
         self.context = context
@@ -145,6 +147,14 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
 
     public func logOut() {
         logOutRequests += 1
+    }
+
+    public func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        systemServer.answer(request)
+    }
+
+    public func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
+        DashboardSystemPreviewFixtures.events(ofType: eventType)
     }
 
     /// The views as a menu in the bar.

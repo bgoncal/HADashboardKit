@@ -97,4 +97,23 @@ public protocol DashboardPanelsHost: ObservableObject {
     func discoveredDevices() async -> DiscoveredDevicesPage
     /// Ignores a device an integration discovered. The error to say when it failed.
     func ignore(_ row: DiscoveredDeviceRow) async -> String?
+
+    // MARK: System and developer tools
+
+    /// Reads what the system's pages show, or asks the server to do what they offer: the server's
+    /// answer, or what it said went wrong.
+    func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
+    /// The events of a type the server fires from now on, or of every type when it is empty, as
+    /// the developer tools listen to them. The stream ends when the server stops sending them.
+    func events(ofType eventType: String) -> AsyncStream<HADashboardValue>
+}
+
+public extension DashboardPanelsHost {
+    func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        .failure(DashboardPanelError(message: nil))
+    }
+
+    func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
+        AsyncStream { $0.finish() }
+    }
 }
