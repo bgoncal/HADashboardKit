@@ -97,4 +97,10 @@ public protocol DashboardPanelsHost: ObservableObject {
     func discoveredDevices() async -> DiscoveredDevicesPage
     /// Ignores a device an integration discovered. The error to say when it failed.
     func ignore(_ row: DiscoveredDeviceRow) async -> String?
+
+    // MARK: Registries
+
+    /// Reads what the settings' pages about the home's registries show: the server's answer, or
+    /// what it said went wrong.
+    func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
 }

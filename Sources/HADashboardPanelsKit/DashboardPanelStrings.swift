@@ -35,6 +35,8 @@ public struct DashboardPanelStrings {
     public var calendarToday = "Today"
     public var cancelLabel = "Cancel"
     public var closeLabel = "Close"
+    /// The words of the pages about the home's registries.
+    public var config = DashboardConfigStrings()
     public var discoveredAdd = "Add"
     public var discoveredAddDevice = "Adding a device"
     public var discoveredIgnore = "Ignore"
