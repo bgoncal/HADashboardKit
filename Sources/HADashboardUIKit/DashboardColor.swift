@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// Turns the colors a dashboard configuration names into colors: the frontend's `computeCssColor`.
-enum DashboardColor {
+public enum DashboardColor {
     /// - Parameter name: one of the frontend's theme colors (`red`, `deep-orange`, `primary`…) or
     ///   a CSS hex color. `nil` when the configuration names something else.
-    static func color(named name: String?) -> Color? {
+    public static func color(named name: String?) -> Color? {
         guard let name, !name.isEmpty else {
             return nil
         }

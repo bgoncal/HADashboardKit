@@ -21,6 +21,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     /// The issues the repairs page lists; `nil` draws its failure.
     public var repairsPage: RepairsPage? = DashboardPanelsPreviewFixtures.repairs
     public var discoveredFlows = DashboardPanelsPreviewFixtures.discoveredFlows
+    /// Whether the registries can be read; `false` draws the settings pages' failure.
+    public var canReadRegistries = true
     /// What the profile reads and changes.
     public let profileServer: DashboardProfilePreviewServer
     /// How many times the profile asked to log out.
@@ -124,6 +126,12 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
 
     public func ignore(_ row: DiscoveredDeviceRow) async -> String? {
         nil
+    }
+
+    public func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        canReadRegistries
+            ? .success(DashboardConfigPreviewFixtures.answer(request))
+            : .failure(DashboardPanelError(message: "The server could not be reached."))
     }
 
     public func browseMedia(player: MediaBrowsePlayer, item: MediaBrowseItem?) async

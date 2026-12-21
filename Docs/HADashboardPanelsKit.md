@@ -2,11 +2,13 @@
 
 The pages a Home Assistant server offers beside its dashboards, drawn natively in SwiftUI: the calendar, the
 to-do lists, the energy dashboard, history, the logbook (activity), the map, the media browser, the user's
-profile, and the settings pages for updates, repairs and discovered devices.
+profile, and the settings pages for updates, repairs and discovered devices, and those about the home's registries:
+areas and floors, devices, entities, integrations, automations, scenes, scripts, helpers, labels, categories, tags,
+people, zones and users (read-only where the frontend's editors and flows have no native version yet).
 
 It knows nothing of the app that shows it. A host conforms to `DashboardPanelsHost`: it hands over the
 `DashboardContext` (states, the server's answers, actions), what the pages read beyond it (history, logbook,
-energy statistics, repairs, discovery flows), where to keep a page's choices, its own surroundings (theme,
+energy statistics, repairs, discovery flows, the registries through `config(_:)`), where to keep a page's choices, its own surroundings (theme,
 environment), presentations and view picker. The pages say their words through `DashboardPanelStrings`,
 English unless the host sets its translations in `\.dashboardPanelStrings`, and each page takes the bar
 items the host wants beside its own.

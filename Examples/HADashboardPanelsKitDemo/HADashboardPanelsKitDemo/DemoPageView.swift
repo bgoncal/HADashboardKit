@@ -10,9 +10,41 @@ struct DemoPageView: View {
     @ObservedObject var host: DashboardPanelsPreviewHost
     @Environment(\.dismiss) private var dismiss
 
+    /// The host of the pages about the home's registries, over their fixtures.
+    @StateObject private var registriesHost = DashboardPanelsPreviewHost(
+        context: DashboardConfigPreviewFixtures
+            .context
+    )
+
     var body: some View {
-        content
-            .environmentObject(host.context)
+        if page.isRegistryPage {
+            registryContent
+                .environmentObject(registriesHost.context)
+        } else {
+            content
+                .environmentObject(host.context)
+        }
+    }
+
+    @ViewBuilder
+    private var registryContent: some View {
+        let host = registriesHost
+        switch page {
+        case .areas: settings { DashboardAreasPage(host: host) }
+        case .devices: settings { DashboardDevicesPage(host: host) }
+        case .entities: settings { DashboardEntitiesPage(host: host) }
+        case .integrations: settings { DashboardIntegrationsPage(host: host) }
+        case .automations: settings { DashboardAutomationsPage(host: host, kind: .automation) }
+        case .scenes: settings { DashboardAutomationsPage(host: host, kind: .scene) }
+        case .scripts: settings { DashboardAutomationsPage(host: host, kind: .script) }
+        case .helpers: settings { DashboardHelpersPage(host: host) }
+        case .labels: settings { DashboardLabelsPage(host: host) }
+        case .tags: settings { DashboardTagsPage(host: host) }
+        case .people: settings { DashboardPeoplePage(host: host) }
+        case .zones: settings { DashboardZonesPage(host: host) }
+        case .users: settings { DashboardUsersPage(host: host) }
+        default: EmptyView()
+        }
     }
 
     @ViewBuilder
@@ -56,6 +88,8 @@ struct DemoPageView: View {
             settings { DashboardRepairsPage(host: host) }
         case .discoveredDevices:
             settings { DashboardDiscoveredDevicesPage(host: host) }
+        default:
+            EmptyView()
         }
     }
 

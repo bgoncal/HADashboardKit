@@ -8,7 +8,7 @@ import SwiftUI
 /// Beside the settings every entity has, a kind of entity adds its own: what a cover or a binary
 /// sensor is shown as, the unit and the precision of a sensor. The rules are the runtime's
 /// ``EntitySettingsDraft``. Labels and voice assistants say that they have no native version.
-struct DashboardMoreInfoSettingsScreen: View {
+public struct DashboardMoreInfoSettingsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
     @State private var original: EntitySettingsDraft?
@@ -24,7 +24,13 @@ struct DashboardMoreInfoSettingsScreen: View {
 
     let entityId: String
 
-    var body: some View {
+    /// The settings of an entity, read from the context's `loadEntitySettings`. Pushed on a stack:
+    /// saving or deleting goes back.
+    public init(entityId: String) {
+        self.entityId = entityId
+    }
+
+    public var body: some View {
         Group {
             if let original {
                 form(original: original)
