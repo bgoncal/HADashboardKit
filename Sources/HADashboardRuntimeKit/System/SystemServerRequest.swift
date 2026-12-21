@@ -8,6 +8,8 @@ public enum SystemServerRequest: Equatable, Sendable {
     case coreConfiguration
     /// What the integrations logged at warning or above, grouped (`system_log/list`).
     case systemLog
+    /// Renames the home (`config/core/update` with its `location_name`).
+    case setLocationName(String)
     /// The server's log file, as text (`GET /api/error_log`), answered as a string.
     case errorLog
     /// Checks the YAML configuration (`POST /api/config/core/check_config`).
@@ -83,6 +85,8 @@ public enum SystemServerRequest: Equatable, Sendable {
             )
         case .statisticIds:
             ["statistic_type": .null]
+        case let .setLocationName(name):
+            ["location_name": .string(name)]
         case let .parseSentences(sentences, language):
             ["sentences": .array(sentences.map(HADashboardValue.string)), "language": .string(language)]
         case let .databaseUsage(refresh):

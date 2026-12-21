@@ -12,6 +12,8 @@ public final class DashboardSystemPreviewServer {
     public var refusal: DashboardPanelError?
     /// The backups made from the pages, kept so the demo shows them.
     public private(set) var createdBackups = 0
+    /// The home's name once it was changed.
+    public private(set) var locationName: String?
     public var analytics = AnalyticsPreferences(base: true, usage: true, statistics: false, diagnostics: false)
     private let now: Date
 
@@ -30,7 +32,15 @@ public final class DashboardSystemPreviewServer {
         }
         switch request {
         case .coreConfiguration:
-            return .success(Self.coreConfiguration)
+            guard let locationName else {
+                return .success(Self.coreConfiguration)
+            }
+            var configuration = Self.coreConfiguration.objectValue ?? [:]
+            configuration["location_name"] = .string(locationName)
+            return .success(.object(configuration))
+        case let .setLocationName(name):
+            locationName = name
+            return .success(.null)
         case .systemLog:
             return .success(systemLog)
         case let .supervisor(endpoint):

@@ -9,6 +9,10 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<CoreConfiguration>.loading
+    /// The home's name as it is being typed.
+    @State private var name = ""
+    @State private var isSaving = false
+    @State private var error: String?
 
     public init(host: Host) {
         self.host = host
@@ -38,8 +42,41 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ configuration: CoreConfiguration) -> some View {
         List {
-            Section(strings.generalHomeName) {
-                row(strings.generalName, configuration.locationName)
+            Section {
+                if configuration.isConfiguredInYAML {
+                    row(strings.generalName, configuration.locationName)
+                } else {
+                    TextField(strings.generalName, text: $name)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            Task {
+                                await saveName()
+                            }
+                        }
+                    if name != configuration.locationName ?? "", !name.trimmingCharacters(in: .whitespaces).isEmpty {
+                        Button {
+                            Task {
+                                await saveName()
+                            }
+                        } label: {
+                            HStack {
+                                Text(strings.generalSave)
+                                if isSaving {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(isSaving)
+                    }
+                }
+            } header: {
+                Text(strings.generalHomeName)
+            } footer: {
+                if let error {
+                    Text(error)
+                        .foregroundStyle(Color.haErrorColor)
+                }
             }
             Section {
                 row(strings.generalLatitude, configuration.latitude.map { $0.formatted(.number.locale(locale)) })
@@ -99,10 +136,29 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
         LabeledContent(title, value: value ?? "—")
     }
 
+    /// `config/core/update` with the home's new name, then the configuration again.
+    private func saveName() async {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, trimmed != state.value?.locationName else {
+            return
+        }
+        isSaving = true
+        defer { isSaving = false }
+        switch await host.system(.setLocationName(trimmed)) {
+        case .success:
+            error = nil
+            await load()
+        case let .failure(failure):
+            error = failure.message ?? panelStrings.errorLabel
+        }
+    }
+
     private func load() async {
         switch await host.system(.coreConfiguration) {
         case let .success(value):
-            state = .loaded(CoreConfiguration(value: value))
+            let configuration = CoreConfiguration(value: value)
+            state = .loaded(configuration)
+            name = configuration.locationName ?? ""
         case let .failure(error):
             if state.value == nil {
                 state = .failed(error.message)

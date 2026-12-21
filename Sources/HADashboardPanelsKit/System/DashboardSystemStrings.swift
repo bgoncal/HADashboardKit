@@ -97,6 +97,8 @@ public struct DashboardSystemStrings {
     public var generalHomeName = "Home name"
     /// `ui.panel.config.core.section.core.core_config.location_name`
     public var generalName = "Name"
+    /// `ui.common.save`
+    public var generalSave = "Save"
     /// `ui.panel.config.core.section.core.location_card.header`
     public var generalLocation = "Location"
     /// `ui.panel.config.core.section.core.core_config.latitude`

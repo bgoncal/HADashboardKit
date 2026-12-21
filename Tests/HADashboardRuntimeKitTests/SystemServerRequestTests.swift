@@ -66,5 +66,6 @@ struct SystemServerRequestTests {
             "preferences": ["base": true, "usage": false],
         ])
         #expect(SystemServerRequest.statisticIds.data == ["statistic_type": .null])
+        #expect(SystemServerRequest.setLocationName("Cabin").data == ["location_name": "Cabin"])
     }
 }
