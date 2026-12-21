@@ -48,6 +48,10 @@ DashboardMoreInfoView(entity: context.states.observable(for: entityId), onClose:
   its view. A type with no view gets a placeholder that says so.
 - `Features/`: the controls a tile shows under its row.
 - `MoreInfo/`: an entity's details, per domain, and the screens behind the buttons of their bar (`DashboardMoreInfoRoute`: history, settings, related, details, add to). A related entity's details are pushed onto the same stack, as the frontend's dialog opens them in itself. Those screens are drawn as the frontend draws them, with the design system's `HAGroupedList`, `HAListItem…`, `HAInput`, `HASelect` and `HASwitchToggleStyle`, not with the system's `List` and `Form`: the bar over them is the system's, what is under it is Home Assistant's.
+- `Forms/`: a form drawn from its schema (`DashboardFormView`, the frontend's `ha-form`) and a field drawn for its
+  selector (`DashboardSelectorView`, `ha-selector`), on the design system's fields. The entities, devices, areas and
+  floors a field offers are the context's; labels and entries come from `\.dashboardSelectorSources`. A script's
+  details ask for its fields with this form before it runs.
 - `Layout/`: how big each card type is in a section's grid when its configuration does not say.
 - `Vocabulary/`, `Entity/`, `Light/`: what the renderer adds to the runtime's rules in the design
   system's terms: a cover's shape, a light's favourite colours, the colours of a history timeline.

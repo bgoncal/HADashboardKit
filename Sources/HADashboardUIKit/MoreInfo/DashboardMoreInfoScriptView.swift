@@ -4,12 +4,15 @@ import SwiftUI
 /// A script's details: whether it is running, and the buttons that cancel it and run it. The
 /// app's side of the frontend's `more-info-script`.
 ///
-/// A script can ask for values before it runs. The frontend has a form for them; here they are
-/// listed, and running such a script says that filling them in has no native version yet.
+/// A script can ask for values before it runs: they are a form, as the frontend's
+/// `ha-service-control` draws them, and the script runs with what is filled in once every required
+/// one is.
 struct DashboardMoreInfoScriptView: View {
     @EnvironmentObject private var context: DashboardContext
     /// The script as it was written, for what it is for and what it asks for before it runs.
     @State private var configuration: HADashboardValue?
+    /// What is filled in for the script's fields.
+    @State private var data: [String: HADashboardValue] = [:]
 
     let entity: HAEntity
     let now: Date
@@ -22,66 +25,84 @@ struct DashboardMoreInfoScriptView: View {
         case .running: strings.scriptRunningSingle
         case let .runningParallel(count): strings.scriptRunningParallel(count)
         }
-        let hasFields = !fields.isEmpty
+        let fields = Self.formFields(configuration)
         Group {
-            if hasFields {
-                script(rules, state: state, hasFields: true) { fieldList }
+            if fields.isEmpty {
+                script(rules, state: state, fields: []) { EmptyView() }
             } else {
-                script(rules, state: state, hasFields: false) { EmptyView() }
+                script(rules, state: state, fields: fields) {
+                    DashboardFormView(
+                        fields: fields,
+                        data: $data,
+                        label: { field, _ in Self.fieldText(configuration, field.name, "name") ?? field.name },
+                        helper: { field, _ in Self.fieldText(configuration, field.name, "description") }
+                    )
+                }
             }
         }
         .task(id: entity.entityId) {
             configuration = await context.loadScriptConfiguration(entity.entityId)
+            data = HADashboardFormField.initialData(for: Self.formFields(configuration))
         }
     }
 
-    /// What the script asks for before it runs, by field.
-    private var fields: [String: HADashboardValue] {
-        configuration?["fields"]?.objectValue ?? [:]
+    /// What the script asks for before it runs, as a form's fields: each by its key, with its
+    /// selector (a text one when it names none), whether it is required and what it starts with.
+    /// Sorted by key, the order a field mapping keeps being lost on its way here.
+    static func formFields(_ configuration: HADashboardValue?) -> [HADashboardFormField] {
+        let fields = configuration?["fields"]?.objectValue ?? [:]
+        return fields.keys.sorted().map { key in
+            let field = fields[key] ?? [:]
+            let selector = field["selector"].flatMap(HADashboardSelector.init) ?? .text(HADashboardTextSelector())
+            return HADashboardFormField(
+                name: key,
+                kind: .selector(selector),
+                isRequired: field["required"]?.boolValue ?? false,
+                defaultValue: field["default"],
+                raw: field
+            )
+        }
+    }
+
+    private static func fieldText(_ configuration: HADashboardValue?, _ key: String, _ text: String) -> String? {
+        configuration?["fields"]?[key]?[text]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     private func script(
         _ rules: ScriptRules,
         state: String,
-        hasFields: Bool,
+        fields formFields: [HADashboardFormField],
         @ViewBuilder fields: () -> some View
     ) -> some View {
-        HAMoreInfoScript(
+        let isFilledIn = HADashboardFormField.missingRequired(formFields, in: data).isEmpty
+        return HAMoreInfoScript(
             state: state,
             lastTriggered: rules.lastTriggered,
             now: now,
             description: configuration?["description"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 },
             queueText: rules.queued.map(context.strings.scriptRunningQueued),
             fieldsTitle: context.strings.scriptRunScript,
-            fieldsNote: context.strings.scriptFieldsUnavailable,
             cancelTitle: rules.cancelsAll ? context.strings.scriptCancelAll : context.strings.scriptCancel,
             runTitle: context.strings.scriptRun,
             canCancel: rules.canCancel,
-            canRun: EntityActivityState(rawValue: entity.state) != .unavailable,
+            // A script that restarts always runs: it only cancels the run going on.
+            canRun: EntityActivityState(rawValue: entity.state) != .unavailable
+                && (isFilledIn || rules.mode == "restart"),
             onCancel: { context.callService(domain: .script, service: .turnOff, entityId: entity.entityId) },
             onRun: {
-                if hasFields {
-                    // The values it asks for cannot be given here yet.
-                    context.perform(.unavailable(.scriptFields))
-                } else {
+                if formFields.isEmpty {
                     context.callService(domain: .script, service: .turnOn, entityId: entity.entityId)
+                } else {
+                    // As the frontend runs a script with fields: as the action it is, with the values.
+                    context.perform(.performAction(HADashboardServiceCall(
+                        domain: Domain.script.rawValue,
+                        service: String(entity.entityId.drop { $0 != "." }.dropFirst()),
+                        data: .object(data)
+                    )))
                 }
             },
             fields: fields
         )
-    }
-
-    /// What the script asks for, by name, with what each is for.
-    private var fieldList: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-            ForEach(fields.keys.sorted(), id: \.self) { key in
-                HAListItemText(
-                    headline: fields[key]?["name"]?.stringValue ?? key,
-                    supportingText: fields[key]?["description"]?.stringValue,
-                    wrapsSupportingText: true
-                )
-            }
-        }
     }
 }
 
