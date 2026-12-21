@@ -15,6 +15,10 @@ public final class DashboardGenerator {
     public private(set) var home: HADashboard?
     private var resolvedViews: [String: HADashboardView] = [:]
     private let strings: HomeDashboardStrings
+    /// Whether the home is generated while Home Assistant is still starting, from what it has
+    /// loaded so far. The frontend draws a "starting" card in its place until then; a renderer
+    /// that has another way to say so (``DashboardServerData/isRunning`` tells it) sets this.
+    public var drawsHomeWhileStarting = false
 
     /// - Parameter strings: the words the home dashboard writes, in the user's language.
     public init(strings: HomeDashboardStrings = HomeDashboardStrings()) {
@@ -26,8 +30,12 @@ public final class DashboardGenerator {
     ///
     /// - Parameter fallbackLanguage: the language to write in when the user chose none.
     public func regenerate(context: DashboardContext, data: DashboardServerData, fallbackLanguage: String) {
+        var hass = data.snapshot(states: context.states.all)
+        if drawsHomeWhileStarting {
+            hass.isRunning = true
+        }
         context.update(
-            hass: data.snapshot(states: context.states.all),
+            hass: hass,
             platformIcons: data.platformIcons,
             wording: data.wording(fallbackLanguage: fallbackLanguage)
         )

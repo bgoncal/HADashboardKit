@@ -43,6 +43,25 @@ struct DashboardGeneratorTests {
         #expect(context.hass.panels.contains("light"))
     }
 
+    @Test func aServerStillStartingHasAStartingCardForAHomeUnlessTheRendererDrawsItAnyway() throws {
+        let context = try context()
+        var data = data(panels: [:])
+        data.applyServer([Key.config: ["components": ["light"], "state": "NOT_RUNNING"]])
+        #expect(!data.isRunning)
+        let generator = DashboardGenerator()
+
+        // As the frontend does: one view, with the card that says to wait.
+        generator.regenerate(context: context, data: data, fallbackLanguage: "en")
+        #expect(generator.home?.views.count == 1)
+        #expect(!context.hass.isRunning)
+
+        // A renderer that says it another way draws the home from what is loaded so far.
+        generator.drawsHomeWhileStarting = true
+        generator.regenerate(context: context, data: data, fallbackLanguage: "en")
+        #expect((generator.home?.views.count ?? 0) > 1)
+        #expect(context.hass.isRunning)
+    }
+
     @Test func aSummaryPanelIsAViewOnlyOnAServerThatHasIt() throws {
         let context = try context()
         let generator = DashboardGenerator()
