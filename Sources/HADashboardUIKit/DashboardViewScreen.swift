@@ -64,6 +64,7 @@ public struct DashboardViewScreen: View {
         // drawn without colour until it does. Nothing is put above the content to say so, which
         // would move the grid when it went: whoever shows the dashboard says it in its bar.
         .saturation(Self.saturation(whileWaitingFor: statusMessage))
+        .opacity(Self.opacity(whileWaitingFor: statusMessage))
         .animation(.easeInOut(duration: Self.colourDuration), value: statusMessage == nil)
         .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
         .accessibilityHidden(isObscured)
@@ -75,6 +76,13 @@ public struct DashboardViewScreen: View {
         statusMessage == nil ? 1 : 0
     }
 
+    /// How much of itself a view shows: faded a little while its server has yet to answer, so that
+    /// what is drawn reads as not being the home as it is now.
+    static func opacity(whileWaitingFor statusMessage: String?) -> Double {
+        statusMessage == nil ? 1 : waitingOpacity
+    }
+
+    private static let waitingOpacity = 0.8
     /// How long the colours take to come back once the server has answered.
     private static let colourDuration: TimeInterval = 0.35
 }
