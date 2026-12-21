@@ -421,6 +421,8 @@ public struct DashboardStrings {
     public var calendarCard = CalendarCardStrings()
     /// The words of the `timer-list` card.
     public var timerList = TimerListCardStrings()
+    /// The words of a form's fields.
+    public var form = DashboardFormStrings()
 
     public init() {}
 }

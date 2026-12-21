@@ -52,6 +52,12 @@ and whoever shows the dashboard answers.
   answered it, and the names of what the frontend saves for a user.
 - `Entity/`, `Cover/`, `Fan/`, `Media/`, `Vacuum/`, `Valve/`, `WaterHeater/`, `Weather/`,
   `LawnMower/`: the frontend's rules for one kind of entity, as plain functions with tests.
+- `Forms/`: the frontend's selectors (`HADashboardSelector`, every type of `src/data/selector.ts`, an unknown one
+  kept as written) and `ha-form` schemas (`HADashboardFormField`), read from the server's JSON, with what a form starts
+  with, which required fields are empty and when a field shows.
+- `Config/Flows/`: data entry flows: their steps (`DataEntryFlowStep`), what one is opened on
+  (`DataEntryFlowStart`), what is asked of the server (`DataEntryFlowServerRequest`), their words
+  (`DataEntryFlowWords`) and the integrations that can be set up (`IntegrationDescriptions`).
 - `Vocabulary/`: the fixed sets of names shared with the server, as enums.
 
 ## Building and testing
