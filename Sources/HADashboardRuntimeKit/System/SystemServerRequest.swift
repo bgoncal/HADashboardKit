@@ -43,8 +43,13 @@ public enum SystemServerRequest: Equatable, Sendable {
     case actions
     /// Performs an action with what is written for it, and hands back what it answers when it
     /// answers (`execute_script`, as the developer tools do).
-    case performAction(domain: String, service: String, data: HADashboardValue, target: HADashboardValue?,
-                       returnsResponse: Bool)
+    case performAction(
+        domain: String,
+        service: String,
+        data: HADashboardValue,
+        target: HADashboardValue?,
+        returnsResponse: Bool
+    )
     /// What the recorder keeps long-term statistics of (`recorder/list_statistic_ids`).
     case statisticIds
     /// What is wrong with the statistics (`recorder/validate_statistics`).
@@ -55,7 +60,8 @@ public enum SystemServerRequest: Equatable, Sendable {
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
         switch self {
-        case .coreConfiguration, .systemLog, .errorLog, .network, .networkURLs, .hardware, .backups, .createBackup, .analytics,
+        case .coreConfiguration, .systemLog, .errorLog, .network, .networkURLs, .hardware, .backups, .createBackup,
+             .analytics,
              .assistPipelines, .exposedEntities, .dashboards, .panels, .actions, .validateStatistics:
             [:]
         case let .supervisor(endpoint):

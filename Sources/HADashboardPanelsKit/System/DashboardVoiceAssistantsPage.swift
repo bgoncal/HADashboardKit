@@ -9,7 +9,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
-    @State private var state = DashboardSystemLoadState<AssistPipelines>.loading
+    @State private var state = DashboardSystemLoadState<AssistPipelineList>.loading
     @State private var exposed: ExposedEntities?
 
     public init(host: Host) {
@@ -38,7 +38,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
         }
     }
 
-    private func list(_ pipelines: AssistPipelines) -> some View {
+    private func list(_ pipelines: AssistPipelineList) -> some View {
         List {
             Section("Assist") {
                 ForEach(pipelines.pipelines) { pipeline in
@@ -47,7 +47,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
                             pipeline: pipeline,
                             isPreferred: pipeline.id == pipelines.preferredId
                         )
-                            .modifier(host.surroundings())
+                        .modifier(host.surroundings())
                     } label: {
                         pipelineRow(pipeline, isPreferred: pipeline.id == pipelines.preferredId)
                     }
@@ -78,7 +78,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
         }
     }
 
-    private func pipelineRow(_ pipeline: AssistPipeline, isPreferred: Bool) -> some View {
+    private func pipelineRow(_ pipeline: AssistPipelineSummary, isPreferred: Bool) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(pipeline.name)
@@ -100,7 +100,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
     private func load() async {
         switch await host.system(.assistPipelines) {
         case let .success(value):
-            state = .loaded(AssistPipelines(value: value))
+            state = .loaded(AssistPipelineList(value: value))
         case let .failure(error):
             if state.value == nil {
                 state = .failed(error.message)

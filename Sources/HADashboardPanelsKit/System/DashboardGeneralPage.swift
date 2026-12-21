@@ -56,8 +56,10 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
                 })
                 LabeledContent {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(configuration.isMetric ? strings.generalUnitSystemMetric : strings
-                            .generalUnitSystemUSCustomary)
+                        Text(
+                            configuration.isMetric ? strings.generalUnitSystemMetric : strings
+                                .generalUnitSystemUSCustomary
+                        )
                         Text(configuration.isMetric ? strings.generalMetricExample : strings.generalUSCustomaryExample)
                             .font(.footnote)
                     }

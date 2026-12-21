@@ -68,8 +68,7 @@ public struct DashboardEnergyConfigurationPage<Host: DashboardPanelsHost>: View 
             devices(preferences.devices, title: strings.energyDevices, icon: .devicesIcon)
             devices(preferences.waterDevices, title: strings.energyWaterDevices, icon: .waterIcon)
             devices(preferences.gasDevices, title: strings.energyGasDevices, icon: .fireIcon)
-            Section {
-            } footer: {
+            Section {} footer: {
                 Text(strings.energyNewDeviceInfo)
             }
         }

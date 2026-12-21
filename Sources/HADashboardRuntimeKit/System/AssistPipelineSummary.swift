@@ -1,8 +1,8 @@
 import Foundation
 
-/// An Assist pipeline (`AssistPipeline`): what turns speech into text, the agent that understands
+/// An Assist pipeline (`AssistPipelineSummary`): what turns speech into text, the agent that understands
 /// it, and what speaks the answer.
-public struct AssistPipeline: Identifiable, Equatable, Sendable {
+public struct AssistPipelineSummary: Identifiable, Equatable, Sendable {
     public var id: String
     public var name: String
     public var language: String?

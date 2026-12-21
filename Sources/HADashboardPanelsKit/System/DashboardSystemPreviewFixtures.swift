@@ -64,12 +64,27 @@ enum DashboardSystemPreviewFixtures {
                 : ["response": .null]
         case .statisticIds:
             [
-                ["statistic_id": "sensor.grid_import", "statistics_unit_of_measurement": "kWh", "source": "recorder",
-                 "name": .null, "has_sum": true],
-                ["statistic_id": "sensor.solar_production", "statistics_unit_of_measurement": "kWh",
-                 "source": "recorder", "name": .null, "has_sum": true],
-                ["statistic_id": "opower:elec_cost", "statistics_unit_of_measurement": "EUR", "source": "opower",
-                 "name": "Electricity cost", "has_sum": true],
+                [
+                    "statistic_id": "sensor.grid_import",
+                    "statistics_unit_of_measurement": "kWh",
+                    "source": "recorder",
+                    "name": .null,
+                    "has_sum": true,
+                ],
+                [
+                    "statistic_id": "sensor.solar_production",
+                    "statistics_unit_of_measurement": "kWh",
+                    "source": "recorder",
+                    "name": .null,
+                    "has_sum": true,
+                ],
+                [
+                    "statistic_id": "opower:elec_cost",
+                    "statistics_unit_of_measurement": "EUR",
+                    "source": "opower",
+                    "name": "Electricity cost",
+                    "has_sum": true,
+                ],
             ]
         case .validateStatistics:
             ["sensor.solar_production": [["type": "units_changed", "data": [
@@ -153,10 +168,18 @@ enum DashboardSystemPreviewFixtures {
             "wal_bytes": 4_100_000,
             "tables": .null,
             "entities": [
-                ["entity_id": "sensor.grid_import", "states": 120_400, "states_bytes": 31_000_000,
-                 "attributes_bytes": 2_000_000],
-                ["entity_id": "sensor.solar_production", "states": 48_200, "states_bytes": 12_000_000,
-                 "attributes_bytes": 900_000],
+                [
+                    "entity_id": "sensor.grid_import",
+                    "states": 120_400,
+                    "states_bytes": 31_000_000,
+                    "attributes_bytes": 2_000_000,
+                ],
+                [
+                    "entity_id": "sensor.solar_production",
+                    "states": 48200,
+                    "states_bytes": 12_000_000,
+                    "attributes_bytes": 900_000,
+                ],
                 ["entity_id": "light.ceiling", "states": 3200, "states_bytes": 800_000, "attributes_bytes": 1_200_000],
                 ["entity_id": .null, "states": 900, "states_bytes": 200_000, "attributes_bytes": 0],
             ],

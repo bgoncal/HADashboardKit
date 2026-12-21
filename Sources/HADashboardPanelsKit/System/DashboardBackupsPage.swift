@@ -171,8 +171,10 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
         } else {
             next.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
         }
-        return strings.backupNextAutomatic(day, next.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
-                .locale(locale)))
+        return strings.backupNextAutomatic(day, next.formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened)
+                .locale(locale)
+        ))
     }
 
     private func load() async {

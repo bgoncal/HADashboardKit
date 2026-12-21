@@ -8,7 +8,7 @@ struct DashboardAssistPipelineView: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
     @EnvironmentObject private var context: DashboardContext
-    let pipeline: AssistPipeline
+    let pipeline: AssistPipelineSummary
     let isPreferred: Bool
 
     private var strings: DashboardSystemStrings {
@@ -63,7 +63,7 @@ struct DashboardAssistPipelineView: View {
 #Preview {
     NavigationStack {
         DashboardAssistPipelineView(
-            pipeline: AssistPipeline(
+            pipeline: AssistPipelineSummary(
                 id: "a",
                 name: "Home Assistant",
                 language: "en",

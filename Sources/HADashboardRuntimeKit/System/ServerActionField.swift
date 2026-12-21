@@ -13,8 +13,13 @@ public struct ServerActionField: Identifiable, Equatable, Sendable {
         key
     }
 
-    public init(key: String, name: String? = nil, description: String? = nil, example: String? = nil,
-                isRequired: Bool = false) {
+    public init(
+        key: String,
+        name: String? = nil,
+        description: String? = nil,
+        example: String? = nil,
+        isRequired: Bool = false
+    ) {
         self.key = key
         self.name = name
         self.description = description

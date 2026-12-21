@@ -199,7 +199,7 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
                 DashboardVoiceAssistantsPage(host: host)
             case .voicePipeline:
                 DashboardAssistPipelineView(
-                    pipeline: AssistPipeline(
+                    pipeline: AssistPipelineSummary(
                         id: "local",
                         name: "Local",
                         language: "nl",
@@ -227,7 +227,11 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             case .toolsState:
                 DashboardStateDetailView(entityId: "light.ceiling")
             case .toolsTemplate:
-                DashboardTemplateToolPage(host: Self.rendering(host))
+                DashboardTemplateToolPage(
+                    host: Self.rendering(host),
+                    template: "The temperature is {{ 25 }} °C.\n\n"
+                        + "The sun rose {{ relative_time(states.sun.sun.last_changed) }} ago."
+                )
             case .toolsEvents:
                 DashboardEventsToolPage(host: host, subscribeTo: "state_changed", isListening: true)
             case .toolsActions:

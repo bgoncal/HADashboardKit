@@ -108,8 +108,10 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
         case .ai: return strings.aiDescription
         case .labs: return strings.labsDescription
         case .network:
-            return strings.networkDescription(summary.hasExternalAccess ? strings.networkEnabled : strings
-                .networkDisabled)
+            return strings.networkDescription(
+                summary.hasExternalAccess ? strings.networkEnabled : strings
+                    .networkDisabled
+            )
         case .storage:
             guard let percent = summary.percentUsed, let free = summary.diskFree else {
                 return nil

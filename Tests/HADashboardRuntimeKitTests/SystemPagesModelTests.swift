@@ -123,8 +123,12 @@ struct SystemPagesModelTests {
     }
 
     @Test func storageAndHardwareAreRead() throws {
-        let storage = try #require(StorageInfo(value: ["disk_total": 100, "disk_used": 30, "disk_free": 70,
-                                                       "disk_life_time": 4]))
+        let storage = try #require(StorageInfo(value: [
+            "disk_total": 100,
+            "disk_used": 30,
+            "disk_free": 70,
+            "disk_life_time": 4,
+        ]))
         #expect(storage.fractionUsed == 0.3)
         #expect(storage.lifetimeUsed == 4)
         #expect(StorageInfo(value: [:]) == nil)
@@ -167,7 +171,7 @@ struct SystemPagesModelTests {
     }
 
     @Test func voiceAssistantsAreRead() {
-        let pipelines = AssistPipelines(value: [
+        let pipelines = AssistPipelineList(value: [
             "pipelines": [["id": "b", "name": "Zulu"], ["id": "c", "name": "Alpha"], ["id": "a", "name": "Mine"]],
             "preferred_pipeline": "a",
         ])

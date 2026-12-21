@@ -16,8 +16,11 @@ struct DashboardBackupDetailView: View {
     var body: some View {
         List {
             Section(strings.backupDetailsTitle) {
-                LabeledContent(strings.backupType, value: backup.isAutomatic ? strings.backupTypeAutomatic : strings
-                    .backupTypeManual)
+                LabeledContent(
+                    strings.backupType,
+                    value: backup.isAutomatic ? strings.backupTypeAutomatic : strings
+                        .backupTypeManual
+                )
                 LabeledContent(
                     strings.backupSize,
                     value: Measurement(value: backup.size, unit: UnitInformationStorage.bytes)
