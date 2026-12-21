@@ -4,8 +4,8 @@ import SwiftUI
 /// The helpers page of Home Assistant's settings (`ha-config-helpers`), drawn the way the app's
 /// settings are: each helper with its type, searched. A helper pushes its settings.
 ///
-/// Creating a helper is a dialog or a flow of the server's, which has no native version: the
-/// page offers none.
+/// "Create helper" lists the helpers the server sets up and runs the flow of the one picked; those
+/// the frontend creates with a form of its own have no native version yet.
 public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -14,6 +14,7 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
     @State private var helperEntries: [ConfigEntry] = []
     @State private var hasFailed = false
     @State private var query = ""
+    @State private var isCreating = false
 
     public init(host: Host) {
         self.host = host
@@ -37,6 +38,23 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
         }
         .navigationTitle(strings.config.helpersTitle)
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isCreating = true
+                } label: {
+                    Label(strings.flow.createHelper, systemSymbol: .plus)
+                }
+                .sheet(isPresented: $isCreating) {
+                    NavigationStack {
+                        DashboardCreateHelperPage(host: host) { _ in
+                            Task { await load() }
+                        }
+                    }
+                    .modifier(host.surroundings())
+                }
+            }
+        }
         .task {
             await load()
         }

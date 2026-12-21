@@ -463,6 +463,8 @@ public final class DashboardPanelStrings {
     /// The words of the system's pages, the dashboards' and voice assistants' settings and the
     /// developer tools.
     public var system = DashboardSystemStrings()
+    /// The words of the pages that run data entry flows.
+    public var flow = DashboardFlowStrings()
 
     public init() {}
 }

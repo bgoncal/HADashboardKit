@@ -12,6 +12,7 @@ public struct DashboardConfigSummarySections<Host: DashboardPanelsHost>: View {
     @ObservedObject private var host: Host
     @ObservedObject private var states: DashboardStateStore
     @State private var repairs: RepairsPage?
+    @State private var repairing: DataEntryFlowStart?
 
     public init(host: Host) {
         self.host = host
@@ -84,10 +85,13 @@ public struct DashboardConfigSummarySections<Host: DashboardPanelsHost>: View {
                 return error
             },
             onRepair: {
-                host.presentUnavailable(panelStrings.repairsRepair)
+                repairing = .repair(issue)
             }
         )
         .modifier(host.surroundings())
+        .dashboardDataEntryFlow(host: host, start: $repairing) { _ in
+            Task { repairs = await host.repairs() }
+        }
     }
 }
 

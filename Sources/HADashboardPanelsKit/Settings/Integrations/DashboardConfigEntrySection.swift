@@ -8,6 +8,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
     @ObservedObject var host: Host
     let entry: ConfigEntry
     let registries: ConfigRegistries
+    @State private var flow: DataEntryFlowStart?
 
     private var stateColor: Color? {
         switch entry.state {
@@ -42,6 +43,14 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                     Image(systemSymbol: .exclamationmarkCircleFill)
                         .foregroundStyle(stateColor ?? Color(uiColor: .secondaryLabel))
                 }
+            }
+            if entry.supportsOptions, !entry.isDisabled, entry.state == .loaded {
+                Button {
+                    flow = .options(entryId: entry.entryId, domain: entry.domain)
+                } label: {
+                    Label(strings.flow.configure, systemSymbol: .gearshape)
+                }
+                .dashboardDataEntryFlow(host: host, start: $flow)
             }
             if entry.source == "yaml" {
                 Text(strings.config.integrationYAMLEntry)

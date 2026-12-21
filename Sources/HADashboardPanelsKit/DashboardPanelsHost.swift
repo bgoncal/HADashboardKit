@@ -103,6 +103,7 @@ public protocol DashboardPanelsHost: ObservableObject {
     /// Reads what the settings' pages about the home's registries show: the server's answer, or
     /// what it said went wrong.
     func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
+
     // MARK: System and developer tools
 
     /// Reads what the system's pages show, or asks the server to do what they offer: the server's
@@ -111,6 +112,13 @@ public protocol DashboardPanelsHost: ObservableObject {
     /// The events of a type the server fires from now on, or of every type when it is empty, as
     /// the developer tools listen to them. The stream ends when the server stops sending them.
     func events(ofType eventType: String) -> AsyncStream<HADashboardValue>
+
+    // MARK: Data entry flows
+
+    /// Asks what the pages that run data entry flows ask: a flow's steps over the server's REST
+    /// API, the integrations that can be set up, a flow's words. The server's answer (for a
+    /// request that answers nothing, `null`), or what it said went wrong.
+    func dataEntryFlow(_ request: DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
 }
 
 public extension DashboardPanelsHost {
@@ -120,5 +128,11 @@ public extension DashboardPanelsHost {
 
     func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
         AsyncStream { $0.finish() }
+    }
+
+    /// A host that runs no flows answers that it could not: the pages say so where they would
+    /// have started one.
+    func dataEntryFlow(_ request: DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        .failure(DashboardPanelError(message: nil))
     }
 }

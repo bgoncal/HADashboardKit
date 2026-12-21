@@ -4,7 +4,8 @@ The pages a Home Assistant server offers beside its dashboards, drawn natively i
 to-do lists, the energy dashboard, history, the logbook (activity), the map, the media browser, the user's
 profile, and the settings pages: updates, repairs and discovered devices; those about the home's registries (areas and
 floors, devices, entities, integrations, automations, scenes, scripts, helpers, labels, categories, tags, people, zones
-and users, read-only where the frontend's editors and flows have no native version yet); the system's pages (its list, home information,
+and users, read-only where the frontend's editors have no native version yet); the data entry flows (adding an
+integration or a helper, a discovered device's setup, an entry's options, a repair); the system's pages (its list, home information,
 logs, network, storage, hardware, backups, analytics, about); voice assistants; dashboards; the energy configuration;
 the developer tools (states, actions, template, events, statistics); and the repairs and updates summary the settings
 open with (`DashboardConfigSummarySections`).
@@ -27,6 +28,16 @@ items the host wants beside its own.
 The energy cards a dashboard places (`energy-distribution`, `energy-usage-graph`, `energy-date-selection`…) are
 drawn by the energy page's views over the same data when the host applies `dashboardEnergyCards(host:)` around
 its dashboards: each `collection_key` shares a period, which an `energy-date-selection` card moves.
+
+Data entry flows run in `DashboardDataEntryFlowPage`, a step at a time as the frontend's flow dialog shows them (forms,
+menus, progress, external steps, the end of a flow), its words looked up in the server's translations by
+`DataEntryFlowWords`. The page asks the server through one host method, `dataEntryFlow(_:)`, with a
+`DataEntryFlowServerRequest` that carries the REST path and method of a flow's step as the frontend sends it
+(`config/config_entries/flow`, `config/config_entries/options/flow`, `repairs/issues/fix`), or the WebSocket
+command's fields (`integration/descriptions`, `frontend/get_translations`). Its default answers that the host runs
+no flows. `DashboardAddIntegrationPage` and `DashboardCreateHelperPage` list what can be set up and run the flow of
+the one picked; `dashboardDataEntryFlow(host:start:)` shows a flow in a sheet. Their words are in
+`DashboardPanelStrings.flow` (`DashboardFlowStrings`).
 
 `DashboardPanelsPreviewHost` is a host with fixture data and no server, for previews, tests and the demo.
 

@@ -11,6 +11,7 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
     @State private var page: RepairsPage?
     @State private var hasFailed = false
     @State private var showsIgnored = false
+    @State private var repairing: DataEntryFlowStart?
 
     public init(host: Host) {
         self.host = host
@@ -72,12 +73,13 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
                                 return error
                             },
                             onRepair: {
-                                host.presentUnavailable(
-                                    strings.repairsRepair
-                                )
+                                repairing = .repair(issue)
                             }
                         )
                         .modifier(host.surroundings())
+                        .dashboardDataEntryFlow(host: host, start: $repairing) { _ in
+                            Task { await load() }
+                        }
                     } label: {
                         DashboardRepairsIssueRow(issue: issue, title: page.title(of: issue))
                     }

@@ -56,6 +56,15 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
         unavailable.append(name)
     }
 
+    /// What the flows' pages asked, oldest first.
+    @Published public private(set) var flowRequests: [DataEntryFlowServerRequest] = []
+
+    public func dataEntryFlow(_ request: DataEntryFlowServerRequest) async
+        -> Result<HADashboardValue, DashboardPanelError> {
+        flowRequests.append(request)
+        return DashboardFlowPreviewFixtures.answer(request)
+    }
+
     public func history(of entityIds: [String], in interval: DateInterval) async -> [String: [DashboardHistoryPoint]]? {
         guard canReadHistory else {
             return nil

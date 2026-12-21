@@ -10,6 +10,7 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
     @ObservedObject private var host: Host
     @State private var page: DiscoveredDevicesPage?
     @State private var error: String?
+    @State private var flow: DataEntryFlowStart?
 
     public init(host: Host) {
         self.host = host
@@ -58,6 +59,9 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
             }
         }
         .listStyle(.insetGrouped)
+        .dashboardDataEntryFlow(host: host, start: $flow) { _ in
+            Task { self.page = await host.discoveredDevices() }
+        }
     }
 
     private func rowView(_ row: DiscoveredDeviceRow) -> some View {
@@ -72,8 +76,8 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
             .lineLimit(2)
             Spacer(minLength: .zero)
             Button(strings.discoveredAdd) {
-                // The flow that sets the device up has no native version yet.
-                host.presentUnavailable(strings.discoveredAddDevice)
+                // The flow that found the device goes on to set it up.
+                flow = .resume(type: .configFlow, flowId: row.flow.flowId, handler: row.flow.handler)
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)

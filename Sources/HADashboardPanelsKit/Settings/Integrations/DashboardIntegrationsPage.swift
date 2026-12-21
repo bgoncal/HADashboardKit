@@ -4,10 +4,8 @@ import SwiftUI
 /// The integrations page of Home Assistant's settings (`ha-config-integrations-dashboard`), drawn
 /// the way the app's settings are: the discovered devices, then an integration a row, with how
 /// many devices or entities it has, or what is wrong with its entries. The ignored and the
-/// disabled ones when asked for. An integration pushes its page.
-///
-/// Adding an integration is a flow of the server's, which has no native version: the page offers
-/// none.
+/// disabled ones when asked for. An integration pushes its page; "Add integration" lists every
+/// integration the server can set up, and runs the flow of the one picked.
 public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -17,6 +15,7 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
     @State private var query = ""
     @State private var showsIgnored = false
     @State private var showsDisabled = false
+    @State private var isAdding = false
 
     public init(host: Host) {
         self.host = host
@@ -36,6 +35,21 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
         .navigationTitle(strings.config.integrationsTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isAdding = true
+                } label: {
+                    Label(strings.flow.addIntegration, systemSymbol: .plus)
+                }
+                .sheet(isPresented: $isAdding) {
+                    NavigationStack {
+                        DashboardAddIntegrationPage(host: host) { _ in
+                            Task { await load() }
+                        }
+                    }
+                    .modifier(host.surroundings())
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     DashboardConfigMenuCheck(title: strings.config.integrationsShowIgnored, isOn: $showsIgnored)
