@@ -181,6 +181,8 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                     element.set("target", target)
                 }
                 elements.append(element.value)
+                // Its row says it in the server's words, which are read once for its integration.
+                Task { await DashboardAutomationWordsLoader.load(from: host, config: element.value) }
             }
             .modifier(host.surroundings())
         }
