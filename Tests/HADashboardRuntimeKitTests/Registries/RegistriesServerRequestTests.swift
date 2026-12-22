@@ -15,37 +15,61 @@ struct RegistriesServerRequestTests {
     private static func expectations() -> [Expectation] {
         let values: [String: HADashboardValue] = ["name": "Kitchen"]
         return [
-            Expectation(request: .createArea(values: values), command: "config/area_registry/create", data: ["name": "Kitchen"]),
+            Expectation(
+                request: .createArea(values: values),
+                command: "config/area_registry/create",
+                data: ["name": "Kitchen"]
+            ),
             Expectation(
                 request: .updateArea(areaId: "kitchen", changes: values),
                 command: "config/area_registry/update",
                 data: ["area_id": "kitchen", "name": "Kitchen"]
             ),
-            Expectation(request: .deleteArea(areaId: "kitchen"), command: "config/area_registry/delete", data: ["area_id": "kitchen"]),
+            Expectation(
+                request: .deleteArea(areaId: "kitchen"),
+                command: "config/area_registry/delete",
+                data: ["area_id": "kitchen"]
+            ),
             Expectation(
                 request: .reorderAreas(areaIds: ["a", "b"]),
                 command: "config/area_registry/reorder",
                 data: ["area_ids": ["a", "b"]]
             ),
-            Expectation(request: .createFloor(values: values), command: "config/floor_registry/create", data: ["name": "Kitchen"]),
+            Expectation(
+                request: .createFloor(values: values),
+                command: "config/floor_registry/create",
+                data: ["name": "Kitchen"]
+            ),
             Expectation(
                 request: .updateFloor(floorId: "ground", changes: values),
                 command: "config/floor_registry/update",
                 data: ["floor_id": "ground", "name": "Kitchen"]
             ),
-            Expectation(request: .deleteFloor(floorId: "ground"), command: "config/floor_registry/delete", data: ["floor_id": "ground"]),
+            Expectation(
+                request: .deleteFloor(floorId: "ground"),
+                command: "config/floor_registry/delete",
+                data: ["floor_id": "ground"]
+            ),
             Expectation(
                 request: .reorderFloors(floorIds: ["a", "b"]),
                 command: "config/floor_registry/reorder",
                 data: ["floor_ids": ["a", "b"]]
             ),
-            Expectation(request: .createLabel(values: values), command: "config/label_registry/create", data: ["name": "Kitchen"]),
+            Expectation(
+                request: .createLabel(values: values),
+                command: "config/label_registry/create",
+                data: ["name": "Kitchen"]
+            ),
             Expectation(
                 request: .updateLabel(labelId: "l", changes: values),
                 command: "config/label_registry/update",
                 data: ["label_id": "l", "name": "Kitchen"]
             ),
-            Expectation(request: .deleteLabel(labelId: "l"), command: "config/label_registry/delete", data: ["label_id": "l"]),
+            Expectation(
+                request: .deleteLabel(labelId: "l"),
+                command: "config/label_registry/delete",
+                data: ["label_id": "l"]
+            ),
             Expectation(
                 request: .createCategory(scope: .automation, values: values),
                 command: "config/category_registry/create",
@@ -61,7 +85,11 @@ struct RegistriesServerRequestTests {
                 command: "config/category_registry/delete",
                 data: ["scope": "script", "category_id": "c"]
             ),
-            Expectation(request: .createTag(tagId: nil, values: values), command: "tag/create", data: ["name": "Kitchen"]),
+            Expectation(
+                request: .createTag(tagId: nil, values: values),
+                command: "tag/create",
+                data: ["name": "Kitchen"]
+            ),
             Expectation(
                 request: .createTag(tagId: "abc", values: values),
                 command: "tag/create",
@@ -123,7 +151,11 @@ struct RegistriesServerRequestTests {
                 command: "config/device_registry/update",
                 data: ["device_id": "d", "area_id": "kitchen"]
             ),
-            Expectation(request: .removeDevice(deviceId: "d"), command: "config/device_registry/remove", data: ["device_id": "d"]),
+            Expectation(
+                request: .removeDevice(deviceId: "d"),
+                command: "config/device_registry/remove",
+                data: ["device_id": "d"]
+            ),
             Expectation(
                 request: .linkedDevices(deviceId: "d"),
                 command: "config/device_registry/list_linked_devices",
@@ -144,7 +176,11 @@ struct RegistriesServerRequestTests {
                 command: "device_automation/action/list",
                 data: ["device_id": "d"]
             ),
-            Expectation(request: .entity(entityId: "light.a"), command: "config/entity_registry/get", data: ["entity_id": "light.a"]),
+            Expectation(
+                request: .entity(entityId: "light.a"),
+                command: "config/entity_registry/get",
+                data: ["entity_id": "light.a"]
+            ),
             Expectation(
                 request: .updateEntity(entityId: "light.a", changes: ["name": .null]),
                 command: "config/entity_registry/update",
@@ -165,7 +201,11 @@ struct RegistriesServerRequestTests {
                 command: "homeassistant/expose_entity",
                 data: ["assistants": ["conversation"], "entity_ids": ["light.a"], "should_expose": true]
             ),
-            Expectation(request: .configEntry(entryId: "e"), command: "config_entries/get_single", data: ["entry_id": "e"]),
+            Expectation(
+                request: .configEntry(entryId: "e"),
+                command: "config_entries/get_single",
+                data: ["entry_id": "e"]
+            ),
             Expectation(
                 request: .updateConfigEntry(entryId: "e", changes: ["title": "Hue"]),
                 command: "config_entries/update",
@@ -181,7 +221,11 @@ struct RegistriesServerRequestTests {
                 command: "config_entries/disable",
                 data: .object(["entry_id": "e", "disabled_by": .null])
             ),
-            Expectation(request: .subentries(entryId: "e"), command: "config_entries/subentries/list", data: ["entry_id": "e"]),
+            Expectation(
+                request: .subentries(entryId: "e"),
+                command: "config_entries/subentries/list",
+                data: ["entry_id": "e"]
+            ),
             Expectation(
                 request: .updateSubentry(entryId: "e", subentryId: "s", changes: ["title": "Hue"]),
                 command: "config_entries/subentries/update",
@@ -193,7 +237,11 @@ struct RegistriesServerRequestTests {
                 data: ["entry_id": "e", "subentry_id": "s"]
             ),
             Expectation(request: .diagnosticsHandlers, command: "diagnostics/list", data: [:]),
-            Expectation(request: .diagnosticsHandler(domain: "hue"), command: "diagnostics/get", data: ["domain": "hue"]),
+            Expectation(
+                request: .diagnosticsHandler(domain: "hue"),
+                command: "diagnostics/get",
+                data: ["domain": "hue"]
+            ),
             Expectation(request: .signPath(path: "/api/x"), command: "auth/sign_path", data: ["path": "/api/x"]),
             Expectation(request: .manifest(integration: "hue"), command: "manifest/get", data: ["integration": "hue"]),
             Expectation(request: .logInfo, command: "logger/log_info", data: [:]),
@@ -225,7 +273,11 @@ struct RegistriesServerRequestTests {
                 data: ["application_credentials_id": "c"]
             ),
             Expectation(request: .helpers(.inputBoolean), command: "input_boolean/list", data: [:]),
-            Expectation(request: .createHelper(.counter, values: values), command: "counter/create", data: ["name": "Kitchen"]),
+            Expectation(
+                request: .createHelper(.counter, values: values),
+                command: "counter/create",
+                data: ["name": "Kitchen"]
+            ),
             Expectation(
                 request: .updateHelper(.inputNumber, id: "h", changes: values),
                 command: "input_number/update",

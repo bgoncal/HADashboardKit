@@ -56,7 +56,10 @@ public enum RegistriesZoneEditor {
 
     /// What the form starts with: a zone's own values, or for a new one Home Assistant's own
     /// place, a radius of a hundred metres and not passive.
-    public static func data(of zone: ConfigZone?, home: (latitude: Double, longitude: Double)) -> [String: HADashboardValue] {
+    public static func data(
+        of zone: ConfigZone?,
+        home: (latitude: Double, longitude: Double)
+    ) -> [String: HADashboardValue] {
         guard let zone else {
             return [
                 "name": "",

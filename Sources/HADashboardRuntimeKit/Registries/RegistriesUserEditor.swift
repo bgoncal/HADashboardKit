@@ -75,7 +75,10 @@ public enum RegistriesUserEditor {
     /// Gives the new user their username and password. When the server refuses them, the user
     /// just made is deleted again (``RegistriesServerRequest/deleteUser(userId:)``), as the dialog
     /// does.
-    public static func credentialsRequest(_ data: [String: HADashboardValue], userId: String) -> RegistriesServerRequest {
+    public static func credentialsRequest(
+        _ data: [String: HADashboardValue],
+        userId: String
+    ) -> RegistriesServerRequest {
         .createCredentials(
             userId: userId,
             username: data["username"]?.stringValue ?? "",
