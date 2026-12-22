@@ -22,6 +22,12 @@ public final class DashboardZWaveJSPreviewServer {
     public var supportsSmartStart = true
     /// What the rebuilding of the routes sends, oldest first.
     public var rebuildRoutesMessages = DashboardZWaveJSPreviewFixtures.rebuildRoutesMessages
+    /// What `zwave_js/node_status` says of any device.
+    public var nodeStatus: HADashboardValue = ["node_id": 12, "ready": true, "status": 3]
+    /// What `zwave_js/node_alerts` says of any device; refused when `nil`.
+    public var nodeAlerts: HADashboardValue?
+    /// What the subscription to a device's statistics sends; nothing when `nil`.
+    public var nodeStatistics: HADashboardValue?
 
     public init() {}
 
@@ -47,7 +53,9 @@ public final class DashboardZWaveJSPreviewServer {
         case .hardResetController:
             return .success("zwave-controller")
         case .nodeStatus:
-            return .success(["node_id": 12, "ready": true, "status": 3])
+            return .success(nodeStatus)
+        case .nodeAlerts:
+            return nodeAlerts.map { .success($0) } ?? .failure(DashboardPanelError(message: nil))
         case .nodeMetadata:
             return .success([
                 "node_id": 12, "exclusion": "Press the button on the device three times within 1.5 seconds.",
@@ -103,6 +111,8 @@ public final class DashboardZWaveJSPreviewServer {
             return stream(removeNodeMessages, staysOpen: false)
         case .rebuildRoutesProgress:
             return stream(rebuildRoutesMessages, staysOpen: true)
+        case .nodeStatistics:
+            return stream(nodeStatistics.map { [$0] } ?? [], staysOpen: true)
         default:
             return AsyncStream { $0.finish() }
         }

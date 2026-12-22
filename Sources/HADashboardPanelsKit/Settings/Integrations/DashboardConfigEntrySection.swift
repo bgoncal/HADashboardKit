@@ -5,6 +5,8 @@ import SwiftUI
 /// wrong, the devices it provides and its entities.
 struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dashboardIntegrationElements) private var elements
+    @Environment(\.dashboardConfigDestination) private var destination
     @ObservedObject var host: Host
     let entry: ConfigEntry
     let registries: ConfigRegistries
@@ -44,7 +46,22 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                         .foregroundStyle(stateColor ?? Color(uiColor: .secondaryLabel))
                 }
             }
-            if entry.supportsOptions, !entry.isDisabled, entry.state == .loaded {
+            if let panel = elements.entryPanelAddress(entry) {
+                // An integration with a panel of its own is configured there, not in the entry's options.
+                if let page = destination(panel) {
+                    NavigationLink {
+                        page
+                    } label: {
+                        Label(strings.flow.configure, systemSymbol: .gearshape)
+                    }
+                } else {
+                    Button {
+                        host.presentUnavailable(strings.flow.configure)
+                    } label: {
+                        Label(strings.flow.configure, systemSymbol: .gearshape)
+                    }
+                }
+            } else if entry.supportsOptions, !entry.isDisabled, entry.state == .loaded {
                 Button {
                     flow = .options(entryId: entry.entryId, domain: entry.domain)
                 } label: {

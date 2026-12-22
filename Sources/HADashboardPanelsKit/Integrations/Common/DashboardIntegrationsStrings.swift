@@ -93,6 +93,35 @@ public final class DashboardIntegrationsStrings {
     /// `ui.common.and`
     public var and = "and"
 
+    // MARK: An integration's page and a device's page (`ha-config-integration-page`, `integration-elements`)
+
+    /// `ui.panel.config.integrations.integration_page.open_config_panel`
+    public var integrationPageOpenConfigPanel: (String) -> String = { name in
+        "\(name) settings"
+    }
+    /// `ui.panel.config.integrations.integration_page.add_device`
+    public var integrationPageAddDevice = "Add device"
+    /// `ui.panel.config.integrations.config_flow.missing_zwave_zigbee_title`
+    public var configFlowMissingTitle: (String) -> String = { integration in
+        "\(integration) is not set up"
+    }
+    /// `ui.panel.config.integrations.config_flow.missing_zwave_zigbee`: the brand, the words of
+    /// the link to the supported hardware, the integration.
+    public var configFlowMissingZwaveZigbee: (String, String, String) -> String = { brand, hardware, integration in
+        "To add a \(brand) device, you first need \(hardware) and the \(integration) integration set up. "
+            + "If you already have the hardware then you can proceed with the setup of \(integration)."
+    }
+    /// `ui.panel.config.integrations.config_flow.missing_matter`: the brand, the integration, the
+    /// words of the link to the supported hardware.
+    public var configFlowMissingMatter: (String, String, String) -> String = { brand, integration, hardware in
+        "To add a \(brand) device, you first need the \(integration) integration and \(hardware). "
+            + "Do you want to proceed with the setup of \(integration)?"
+    }
+    /// `ui.panel.config.integrations.config_flow.supported_hardware`
+    public var configFlowSupportedHardware = "supported hardware"
+    /// `ui.panel.config.integrations.config_flow.proceed`
+    public var configFlowProceed = "Proceed"
+
     // MARK: The protocols
 
     public var zha = DashboardZHAStrings()

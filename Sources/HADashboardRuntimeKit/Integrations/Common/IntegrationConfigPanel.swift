@@ -44,4 +44,34 @@ public enum IntegrationConfigPanel {
     public static func address(forDomain domain: String, entryId: String, registered: String? = nil) -> String? {
         path(forDomain: domain, registered: registered).map { "/\($0)?config_entry=\(entryId)" }
     }
+
+    /// The panel the integration's page links to ("… settings"): only while the server has the
+    /// integration loaded (`isComponentLoaded`).
+    public static func pageAddress(
+        forDomain domain: String,
+        components: Set<String>,
+        registered: String? = nil
+    ) -> String? {
+        components.contains(domain) ? address(forDomain: domain, registered: registered) : nil
+    }
+
+    /// The page of the connectivity list the panel is, whose name the integration's page writes
+    /// on its button ("Zigbee settings" for ZHA): the one of the integration, or the one at the
+    /// panel's address (`_configPanelName`). `nil` for a panel that is not in that list, which is
+    /// called by the integration's own name.
+    public static func connectivityPage(forDomain domain: String, registered: String? = nil) -> ConnectivityPage? {
+        let address = address(forDomain: domain, registered: registered)
+        return ConnectivityPage.allCases.first { $0.component == domain || $0.path == address }
+    }
+
+    /// Where an entry's "Configure" leads when its integration has a panel: the frontend links to
+    /// the panel, instead of opening the entry's options, for an entry the user did not disable
+    /// and that has nothing wrong to say (it is not waiting to load, being set up, or failed).
+    public static func entryAddress(for entry: ConfigEntry, registered: String? = nil) -> String? {
+        let statesWithText: [ConfigEntryState] = [.notLoaded, .setupInProgress, .setupError, .migrationError, .setupRetry]
+        guard !entry.isDisabled, !statesWithText.contains(entry.state) else {
+            return nil
+        }
+        return address(forDomain: entry.domain, entryId: entry.entryId, registered: registered)
+    }
 }

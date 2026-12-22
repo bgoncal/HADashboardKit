@@ -7,6 +7,7 @@ import SwiftUI
 /// connected through it, and its automations, scenes and scripts.
 public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dashboardIntegrationElements) private var elements
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     private let deviceId: String
@@ -65,6 +66,12 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
                 }
             }
             DashboardDeviceInfoSection(host: host, device: device, registries: registries)
+            if let integrations = elements.devicePage(
+                device,
+                device.orderedConfigEntries.compactMap { registries.entry($0)?.domain }
+            ) {
+                integrations
+            }
             Section(strings.config.columnIntegration) {
                 ForEach(device.orderedConfigEntries, id: \.self) { entryId in
                     if let entry = registries.entry(entryId) {

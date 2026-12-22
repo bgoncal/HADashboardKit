@@ -9,6 +9,7 @@ import SwiftUI
 /// version: the page offers neither.
 public struct DashboardIntegrationPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dashboardIntegrationElements) private var elements
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     private let domain: String
@@ -56,6 +57,9 @@ public struct DashboardIntegrationPage<Host: DashboardPanelsHost>: View {
                     Spacer()
                 }
                 .listRowBackground(Color.clear)
+            }
+            if let panel = elements.integrationPage(domain, entries) {
+                panel
             }
             if entries.isEmpty {
                 Section(strings.config.integrationEntries) {
