@@ -10,6 +10,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
     @Environment(\.dashboardVoiceStrings) private var strings
     @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
+    @Environment(\.dashboardConfigDestination) private var destination
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<AssistPipelines>.loading
     @State private var exposesNew: Bool?
@@ -18,6 +19,8 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
     @State private var edit: DashboardAssistPipelineEdit?
     @State private var deleting: AssistPipeline?
     @State private var alert: String?
+    /// The pipeline whose past runs are pushed, from its menu.
+    @State private var debugging: String?
 
     public init(host: Host) {
         self.host = host
@@ -38,6 +41,19 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await load()
+        }
+        .navigationDestination(
+            isPresented: Binding(get: { debugging != nil }, set: { if !$0 { debugging = nil } })
+        ) {
+            // The host's page for the address when it draws one, as for any link; else this one.
+            if let debugging {
+                if let page = destination(VoiceRoute.debug(pipelineId: debugging).address) {
+                    page
+                } else {
+                    DashboardAssistDebugPage(host: host, pipelineId: debugging)
+                        .modifier(host.surroundings())
+                }
+            }
         }
         .sheet(item: $edit) { edit in
             NavigationStack {
@@ -176,7 +192,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                 .disabled(isPreferred)
             }
             Button {
-                host.context.perform(.navigate(path: VoiceRoute.debug(pipelineId: pipeline.id).address))
+                debugging = pipeline.id
             } label: {
                 Label(strings.debug, systemSymbol: .ant)
             }
