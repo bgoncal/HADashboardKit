@@ -12,6 +12,12 @@ public protocol DashboardVoiceHost: DashboardPanelsHost {
     /// What ``VoiceServerRequest/carriesSecret`` is sent with is never written to a log.
     func voice(_ request: VoiceServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
 
+    /// Asks one of Home Assistant Cloud's account calls (signing in, signing up, resetting a
+    /// password): as ``voice(_:)``, but what the server refused with keeps its `code`
+    /// (`mfarequired`, `usernotfound`, `alreadyconnectederror`…), which the forms act on. A host
+    /// that says nothing else answers with ``voice(_:)`` and no code.
+    func cloudAccount(_ request: VoiceServerRequest) async -> Result<HADashboardValue, VoiceServerError>
+
     /// What the server sends for a subscription, message by message, until it ends it or the
     /// stream is let go, which unsubscribes.
     func voiceEvents(_ subscription: VoiceServerSubscription) -> AsyncStream<HADashboardValue>
@@ -24,6 +30,10 @@ public protocol DashboardVoiceHost: DashboardPanelsHost {
 public extension DashboardVoiceHost {
     func voiceEvents(_ subscription: VoiceServerSubscription) -> AsyncStream<HADashboardValue> {
         AsyncStream { $0.finish() }
+    }
+
+    func cloudAccount(_ request: VoiceServerRequest) async -> Result<HADashboardValue, VoiceServerError> {
+        await voice(request).mapError { VoiceServerError(message: $0.message) }
     }
 
     /// Reads an answer as a model; `nil` when the server could not be asked.

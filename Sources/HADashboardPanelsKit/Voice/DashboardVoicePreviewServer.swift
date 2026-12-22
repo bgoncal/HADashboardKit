@@ -30,9 +30,10 @@ public final class DashboardVoicePreviewServer: ObservableObject {
         if let failure {
             return .failure(failure)
         }
+        if let answer = DashboardCloudPreviewFixtures.answer(request, server: self) {
+            return answer.mapError { DashboardPanelError(message: $0.message) }
+        }
         switch request {
-        case .cloudStatus:
-            return .success(cloudStatus)
         case .pipelines:
             return .success(pipelines)
         case let .pipeline(id):
@@ -86,6 +87,15 @@ public final class DashboardVoicePreviewServer: ObservableObject {
         default:
             return .success(DashboardVoicePreviewFixtures.answer(request))
         }
+    }
+
+    /// The answer to one of Cloud's account calls, with the code of what it is refused with.
+    public func cloudAccount(_ request: VoiceServerRequest) -> Result<HADashboardValue, VoiceServerError> {
+        requests.append(request)
+        if let failure {
+            return .failure(VoiceServerError(message: failure.message))
+        }
+        return DashboardCloudPreviewFixtures.answer(request, server: self) ?? .success(.null)
     }
 
     public func events(_ subscription: VoiceServerSubscription) -> AsyncStream<HADashboardValue> {
