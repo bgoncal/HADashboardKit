@@ -71,7 +71,8 @@ public struct AutomationElementDescriber {
     }
 
     private func words(_ value: HADashboardValue?) -> String? {
-        let values = value?.stringArrayValue ?? []
+        // A field left empty is nothing to say: a new trigger's event has no type yet.
+        let values = (value?.stringArrayValue ?? []).filter { !$0.isEmpty }
         return values.isEmpty ? nil : ListFormatter.localizedString(byJoining: values)
     }
 

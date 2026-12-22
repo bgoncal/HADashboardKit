@@ -282,6 +282,7 @@ struct AutomationElementTests {
         #expect(trigger(["trigger": "zone", "entity_id": "person.b", "zone": "zone.home", "event": "leave"])
             == "When Bruno leaves Home zone")
         #expect(trigger(["trigger": "event", "event_type": "my_event"]) == "When my_event event is fired")
+        #expect(trigger(["trigger": "event", "event_type": ""]) == "When … event is fired")
         #expect(trigger(["trigger": "template", "value_template": "{{ true }}"])
             == "When a template changes from false to true")
         #expect(trigger(["trigger": "homeassistant", "event": "start"]) == "When Home Assistant is started")

@@ -39,6 +39,13 @@ no flows. `DashboardAddIntegrationPage` and `DashboardCreateHelperPage` list wha
 the one picked; `dashboardDataEntryFlow(host:start:)` shows a flow in a sheet. Their words are in
 `DashboardPanelStrings.flow` (`DashboardFlowStrings`).
 
+The automation and script editors and the trace page say an action the way the frontend does ("Light: Turn on") and
+label its fields in the server's words. They read them once, through the same `dataEntryFlow(.translations(…))`:
+the `services` category for the integrations `get_services` has actions of, and the `triggers` and `conditions`
+categories for the integrations whose own triggers and conditions a configuration uses. What they read is kept in
+`DashboardContext.automationWords` (`AutomationServerWords`), which `DashboardContext.automationDescriber(_:)`
+describes rows from. A host that only lets some translation categories through has to let these three through.
+
 The details of the server's startup are `DashboardStartupProgressPage`, the frontend's `dialog-startup-progress`:
 the step the startup is in, how many integrations are set up, the ones being set up now, and once the server runs how
 long it took, what failed and the slowest integrations. `dashboardStartupProgress(host:isPresented:)` shows it in a
