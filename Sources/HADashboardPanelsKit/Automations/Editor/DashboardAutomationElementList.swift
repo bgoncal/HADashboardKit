@@ -15,6 +15,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     var isReadOnly = false
     /// The entity, device or area a new element starts with.
     var target: AutomationsAddElement?
+    @State private var picksPlatform = false
 
     private var describer: AutomationElementDescriber {
         AutomationElementDescriber(strings: strings.elements, entityName: context.entityName)
@@ -145,6 +146,12 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                     elements.append(AutomationElement(kind: kind, value: choice.value).targeting(target).value)
                 }
             }
+            if kind == .trigger || kind == .condition {
+                Divider()
+                Button(strings.elements.fromIntegrations) {
+                    picksPlatform = true
+                }
+            }
         } label: {
             HAListItemBase {
                 HAListItemText(headline: addTitle)
@@ -154,6 +161,17 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                 EmptyView()
             }
             .foregroundStyle(Color.haPrimary)
+        }
+        .sheet(isPresented: $picksPlatform) {
+            DashboardAutomationPlatformPicker(host: host, kind: kind) { picked in
+                var element = AutomationElement(kind: kind, value: picked)
+                // An integration's trigger or condition takes the target it was opened for.
+                if let target = target?.target {
+                    element.set("target", target)
+                }
+                elements.append(element.value)
+            }
+            .modifier(host.surroundings())
         }
     }
 }

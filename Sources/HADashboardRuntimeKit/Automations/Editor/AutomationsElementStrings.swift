@@ -86,6 +86,9 @@ public struct AutomationsElementStrings: Sendable {
     public var responseVariableHelp = "This action can return a response, if you want to use the response, enter the "
         + "name of a variable the response will be saved in"
 
+    /// The entry of the "add" menu that lists what the integrations offer. The frontend lists
+    /// them in its own dialog, so the word is this package's.
+    public var fromIntegrations = "From an integration…"
     /// What an integration's own trigger or condition acts on.
     public var platformTarget = "Targets"
 
