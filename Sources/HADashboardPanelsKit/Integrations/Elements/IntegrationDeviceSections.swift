@@ -27,6 +27,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                         HAAlertView(alert.text, alertType: alert.level)
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
                 }
             }

@@ -1,0 +1,167 @@
+#if os(iOS)
+import Foundation
+@testable import HADashboardPanelsKit
+import HADashboardUIKit
+import SwiftUI
+import Testing
+
+/// Draws what the integrations' panels add to an integration's page and to a device's page, on
+/// the fixture host, in light and dark. Recorded as the other pages are: on an iPhone 17 simulator
+/// running iOS 27.0. The answers are the frontend's types; no radio, Matter server or broker
+/// stands behind them.
+@Suite(.serialized)
+@MainActor
+struct IntegrationElementsSnapshotTests {
+    private static let suite = "IntegrationElementsSnapshotTests"
+
+    init() {
+        IntegrationsSnapshot.setUp()
+    }
+
+    private func view(_ page: some View, host: DashboardPanelsPreviewHost) -> some View {
+        NavigationStack {
+            page
+        }
+        .integrationsDestination(host: host)
+        .environment(\.dashboardIntegrationElements, .integrations(host: host))
+        .environmentObject(host.context)
+    }
+
+    private func sections(
+        _ device: ConfigDevice,
+        domains: [String],
+        host: DashboardPanelsPreviewHost
+    ) -> some View {
+        view(
+            List {
+                IntegrationDeviceSections(host: host, device: device, domains: domains)
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle(device.displayName ?? "")
+            .navigationBarTitleDisplayMode(.inline),
+            host: host
+        )
+    }
+
+    @Test func integrationPage() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        await IntegrationsSnapshot.assert(
+            view(DashboardIntegrationPage(host: host, domain: "zha"), host: host),
+            suite: Self.suite,
+            named: "integrationPage"
+        )
+    }
+
+    @Test func integrationPageOfAProtocolThatIsNotSetUp() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        await IntegrationsSnapshot.assert(
+            view(
+                List {
+                    IntegrationPageSection(host: host, domain: "zwave_js", entries: [])
+                }
+                .listStyle(.insetGrouped),
+                host: host
+            ),
+            suite: Self.suite,
+            named: "integrationPageSection"
+        )
+    }
+
+    @Test func devicePage() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        // The registry's fixture devices have no Zigbee address: the page is drawn with a block
+        // that says which integrations it was asked for, where the integrations' own would be.
+        let page = NavigationStack {
+            DashboardDevicePage(host: host, deviceId: "desk_bulb")
+        }
+        .environment(\.dashboardIntegrationElements, DashboardIntegrationElements(devicePage: { device, domains in
+            AnyView(Section("Zigbee info") {
+                LabeledContent(device.id, value: domains.joined(separator: ", "))
+            })
+        }))
+        .environmentObject(host.context)
+        await IntegrationsSnapshot.assert(page, suite: Self.suite, named: "devicePage")
+    }
+
+    @Test func zigbeeDevice() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        let device = ConfigDevice(
+            id: "zha-plug",
+            name: "Coffee machine plug",
+            connections: [["zigbee", DashboardZHAPreviewFixtures.plugIEEE]]
+        )
+        await IntegrationsSnapshot.assert(
+            sections(device, domains: ["zha", "mqtt"], host: host),
+            suite: Self.suite,
+            named: "zigbeeDevice"
+        )
+    }
+
+    @Test func zwaveDevice() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.nodeStatus = [
+            "node_id": 5, "ready": true, "status": 4, "is_secure": true, "zwave_plus_version": 2,
+            "highest_security_class": 1, "is_controller_node": false, "has_firmware_update_cc": true,
+        ]
+        host.integrationsServer.zwaveJS.nodeAlerts = [
+            "is_embedded": false,
+            "comments": [["level": "warning", "text": "This device needs firmware 1.3 or newer to report power."]],
+        ]
+        let device = ConfigDevice(
+            id: "zwave-5",
+            name: "Smart Switch 7",
+            configEntries: [DashboardZWaveJSPreviewFixtures.entryId]
+        )
+        await IntegrationsSnapshot.assert(
+            sections(device, domains: ["zwave_js"], host: host),
+            suite: Self.suite,
+            named: "zwaveDevice"
+        )
+    }
+
+    @Test func zwaveController() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.nodeStatus = [
+            "node_id": 1, "ready": true, "status": 4, "is_secure": .null, "zwave_plus_version": .null,
+            "highest_security_class": .null, "is_controller_node": true, "has_firmware_update_cc": false,
+        ]
+        let device = ConfigDevice(id: "zwave-1", name: "Z-Wave stick", configEntries: [DashboardZWaveJSPreviewFixtures.entryId])
+        await IntegrationsSnapshot.assert(
+            sections(device, domains: ["zwave_js"], host: host),
+            suite: Self.suite,
+            named: "zwaveController"
+        )
+    }
+
+    @Test func matterDevice() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        await IntegrationsSnapshot.assert(
+            sections(ConfigDevice(id: "matter-12", name: "Hallway bulb"), domains: ["matter"], host: host),
+            suite: Self.suite,
+            named: "matterDevice"
+        )
+    }
+
+    @Test func zwaveNodeStatistics() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.nodeStatistics = [
+            "event": "statistics updated", "source": "node", "node_id": 5, "commands_tx": 1284, "commands_rx": 3021,
+            "commands_dropped_tx": 3, "commands_dropped_rx": 0, "timeout_response": 2, "rtt": 38.4, "rssi": -67,
+            "lwr": [
+                "protocol_data_rate": 3, "repeaters": ["zha_coordinator"], "rssi": -71, "repeater_rssi": [-64],
+                "route_failed_between": .null,
+            ],
+            "nlwr": [
+                "protocol_data_rate": 2, "repeaters": [], "rssi": 127, "repeater_rssi": [],
+                "route_failed_between": ["zha_coordinator", "missing"],
+            ],
+        ]
+        await IntegrationsSnapshot.assert(
+            view(ZWaveJSNodeStatisticsSheet(host: host, deviceId: "zwave-5"), host: host),
+            suite: Self.suite,
+            named: "zwaveNodeStatistics",
+            size: CGSize(width: 402, height: 1500)
+        )
+    }
+}
+#endif

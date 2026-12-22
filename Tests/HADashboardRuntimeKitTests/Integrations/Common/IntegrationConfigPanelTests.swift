@@ -34,4 +34,37 @@ struct IntegrationConfigPanelTests {
         }
         #expect(IntegrationsRoute(address: "/config/zha/dashboard?config_entry=01X") == .zha(.dashboard))
     }
+
+    @Test func thePagesLinkNeedsTheIntegrationLoaded() {
+        #expect(IntegrationConfigPanel.pageAddress(forDomain: "zha", components: ["zha", "hue"]) == "/config/zha/dashboard")
+        #expect(IntegrationConfigPanel.pageAddress(forDomain: "zha", components: ["hue"]) == nil)
+        #expect(IntegrationConfigPanel.pageAddress(forDomain: "hue", components: ["hue"]) == nil)
+        #expect(IntegrationConfigPanel.pageAddress(forDomain: "knx", components: ["knx"], registered: "knx") == "/knx")
+    }
+
+    @Test func thePanelIsCalledAsTheConnectivityListCallsIt() {
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "zha") == .zha)
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "zwave_js") == .zwaveJS)
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "usb") == .serial)
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "infrared") == .infrared)
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "radio_frequency") == .radioFrequency)
+        // A panel that is not in the list goes by its integration's name.
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "dhcp") == nil)
+        #expect(IntegrationConfigPanel.connectivityPage(forDomain: "hue") == nil)
+    }
+
+    @Test func anEntryIsConfiguredInThePanelWhileItHasNothingWrongToSay() {
+        func entry(_ state: ConfigEntryState, domain: String = "zwave_js", isDisabled: Bool = false) -> ConfigEntry {
+            ConfigEntry(entryId: "01ZW", domain: domain, title: "Z-Wave", state: state, isDisabled: isDisabled)
+        }
+        let address = "/config/zwave_js/dashboard?config_entry=01ZW"
+        for state in [ConfigEntryState.loaded, .failedUnload, .unloadInProgress, .unknown] {
+            #expect(IntegrationConfigPanel.entryAddress(for: entry(state)) == address, "\(state)")
+        }
+        for state in [ConfigEntryState.notLoaded, .setupInProgress, .setupError, .migrationError, .setupRetry] {
+            #expect(IntegrationConfigPanel.entryAddress(for: entry(state)) == nil, "\(state)")
+        }
+        #expect(IntegrationConfigPanel.entryAddress(for: entry(.loaded, isDisabled: true)) == nil)
+        #expect(IntegrationConfigPanel.entryAddress(for: entry(.loaded, domain: "hue")) == nil)
+    }
 }
