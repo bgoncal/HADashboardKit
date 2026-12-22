@@ -60,9 +60,17 @@ public struct EnergyConfigDraft: Equatable, Sendable {
 
     /// Whether the item can be saved (each editor's `valid`): its required fields are filled, a
     /// grid connection measures something, and a static price is a number.
-    public func isValid(costChoices: [String: EnergyConfigCostChoice] = [:]) -> Bool {
+    public func isValid(
+        costChoices: [String: EnergyConfigCostChoice] = [:],
+        powerType: EnergyPowerType? = nil
+    ) -> Bool {
+        let power = powerType ?? EnergyPowerConfig.type(of: value)
         for field in group.fields {
             switch field.kind {
+            case .power:
+                if !EnergyPowerConfig.isValid(power, sensors: EnergyPowerConfig.sensors(of: value)) {
+                    return false
+                }
             case let .cost(keys):
                 let choice = costChoices[field.key] ?? keys.choice(of: value)
                 switch choice {
@@ -88,7 +96,8 @@ public struct EnergyConfigDraft: Equatable, Sendable {
             }
         }
         if group.kind == .grid {
-            return !["stat_energy_from", "stat_energy_to", "stat_rate"].allSatisfy { text($0).isEmpty }
+            // A grid connection measures something: energy in or out, or power.
+            return !["stat_energy_from", "stat_energy_to"].allSatisfy { text($0).isEmpty } || power != .none
         }
         return true
     }

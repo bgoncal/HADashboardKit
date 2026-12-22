@@ -36,16 +36,17 @@ final class DashboardEnergyConfigModel<Host: DashboardDashboardsHost>: Observabl
         }
         async let validationAnswer = host.dashboards(.validateEnergy)
         async let statisticsAnswer = host.dashboards(.statisticIds(type: nil))
-        async let infoAnswer = host.dashboards(.energyInfo)
-        let (validationResult, statisticsResult, infoResult) = await (validationAnswer, statisticsAnswer, infoAnswer)
+        let (validationResult, statisticsResult) = await (validationAnswer, statisticsAnswer)
         validation = EnergyConfigValidation(value: try? validationResult.get())
         statistics = EnergyStatisticChoice.choices(try? statisticsResult.get())
-        await loadForecasts(domains: (try? infoResult.get())?["solar_forecast_domains"]?.arrayValue?
-            .compactMap(\.stringValue) ?? [])
+        await loadForecasts()
     }
 
-    /// `_fetchSolarForecastConfigEntries`: the service entries of the forecasting integrations.
-    private func loadForecasts(domains: [String]) async {
+    /// `_fetchSolarForecastConfigEntries`: the service entries of the integrations the server says
+    /// forecast solar production.
+    func loadForecasts() async {
+        let info = try? await host.dashboards(.energyInfo).get()
+        let domains = info?["solar_forecast_domains"]?.arrayValue?.compactMap(\.stringValue) ?? []
         var entries: [(id: String, title: String)] = []
         for domain in domains {
             guard case let .success(value) = await host.dashboards(.configEntries(domain: domain, types: ["service"]))

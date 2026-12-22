@@ -18,6 +18,8 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
 
     @State private var draft: EnergyConfigDraft?
     @State private var costChoices: [String: EnergyConfigCostChoice] = [:]
+    @State private var powerType = EnergyPowerType.none
+    @State private var forecastFlow: DataEntryFlowStart?
     @State private var isSaving = false
     @State private var error: String?
     @State private var isConfirmingLeave = false
@@ -78,7 +80,10 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                             await save()
                         }
                     }
-                    .disabled(draft?.isDirty != true || draft?.isValid(costChoices: costChoices) != true)
+                    .disabled(
+                        draft?.isDirty != true
+                            || draft?.isValid(costChoices: costChoices, powerType: powerType) != true
+                    )
                 }
             }
         }
@@ -93,12 +98,22 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
         .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice) {
             dismiss()
         })
+        .dashboardDataEntryFlow(host: model.host, start: $forecastFlow) { step in
+            guard let entryId = step?.result?["entry_id"]?.stringValue else {
+                return
+            }
+            draft?.solarForecasts.append(entryId)
+            Task {
+                await model.loadForecasts()
+            }
+        }
         .onAppear {
             guard draft == nil else {
                 return
             }
             let started = EnergyConfigDraft(group: group, item: item)
             draft = started
+            powerType = EnergyPowerConfig.type(of: started.value)
             for field in group.fields {
                 if case let .cost(keys) = field.kind {
                     costChoices[field.key] = started.costChoice(keys)
@@ -109,11 +124,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
 
     /// Whether the item holds what the editor does not show.
     private func hasHiddenSettings(_ draft: EnergyConfigDraft) -> Bool {
-        let hidden = [
-            "power_config", "stat_energy_from_grid", "stat_energy_from_solar", "stat_energy_to_home",
-            "stat_energy_to_grid", "entity_capacity",
-        ]
-        return hidden.contains { draft.value[$0] != nil }
+        EnergyPowerConfig.isMeasuredByDirection(draft.value) || draft.value["entity_capacity"] != nil
     }
 
     private func setText(_ text: String?, _ key: String) {
@@ -170,6 +181,10 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 step: nil,
                 unit: unit
             )
+        case let .power(words):
+            if !EnergyPowerConfig.isMeasuredByDirection(draft.value) {
+                powerField(field, words: words, draft: draft)
+            }
         case let .cost(keys):
             costField(field, keys: keys, draft: draft)
         case .upstreamDevice:
@@ -205,14 +220,90 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 if let helper {
                     HAInputHelperText(helper)
                 }
+                // `_addForecast`: the forecast integration is set up, and its entry chosen.
+                Button {
+                    forecastFlow = .config(handler: Self.forecastHandler)
+                } label: {
+                    Label(strings.text("solar.dialog.add_forecast"), systemSymbol: .plus)
+                }
+                .buttonStyle(.secondaryButton)
             }
         }
     }
+
+    /// The integration the frontend sets up for a new forecast.
+    private static var forecastHandler: String { "forecast_solar" }
 
     /// The statistic's own name stands in for a name that is not given.
     private func placeholder(_ draft: EnergyConfigDraft) -> String? {
         let key = group.key(of: draft.value)
         return group.kind == .fixedCost || key.isEmpty ? nil : model.label(ofStatistic: key)
+    }
+
+    /// How power is measured (`ha-energy-power-config`): the choice, then the sensors it needs.
+    @ViewBuilder
+    private func powerField(_ field: EnergyConfigField, words: String, draft: EnergyConfigDraft) -> some View {
+        let sensors = EnergyPowerConfig.sensors(of: draft.value)
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            HARadioGroup(
+                label: strings.text(field.label),
+                options: EnergyPowerType.allCases.map {
+                    HAChoiceOption(id: $0.rawValue, label: strings.text("\(words).type_\($0.rawValue)"))
+                },
+                selection: Binding(
+                    get: { powerType.rawValue },
+                    set: { raw in
+                        guard let picked = raw.flatMap(EnergyPowerType.init(rawValue:)), picked != powerType else {
+                            return
+                        }
+                        powerType = picked
+                        setPower(picked, sensors)
+                    }
+                )
+            )
+            if let helper = strings.helper(of: field) {
+                HAInputHelperText(helper)
+            }
+            ForEach(powerType.keys, id: \.self) { key in
+                HAPickerField(
+                    label: strings.text(powerLabel(key, words: words)),
+                    value: sensors[key],
+                    items: model.statisticItems(unitClasses: ["power"], deviceClasses: [], excluding: []),
+                    helper: powerHelper(key, words: words),
+                    isRequired: true,
+                    onChange: { picked in
+                        var changed = sensors
+                        changed[key] = picked
+                        setPower(powerType, changed)
+                    }
+                )
+            }
+        }
+    }
+
+    private func powerLabel(_ key: String, words: String) -> String {
+        switch key {
+        case "stat_rate_from": "\(words).power_from"
+        case "stat_rate_to": "\(words).power_to"
+        default: "\(words).power"
+        }
+    }
+
+    private func powerHelper(_ key: String, words: String) -> String? {
+        switch key {
+        case "stat_rate": strings.text("\(words).power_helper", ["unit": strings.units["power"] ?? ""])
+        case "stat_rate_inverted": strings.text("\(words).type_inverted_description")
+        default: nil
+        }
+    }
+
+    private func setPower(_ type: EnergyPowerType, _ sensors: [String: String]) {
+        guard var changed = draft else {
+            return
+        }
+        error = nil
+        EnergyPowerConfig.set(type, sensors: sensors, in: &changed.value)
+        draft = changed
     }
 
     /// How costs are tracked: the choice, then the one field the choice needs.

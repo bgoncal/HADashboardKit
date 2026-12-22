@@ -215,7 +215,7 @@ struct EnergyConfigTests {
             #expect(Set(group.fields.map(\.key)).count == group.fields.count, "\(group)")
         }
         #expect(grid.fields.map(\.key) == [
-            "stat_energy_from", "stat_energy_to", "name", "stat_cost", "stat_compensation",
+            "stat_energy_from", "stat_energy_to", "name", "power_config", "stat_cost", "stat_compensation",
         ])
         #expect(solar.fields.map(\.key) == ["stat_energy_from", "name", "stat_rate", "config_entry_solar_forecast"])
         #expect(solar.fields.filter(\.isRequired).map(\.key) == ["stat_energy_from"])
@@ -224,7 +224,7 @@ struct EnergyConfigTests {
             gas.fields.first?.kind == .statistic(unitClasses: ["volume", "energy"], deviceClasses: ["gas", "energy"])
         )
         #expect(EnergyConfigGroup(tab: .electricity, kind: .battery).fields.map(\.key) == [
-            "stat_energy_to", "stat_energy_from", "name", "stat_soc", "capacity",
+            "stat_energy_to", "stat_energy_from", "name", "power_config", "stat_soc", "capacity",
         ])
         #expect(EnergyConfigGroup(tab: .water, kind: .device).fields.map(\.label) == [
             "device_consumption_water.dialog.device_consumption_water",
@@ -269,6 +269,53 @@ struct EnergyConfigTests {
         draft.setText(nil, for: "stat_energy_to")
         #expect(draft.value["stat_energy_to"] == .some(.null))
         #expect(!draft.isValid())
+        // Power alone is something to measure.
+        EnergyPowerConfig.set(.standard, sensors: ["stat_rate": "sensor.grid_power"], in: &draft.value)
+        #expect(draft.isValid())
+    }
+
+    @Test func powerIsMeasuredByOneSensorOrTwoAndSavedAsTheFrontendSavesIt() throws {
+        #expect(EnergyPowerType.allCases.map(\.rawValue) == ["none", "standard", "inverted", "two_sensors"])
+        #expect(EnergyPowerType.allCases.map(\.keys) == [
+            [], ["stat_rate"], ["stat_rate_inverted"], ["stat_rate_from", "stat_rate_to"],
+        ])
+        // An item from before there was a `power_config` has a bare statistic, read as standard.
+        let item = try #require(document.item(in: grid, key: "sensor.grid_import"))
+        #expect(EnergyPowerConfig.type(of: item.value) == .standard)
+        #expect(EnergyPowerConfig.sensors(of: item.value) == ["stat_rate": "sensor.grid_power"])
+        #expect(EnergyPowerConfig.type(of: [:]) == .none)
+        #expect(EnergyPowerConfig.type(of: ["power_config": ["stat_rate_inverted": "sensor.p"]]) == .inverted)
+        #expect(EnergyPowerConfig.type(of: ["power_config": ["stat_rate_to": "sensor.p"]]) == .twoSensors)
+        #expect(EnergyPowerConfig.type(of: ["power_config": [:], "stat_rate": "sensor.old"]) == .none)
+
+        var draft = EnergyConfigDraft(group: grid, item: item)
+        #expect(draft.isValid())
+        // Two sensors are chosen: until both are picked the item cannot be saved.
+        EnergyPowerConfig.set(.twoSensors, sensors: ["stat_rate": "sensor.grid_power"], in: &draft.value)
+        #expect(draft.value["power_config"] == .some([:]))
+        #expect(draft.value["stat_rate"] == nil)
+        #expect(!draft.isValid(powerType: .twoSensors))
+        EnergyPowerConfig.set(
+            .twoSensors,
+            sensors: ["stat_rate_from": "sensor.import_power", "stat_rate_to": "sensor.export_power", "x": "y"],
+            in: &draft.value
+        )
+        #expect(draft.value["power_config"] == .some([
+            "stat_rate_from": "sensor.import_power", "stat_rate_to": "sensor.export_power",
+        ]))
+        #expect(draft.isValid(powerType: .twoSensors))
+        #expect(EnergyPowerConfig.type(of: draft.value) == .twoSensors)
+        EnergyPowerConfig.set(.none, sensors: [:], in: &draft.value)
+        #expect(draft.value["power_config"] == nil)
+        #expect(draft.value["stat_rate"] == nil)
+        #expect(EnergyPowerConfig.isValid(.none, sensors: [:]))
+        #expect(!EnergyPowerConfig.isValid(.inverted, sensors: ["stat_rate": "sensor.p"]))
+    }
+
+    @Test func aBatteryMeasuredByDirectionIsToldFromOneMeasuredInTotal() {
+        #expect(!EnergyPowerConfig.isMeasuredByDirection(["stat_energy_from": "a", "stat_energy_to": "b"]))
+        #expect(EnergyPowerConfig.isMeasuredByDirection(["stat_energy_to_home": "a"]))
+        #expect(!EnergyPowerConfig.isMeasuredByDirection(["stat_energy_to_home": ""]))
     }
 
     @Test func costsAreTrackedOneWayAtATime() throws {
@@ -287,7 +334,7 @@ struct EnergyConfigTests {
         EnergyConfigCostKeys.costs.set(.none, value: nil, in: &draft.value)
         #expect(draft.costChoice(.costs) == .none)
         #expect(draft.value["stat_cost"] == .some(.null))
-        // The power sensor the editor does not show is still there.
+        // Changing how costs are tracked leaves the power sensor alone.
         #expect(draft.value["stat_rate"] == "sensor.grid_power")
         #expect(EnergyConfigCostKeys.costs.choices == [.none, .statistic, .entity, .number])
         #expect(EnergyConfigCostKeys.fixedAmount.choices == [.number, .entity])

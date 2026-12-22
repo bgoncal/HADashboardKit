@@ -38,9 +38,8 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
     private static let priceDomains = ["sensor", "input_number"]
 
     /// The fields of a group's editor, in the frontend's order. What the frontend's editors offer
-    /// beyond these (a grid's or a battery's power as two sensors or inverted, a battery measured
-    /// by direction, an energy sensor derived from a power one) is kept as it is when an item
-    /// that has it is saved.
+    /// beyond these (a battery measured by direction, a capacity read from a sensor, an energy
+    /// sensor derived from a power one) is kept as it is when an item that has it is saved.
     // One arm an editor.
     // swiftlint:disable:next function_body_length
     static func fields(of group: EnergyConfigGroup) -> [EnergyConfigField] {
@@ -56,6 +55,10 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
                     label: "grid.dialog.energy_to_grid", helper: "grid.dialog.energy_to_helper"
                 ),
                 EnergyConfigField("name", .name, label: "grid.dialog.display_name"),
+                EnergyConfigField(
+                    EnergyPowerConfig.key, .power(words: "grid.dialog"),
+                    label: "grid.dialog.sensor_type", helper: "grid.dialog.sensor_type_para"
+                ),
                 EnergyConfigField(
                     "stat_cost", .cost(.costs),
                     label: "grid.dialog.import_cost", helper: "grid.dialog.import_cost_para"
@@ -102,6 +105,10 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
                     "stat_energy_from", energy, isRequired: true, label: "battery.dialog.energy_out_of_battery"
                 ),
                 EnergyConfigField("name", .name, label: "battery.dialog.display_name"),
+                EnergyConfigField(
+                    EnergyPowerConfig.key, .power(words: "battery.dialog"),
+                    label: "battery.dialog.sensor_type", helper: "battery.dialog.sensor_type_para"
+                ),
                 EnergyConfigField(
                     "stat_soc", .entity(domains: ["sensor"], deviceClass: "battery"),
                     label: "battery.dialog.state_of_charge", helper: "battery.dialog.state_of_charge_helper"

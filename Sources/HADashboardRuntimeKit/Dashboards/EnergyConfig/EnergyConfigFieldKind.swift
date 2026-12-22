@@ -11,6 +11,9 @@ public enum EnergyConfigFieldKind: Equatable, Sendable {
     case entity(domains: [String], deviceClass: String?)
     /// A number, with the unit it is in.
     case number(unit: String?)
+    /// How power is measured: a choice of one sensor, one with its signs inverted or two, and the
+    /// sensors the choice needs. `words` is where the field's words are: `grid.dialog`.
+    case power(words: String)
     /// How costs are tracked: a choice, and the field the choice needs.
     case cost(EnergyConfigCostKeys)
     /// Another device of the same list this one is already counted by (`included_in_stat`).
