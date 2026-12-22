@@ -13,7 +13,7 @@ public struct MatterRouteView<Host: DashboardIntegrationsHost>: View {
 
     public var body: some View {
         switch route {
-        case .dashboard:
+        case .dashboard, .add, .options, .visualization:
             HAEmptyStateView(icon: .alertCircleOutlineIcon)
         }
     }

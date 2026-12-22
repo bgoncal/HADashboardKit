@@ -13,7 +13,7 @@ public struct ThreadRouteView<Host: DashboardIntegrationsHost>: View {
 
     public var body: some View {
         switch route {
-        case .dashboard:
+        case .dashboard, .networkInfo:
             HAEmptyStateView(icon: .alertCircleOutlineIcon)
         }
     }
@@ -21,6 +21,6 @@ public struct ThreadRouteView<Host: DashboardIntegrationsHost>: View {
 
 #Preview {
     NavigationStack {
-        ThreadRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+        ThreadRouteView(route: .dashboard(configEntryId: nil), host: DashboardPanelsPreviewHost())
     }
 }
