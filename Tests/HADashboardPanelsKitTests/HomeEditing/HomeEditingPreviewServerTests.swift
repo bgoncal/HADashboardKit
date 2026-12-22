@@ -10,13 +10,17 @@ struct HomeEditingPreviewServerTests {
         let host = DashboardPanelsPreviewHost()
         let home = try await host.homeEditing(.systemData(.home)).get()
         #expect(home["value"]?["favorite_entities"]?.arrayValue?.count == 2)
-        #expecttry await (host.homeEditing(.systemData(.security)).get() == ["value": .null])
-        #expecttry await (host.homeEditing(.panels).get()["map"]?["title"] == "map")
+        let security = try await host.homeEditing(.systemData(.security)).get()
+        #expect(security == ["value": .null])
+        let panels = try await host.homeEditing(.panels).get()
+        #expect(panels["map"]?["title"] == "map")
 
         let save = HomeEditingServerRequest.saveSystemData(.home, ["hide_welcome_message": true])
-        #expecttry await (host.homeEditing(save).get() == .null)
+        let saved = try await host.homeEditing(save).get()
+        #expect(saved == .null)
         #expect(host.homeEditingServer.saved == [save])
-        #expecttry await (host.homeEditing(.systemData(.home)).get() == ["value": ["hide_welcome_message": true]])
+        let after = try await host.homeEditing(.systemData(.home)).get()
+        #expect(after == ["value": ["hide_welcome_message": true]])
     }
 
     @Test func aRefusedSaveKeepsNothing() async {
