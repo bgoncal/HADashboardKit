@@ -70,7 +70,8 @@ struct ThreadServerRequestTests {
             .deleteDataset(datasetId: "a"), .otbrCreateNetwork(extendedAddress: "b"),
             .otbrSetNetwork(extendedAddress: "b", datasetId: "a"), .otbrSetChannel(extendedAddress: "b", channel: 15),
         ])
-        #expect(Self.all.filter(\.isDestructive).allSatisfy(\.changesServer))
+        let destructiveChange = Self.all.filter(\.isDestructive).allSatisfy { $0.changesServer }
+        #expect(destructiveChange)
         #expect(IntegrationsServerRequest.thread(.deleteDataset(datasetId: "a")).isDestructive)
     }
 }

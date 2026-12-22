@@ -47,8 +47,8 @@ struct MatterModelsTests {
         #expect(diagnostics.networkName == nil)
         #expect(!diagnostics.isAvailable)
         #expect(diagnostics.activeFabrics.isEmpty)
-        // A node id larger than an Int32, written whole.
-        #expect(MatterNodeDiagnostics(nodeId: 18_446_744_060_824_649).nodeIdText.count == 20)
+        // A node id larger than an Int32, written whole: every digit, no exponent.
+        #expect(MatterNodeDiagnostics(nodeId: 18_446_744_060_824_649).nodeIdText == "18446744060824648")
     }
 
     @Test func aPingIsListedByAddress() {

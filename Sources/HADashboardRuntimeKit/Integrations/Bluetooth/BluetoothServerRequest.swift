@@ -22,7 +22,11 @@ public enum BluetoothServerRequest: IntegrationPanelRequest {
         case let .configEntries(domain):
             .command(type: "config_entries/get", data: domain.map { ["domain": .string($0)] } ?? [:])
         case let .enableConfigEntry(entryId):
-            .command(type: "config_entries/disable", data: ["entry_id": .string(entryId), "disabled_by": .null])
+            // Built as a dictionary: a literal of the value's own would leave the null out.
+            .command(
+                type: "config_entries/disable",
+                data: .object(["entry_id": .string(entryId), "disabled_by": .null])
+            )
         }
     }
 

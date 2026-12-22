@@ -79,11 +79,12 @@ public struct ThreadDataset: Equatable, Identifiable, Sendable {
     /// What the companion app is handed to keep the network's credentials in the phone's keychain
     /// (`thread/store_in_platform_keychain` on the external bus): not a server command.
     public func keychainPayload(tlv: String) -> HADashboardValue {
-        [
+        // Built as a dictionary: a literal of the value's own would leave the nulls out.
+        .object([
             "mac_extended_address": preferredExtendedAddress.map(HADashboardValue.string) ?? .null,
             "border_agent_id": preferredBorderAgentId.map(HADashboardValue.string) ?? .null,
             "active_operational_dataset": .string(tlv),
             "extended_pan_id": .string(extendedPanId),
-        ]
+        ])
     }
 }

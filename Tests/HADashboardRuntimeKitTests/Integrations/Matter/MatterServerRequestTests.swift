@@ -147,7 +147,8 @@ struct MatterServerRequestTests {
             .removeFabric(deviceId: "a", fabricIndex: 1), .clearLockUser(entityId: "lock.a", userIndex: 1),
         ])
         // What cannot be taken back changes the server.
-        #expect(Self.all.filter(\.isDestructive).allSatisfy(\.changesServer))
+        let destructiveChange = Self.all.filter(\.isDestructive).allSatisfy { $0.changesServer }
+        #expect(destructiveChange)
         #expect(IntegrationsServerRequest.matter(.removeFabric(deviceId: "a", fabricIndex: 1)).isDestructive)
     }
 }

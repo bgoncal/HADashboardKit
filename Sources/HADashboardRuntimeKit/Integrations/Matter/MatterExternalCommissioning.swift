@@ -15,12 +15,13 @@ public enum MatterExternalCommissioning {
         guard let preferred = datasets.first(where: \.isPreferred), let tlv = tlv(preferred) else {
             return nil
         }
-        return [
+        // Built as a dictionary: a literal of the value's own would leave the nulls out.
+        return .object([
             "active_operational_dataset": .string(tlv),
             "border_agent_id": preferred.preferredBorderAgentId.map(HADashboardValue.string) ?? .null,
             "mac_extended_address": preferred.preferredExtendedAddress.map(HADashboardValue.string) ?? .null,
             "extended_pan_id": .string(preferred.extendedPanId),
-        ]
+        ])
     }
 
     /// The identifiers that say a device of the registry is a Matter node (`deviceid_…` under the

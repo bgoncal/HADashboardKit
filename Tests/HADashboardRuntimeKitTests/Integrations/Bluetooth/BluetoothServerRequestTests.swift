@@ -19,7 +19,7 @@ struct BluetoothServerRequestTests {
         let request = BluetoothServerRequest.enableConfigEntry(entryId: "01BT")
         #expect(request.message == .command(
             type: "config_entries/disable",
-            data: ["entry_id": "01BT", "disabled_by": .null]
+            data: .object(["entry_id": "01BT", "disabled_by": .null])
         ))
         // The null is sent, not left out.
         #expect(request.message.webSocketMessage?.objectValue?["disabled_by"] == .some(.null))

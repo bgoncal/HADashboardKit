@@ -40,11 +40,12 @@ public enum ThreadServerRequest: IntegrationPanelRequest {
         case let .setPreferredDataset(datasetId):
             .command(type: "thread/set_preferred_dataset", data: ["dataset_id": .string(datasetId)])
         case let .setPreferredBorderAgent(datasetId, borderAgentId, extendedAddress):
-            .command(type: "thread/set_preferred_border_agent", data: [
+            // Built as a dictionary: a literal of the value's own would leave the null out.
+            .command(type: "thread/set_preferred_border_agent", data: .object([
                 "dataset_id": .string(datasetId),
                 "border_agent_id": borderAgentId.map(HADashboardValue.string) ?? .null,
                 "extended_address": .string(extendedAddress),
-            ])
+            ]))
         case .otbrInfo:
             .command(type: "otbr/info", data: [:])
         case let .otbrCreateNetwork(extendedAddress):
