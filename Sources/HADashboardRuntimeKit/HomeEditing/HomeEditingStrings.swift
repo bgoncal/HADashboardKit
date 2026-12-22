@@ -24,8 +24,6 @@ public final class HomeEditingStrings: @unchecked Sendable {
     public var personalizeDescription = "Customize the top of your Overview page."
     public var welcomeMessage = "Welcome message"
     public var welcomeMessageHelper = "Show the personalized greeting at the top of your overview page."
-    /// `ui.panel.lovelace.editor.strategy.home.favorite_entities`.
-    public var favoriteEntities = "Favorite entities"
     /// `ui.panel.lovelace.editor.strategy.home.add_favorite_entity`.
     public var addFavoriteEntity = "Add favorite"
     public var suggestedEntities = "Suggested entities"
@@ -36,8 +34,6 @@ public final class HomeEditingStrings: @unchecked Sendable {
     public var summariesDescription = "Customize the summaries of your Overview page."
     public var addCustomShortcut = "Add shortcut"
     public var saveFailed = "Failed to save Overview page configuration"
-    /// `ui.common.successfully_saved`.
-    public var successfullySaved = "Successfully saved"
     /// What each built-in summary is called (`panel.light`, `panel.climate`…, and
     /// `ui.panel.lovelace.strategy.home.summary_list.*`), by its key.
     public var summaryNames: [String: String] = [
