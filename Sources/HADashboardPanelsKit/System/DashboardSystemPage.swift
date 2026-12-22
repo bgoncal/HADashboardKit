@@ -13,6 +13,7 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
     @State private var summary = SystemNavigationSummary()
     @State private var components: Set<String>?
     @State private var isAskingToRestart = false
+    @State private var isShowingRestartDialog = false
 
     public init(host: Host) {
         self.host = host
@@ -43,7 +44,12 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    isAskingToRestart = true
+                    // The whole restart dialog on a host that answers it, the two choices otherwise.
+                    if offersDashboardRestartDialog(host) {
+                        isShowingRestartDialog = true
+                    } else {
+                        isAskingToRestart = true
+                    }
                 } label: {
                     Label(strings.restartHomeAssistant, systemSymbol: .power)
                 }
@@ -64,6 +70,7 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
+        .dashboardRestartDialog(host: host, isPresented: $isShowingRestartDialog)
         .task {
             await load()
         }
