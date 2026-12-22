@@ -135,22 +135,13 @@ public struct DashboardMoreInfoSettingsScreen: View {
                         }
                     }
                 }
-                HAInput(
+                // The frontend's `ha-icon-picker`: the entity's own icon stands in the field while
+                // none is chosen, and tapping it opens every icon of the font to search.
+                HAIconPicker(
                     label: context.strings.settingsIcon,
-                    text: binding.icon,
-                    placeholder: "mdi:",
-                    keepsCase: true,
-                    start: {
-                        MaterialDesignIconsImage(
-                            icon: context.presenter.icon(
-                                entityId: entityId,
-                                entity: entity,
-                                override: binding.wrappedValue.icon.isEmpty ? nil : binding.wrappedValue.icon
-                            ),
-                            size: 24
-                        )
-                    },
-                    end: { EmptyView() }
+                    value: binding.wrappedValue.icon.isEmpty ? nil : binding.wrappedValue.icon,
+                    fallbackIcon: context.presenter.icon(entityId: entityId, entity: entity, override: nil),
+                    onChange: { binding.wrappedValue.icon = $0 ?? "" }
                 )
                 kindFields(binding, entity: entity)
                 HAInput(
