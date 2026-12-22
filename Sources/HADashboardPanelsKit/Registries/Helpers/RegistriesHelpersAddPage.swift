@@ -7,6 +7,7 @@ import SwiftUI
 /// It is shown in a navigation stack of its own, in a sheet.
 public struct RegistriesHelpersAddPage<Host: DashboardRegistriesHost>: View {
     @ObservedObject private var host: Host
+    @State private var picked: HelperDomain?
     private let domain: String?
 
     /// - Parameter domain: The address's `domain`, as written.
@@ -23,7 +24,16 @@ public struct RegistriesHelpersAddPage<Host: DashboardRegistriesHost>: View {
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: domain))
             }
         } else {
-            DashboardCreateHelperPage(host: host)
+            DashboardCreateHelperPage(host: host, onFormHelper: { helper in
+                picked = HelperDomain(rawValue: helper.domain)
+                return picked != nil
+            })
+            .navigationDestination(isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } })) {
+                if let picked {
+                    RegistriesHelperFormPage(host: host, domain: picked)
+                        .modifier(host.surroundings())
+                }
+            }
         }
     }
 }

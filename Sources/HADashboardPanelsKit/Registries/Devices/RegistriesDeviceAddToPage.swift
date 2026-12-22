@@ -41,9 +41,7 @@ struct RegistriesDeviceAddToPage<Host: DashboardRegistriesHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(strings.close) {
-                    dismiss()
-                }
+                CloseButton()
             }
         }
     }

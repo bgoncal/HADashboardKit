@@ -85,9 +85,7 @@ public struct RegistriesHelperFormPage<Host: DashboardRegistriesHost>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.close) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
     }
