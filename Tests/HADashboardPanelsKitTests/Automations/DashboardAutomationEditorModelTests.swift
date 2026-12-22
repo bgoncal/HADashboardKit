@@ -1,6 +1,7 @@
 import Foundation
 @testable import HADashboardPanelsKit
 import HADashboardUIKit
+import SwiftUI
 import Testing
 
 /// What the automation and script editors do with the server, without their views.
@@ -83,10 +84,12 @@ struct DashboardAutomationEditorModelTests {
         let model = model(.automation, .new(initial: nil, add: nil), server: server)
         await model.load()
         #expect(model.phase == .loaded)
-        #expect(model.isDirty)
+        // Nothing to save until something is changed.
+        #expect(!model.isDirty)
         #expect(model.id == nil)
         #expect(server.requests.isEmpty)
         model.config.alias = "Night"
+        #expect(model.isDirty)
         #expect(await model.save())
         #expect(model.id == "1800000000000")
         #expect(server.requests == [.save(kind: .automation, id: "1800000000000", config: [
@@ -120,6 +123,51 @@ struct DashboardAutomationEditorModelTests {
         #expect(model.config.alias == nil)
         #expect(model.config[list: "triggers"] == original[list: "triggers"])
         #expect(model.id == nil)
+        #expect(model.isDirty)
+    }
+
+    @Test func aConditionsShorthandIsWrittenOutOnlyOnceItsFormChangesIt() {
+        var stored: HADashboardValue = ["or": [["condition": "sun", "after": "sunset"]], "alias": "Dark"]
+        let binding = DashboardAutomationBindings.condition(Binding(get: { stored }, set: { stored = $0 }))
+        #expect(binding.wrappedValue == [
+            "condition": "or", "conditions": [["condition": "sun", "after": "sunset"]], "alias": "Dark",
+        ])
+        #expect(stored["or"] != nil)
+        let nested = DashboardAutomationBindings.list(binding, "conditions")
+        #expect(nested.wrappedValue.count == 1)
+        nested.wrappedValue.append(["condition": "template", "value_template": "{{ true }}"])
+        #expect(stored == [
+            "condition": "or", "alias": "Dark",
+            "conditions": [
+                ["condition": "sun", "after": "sunset"],
+                ["condition": "template", "value_template": "{{ true }}"],
+            ],
+        ])
+
+        var template: HADashboardValue = "{{ is_state('light.a', 'on') }}"
+        let written = DashboardAutomationBindings.condition(Binding(get: { template }, set: { template = $0 }))
+        #expect(written.wrappedValue["value_template"] == "{{ is_state('light.a', 'on') }}")
+        #expect(template == "{{ is_state('light.a', 'on') }}")
+    }
+
+    @Test func aFormWritesOnlyWhatItChanged() {
+        var stored: HADashboardValue = ["trigger": "state", "entity_id": ["light.a"], "for": "00:05:00", "made_up": [1]]
+        let form = DashboardAutomationBindings.form(Binding(get: { stored }, set: { stored = $0 }))
+        #expect(form.wrappedValue["for"] == ["hours": 0, "minutes": 5, "seconds": 0])
+        var data = form.wrappedValue
+        data["to"] = "on"
+        form.wrappedValue = data
+        #expect(stored == [
+            "trigger": "state", "entity_id": ["light.a"], "for": "00:05:00", "made_up": [1], "to": "on",
+        ])
+        let field = DashboardAutomationBindings.field(Binding(get: { stored }, set: { stored = $0 }), "to")
+        field.wrappedValue = nil
+        #expect(stored["to"] == nil)
+        var list: [HADashboardValue] = [stored]
+        let element = DashboardAutomationBindings.element(Binding(get: { list }, set: { list = $0 }), at: 3)
+        #expect(element.wrappedValue == .null)
+        element.wrappedValue = "ignored"
+        #expect(list == [stored])
     }
 
     @Test func anAutomationWrittenElsewhereIsReadOnly() async {

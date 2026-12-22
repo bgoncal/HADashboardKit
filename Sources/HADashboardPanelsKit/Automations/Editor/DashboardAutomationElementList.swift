@@ -39,7 +39,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             DashboardAutomationElementEditor(
                 host: host,
                 kind: kind,
-                value: DashboardAutomationBindings.element($elements, at: index),
+                value: binding(index),
                 isReadOnly: isReadOnly,
                 onDelete: { remove(index) }
             )
@@ -57,6 +57,9 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                 HAListItemIcon(icon: .chevronRightIcon)
             }
             .opacity(element.isEnabled ? 1 : 0.6)
+            // A grouped list's rows paint their own background, the list's showing between them.
+            .background(Color.haCardBackground)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -64,6 +67,12 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                 rowMenu(index, element)
             }
         }
+    }
+
+    /// The element a row edits; a condition, with its shorthand written out.
+    private func binding(_ index: Int) -> Binding<HADashboardValue> {
+        let element = DashboardAutomationBindings.element($elements, at: index)
+        return kind == .condition ? DashboardAutomationBindings.condition(element) : element
     }
 
     @ViewBuilder
@@ -160,7 +169,8 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             } end: {
                 EmptyView()
             }
-            .foregroundStyle(Color.haPrimary)
+            .background(Color.haCardBackground)
+            .contentShape(Rectangle())
         }
         .sheet(isPresented: $picksPlatform) {
             DashboardAutomationPlatformPicker(host: host, kind: kind) { picked in

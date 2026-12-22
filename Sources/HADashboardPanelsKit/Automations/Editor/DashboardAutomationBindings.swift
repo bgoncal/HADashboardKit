@@ -58,6 +58,15 @@ enum DashboardAutomationBindings {
         )
     }
 
+    /// A condition with its shorthand written out (a template written as text, `and:` with a list),
+    /// which is what its form edits; it is only written that way once the form changes it.
+    static func condition(_ value: Binding<HADashboardValue>) -> Binding<HADashboardValue> {
+        Binding(
+            get: { AutomationConditionType.expanded(value.wrappedValue) },
+            set: { value.wrappedValue = $0 }
+        )
+    }
+
     /// An element's own keys as a form edits them: durations written as text shown as their parts,
     /// and only what the form changed written back.
     static func form(_ value: Binding<HADashboardValue>) -> Binding<[String: HADashboardValue]> {

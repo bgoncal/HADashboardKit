@@ -89,7 +89,12 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
             DashboardAutomationServiceForm(host: host, value: $value, isReadOnly: isReadOnly)
         case .checkCondition:
             // A condition among actions is edited as the condition it is.
-            DashboardAutomationElementForm(host: host, kind: .condition, value: $value, isReadOnly: isReadOnly)
+            DashboardAutomationElementForm(
+                host: host,
+                kind: .condition,
+                value: DashboardAutomationBindings.condition($value),
+                isReadOnly: isReadOnly
+            )
         case .deviceAction:
             DashboardAutomationDeviceForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
         case .waitForTrigger:

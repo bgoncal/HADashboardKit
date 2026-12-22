@@ -59,9 +59,10 @@ final class DashboardAutomationEditorModel: ObservableObject {
         kind == .script ? .script : .automation
     }
 
-    /// Whether what is edited differs from what the server has; a new one always does.
+    /// Whether what is edited differs from what the server has; for a new one, from what an empty
+    /// one starts as, so a copy has something to save from the start.
     var isDirty: Bool {
-        !isReadOnly && (id == nil || config != saved)
+        !isReadOnly && config != saved
     }
 
     /// The entity of what is edited, once it has one.
@@ -89,7 +90,7 @@ final class DashboardAutomationEditorModel: ObservableObject {
         switch source {
         case let .new(initial, _):
             config = .new(kind: kind, initial: initial)
-            saved = config
+            saved = .new(kind: kind)
             phase = .loaded
         case let .stored(id):
             switch await server(.config(kind: kind, id: id)) {
