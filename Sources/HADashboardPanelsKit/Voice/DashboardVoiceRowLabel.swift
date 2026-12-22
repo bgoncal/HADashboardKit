@@ -1,0 +1,28 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// What a row that leads to another page says, drawn as the rows of the design system's lists
+/// are, for a link that has to be a navigation link and so cannot be an `HAListItemButton`.
+struct DashboardVoiceRowLabel: View {
+    let headline: String
+    var supportingText: String?
+
+    var body: some View {
+        HStack(spacing: DesignSystem.Spaces.two) {
+            HAListItemText(headline: headline, supportingText: supportingText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HAListItemIcon(icon: .chevronRightIcon)
+                .foregroundStyle(Color(uiColor: .label).opacity(0.75))
+        }
+        .font(.system(size: 14))
+        .foregroundStyle(Color(uiColor: .label))
+        .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+        .padding(.horizontal, DesignSystem.Spaces.two)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .contentShape(Rectangle())
+    }
+}
+
+#Preview {
+    DashboardVoiceRowLabel(headline: "3 entities exposed")
+}
