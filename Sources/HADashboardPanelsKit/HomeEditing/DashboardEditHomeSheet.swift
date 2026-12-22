@@ -194,6 +194,8 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                 size: 24
             )
             .foregroundStyle(Color.haOnNeutralQuiet)
+            // The row is called by its name, not by its icon.
+            .accessibilityHidden(true)
             Text(name)
                 .lineLimit(1)
             Spacer(minLength: DesignSystem.Spaces.one)
@@ -236,6 +238,7 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                 size: 24
             )
             .foregroundStyle(DashboardColor.color(named: color) ?? Color.haPrimary)
+            .accessibilityHidden(true)
             Text(name)
                 .lineLimit(1)
         }

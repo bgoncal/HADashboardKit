@@ -54,7 +54,8 @@ public struct DashboardNewOverviewBanner<Host: DashboardHomeEditingHost>: View {
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, DesignSystem.Spaces.two)
                 .padding(.vertical, DesignSystem.Spaces.one)
-                .background(Color.haPrimary)
+                // Under the bar, as the frontend's is: its colour stays out of the bar's own room.
+                .background(Color.haPrimary, ignoresSafeAreaEdges: [])
             }
         }
         .sheet(isPresented: $isShowingNotice) {
