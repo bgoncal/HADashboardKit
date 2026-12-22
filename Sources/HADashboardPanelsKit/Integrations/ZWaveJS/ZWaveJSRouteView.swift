@@ -12,15 +12,12 @@ public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
     }
 
     public var body: some View {
-        switch route {
-        case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
-        }
+        HAEmptyStateView(icon: .alertCircleOutlineIcon, description: route.address)
     }
 }
 
 #Preview {
     NavigationStack {
-        ZWaveJSRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+        ZWaveJSRouteView(route: .picker, host: DashboardPanelsPreviewHost())
     }
 }
