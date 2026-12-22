@@ -37,9 +37,10 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
     )
     private static let priceDomains = ["sensor", "input_number"]
 
-    /// The fields of a group's editor, in the frontend's order. What the frontend's editors offer
-    /// beyond these (a battery measured by direction, a capacity read from a sensor, an energy
-    /// sensor derived from a power one) is kept as it is when an item that has it is saved.
+    /// The fields of a group's editor, in the frontend's order. A battery's totals and its single
+    /// power measurement only show while it is measured in total. What the frontend's editors
+    /// offer beyond these (an energy sensor derived from a power one, the meter suggestions) is
+    /// not offered.
     // One arm an editor.
     // swiftlint:disable:next function_body_length
     static func fields(of group: EnergyConfigGroup) -> [EnergyConfigField] {
@@ -99,6 +100,10 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
         case .battery:
             [
                 EnergyConfigField(
+                    "measurement", .batteryMeasurement,
+                    label: "battery.dialog.measurement", helper: "battery.dialog.measurement_intro"
+                ),
+                EnergyConfigField(
                     "stat_energy_to", energy, isRequired: true, label: "battery.dialog.energy_into_battery"
                 ),
                 EnergyConfigField(
@@ -114,8 +119,7 @@ public struct EnergyConfigField: Equatable, Sendable, Identifiable {
                     label: "battery.dialog.state_of_charge", helper: "battery.dialog.state_of_charge_helper"
                 ),
                 EnergyConfigField(
-                    "capacity", .number(unit: "kWh"),
-                    label: "battery.dialog.capacity", helper: "battery.dialog.capacity_helper"
+                    "capacity", .capacity, label: "battery.dialog.capacity", helper: "battery.dialog.capacity_helper"
                 ),
             ]
         case .gas:

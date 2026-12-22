@@ -14,6 +14,11 @@ public enum EnergyConfigFieldKind: Equatable, Sendable {
     /// How power is measured: a choice of one sensor, one with its signs inverted or two, and the
     /// sensors the choice needs. `words` is where the field's words are: `grid.dialog`.
     case power(words: String)
+    /// What a battery measures: in total, or by direction, with the statistics and power sensors
+    /// of each direction.
+    case batteryMeasurement
+    /// A battery's capacity: typed, or read from a sensor.
+    case capacity
     /// How costs are tracked: a choice, and the field the choice needs.
     case cost(EnergyConfigCostKeys)
     /// Another device of the same list this one is already counted by (`included_in_stat`).

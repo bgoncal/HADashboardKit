@@ -62,11 +62,23 @@ public struct EnergyConfigDraft: Equatable, Sendable {
     /// grid connection measures something, and a static price is a number.
     public func isValid(
         costChoices: [String: EnergyConfigCostChoice] = [:],
-        powerType: EnergyPowerType? = nil
+        powerType: EnergyPowerType? = nil,
+        batteryMode: EnergyBatteryMode? = nil
     ) -> Bool {
         let power = powerType ?? EnergyPowerConfig.type(of: value)
+        let isByDirection = group.kind == .battery && (batteryMode ?? EnergyBattery.mode(of: value)) == .directions
         for field in group.fields {
+            // A battery measured by direction has neither totals nor a single power measurement.
+            if isByDirection, field.kind == .power(words: "battery.dialog") || field.key.hasPrefix("stat_energy_") {
+                continue
+            }
             switch field.kind {
+            case .batteryMeasurement:
+                if isByDirection, !EnergyBattery.areDirectionsValid(value) {
+                    return false
+                }
+            case .capacity:
+                break
             case .power:
                 if !EnergyPowerConfig.isValid(power, sensors: EnergyPowerConfig.sensors(of: value)) {
                     return false

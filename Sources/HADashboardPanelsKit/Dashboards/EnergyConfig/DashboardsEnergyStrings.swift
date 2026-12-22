@@ -30,10 +30,6 @@ public struct DashboardsEnergyStrings: Sendable {
     /// `ui.panel.energy.setup.no_statistics_selected_description`.
     public var setupNothingSelectedDescription =
         "You must select at least one statistic to finish setting up your Energy dashboard."
-    /// What an editor says of what it keeps but does not show: a battery measured by direction, a
-    /// capacity read from a sensor.
-    public var keptAsIs = "Some settings of this item can only be changed in the web interface. They are kept as "
-        + "they are."
     /// The units a statistic picker's helper lists, by unit class, for a server that is not asked
     /// (`sensor/device_class_convertible_units`).
     public var units: [String: String] = [

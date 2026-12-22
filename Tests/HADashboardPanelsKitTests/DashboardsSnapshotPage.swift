@@ -36,6 +36,8 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     case energySolarNew = "energy-solar-new"
     /// The grid connection being changed, by its address.
     case energyGridEdit = "energy-grid-edit"
+    /// The battery being changed, measured in total.
+    case energyBattery = "energy-battery"
     /// A fixed cost being changed.
     case energyFixedCost = "energy-fixed-cost"
     /// The first step of the energy dashboard's set-up.
@@ -48,6 +50,13 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     case myLinkNotSupported = "my-link-not-supported"
     /// A My link to a page of an integration that is not set up.
     case myLinkNoComponent = "my-link-no-component"
+
+    /// Taller than a phone where an editor is long, so the whole of it is drawn.
+    @MainActor var size: CGSize {
+        self == .energyBattery || self == .energyGridEdit
+            ? CGSize(width: 402, height: 1500)
+            : PanelSnapshotRenderer.phone
+    }
 
     @MainActor
     func view() -> some View {
@@ -157,6 +166,13 @@ enum DashboardsSnapshotPage: String, CaseIterable {
                 DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(
                     tab: .electricity,
                     editor: .init(kind: .grid, key: "nativedemo:grid_import")
+                ))
+            }
+        case .energyBattery:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(
+                    tab: .electricity,
+                    editor: .init(kind: .battery, key: "nativedemo:battery_discharge")
                 ))
             }
         case .energyFixedCost:

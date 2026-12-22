@@ -224,7 +224,7 @@ struct EnergyConfigTests {
             gas.fields.first?.kind == .statistic(unitClasses: ["volume", "energy"], deviceClasses: ["gas", "energy"])
         )
         #expect(EnergyConfigGroup(tab: .electricity, kind: .battery).fields.map(\.key) == [
-            "stat_energy_to", "stat_energy_from", "name", "power_config", "stat_soc", "capacity",
+            "measurement", "stat_energy_to", "stat_energy_from", "name", "power_config", "stat_soc", "capacity",
         ])
         #expect(EnergyConfigGroup(tab: .water, kind: .device).fields.map(\.label) == [
             "device_consumption_water.dialog.device_consumption_water",
@@ -310,6 +310,66 @@ struct EnergyConfigTests {
         #expect(draft.value["stat_rate"] == nil)
         #expect(EnergyPowerConfig.isValid(.none, sensors: [:]))
         #expect(!EnergyPowerConfig.isValid(.inverted, sensors: ["stat_rate": "sensor.p"]))
+    }
+
+    @Test func aBatteryIsMeasuredInTotalOrByDirection() {
+        #expect(EnergyBatteryMode.allCases.map(\.rawValue) == ["total", "directions"])
+        #expect(EnergyBatteryDirection.allCases.map(\.rawValue) == ["from_grid", "from_solar", "to_home", "to_grid"])
+        #expect(EnergyBatteryDirection.allCases.map(\.energyKey) == [
+            "stat_energy_from_grid", "stat_energy_from_solar", "stat_energy_to_home", "stat_energy_to_grid",
+        ])
+        #expect(EnergyBatteryDirection.allCases.map(\.powerKey) == [
+            "stat_rate_from_grid", "stat_rate_from_solar", "stat_rate_to_home", "stat_rate_to_grid",
+        ])
+        #expect(EnergyBatteryDirection.allCases.map(\.isCharge) == [true, true, false, false])
+
+        let group = EnergyConfigGroup(tab: .electricity, kind: .battery)
+        var draft = EnergyConfigDraft(group: group, item: nil)
+        #expect(EnergyBattery.mode(of: draft.value) == .total)
+        draft.setText("sensor.in", for: "stat_energy_to")
+        draft.setText("sensor.out", for: "stat_energy_from")
+        EnergyPowerConfig.set(.standard, sensors: ["stat_rate": "sensor.battery_power"], in: &draft.value)
+        #expect(draft.isValid())
+
+        // By direction: the totals and their power sensor go, and both ways need a statistic.
+        EnergyBattery.set(.directions, in: &draft.value)
+        #expect(draft.value == ["type": "battery"])
+        #expect(!draft.isValid(powerType: EnergyPowerType.none, batteryMode: .directions))
+        EnergyBattery.setEnergy("sensor.from_grid", of: .fromGrid, in: &draft.value)
+        #expect(EnergyBattery.mode(of: draft.value) == .directions)
+        #expect(!draft.isValid(powerType: EnergyPowerType.none))
+        EnergyBattery.setEnergy("sensor.to_home", of: .toHome, in: &draft.value)
+        #expect(draft.isValid(powerType: EnergyPowerType.none))
+        // A direction's power sensor needs that direction's energy.
+        EnergyBattery.setPower("sensor.solar_charge_power", of: .fromSolar, in: &draft.value)
+        #expect(EnergyBattery.power(of: .fromSolar, in: draft.value) == "sensor.solar_charge_power")
+        #expect(!draft.isValid(powerType: EnergyPowerType.none))
+        EnergyBattery.setEnergy("sensor.from_solar", of: .fromSolar, in: &draft.value)
+        #expect(draft.isValid(powerType: EnergyPowerType.none))
+        #expect(draft.value == [
+            "type": "battery", "stat_energy_from_grid": "sensor.from_grid", "stat_energy_to_home": "sensor.to_home",
+            "stat_energy_from_solar": "sensor.from_solar",
+            "power_config": ["stat_rate_from_solar": "sensor.solar_charge_power"],
+        ])
+        EnergyBattery.setPower(nil, of: .fromSolar, in: &draft.value)
+        #expect(draft.value["power_config"] == nil)
+
+        // Back to totals: the directions go and the totals are asked for again.
+        EnergyBattery.set(.total, in: &draft.value)
+        #expect(draft.value == ["type": "battery", "stat_energy_from": "", "stat_energy_to": ""])
+        #expect(!draft.isValid(batteryMode: .total))
+    }
+
+    @Test func aBatterysCapacityIsTypedOrReadFromASensor() {
+        var item: [String: HADashboardValue] = ["type": "battery", "capacity": 10]
+        #expect(!EnergyBattery.usesCapacitySensor(item))
+        EnergyBattery.setCapacity(sensor: "sensor.capacity", manual: nil, usesSensor: true, in: &item)
+        #expect(item == ["type": "battery", "entity_capacity": "sensor.capacity"])
+        #expect(EnergyBattery.usesCapacitySensor(item))
+        EnergyBattery.setCapacity(sensor: nil, manual: 13.5, usesSensor: false, in: &item)
+        #expect(item == ["type": "battery", "capacity": 13.5])
+        EnergyBattery.setCapacity(sensor: nil, manual: nil, usesSensor: false, in: &item)
+        #expect(item == ["type": "battery"])
     }
 
     @Test func aBatteryMeasuredByDirectionIsToldFromOneMeasuredInTotal() {

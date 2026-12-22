@@ -24,7 +24,8 @@ struct DashboardsSnapshotTests {
                 of: page.view()
                     .environment(\.locale, Locale(identifier: "en_US"))
                     .offlineImages(),
-                style: style
+                style: style,
+                size: page.size
             )
             assertSnapshot(
                 of: image,

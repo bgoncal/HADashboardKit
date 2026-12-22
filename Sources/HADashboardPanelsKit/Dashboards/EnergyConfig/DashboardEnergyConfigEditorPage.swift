@@ -19,6 +19,8 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     @State private var draft: EnergyConfigDraft?
     @State private var costChoices: [String: EnergyConfigCostChoice] = [:]
     @State private var powerType = EnergyPowerType.none
+    @State private var batteryMode = EnergyBatteryMode.total
+    @State private var usesCapacitySensor = false
     @State private var forecastFlow: DataEntryFlowStart?
     @State private var isSaving = false
     @State private var error: String?
@@ -41,11 +43,8 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                     HAAlertView(error, alertType: .error)
                 }
                 if let draft {
-                    ForEach(group.fields) { field in
+                    ForEach(group.fields.filter(shows)) { field in
                         fieldView(field, draft: draft)
-                    }
-                    if hasHiddenSettings(draft) {
-                        HAAlertView(strings.keptAsIs, alertType: .info)
                     }
                     if let item, model.isAdmin {
                         Button(strings.card(group).delete, role: .destructive) {
@@ -82,7 +81,11 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                     }
                     .disabled(
                         draft?.isDirty != true
-                            || draft?.isValid(costChoices: costChoices, powerType: powerType) != true
+                            || draft?.isValid(
+                                costChoices: costChoices,
+                                powerType: powerType,
+                                batteryMode: batteryMode
+                            ) != true
                     )
                 }
             }
@@ -114,6 +117,8 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
             let started = EnergyConfigDraft(group: group, item: item)
             draft = started
             powerType = EnergyPowerConfig.type(of: started.value)
+            batteryMode = EnergyBattery.mode(of: started.value)
+            usesCapacitySensor = EnergyBattery.usesCapacitySensor(started.value)
             for field in group.fields {
                 if case let .cost(keys) = field.kind {
                     costChoices[field.key] = started.costChoice(keys)
@@ -122,9 +127,12 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
         }
     }
 
-    /// Whether the item holds what the editor does not show.
-    private func hasHiddenSettings(_ draft: EnergyConfigDraft) -> Bool {
-        EnergyPowerConfig.isMeasuredByDirection(draft.value) || draft.value["entity_capacity"] != nil
+    /// A battery measured by direction shows neither its totals nor a single power measurement.
+    private func shows(_ field: EnergyConfigField) -> Bool {
+        guard group.kind == .battery, batteryMode == .directions else {
+            return true
+        }
+        return field.kind != .power(words: "battery.dialog") && !field.key.hasPrefix("stat_energy_")
     }
 
     private func setText(_ text: String?, _ key: String) {
@@ -182,9 +190,11 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 unit: unit
             )
         case let .power(words):
-            if !EnergyPowerConfig.isMeasuredByDirection(draft.value) {
-                powerField(field, words: words, draft: draft)
-            }
+            powerField(field, words: words, draft: draft)
+        case .batteryMeasurement:
+            batteryMeasurementField(field, draft: draft)
+        case .capacity:
+            capacityField(field, draft: draft)
         case let .cost(keys):
             costField(field, keys: keys, draft: draft)
         case .upstreamDevice:
@@ -238,6 +248,129 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     private func placeholder(_ draft: EnergyConfigDraft) -> String? {
         let key = group.key(of: draft.value)
         return group.kind == .fixedCost || key.isEmpty ? nil : model.label(ofStatistic: key)
+    }
+
+    /// What a battery measures: the choice, and for one measured by direction, each direction's
+    /// energy statistic and power sensor.
+    @ViewBuilder
+    private func batteryMeasurementField(_ field: EnergyConfigField, draft: EnergyConfigDraft) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            HAInputHelperText(strings.helper(of: field) ?? "")
+            HARadioGroup(
+                label: strings.text(field.label),
+                options: EnergyBatteryMode.allCases.map {
+                    HAChoiceOption(id: $0.rawValue, label: strings.text("battery.dialog.measurement_\($0.rawValue)"))
+                },
+                selection: Binding(
+                    get: { batteryMode.rawValue },
+                    set: { raw in
+                        guard let picked = raw.flatMap(EnergyBatteryMode.init(rawValue:)), picked != batteryMode,
+                              var changed = self.draft else {
+                            return
+                        }
+                        batteryMode = picked
+                        powerType = .none
+                        EnergyBattery.set(picked, in: &changed.value)
+                        self.draft = changed
+                    }
+                )
+            )
+            HAInputHelperText(strings.text("battery.dialog.measurement_\(batteryMode.rawValue)_description"))
+            if batteryMode == .directions {
+                HAInputHelperText(strings.text("battery.dialog.measurement_directions_helper"))
+                ForEach(EnergyBatteryDirection.allCases, id: \.self) { direction in
+                    directionFields(direction, draft: draft)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func directionFields(_ direction: EnergyBatteryDirection, draft: EnergyConfigDraft) -> some View {
+        let words = "battery.dialog.directions.\(direction.rawValue)"
+        let power = EnergyBattery.power(of: direction, in: draft.value)
+        HASectionTitle(strings.text("\(words).title"))
+        HAPickerField(
+            label: strings.text("\(words).energy"),
+            value: draft.text(direction.energyKey).isEmpty ? nil : draft.text(direction.energyKey),
+            items: model.statisticItems(unitClasses: ["energy"], deviceClasses: [], excluding: []),
+            helper: power != nil && draft.text(direction.energyKey).isEmpty
+                ? strings.text("battery.dialog.direction_energy_needed")
+                : strings.text("battery.dialog.direction_hint"),
+            onChange: { picked in
+                guard var changed = self.draft else {
+                    return
+                }
+                EnergyBattery.setEnergy(picked, of: direction, in: &changed.value)
+                self.draft = changed
+            }
+        )
+        HAPickerField(
+            label: strings.text("\(words).power"),
+            value: power,
+            items: model.statisticItems(unitClasses: ["power"], deviceClasses: [], excluding: []),
+            helper: strings.text("\(words).helper", ["unit": strings.units["power"] ?? ""]),
+            onChange: { picked in
+                guard var changed = self.draft else {
+                    return
+                }
+                EnergyBattery.setPower(picked, of: direction, in: &changed.value)
+                self.draft = changed
+            }
+        )
+    }
+
+    /// A battery's capacity: typed in kWh, or read from a sensor.
+    @ViewBuilder
+    private func capacityField(_ field: EnergyConfigField, draft: EnergyConfigDraft) -> some View {
+        let setCapacity = { (sensor: String?, manual: Double?, usesSensor: Bool) in
+            guard var changed = self.draft else {
+                return
+            }
+            EnergyBattery.setCapacity(sensor: sensor, manual: manual, usesSensor: usesSensor, in: &changed.value)
+            self.draft = changed
+        }
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            HARadioGroup(
+                label: strings.text(field.label),
+                options: [
+                    HAChoiceOption(id: false, label: strings.text("battery.dialog.capacity_manual")),
+                    HAChoiceOption(id: true, label: strings.text("battery.dialog.capacity_use_sensor")),
+                ],
+                selection: Binding(
+                    get: { usesCapacitySensor },
+                    set: { picked in
+                        guard let picked, picked != usesCapacitySensor else {
+                            return
+                        }
+                        usesCapacitySensor = picked
+                        setCapacity(nil, nil, picked)
+                    }
+                )
+            )
+            if usesCapacitySensor {
+                HAPickerField(
+                    label: strings.text("battery.dialog.capacity_sensor"),
+                    value: draft.text("entity_capacity").isEmpty ? nil : draft.text("entity_capacity"),
+                    items: model.entityItems(domains: ["sensor"], deviceClass: nil),
+                    helper: strings.text("battery.dialog.capacity_sensor_helper"),
+                    onChange: { setCapacity($0, nil, true) }
+                )
+            } else {
+                HANumberInput(
+                    label: strings.text(field.label),
+                    value: Binding(
+                        get: { draft.value["capacity"]?.doubleValue },
+                        set: { setCapacity(nil, $0, false) }
+                    ),
+                    helper: strings.helper(of: field),
+                    mode: .box,
+                    minimum: 0,
+                    step: nil,
+                    unit: "kWh"
+                )
+            }
+        }
     }
 
     /// How power is measured (`ha-energy-power-config`): the choice, then the sensors it needs.
