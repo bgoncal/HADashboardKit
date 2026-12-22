@@ -74,6 +74,8 @@ public struct AutomationsElementStrings: Sendable {
         "update_type.current": "current", "update_type.updated": "updated",
         "repeat.count": "Repeat multiple times", "repeat.while": "Repeat while", "repeat.until": "Repeat until",
         "repeat.for_each": "Repeat for each",
+        "behavior_trigger.each": "Each", "behavior_trigger.first": "First", "behavior_trigger.all": "All",
+        "behavior_condition.any": "Any", "behavior_condition.all": "All",
     ]
     /// `triggers.type.time_pattern.help`.
     public var timePatternHelp = "Prefix the value with \"/\" to match whenever the value is divisible by that number. "
@@ -83,6 +85,9 @@ public struct AutomationsElementStrings: Sendable {
     /// `actions.type.service.has_optional_response`.
     public var responseVariableHelp = "This action can return a response, if you want to use the response, enter the "
         + "name of a variable the response will be saved in"
+
+    /// What an integration's own trigger or condition acts on.
+    public var platformTarget = "Targets"
 
     // MARK: Building blocks
 

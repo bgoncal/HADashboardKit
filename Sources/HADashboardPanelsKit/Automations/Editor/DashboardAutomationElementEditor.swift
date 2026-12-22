@@ -36,11 +36,14 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
                 if !element.isEnabled {
                     HAAlertView(strings.editor.disabled, alertType: .info)
                 }
-                if showsYAML || !element.hasForm {
-                    if !element.hasForm {
+                if showsYAML || (!element.hasForm && !isPlatform(element)) {
+                    if !element.hasForm, !isPlatform(element) {
                         HAAlertView(unsupported(element), alertType: .info)
                     }
                     DashboardAutomationYAMLField(label: typeName(element), value: $value, isDisabled: isReadOnly)
+                } else if isPlatform(element) {
+                    DashboardAutomationPlatformForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
+                    rowOptions(element)
                 } else {
                     DashboardAutomationElementForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
                     rowOptions(element)
@@ -61,6 +64,13 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
                 }
             }
         }
+    }
+
+    /// Whether the element is an integration's own trigger or condition, which has the form the
+    /// server describes.
+    private func isPlatform(_ element: AutomationElement) -> Bool {
+        (kind == .trigger && element.triggerType == .platform)
+            || (kind == .condition && element.conditionType == .platform)
     }
 
     private func typeName(_ element: AutomationElement) -> String {
@@ -130,7 +140,7 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
                 Label(strings.editor.testCondition, systemSymbol: .checkmarkCircle)
             }
         }
-        if element.hasForm {
+        if element.hasForm || isPlatform(element) {
             Button {
                 showsYAML.toggle()
             } label: {

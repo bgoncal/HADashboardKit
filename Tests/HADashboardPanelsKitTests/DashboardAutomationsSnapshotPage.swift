@@ -15,6 +15,7 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case sceneEditor
     case sceneNew
     case triggerState
+    case triggerPlatform
     case triggerUnknown
     case conditionTime
     case actionService
@@ -53,8 +54,10 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
                 stack(AutomationsRouteView(route: .sceneEditor(id: nil), host: host))
             case .triggerState:
                 element(host, .trigger, config["triggers"]?.arrayValue?[1])
-            case .triggerUnknown:
+            case .triggerPlatform:
                 element(host, .trigger, config["triggers"]?.arrayValue?[2])
+            case .triggerUnknown:
+                element(host, .trigger, ["trigger": "made_up", "anything": ["nested": [1, 2], "text": "00:05:00"]])
             case .conditionTime:
                 element(host, .condition, config["conditions"]?.arrayValue?[0])
             case .actionService:
