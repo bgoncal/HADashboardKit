@@ -62,15 +62,6 @@ public enum VoiceRoute: Equatable, Sendable {
         }
     }
 
-    /// Whether the kit draws the route's page. Cloud's pages are not drawn yet: their addresses
-    /// are read, so that what leads to them is one known place, and stay the host's to answer.
-    public var hasPage: Bool {
-        if case .cloud = self {
-            return false
-        }
-        return true
-    }
-
     /// The address of the route, as the frontend writes it.
     public var address: String {
         switch self {

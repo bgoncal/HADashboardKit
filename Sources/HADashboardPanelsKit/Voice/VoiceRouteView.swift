@@ -24,9 +24,8 @@ public struct VoiceRouteView<Host: DashboardVoiceHost>: View {
             DashboardAssistDebugPage(host: host, pipelineId: pipelineId)
         case .assistDevices:
             DashboardAssistDevicesPage(host: host)
-        case .cloud:
-            // Cloud's pages are not drawn yet (``VoiceRoute/hasPage``): the host says so.
-            DashboardVoiceUnavailableView(host: host)
+        case let .cloud(page):
+            DashboardCloudPage(host: host, page: page)
         }
     }
 }

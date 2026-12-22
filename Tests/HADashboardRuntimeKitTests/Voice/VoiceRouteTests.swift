@@ -54,15 +54,6 @@ struct VoiceRouteTests {
         #expect(VoiceRoute(address: "/config/entities") == nil)
     }
 
-    @Test func cloudHasNoPageYet() {
-        #expect(VoiceRoute.assistants.hasPage)
-        #expect(VoiceRoute.expose(assistants: []).hasPage)
-        #expect(VoiceRoute.debug(pipelineId: "a").hasPage)
-        #expect(VoiceRoute.debugRun(pipelineId: nil).hasPage)
-        #expect(VoiceRoute.assistDevices.hasPage)
-        #expect(!VoiceRoute.cloud(.account).hasPage)
-    }
-
     @Test func cloudPagesAreGuardedBySignIn() {
         #expect(CloudPage.account.guarded(isLoggedIn: false) == .start)
         #expect(CloudPage.login.guarded(isLoggedIn: true) == .account)

@@ -29,6 +29,10 @@ public final class DashboardVoicePreviewHost: DashboardVoiceHost {
         server.answer(request)
     }
 
+    public func cloudAccount(_ request: VoiceServerRequest) async -> Result<HADashboardValue, VoiceServerError> {
+        server.cloudAccount(request)
+    }
+
     public func voiceEvents(_ subscription: VoiceServerSubscription) -> AsyncStream<HADashboardValue> {
         server.events(subscription)
     }
