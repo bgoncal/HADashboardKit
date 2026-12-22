@@ -62,8 +62,11 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // The theme's page colour all over, whatever shows the page: the sheet is given the same.
+        .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
         // Kept in view while the integrations under it scroll, as the frontend's is, on the sheet's
-        // own colour as the frontend's is on the dialog's: a material would make its text vibrant.
+        // own colour as the frontend's is on the dialog's: the page colour the sheet is given, so
+        // that it does not stand out as a band. A material would make its text vibrant.
         .safeAreaInset(edge: .top, spacing: .zero) {
             if let shown, !shown.finished {
                 HAStartupProgressStatus(
@@ -72,7 +75,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                     value: shown.percent.map { Double($0) / 100 }
                 )
                 .padding(DesignSystem.Spaces.two)
-                .background(Color(uiColor: .systemBackground))
+                .background(FrontendColors.primaryBackgroundColor.color)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -85,7 +88,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                 }
                 .buttonStyle(.secondaryButton)
                 .padding(DesignSystem.Spaces.two)
-                .background(.bar)
+                .background(FrontendColors.primaryBackgroundColor.color)
             }
         }
         .navigationTitle(strings.startup.details)
