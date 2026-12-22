@@ -25,6 +25,9 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case modeSheet
     case trace
     case traceFinished
+    case traceTimeline
+    case traceLogbook
+    case traceConfig
     case blueprints
     case blueprintImport
     case blueprint
@@ -79,6 +82,12 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
                     route: .automationTrace(id: "1700000000001", runId: DashboardTracePreviewFixtures.finishedRunId),
                     host: host
                 ))
+            case .traceTimeline:
+                trace(host, .timeline)
+            case .traceLogbook:
+                trace(host, .logbook)
+            case .traceConfig:
+                trace(host, .config)
             case .blueprints:
                 stack(AutomationsRouteView(route: .blueprints, host: host))
             case .blueprintImport:
@@ -107,6 +116,19 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     private func stack(_ page: some View) -> some View {
         NavigationStack {
             page
+        }
+    }
+
+    @MainActor
+    private func trace(_ host: DashboardPanelsPreviewHost, _ tab: AutomationTraceTab) -> some View {
+        NavigationStack {
+            DashboardTracePage(
+                host: host,
+                domain: .automation,
+                itemId: "1700000000001",
+                runId: DashboardTracePreviewFixtures.finishedRunId,
+                tab: tab
+            )
         }
     }
 

@@ -44,6 +44,12 @@ public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
         _model = StateObject(wrappedValue: model)
     }
 
+    /// A page that opens on another of its tabs, for previews and tests.
+    init(host: Host, domain: AutomationsItemDomain, itemId: String, runId: String?, tab: AutomationTraceTab) {
+        self.init(host: host, domain: domain, itemId: itemId, runId: runId)
+        _tab = State(initialValue: tab.rawValue)
+    }
+
     private var entityId: String? {
         DashboardTraceChildLink.entityId(domain: model.domain, itemId: model.itemId, context: context)
     }
