@@ -16,7 +16,7 @@ public struct RegistriesAreasPage<Host: DashboardRegistriesHost>: View {
 
     public init(host: Host) {
         self.host = host
-        self.context = host.context
+        context = host.context
     }
 
     public var body: some View {
@@ -48,6 +48,16 @@ public struct RegistriesAreasPage<Host: DashboardRegistriesHost>: View {
         .navigationTitle(strings.areasTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            // `areas.picker.reorder`: the order of the floors and of the areas on each.
+            if !overview.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        presenting = .reorder
+                    } label: {
+                        Label(strings.reorder, systemImage: "arrow.up.arrow.down")
+                    }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button {
@@ -75,6 +85,8 @@ public struct RegistriesAreasPage<Host: DashboardRegistriesHost>: View {
                 RegistriesFloorEditorPage(host: host, floorId: nil)
             case let .floor(floorId):
                 RegistriesFloorEditorPage(host: host, floorId: floorId)
+            case .reorder:
+                RegistriesAreasOrderPage(host: host)
             }
         }
         .alert(strings.floorDeleteTitle, isPresented: isAskingToDelete, presenting: deleting) { floor in
