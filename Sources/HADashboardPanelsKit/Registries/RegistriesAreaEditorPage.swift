@@ -38,7 +38,7 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
             helpers: RegistriesAreaEditor.helpers(strings),
             saveTitle: areaId == nil ? strings.create : strings.save,
             needsChange: areaId != nil,
-            save: { await host.registriesError(RegistriesAreaEditor.request($0, areaId: areaId)) },
+            save: { await host.registriesError(RegistriesAreaEditor.request($0, areaId: areaId, original: data)) },
             deletion: areaId.map { areaId in
                 RegistriesDeletion(
                     button: strings.delete,

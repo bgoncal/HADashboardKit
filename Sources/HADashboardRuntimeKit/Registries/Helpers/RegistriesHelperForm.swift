@@ -78,7 +78,10 @@ public enum RegistriesHelperForm {
                     name: "device_class",
                     kind: .selector(.deviceClass(domain: "number", isMultiple: false))
                 ),
-                HADashboardFormField(name: "unit_of_measurement", kind: .selector(.text(HADashboardTextSelector()))),
+                HADashboardFormField(
+                    name: "unit_of_measurement",
+                    kind: .selector(.text(HADashboardTextSelector(autocomplete: "off")))
+                ),
             ]
         case .inputText:
             [
@@ -89,7 +92,10 @@ public enum RegistriesHelperForm {
                         (RegistriesHelperTextMode.text.rawValue, strings.textText),
                         (RegistriesHelperTextMode.password.rawValue, strings.textPassword),
                     ]),
-                    HADashboardFormField(name: "pattern", kind: .selector(.text(HADashboardTextSelector()))),
+                    HADashboardFormField(
+                        name: "pattern",
+                        kind: .selector(.text(HADashboardTextSelector(autocomplete: "off")))
+                    ),
                 ]),
             ]
         case .counter:

@@ -47,8 +47,12 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 }
                 .sheet(isPresented: $isCreating) {
                     NavigationStack {
-                        DashboardCreateHelperPage(host: host) { _ in
-                            Task { await load() }
+                        if let add = RegistriesHelperLink.addPage(host: host, onFinish: { Task { await load() } }) {
+                            add
+                        } else {
+                            DashboardCreateHelperPage(host: host) { _ in
+                                Task { await load() }
+                            }
                         }
                     }
                     .modifier(host.surroundings())
@@ -69,8 +73,15 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 }
                 ForEach(rows) { row in
                     NavigationLink {
-                        DashboardMoreInfoSettingsScreen(entityId: row.entityId)
-                            .modifier(host.surroundings())
+                        // A helper the frontend edits with a form of its own opens that form.
+                        if row.isEditable,
+                           let form = RegistriesHelperLink.page(host: host, type: row.type, entityId: row.entityId) {
+                            form
+                                .modifier(host.surroundings())
+                        } else {
+                            DashboardMoreInfoSettingsScreen(entityId: row.entityId)
+                                .modifier(host.surroundings())
+                        }
                     } label: {
                         DashboardConfigRow(title: row.name, lines: [row.entityId, type(of: row)]) {
                             DashboardConfigIcon(icon: context.presenter.icon(

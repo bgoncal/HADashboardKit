@@ -14,6 +14,8 @@ extension View {
                 content(item)
             }
             .modifier(host.surroundings())
+            // A sheet starts a stack of its own, whatever the page that shows it was pushed on.
+            .environment(\.registriesIsPushed, false)
         }
     }
 }

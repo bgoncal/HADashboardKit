@@ -147,6 +147,8 @@ public struct RegistriesZonesPage<Host: DashboardRegistriesHost>: View {
         switch opening {
         case .new:
             editing = .new
+        case let .newAt(latitude, longitude):
+            editing = .newAt(latitude: latitude, longitude: longitude)
         case .zone(entityId: "zone.home"):
             if canEditHome(loaded.core) {
                 editing = homeTarget(loaded.core)

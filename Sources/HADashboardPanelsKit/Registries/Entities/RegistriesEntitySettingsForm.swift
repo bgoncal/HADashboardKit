@@ -13,6 +13,7 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
     @State private var notice: String?
     @State private var noticeContinuation: CheckedContinuation<Void, Never>?
     @State private var isShowingVoice = false
+    @State private var isShowingHelper = false
     @State private var optionsFlow: DataEntryFlowStart?
     private let input: RegistriesEntityEditorInput
     private let related: HADashboardValue?
@@ -65,7 +66,19 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
         .navigationDestination(isPresented: $isShowingVoice) {
             RegistriesEntityVoicePage(host: host, entityId: input.entry.entityId)
         }
+        .navigationDestination(isPresented: $isShowingHelper) {
+            if let domain = formHelperDomain {
+                RegistriesHelperFormPage(host: host, domain: domain, entityId: input.entry.entityId)
+                    .environment(\.registriesIsPushed, true)
+            }
+        }
         .dashboardDataEntryFlow(host: host, start: $optionsFlow)
+    }
+
+    /// The kind of helper the entity is, when it is one the frontend edits with a form of its own
+    /// (`entity-settings-helper-tab`): an entity of a helper domain, made by that domain.
+    private var formHelperDomain: HelperDomain? {
+        HelperDomain(rawValue: input.entry.platform).flatMap { $0.rawValue == input.entry.domain ? $0 : nil }
     }
 
     // MARK: Over the form
@@ -142,6 +155,16 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
                 supportingText: words.configureStateSecondary(integration)
             ) {
                 optionsFlow = .options(entryId: helper.entryId, domain: helper.domain)
+            }
+        }
+        if let domain = formHelperDomain {
+            // The frontend's helper tab: the helper's own options, in its form.
+            let kind = strings.helpers.typeName(domain)
+            HAListItemNavigation(
+                headline: words.configureState(kind),
+                supportingText: words.configureStateSecondary(kind)
+            ) {
+                isShowingHelper = true
             }
         }
         HAListItemNavigation(

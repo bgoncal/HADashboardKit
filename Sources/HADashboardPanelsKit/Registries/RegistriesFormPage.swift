@@ -6,11 +6,13 @@ import SwiftUI
 /// was wrong, the form, what the caller adds under it, the button that saves at the bottom and,
 /// for something that exists, the button that deletes it after asking.
 ///
-/// It is shown in a navigation stack of its own, in a sheet (``SwiftUICore/View/registriesSheet``).
-/// It leaves once the server took the change, and `onDone` is told.
+/// It is shown in a navigation stack of its own, in a sheet (``SwiftUICore/View/registriesSheet``),
+/// with "Cancel" in the bar; pushed on a stack (`\.registriesIsPushed`), the stack's back button
+/// is its way out instead. It leaves once the server took the change, and `onDone` is told.
 struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: View>: View {
     @Environment(\.registriesStrings) private var strings
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.registriesIsPushed) private var isPushed
     @ObservedObject private var host: Host
     @State private var data: [String: HADashboardValue]
     @State private var error: String?
@@ -118,9 +120,12 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(strings.cancel) {
-                    dismiss()
+            // Pushed, the stack's back button is the way out.
+            if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(strings.cancel) {
+                        dismiss()
+                    }
                 }
             }
         }

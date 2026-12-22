@@ -233,6 +233,7 @@ public struct DashboardSelectorView: View {
                     suffix: text.suffix,
                     placeholder: text.placeholder,
                     isRequired: isRequired,
+                    keepsCase: Self.keepsCase(text),
                     type: Self.inputType(text.type),
                     isDisabled: isDisabled
                 )
@@ -241,6 +242,20 @@ public struct DashboardSelectorView: View {
                 HAInputHelperText(helper)
             }
         }
+    }
+
+    /// Whether a text is taken as typed, neither capitalised nor corrected: an address, an e-mail
+    /// or a password, and what a form says is filled in from what the device knows or not at all
+    /// (`autocomplete`, as a username or an id is), which the keyboard has no business rewriting.
+    static func keepsCase(_ text: HADashboardTextSelector) -> Bool {
+        switch text.type {
+        case .password, .email, .url: return true
+        default: break
+        }
+        guard let autocomplete = text.autocomplete?.lowercased() else {
+            return false
+        }
+        return !["on", "name", "given-name", "family-name", "nickname", "organization"].contains(autocomplete)
     }
 
     /// The design system's input type for a text selector's HTML one; the frontend's date and time

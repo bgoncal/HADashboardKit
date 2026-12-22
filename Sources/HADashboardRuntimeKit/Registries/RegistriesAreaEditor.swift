@@ -95,9 +95,21 @@ public enum RegistriesAreaEditor {
         return data
     }
 
+    /// The values a server older than the field does not take (the occupancy sensor came with
+    /// 2027.1): they are sent only when set, or cleared from what the area had.
+    static let newerNames: Set<String> = ["occupancy_entity_id"]
+
     /// The area's values as the dialog sends them: an empty picture, icon or floor is left out of
     /// a new area and `null` for one that exists; the sensors are `null` when none is picked.
-    public static func values(_ data: [String: HADashboardValue], isNew: Bool) -> [String: HADashboardValue] {
+    /// A sensor a server may not know of yet (``newerNames``) is left out unless it is picked, or
+    /// taken away from an area that had one, so a server without it is not sent a key it refuses.
+    ///
+    /// - Parameter original: What the form started with, for an area that exists.
+    public static func values(
+        _ data: [String: HADashboardValue],
+        isNew: Bool,
+        original: [String: HADashboardValue] = [:]
+    ) -> [String: HADashboardValue] {
         var values: [String: HADashboardValue] = [
             "name": .string(RegistriesFormValues.text(data["name"])),
             "labels": RegistriesFormValues.list(data["labels"]),
@@ -110,15 +122,23 @@ public enum RegistriesAreaEditor {
             }
         }
         for name in ["temperature_entity_id", "humidity_entity_id", "occupancy_entity_id"] {
-            values[name] = RegistriesFormValues.textOrNull(data[name])
+            let value = RegistriesFormValues.textOrNull(data[name])
+            let hadValue = !RegistriesFormValues.textOrNull(original[name]).isNull
+            if !newerNames.contains(name) || !value.isNull || hadValue {
+                values[name] = value
+            }
         }
         return values
     }
 
     /// Creates the area, or updates the one with an id.
-    public static func request(_ data: [String: HADashboardValue], areaId: String?) -> RegistriesServerRequest {
+    public static func request(
+        _ data: [String: HADashboardValue],
+        areaId: String?,
+        original: [String: HADashboardValue] = [:]
+    ) -> RegistriesServerRequest {
         if let areaId {
-            return .updateArea(areaId: areaId, changes: values(data, isNew: false))
+            return .updateArea(areaId: areaId, changes: values(data, isNew: false, original: original))
         }
         return .createArea(values: values(data, isNew: true))
     }

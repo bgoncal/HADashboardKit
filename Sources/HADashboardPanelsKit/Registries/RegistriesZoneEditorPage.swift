@@ -16,9 +16,11 @@ struct RegistriesZoneEditorPage<Host: DashboardRegistriesHost>: View {
     var body: some View {
         switch target {
         case .new:
-            zoneEditor(nil)
+            zoneEditor(nil, at: home)
+        case let .newAt(latitude, longitude):
+            zoneEditor(nil, at: (latitude, longitude))
         case let .zone(zone):
-            zoneEditor(zone)
+            zoneEditor(zone, at: home)
         case let .home(name, data):
             RegistriesFormPage(
                 host: host,
@@ -37,12 +39,13 @@ struct RegistriesZoneEditorPage<Host: DashboardRegistriesHost>: View {
         }
     }
 
-    private func zoneEditor(_ zone: ConfigZone?) -> some View {
+    /// - Parameter place: Where a new zone starts.
+    private func zoneEditor(_ zone: ConfigZone?, at place: (latitude: Double, longitude: Double)) -> some View {
         RegistriesFormPage(
             host: host,
             title: zone.map { strings.editItem($0.name) } ?? strings.zoneNew,
             fields: RegistriesZoneEditor.fields,
-            data: RegistriesZoneEditor.data(of: zone, home: home),
+            data: RegistriesZoneEditor.data(of: zone, home: place),
             labels: RegistriesZoneEditor.labels(strings),
             helpers: RegistriesZoneEditor.helpers(strings),
             saveTitle: zone == nil ? strings.create : strings.save,

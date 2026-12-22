@@ -12,8 +12,8 @@ public enum RegistriesTagEditor {
             fields.append(HADashboardFormField(name: "use_custom_id", kind: .selector(.boolean)))
             fields.append(HADashboardFormField(
                 name: "tag_id",
-                kind: .selector(.text(HADashboardTextSelector())),
-                visible: ["condition": "state", "field": "use_custom_id", "value": true]
+                kind: .selector(.text(HADashboardTextSelector(autocomplete: "off"))),
+                visible: ["field": "use_custom_id", "value": true]
             ))
         }
         return fields
@@ -33,16 +33,23 @@ public enum RegistriesTagEditor {
         return data
     }
 
-    /// Creates the tag, with the custom id when one was asked for and written, or renames the one
-    /// with an id. Only the name is sent, as the dialog does.
-    public static func request(_ data: [String: HADashboardValue], tagId: String?) -> RegistriesServerRequest {
+    /// Creates the tag, or renames the one with an id. Only the name is sent, as the dialog does.
+    /// A new tag always goes with an id, which the server requires: the custom one when it was
+    /// asked for and written, else one made here, a random UUID as the server's own tags have.
+    ///
+    /// - Parameter generatedId: The id a new tag gets when the user chose none.
+    public static func request(
+        _ data: [String: HADashboardValue],
+        tagId: String?,
+        generatedId: @autoclosure () -> String = UUID().uuidString.lowercased()
+    ) -> RegistriesServerRequest {
         let values: [String: HADashboardValue] = ["name": .string(RegistriesFormValues.text(data["name"]))]
         if let tagId {
             return .updateTag(tagId: tagId, changes: values)
         }
         let customId = RegistriesFormValues.text(data["tag_id"])
         let usesCustomId = data["use_custom_id"]?.boolValue == true && !customId.isEmpty
-        return .createTag(tagId: usesCustomId ? customId : nil, values: values)
+        return .createTag(tagId: usesCustomId ? customId : generatedId(), values: values)
     }
 
     /// What a tag's QR code holds: the address of Home Assistant's tag page with its id.
