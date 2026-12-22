@@ -18,6 +18,7 @@ public extension DashboardContext {
             switch feedback {
             case .tap: HADesignSystemEnvironment.current.playHaptic(.tap)
             case .warning: HADesignSystemEnvironment.current.playHaptic(.warning)
+            case .failure: HADesignSystemEnvironment.current.playHaptic(.failure)
             }
         }
     }

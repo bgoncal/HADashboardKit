@@ -4,4 +4,7 @@ public enum DashboardFeedback: String, CaseIterable, Sendable {
     case tap
     /// An action is asked about before it runs.
     case warning
+    /// A tap that can do nothing now: what was tapped is not the home as it is, while its server
+    /// is awaited.
+    case failure
 }

@@ -92,9 +92,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(strings.closeLabel) {
-                    dismiss()
-                }
+                CloseButton()
             }
         }
         .task {

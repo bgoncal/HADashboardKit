@@ -97,10 +97,8 @@ struct DashboardProfileCreateTokenSheet: View {
                         }
                     }
                 } else {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(strings.closeLabel) {
-                            dismiss()
-                        }
+                    ToolbarItem(placement: .cancellationAction) {
+                        CloseButton()
                     }
                 }
             }

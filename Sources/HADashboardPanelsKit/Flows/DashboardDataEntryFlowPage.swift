@@ -74,9 +74,9 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(model.isDone ? flow.close : flow.cancel) {
-                    close()
-                }
+                // The system's close mark, whether the flow is done or left unfinished.
+                CloseButton(alternativeAction: close)
+                    .accessibilityLabel(model.isDone ? flow.close : flow.cancel)
             }
         }
         .interactiveDismissDisabled(model.isSending)

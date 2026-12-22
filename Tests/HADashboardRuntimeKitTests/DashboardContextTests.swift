@@ -89,7 +89,7 @@ struct DashboardContextTests {
         context.run(.performAction(call))
         context.run(.confirmed(.performAction(call), HADashboardActionConfirmation(text: "Sure?")))
         #expect(felt == [.tap, .tap, .warning])
-        #expect(DashboardFeedback.allCases.map(\.rawValue) == ["tap", "warning"])
+        #expect(DashboardFeedback.allCases.map(\.rawValue) == ["tap", "warning", "failure"])
     }
 
     @Test func aTapThatOpensAnotherPageIsFelt() {

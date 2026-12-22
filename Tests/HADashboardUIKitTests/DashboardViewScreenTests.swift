@@ -12,6 +12,11 @@ struct DashboardViewScreenTests {
         #expect(DashboardViewScreen.saturation(whileWaitingFor: nil) == 1)
     }
 
+    @Test func aViewAwaitingTheServerTakesNoTaps() {
+        #expect(!DashboardViewScreen.allowsTaps(whileWaitingFor: "Connecting…"))
+        #expect(DashboardViewScreen.allowsTaps(whileWaitingFor: nil))
+    }
+
     @Test func aViewAwaitingTheServerIsALittleFaded() {
         #expect(DashboardViewScreen.opacity(whileWaitingFor: "Connecting…") == 0.8)
     }
