@@ -88,13 +88,17 @@ public struct AutomationElementDescriber {
         case .zone:
             let entity = entities(value["entity_id"])
             let zone = entities(value["zone"])
-            return value["event"]?.stringValue == "leave" ? strings.zoneLeft(entity, zone) : strings.zoneEntered(entity, zone)
+            return value["event"]?.stringValue == "leave" ? strings.zoneLeft(entity, zone) : strings.zoneEntered(
+                entity,
+                zone
+            )
         case .event:
             return strings.eventFired(words(value["event_type"]) ?? "…")
         case .template:
             return strings.templateTrue
         case .homeassistant:
-            return value["event"]?.stringValue == "shutdown" ? strings.homeAssistantShutDown : strings.homeAssistantStarted
+            return value["event"]?.stringValue == "shutdown" ? strings.homeAssistantShutDown : strings
+                .homeAssistantStarted
         case .webhook:
             return strings.webhookReceived
         case .mqtt:
@@ -138,7 +142,11 @@ public struct AutomationElementDescriber {
                 value["below"]?.stringValue
             )
         case .time:
-            return strings.timeBetween(value["after"]?.stringValue, value["before"]?.stringValue, weekdays(value["weekday"]))
+            return strings.timeBetween(
+                value["after"]?.stringValue,
+                value["before"]?.stringValue,
+                weekdays(value["weekday"])
+            )
         case .sun:
             return strings.sunBetween(sunEvent(value["after"]), sunEvent(value["before"]))
         case .zone:
@@ -197,7 +205,8 @@ public struct AutomationElementDescriber {
         case .if:
             return value["else"] == nil ? strings.ifThen : strings.ifThenElse
         case .variables:
-            return strings.defineVariables((value["variables"]?.objectValue ?? [:]).keys.sorted().joined(separator: ", "))
+            return strings
+                .defineVariables((value["variables"]?.objectValue ?? [:]).keys.sorted().joined(separator: ", "))
         case .stop:
             return strings.stop(value["stop"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 })
         case .sequence:

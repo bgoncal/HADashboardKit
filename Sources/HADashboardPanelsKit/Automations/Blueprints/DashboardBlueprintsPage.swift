@@ -82,7 +82,11 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
         } message: {
             Text(words.confirmDeleteText(deleting?.name ?? ""))
         }
-        .confirmationDialog(words.reImportConfirmTitle, isPresented: presence($reimporting), titleVisibility: .visible) {
+        .confirmationDialog(
+            words.reImportConfirmTitle,
+            isPresented: presence($reimporting),
+            titleVisibility: .visible
+        ) {
             Button(words.reImportConfirmAction) {
                 if let blueprint = reimporting {
                     Task { await reimport(blueprint) }
@@ -127,8 +131,12 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
         }
     }
 
-    private func presence<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
-        Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
+    private func presence(_ value: Binding<(some Any)?>) -> Binding<Bool> {
+        Binding(get: { value.wrappedValue != nil }, set: {
+            if !$0 {
+                value.wrappedValue = nil
+            }
+        })
     }
 
     private func list(_ blueprints: [Blueprint]) -> some View {
@@ -299,7 +307,10 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
                 inUse = blueprint
             }
         case .failure:
-            notice = Notice(title: strings.blueprints.deleteCheckFailedTitle, message: strings.blueprints.deleteCheckFailed)
+            notice = Notice(
+                title: strings.blueprints.deleteCheckFailedTitle,
+                message: strings.blueprints.deleteCheckFailed
+            )
         }
     }
 

@@ -16,7 +16,9 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
     @State private var hasLoaded = false
 
     /// What tells two of a device's automations apart (`deviceAutomationIdentifiers`).
-    private static var identifiers: [String] { ["device_id", "domain", "entity_id", "type", "subtype", "event"] }
+    private static var identifiers: [String] {
+        ["device_id", "domain", "entity_id", "type", "subtype", "event"]
+    }
 
     private var deviceId: String {
         value["device_id"]?.stringValue ?? ""

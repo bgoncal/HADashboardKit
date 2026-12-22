@@ -234,7 +234,8 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
         }
         if isLive {
             DashboardSelectorView(
-                selector: HADashboardSelector(["entity": ["filter": [["domain": .array(offeredDomains)]]]]) ?? .template,
+                selector: HADashboardSelector(["entity": ["filter": [["domain": .array(offeredDomains)]]]]) ??
+                    .template,
                 value: Binding(
                     get: { nil },
                     set: { picked in

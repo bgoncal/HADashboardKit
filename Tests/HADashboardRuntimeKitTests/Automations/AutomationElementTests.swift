@@ -32,7 +32,10 @@ struct AutomationElementTests {
             "state", "numeric_state", "time", "sun", "zone", "template", "and", "or", "not", "device", "trigger",
             "platform", "unknown",
         ])
-        #expect(AutomationConditionType.expanded("{{ true }}") == ["condition": "template", "value_template": "{{ true }}"])
+        #expect(AutomationConditionType.expanded("{{ true }}") == [
+            "condition": "template",
+            "value_template": "{{ true }}",
+        ])
         #expect(AutomationConditionType.expanded(["or": [["condition": "sun"]], "alias": "Any"])
             == ["condition": "or", "conditions": [["condition": "sun"]], "alias": "Any"])
         #expect(AutomationConditionType.expanded(["condition": [["condition": "sun"]]])
@@ -43,27 +46,27 @@ struct AutomationElementTests {
 
     @Test func anActionsTypeFollowsTheKeyThatSaysIt() {
         let cases: [(HADashboardValue, AutomationActionType)] = [
-        (["delay": "00:00:05"], .delay),
-        (["wait_template": "{{ true }}"], .waitTemplate),
-        (["condition": "state"], .checkCondition),
-        (["and": []], .checkCondition),
-        ("{{ true }}", .checkCondition),
-        (["event": "a"], .fireEvent),
-        (["device_id": "d", "domain": "light", "type": "toggle"], .deviceAction),
-        (["repeat": ["count": 2]], .repeat),
-        (["choose": []], .choose),
-        (["if": [], "then": []], .if),
-        (["wait_for_trigger": []], .waitForTrigger),
-        (["variables": ["a": 1]], .variables),
-        (["stop": "done"], .stop),
-        (["sequence": []], .sequence),
-        (["parallel": []], .parallel),
-        (["set_conversation_response": "Done"], .setConversationResponse),
-        (["action": "light.turn_on"], .service),
-        (["service": "light.turn_on"], .service),
-        (["made_up": true], .unknown),
-        ("plain text", .unknown),
-        (5, .unknown),
+            (["delay": "00:00:05"], .delay),
+            (["wait_template": "{{ true }}"], .waitTemplate),
+            (["condition": "state"], .checkCondition),
+            (["and": []], .checkCondition),
+            ("{{ true }}", .checkCondition),
+            (["event": "a"], .fireEvent),
+            (["device_id": "d", "domain": "light", "type": "toggle"], .deviceAction),
+            (["repeat": ["count": 2]], .repeat),
+            (["choose": []], .choose),
+            (["if": [], "then": []], .if),
+            (["wait_for_trigger": []], .waitForTrigger),
+            (["variables": ["a": 1]], .variables),
+            (["stop": "done"], .stop),
+            (["sequence": []], .sequence),
+            (["parallel": []], .parallel),
+            (["set_conversation_response": "Done"], .setConversationResponse),
+            (["action": "light.turn_on"], .service),
+            (["service": "light.turn_on"], .service),
+            (["made_up": true], .unknown),
+            ("plain text", .unknown),
+            (5, .unknown),
         ]
         for (action, type) in cases {
             #expect(AutomationActionType(action) == type, "\(action)")
@@ -105,7 +108,12 @@ struct AutomationElementTests {
         element.isEnabled = false
         element.continuesOnError = true
         element.alias = "Lights"
-        #expect(element.value == ["action": "light.turn_on", "enabled": false, "continue_on_error": true, "alias": "Lights"])
+        #expect(element.value == [
+            "action": "light.turn_on",
+            "enabled": false,
+            "continue_on_error": true,
+            "alias": "Lights",
+        ])
         element.isEnabled = true
         element.continuesOnError = false
         element.alias = ""
@@ -169,14 +177,19 @@ struct AutomationElementTests {
     }
 
     @Test func aFieldTakesTheControlItsValueNeeds() throws {
-        func field(_ kind: AutomationElementKind, _ value: HADashboardValue, _ name: String) throws -> HADashboardFormField {
+        func field(
+            _ kind: AutomationElementKind,
+            _ value: HADashboardValue,
+            _ name: String
+        ) throws -> HADashboardFormField {
             let fields = AutomationElementForm.fields(for: AutomationElement(kind: kind, value: value))
             return try #require(fields.first { $0.name == name })
         }
         // A limit is a number, or the entity whose state is the limit.
         #expect(try field(.trigger, ["trigger": "numeric_state", "above": 20], "above").kind
             == .selector(.number(HADashboardNumberSelector(["mode": "box", "step": "any"]))))
-        if case .selector(.entity) = try field(.trigger, ["trigger": "numeric_state", "above": "sensor.a"], "above").kind {
+        if case .selector(.entity) = try field(.trigger, ["trigger": "numeric_state", "above": "sensor.a"], "above")
+            .kind {
         } else {
             Issue.record("an entity's limit is picked from the entities")
         }
@@ -191,7 +204,8 @@ struct AutomationElementTests {
         } else {
             Issue.record("a fixed time is edited as a time")
         }
-        if case .selector(.object) = try field(.trigger, ["trigger": "time", "at": ["06:00:00", "18:00:00"]], "at").kind {
+        if case .selector(.object) = try field(.trigger, ["trigger": "time", "at": ["06:00:00", "18:00:00"]], "at")
+            .kind {
         } else {
             Issue.record("several times are written out")
         }
@@ -243,13 +257,20 @@ struct AutomationElementTests {
             entityName: { names[$0] ?? $0 },
             actionName: { $0 == "light.turn_on" ? "Light: Turn on" : nil }
         )
-        func trigger(_ value: HADashboardValue) -> String { describer.describe(value, kind: .trigger) }
-        func condition(_ value: HADashboardValue) -> String { describer.describe(value, kind: .condition) }
-        func action(_ value: HADashboardValue) -> String { describer.describe(value, kind: .action) }
+        func trigger(_ value: HADashboardValue) -> String {
+            describer.describe(value, kind: .trigger)
+        }
+        func condition(_ value: HADashboardValue) -> String {
+            describer.describe(value, kind: .condition)
+        }
+        func action(_ value: HADashboardValue) -> String {
+            describer.describe(value, kind: .action)
+        }
 
         #expect(trigger(["trigger": "state", "entity_id": "light.a", "to": "on", "for": "00:05:00"])
             == "When Ceiling changes to on for 00:05:00")
-        #expect(trigger(["trigger": "state", "entity_id": ["light.a"], "from": "off"]) == "When Ceiling changes from off")
+        #expect(trigger(["trigger": "state", "entity_id": ["light.a"], "from": "off"]) ==
+            "When Ceiling changes from off")
         #expect(trigger(["trigger": "numeric_state", "entity_id": "sensor.t", "above": 20])
             == "When Temperature is above 20")
         #expect(trigger(["trigger": "time", "at": "06:30:00", "weekday": ["mon", "tue"]])
@@ -266,10 +287,17 @@ struct AutomationElementTests {
         #expect(trigger(["trigger": "homeassistant", "event": "start"]) == "When Home Assistant is started")
         #expect(trigger(["trigger": "homeassistant", "event": "shutdown"]) == "When Home Assistant is shut down")
         #expect(trigger(["trigger": "webhook", "webhook_id": "x"]) == "When a Webhook payload has been received")
-        #expect(trigger(["trigger": "device", "device_id": "d", "domain": "light", "type": "turned_on", "entity_id": "light.a"])
+        #expect(trigger([
+            "trigger": "device",
+            "device_id": "d",
+            "domain": "light",
+            "type": "turned_on",
+            "entity_id": "light.a",
+        ])
             == "Turned on Ceiling")
         #expect(trigger(["triggers": [["trigger": "sun"], ["trigger": "time"]]]) == "When any of 2 triggers triggers")
-        #expect(trigger(["trigger": "light.turned_on", "target": ["entity_id": "light.a"]]) == "light.turned_on on Ceiling")
+        #expect(trigger(["trigger": "light.turned_on", "target": ["entity_id": "light.a"]]) ==
+            "light.turned_on on Ceiling")
         #expect(trigger(["trigger": "sun", "alias": "Dusk"]) == "Dusk")
 
         #expect(condition(["condition": "state", "entity_id": "light.a", "state": "on"]) == "If Ceiling is on")
@@ -278,7 +306,8 @@ struct AutomationElementTests {
         #expect(condition(["condition": "time", "after": "06:00:00", "before": "22:00:00"])
             == "If the time is after 06:00:00 and before 22:00:00")
         #expect(condition(["condition": "sun", "after": "sunset"]) == "If after sunset")
-        #expect(condition(["condition": "zone", "entity_id": "person.b", "zone": "zone.home"]) == "If Bruno is in Home zone")
+        #expect(condition(["condition": "zone", "entity_id": "person.b", "zone": "zone.home"]) ==
+            "If Bruno is in Home zone")
         #expect(condition("{{ true }}") == "If template renders a value equal to true")
         #expect(condition(["condition": "trigger", "id": ["a", "b"]]) == "If triggered by a and b")
         #expect(condition(["and": [["condition": "sun"], ["condition": "sun"]]]) == "If 2 conditions match")
@@ -286,7 +315,8 @@ struct AutomationElementTests {
         #expect(condition(["condition": "not", "conditions": []]) == "If no condition matches")
 
         #expect(action(["action": "light.turn_on", "target": ["entity_id": "light.a"]]) == "Light: Turn on on Ceiling")
-        #expect(action(["action": "light.turn_off", "target": ["entity_id": "all"]]) == "light.turn_off on every entity")
+        #expect(action(["action": "light.turn_off", "target": ["entity_id": "all"]]) ==
+            "light.turn_off on every entity")
         #expect(action(["action": ""]) == "Perform an action")
         #expect(action(["delay": "00:10:00"]) == "Delay 00:10:00")
         #expect(action(["delay": ["seconds": 5]]) == "Delay 0:00:05")

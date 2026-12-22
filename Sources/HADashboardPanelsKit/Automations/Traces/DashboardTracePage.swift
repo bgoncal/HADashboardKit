@@ -83,7 +83,11 @@ public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
                 AutomationsRouteView(route: editorRoute, host: host)
             }
         }
-        .navigationDestination(isPresented: Binding(get: { child != nil }, set: { if !$0 { child = nil } })) {
+        .navigationDestination(isPresented: Binding(get: { child != nil }, set: {
+            if !$0 {
+                child = nil
+            }
+        })) {
             if let route = child?.route {
                 AutomationsRouteView(route: route, host: host)
             }

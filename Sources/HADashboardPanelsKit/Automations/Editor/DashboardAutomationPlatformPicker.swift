@@ -70,7 +70,8 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
     /// What a new trigger or condition of an integration starts as: its name, and its options'
     /// defaults.
     private func element(_ description: AutomationPlatformDescription) -> HADashboardValue {
-        var fields: [String: HADashboardValue] = [kind == .condition ? "condition" : "trigger": .string(description.key)]
+        var fields: [String: HADashboardValue] =
+            [kind == .condition ? "condition" : "trigger": .string(description.key)]
         let defaults = description.defaults
         if !defaults.isEmpty {
             fields["options"] = .object(defaults)

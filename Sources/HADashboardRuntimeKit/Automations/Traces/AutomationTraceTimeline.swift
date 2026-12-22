@@ -33,7 +33,10 @@ public struct AutomationTraceTimeline {
     ///
     /// - Parameter logbook: what the logbook says the run did, oldest first, as
     ///   `logbook/get_events` answers for the run's context.
-    public func entries(for trace: AutomationTrace, logbook: [HADashboardValue] = []) -> [AutomationTraceTimelineEntry] {
+    public func entries(
+        for trace: AutomationTrace,
+        logbook: [HADashboardValue] = []
+    ) -> [AutomationTraceTimelineEntry] {
         var builder = Builder(timeline: self, trace: trace, logbook: logbook)
         return builder.build()
     }

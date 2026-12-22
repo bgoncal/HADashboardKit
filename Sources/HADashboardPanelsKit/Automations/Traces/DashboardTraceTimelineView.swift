@@ -63,7 +63,8 @@ struct DashboardTraceTimelineView: View {
             .frame(width: Constants.iconColumn)
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 ForEach(Array(entry.lines.enumerated()), id: \.offset) { index, text in
-                    Text(index == entry.lines.count - 1 && entry.isDisabled ? "\(text) \(strings.traces.disabled)" : text)
+                    Text(index == entry.lines.count - 1 && entry
+                        .isDisabled ? "\(text) \(strings.traces.disabled)" : text)
                         .font(entry.kind == .timePassed ? .footnote : .body)
                         .foregroundStyle(lineColor(entry))
                         .fontWeight(entry.path != nil && entry.path == selectedPath ? .semibold : .regular)
@@ -127,7 +128,12 @@ struct DashboardTraceTimelineView: View {
                     icon: .circle,
                     lines: ["Triggered by the sun at December 21, 2026 at 8:46:12 AM"]
                 ),
-                AutomationTraceTimelineEntry(id: 1, kind: .step(path: "action/0"), icon: .record, lines: ["Turn on lights"]),
+                AutomationTraceTimelineEntry(
+                    id: 1,
+                    kind: .step(path: "action/0"),
+                    icon: .record,
+                    lines: ["Turn on lights"]
+                ),
                 AutomationTraceTimelineEntry(id: 2, kind: .timePassed, icon: nil, lines: ["5 seconds later"]),
                 AutomationTraceTimelineEntry(
                     id: 3,

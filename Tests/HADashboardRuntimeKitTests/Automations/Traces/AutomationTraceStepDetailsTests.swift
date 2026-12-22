@@ -7,7 +7,8 @@ struct AutomationTraceStepDetailsTests {
     private static let start = Date(timeIntervalSince1970: 1_797_847_200)
 
     private static func describe(_ value: HADashboardValue, _ kind: AutomationElementKind) -> String {
-        "\(kind.rawValue): \(value["action"]?.stringValue ?? value["condition"]?.stringValue ?? value.stringValue ?? "?")"
+        let name = value["action"]?.stringValue ?? value["condition"]?.stringValue ?? value.stringValue ?? "?"
+        return "\(kind.rawValue): \(name)"
     }
 
     private func details(_ trace: AutomationTrace, _ path: String) -> AutomationTraceStepDetails {
@@ -60,7 +61,13 @@ struct AutomationTraceStepDetailsTests {
         let step: (String, Double, HADashboardValue?) -> (String, [AutomationTraceStep]) = { path, offset, result in
             (path, [AutomationTraceStep(path: path, timestamp: Self.start.addingTimeInterval(offset), result: result)])
         }
-        let summary = AutomationTraceSummary(domain: .automation, itemId: "1", runId: "r", state: .stopped, start: Self.start)
+        let summary = AutomationTraceSummary(
+            domain: .automation,
+            itemId: "1",
+            runId: "r",
+            state: .stopped,
+            start: Self.start
+        )
         let taken = AutomationTrace(
             summary: summary,
             steps: Dictionary(uniqueKeysWithValues: [
@@ -105,7 +112,13 @@ struct AutomationTraceStepDetailsTests {
             )
         }
         let trace = AutomationTrace(
-            summary: AutomationTraceSummary(domain: .script, itemId: "goodnight", runId: "r", state: .stopped, start: Self.start),
+            summary: AutomationTraceSummary(
+                domain: .script,
+                itemId: "goodnight",
+                runId: "r",
+                state: .stopped,
+                start: Self.start
+            ),
             steps: [
                 "sequence/0": [AutomationTraceStep(path: "sequence/0", timestamp: Self.start)],
                 "sequence/0/repeat/sequence/0": [turn(8, ["enabled": false]), turn(9, nil)],

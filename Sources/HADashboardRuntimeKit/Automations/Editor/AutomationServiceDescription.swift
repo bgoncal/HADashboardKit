@@ -48,7 +48,8 @@ public struct AutomationServiceDescription: Identifiable, Equatable, Sendable {
                 names[key] = field["name"]?.stringValue
                 descriptions[key] = field["description"]?.stringValue
                 schema.append([
-                    "name": .string(key), "selector": selector, "required": .bool(field["required"]?.boolValue ?? false),
+                    "name": .string(key), "selector": selector,
+                    "required": .bool(field["required"]?.boolValue ?? false),
                 ])
             }
         }

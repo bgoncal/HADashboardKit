@@ -26,7 +26,11 @@ public enum AutomationElementForm {
 
     // MARK: Fields
 
-    private static func field(_ name: String, _ selector: HADashboardValue, required: Bool = false) -> HADashboardValue {
+    private static func field(
+        _ name: String,
+        _ selector: HADashboardValue,
+        required: Bool = false
+    ) -> HADashboardValue {
         ["name": .string(name), "selector": selector, "required": .bool(required)]
     }
 
@@ -70,7 +74,10 @@ public enum AutomationElementForm {
     }
 
     private static func state(_ name: String, _ value: HADashboardValue, required: Bool = false) -> HADashboardValue {
-        var options: [String: HADashboardValue] = ["entity_id": entityIds(value), "multiple": .bool(isList(value[name]))]
+        var options: [String: HADashboardValue] = [
+            "entity_id": entityIds(value),
+            "multiple": .bool(isList(value[name])),
+        ]
         options["attribute"] = value["attribute"]
         return field(name, ["state": .object(options)], required: required)
     }
@@ -126,7 +133,11 @@ public enum AutomationElementForm {
             ]
         case .zone:
             return [
-                field("entity_id", entity(["person", "device_tracker"], multiple: isList(value["entity_id"])), required: true),
+                field(
+                    "entity_id",
+                    entity(["person", "device_tracker"], multiple: isList(value["entity_id"])),
+                    required: true
+                ),
                 field("zone", entity(["zone"]), required: true),
                 field("event", select(["enter", "leave"], key: "zone_event"), required: true),
             ]
@@ -199,7 +210,11 @@ public enum AutomationElementForm {
             ]
         case .zone:
             return [
-                field("entity_id", entity(["person", "device_tracker"], multiple: isList(value["entity_id"])), required: true),
+                field(
+                    "entity_id",
+                    entity(["person", "device_tracker"], multiple: isList(value["entity_id"])),
+                    required: true
+                ),
                 field("zone", entity(["zone"], multiple: isList(value["zone"])), required: true),
             ]
         case .template:

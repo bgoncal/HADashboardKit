@@ -173,8 +173,10 @@ public enum DashboardBlueprintPreviewFixtures {
                 "name": "Zone Notification",
                 "description": "Send a notification to a device when a person leaves a specific zone.",
                 "domain": "automation",
-                "source_url": .string("https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
-                    + "blueprints/notify_leaving_zone.yaml"),
+                "source_url": .string(
+                    "https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
+                        + "blueprints/notify_leaving_zone.yaml"
+                ),
                 "author": "Home Assistant",
                 "input": [
                     "person_entity": [
@@ -237,8 +239,10 @@ public enum DashboardBlueprintPreviewFixtures {
                 "description": .string("A script that sends an actionable notification with a confirmation before "
                     + "running the specified action."),
                 "domain": "script",
-                "source_url": .string("https://github.com/home-assistant/core/blob/master/homeassistant/components/script/"
-                    + "blueprints/confirmable_notification.yaml"),
+                "source_url": .string(
+                    "https://github.com/home-assistant/core/blob/master/homeassistant/components/script/"
+                        + "blueprints/confirmable_notification.yaml"
+                ),
                 "author": "Home Assistant",
                 "input": [
                     "notify_device": [

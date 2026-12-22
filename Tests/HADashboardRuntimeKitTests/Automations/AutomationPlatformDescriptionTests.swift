@@ -8,7 +8,11 @@ struct AutomationPlatformDescriptionTests {
     private let message: HADashboardValue = [
         "light.brightness_crossed_threshold": [
             "fields": [
-                "behavior": ["required": true, "default": "each", "selector": ["automation_behavior": ["mode": "trigger"]]],
+                "behavior": [
+                    "required": true,
+                    "default": "each",
+                    "selector": ["automation_behavior": ["mode": "trigger"]],
+                ],
                 "for": ["required": true, "default": "00:00:00", "selector": ["duration": ["enable_second": true]]],
                 "threshold": ["required": true, "selector": ["numeric_threshold": ["mode": "crossed"]]],
             ],

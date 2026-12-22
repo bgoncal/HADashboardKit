@@ -36,7 +36,11 @@ struct DashboardAutomationRenameSheet: View {
                     if kind == .script {
                         HAIconPicker(label: editor.icon, value: icon, onChange: { icon = $0 })
                     }
-                    HATextArea(label: editor.descriptionLabel, text: $description, placeholder: editor.descriptionPlaceholder)
+                    HATextArea(
+                        label: editor.descriptionLabel,
+                        text: $description,
+                        placeholder: editor.descriptionPlaceholder
+                    )
                 }
                 .padding(DesignSystem.Spaces.two)
             }

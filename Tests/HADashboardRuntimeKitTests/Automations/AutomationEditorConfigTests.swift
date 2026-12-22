@@ -63,8 +63,10 @@ struct AutomationEditorConfigTests {
             "action": [
                 ["service": "light.turn_on", "entity_id": "light.a"],
                 ["scene": "scene.movie"],
-                ["choose": [["conditions": [], "sequence": [["service": "light.turn_off"]]]],
-                 "default": [["service": "light.toggle"]]],
+                [
+                    "choose": [["conditions": [], "sequence": [["service": "light.turn_off"]]]],
+                    "default": [["service": "light.toggle"]],
+                ],
                 ["repeat": ["count": 2, "sequence": [["service": "light.toggle"]]]],
                 ["if": [], "then": [["service": "a.b"]], "else": [["service": "c.d"]]],
                 ["parallel": [["service": "a.b"]]],
@@ -79,8 +81,10 @@ struct AutomationEditorConfigTests {
             "actions": [
                 ["action": "light.turn_on", "entity_id": "light.a"],
                 ["action": "scene.turn_on", "target": ["entity_id": "scene.movie"]],
-                ["choose": [["conditions": [], "sequence": [["action": "light.turn_off"]]]],
-                 "default": [["action": "light.toggle"]]],
+                [
+                    "choose": [["conditions": [], "sequence": [["action": "light.turn_off"]]]],
+                    "default": [["action": "light.toggle"]],
+                ],
                 ["repeat": ["count": 2, "sequence": [["action": "light.toggle"]]]],
                 ["if": [], "then": [["action": "a.b"]], "else": [["action": "c.d"]]],
                 ["parallel": [["action": "a.b"]]],
@@ -160,12 +164,17 @@ struct AutomationEditorConfigTests {
 
     @Test func aBlueprintsInputsAreKeptAsAnswered() {
         var config = AutomationEditorConfig(kind: .automation, value: [
-            "alias": "Motion", "use_blueprint": ["path": "homeassistant/motion_light.yaml",
-                                                 "input": ["motion_entity": "binary_sensor.motion"]],
+            "alias": "Motion", "use_blueprint": [
+                "path": "homeassistant/motion_light.yaml",
+                "input": ["motion_entity": "binary_sensor.motion"],
+            ],
         ])
         #expect(config.blueprint?.path == "homeassistant/motion_light.yaml")
         config.blueprint?.input["no_motion_wait"] = 120
-        #expect(config.value["use_blueprint"]?["input"] == ["motion_entity": "binary_sensor.motion", "no_motion_wait": 120])
+        #expect(config.value["use_blueprint"]?["input"] == [
+            "motion_entity": "binary_sensor.motion",
+            "no_motion_wait": 120,
+        ])
         config.blueprint = AutomationBlueprintUse(path: "me/other.yaml")
         #expect(config.value["use_blueprint"] == ["path": "me/other.yaml"])
     }
@@ -174,8 +183,13 @@ struct AutomationEditorConfigTests {
         let stored: HADashboardValue = [
             "alias": "Announce message", "icon": "mdi:bullhorn",
             "fields": [
-                "message": ["name": "Message", "description": "What to say", "required": true,
-                            "example": "Dinner is ready", "selector": ["text": .object([:])]],
+                "message": [
+                    "name": "Message",
+                    "description": "What to say",
+                    "required": true,
+                    "example": "Dinner is ready",
+                    "selector": ["text": .object([:])],
+                ],
                 "volume": ["name": "Volume", "default": 40, "selector": ["number": ["min": 0, "max": 100]]],
             ],
             "sequence": [["action": "persistent_notification.create", "data": ["message": "{{ message }}"]]],
@@ -191,7 +205,11 @@ struct AutomationEditorConfigTests {
         fields[1].key = "level"
         fields[1].name = "Level"
         config.scriptFields = fields
-        #expect(config.value["fields"]?["level"] == ["name": "Level", "default": 40, "selector": ["number": ["min": 0, "max": 100]]])
+        #expect(config.value["fields"]?["level"] == [
+            "name": "Level",
+            "default": 40,
+            "selector": ["number": ["min": 0, "max": 100]],
+        ])
         #expect(config.value["fields"]?["volume"] == nil)
         config.scriptFields = []
         #expect(config.value["fields"] == nil)

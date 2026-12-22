@@ -25,7 +25,10 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
                         strings.elements.fieldLabel(kind: kind, type: element.typeKey, field: field.name)
                     },
                     helper: { field, _ in helper(element, field.name) },
-                    localize: { key in strings.elements.optionLabels[key.replacingOccurrences(of: ".options.", with: ".")] }
+                    localize: { key in strings.elements.optionLabels[key.replacingOccurrences(
+                        of: ".options.",
+                        with: "."
+                    )] }
                 )
             }
             switch kind {

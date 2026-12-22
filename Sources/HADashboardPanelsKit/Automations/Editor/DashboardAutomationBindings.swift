@@ -63,7 +63,10 @@ enum DashboardAutomationBindings {
     static func form(_ value: Binding<HADashboardValue>) -> Binding<[String: HADashboardValue]> {
         Binding(
             get: { AutomationDuration.formData(value.wrappedValue.objectValue ?? [:]) },
-            set: { value.wrappedValue = .object(AutomationDuration.merge($0, into: value.wrappedValue.objectValue ?? [:])) }
+            set: { value.wrappedValue = .object(AutomationDuration.merge(
+                $0,
+                into: value.wrappedValue.objectValue ?? [:]
+            )) }
         )
     }
 }

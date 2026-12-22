@@ -75,7 +75,8 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
     private func data(_ description: AutomationServiceDescription?) -> some View {
         let written = value["data"]?.objectValue ?? [:]
         let known = Set(description?.fields.map(\.name) ?? [])
-        if let description, value["data"] == nil || value["data"]?.objectValue != nil, known.isSuperset(of: written.keys) {
+        if let description, value["data"] == nil || value["data"]?.objectValue != nil,
+           known.isSuperset(of: written.keys) {
             if !description.fields.isEmpty {
                 DashboardFormView(
                     fields: description.fields,

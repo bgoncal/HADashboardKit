@@ -139,8 +139,14 @@ struct DashboardTraceStepDetailsView: View {
             itemId: "1700000000001",
             runId: DashboardTracePreviewFixtures.finishedRunId
         ).flatMap(AutomationTrace.init) {
-            DashboardTraceStepDetailsView(trace: trace, path: "action/0", logbook: [], now: Date(), onOpenChild: { _ in })
-                .padding()
+            DashboardTraceStepDetailsView(
+                trace: trace,
+                path: "action/0",
+                logbook: [],
+                now: Date(),
+                onOpenChild: { _ in }
+            )
+            .padding()
         }
     }
     .environmentObject(DashboardConfigPreviewFixtures.context)

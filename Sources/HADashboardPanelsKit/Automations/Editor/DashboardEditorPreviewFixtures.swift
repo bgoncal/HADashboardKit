@@ -56,8 +56,11 @@ public enum DashboardEditorPreviewFixtures {
             ["delay": "00:10:00"],
             [
                 "choose": [[
-                    "conditions": [["condition": "numeric_state", "entity_id": "sensor.living_room_temperature",
-                                    "below": 19]],
+                    "conditions": [[
+                        "condition": "numeric_state",
+                        "entity_id": "sensor.living_room_temperature",
+                        "below": 19,
+                    ]],
                     "sequence": [["action": "climate.turn_on", "target": ["entity_id": "climate.living_room"]]],
                 ]],
                 "default": [["action": "light.turn_on", "target": ["entity_id": "light.floor_lamp"]]],
@@ -124,14 +127,29 @@ public enum DashboardEditorPreviewFixtures {
         switch kind {
         case .trigger:
             [
-                ["trigger": "device", "device_id": .string(deviceId), "domain": "light", "type": "turned_on",
-                 "entity_id": "light.ceiling"],
-                ["trigger": "device", "device_id": .string(deviceId), "domain": "light", "type": "turned_off",
-                 "entity_id": "light.ceiling"],
+                [
+                    "trigger": "device",
+                    "device_id": .string(deviceId),
+                    "domain": "light",
+                    "type": "turned_on",
+                    "entity_id": "light.ceiling",
+                ],
+                [
+                    "trigger": "device",
+                    "device_id": .string(deviceId),
+                    "domain": "light",
+                    "type": "turned_off",
+                    "entity_id": "light.ceiling",
+                ],
             ]
         case .condition:
-            [["condition": "device", "device_id": .string(deviceId), "domain": "light", "type": "is_on",
-              "entity_id": "light.ceiling"]]
+            [[
+                "condition": "device",
+                "device_id": .string(deviceId),
+                "domain": "light",
+                "type": "is_on",
+                "entity_id": "light.ceiling",
+            ]]
         case .action:
             [["device_id": .string(deviceId), "domain": "light", "type": "toggle", "entity_id": "light.ceiling"]]
         case .unknown:
@@ -143,8 +161,11 @@ public enum DashboardEditorPreviewFixtures {
     public static let triggerPlatforms: HADashboardValue = [
         "light.turned_on": [
             "target": ["entity": [["domain": ["light"]]]],
-            "fields": ["behavior": ["required": true, "default": "each",
-                                    "selector": ["automation_behavior": ["mode": "trigger"]]]],
+            "fields": ["behavior": [
+                "required": true,
+                "default": "each",
+                "selector": ["automation_behavior": ["mode": "trigger"]],
+            ]],
         ],
     ]
 

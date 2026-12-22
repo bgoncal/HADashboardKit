@@ -32,7 +32,8 @@ struct AutomationsServerRequestTests {
     }
 
     @Test func anIdIsOneComponentOfThePath() {
-        #expect(AutomationsServerRequest.config(kind: .automation, id: "a/b c").path == "config/automation/config/a%2Fb%20c")
+        #expect(AutomationsServerRequest.config(kind: .automation, id: "a/b c")
+            .path == "config/automation/config/a%2Fb%20c")
     }
 
     @Test func theRunningConfigurationIsAskedByEntity() {
@@ -151,7 +152,12 @@ struct AutomationsServerRequestTests {
         let entities: HADashboardValue = ["light.a": ["state": "on", "brightness": 80]]
         let apply = AutomationsServerRequest.applyScene(entities: entities)
         #expect(apply.body == ["domain": "scene", "service": "apply", "service_data": ["entities": entities]])
-        for request in [run, apply, .activateScene(entityId: "scene.a"), .runScript(entityId: "script.a", variables: nil)] {
+        for request in [
+            run,
+            apply,
+            .activateScene(entityId: "scene.a"),
+            .runScript(entityId: "script.a", variables: nil),
+        ] {
             #expect(request.changesServer)
             #expect(!request.isDestructive)
             #expect(request.method == nil)

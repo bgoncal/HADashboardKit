@@ -47,7 +47,10 @@ struct DashboardAutomationPlatformForm<Host: DashboardAutomationsHost>: View {
                         data: Binding(
                             get: { AutomationDuration.formData(value["options"]?.objectValue ?? [:]) },
                             set: { newValue in
-                                let merged = AutomationDuration.merge(newValue, into: value["options"]?.objectValue ?? [:])
+                                let merged = AutomationDuration.merge(
+                                    newValue,
+                                    into: value["options"]?.objectValue ?? [:]
+                                )
                                 DashboardAutomationBindings.field($value, "options").wrappedValue = .object(merged)
                             }
                         ),

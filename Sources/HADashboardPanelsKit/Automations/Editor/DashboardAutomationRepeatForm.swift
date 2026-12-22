@@ -11,7 +11,9 @@ struct DashboardAutomationRepeatForm<Host: DashboardAutomationsHost>: View {
     let isReadOnly: Bool
 
     /// The ways to repeat, by the key that says which.
-    private static var types: [String] { ["count", "while", "until", "for_each"] }
+    private static var types: [String] {
+        ["count", "while", "until", "for_each"]
+    }
 
     private var options: Binding<HADashboardValue> {
         DashboardAutomationBindings.object($value, "repeat")

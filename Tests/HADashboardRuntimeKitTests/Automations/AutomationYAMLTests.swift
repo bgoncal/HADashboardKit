@@ -12,7 +12,11 @@ struct AutomationYAMLTests {
     @Test func aConfigurationIsWrittenInBlockStyleWithItsUsualKeysFirst() {
         let config: HADashboardValue = [
             "mode": "single",
-            "actions": [["data": ["brightness_pct": 60], "action": "light.turn_on", "target": ["entity_id": "light.a"]]],
+            "actions": [[
+                "data": ["brightness_pct": 60],
+                "action": "light.turn_on",
+                "target": ["entity_id": "light.a"],
+            ]],
             "alias": "Morning",
             "triggers": [["at": "06:30:00", "trigger": "time"]],
             "id": "17",
@@ -35,9 +39,38 @@ struct AutomationYAMLTests {
     }
 
     @Test func stringsYAMLWouldReadAsSomethingElseAreQuoted() {
-        for text in ["on", "off", "yes", "No", "true", "null", "~", "12", "1.5", "00:05:00", "-1", "", " a", "a ",
-                     "{{ states('sensor.a') }}", "a: b", "a #b", "- a", "[a]", "*", "@home", "key:", "2026-12-22",
-                     "it's", "say \"hi\"", "tab\there", "back\\slash", "é", "light.kitchen", "/15"] {
+        for text in [
+            "on",
+            "off",
+            "yes",
+            "No",
+            "true",
+            "null",
+            "~",
+            "12",
+            "1.5",
+            "00:05:00",
+            "-1",
+            "",
+            " a",
+            "a ",
+            "{{ states('sensor.a') }}",
+            "a: b",
+            "a #b",
+            "- a",
+            "[a]",
+            "*",
+            "@home",
+            "key:",
+            "2026-12-22",
+            "it's",
+            "say \"hi\"",
+            "tab\there",
+            "back\\slash",
+            "é",
+            "light.kitchen",
+            "/15",
+        ] {
             roundTrip(["value": .string(text), "list": [.string(text)]])
         }
     }

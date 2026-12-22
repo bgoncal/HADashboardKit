@@ -445,7 +445,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             return
         }
         Task {
-            await model.perform(isScript ? .runScript(entityId: entityId, variables: nil) : .runAutomation(entityId: entityId))
+            await model
+                .perform(isScript ? .runScript(entityId: entityId, variables: nil) : .runAutomation(entityId: entityId))
         }
     }
 

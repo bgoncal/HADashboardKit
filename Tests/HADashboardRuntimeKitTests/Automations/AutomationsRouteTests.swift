@@ -19,7 +19,10 @@ struct AutomationsRouteTests {
         ("/config/scene/edit/new", .sceneEditor(id: nil)),
         ("/config/blueprint/dashboard", .blueprints),
         ("/config/blueprint/dashboard/import", .blueprintImport(url: nil)),
-        ("/config/blueprint/edit/homeassistant/motion_light.yaml", .blueprintEditor(path: "homeassistant/motion_light.yaml")),
+        (
+            "/config/blueprint/edit/homeassistant/motion_light.yaml",
+            .blueprintEditor(path: "homeassistant/motion_light.yaml")
+        ),
     ])
     func anAddressIsReadAndWrittenBack(address: String, route: AutomationsRoute) {
         #expect(AutomationsRoute(address: address) == route)
@@ -85,7 +88,8 @@ struct AutomationsRouteTests {
         #expect(AutomationsRoute.editor(entityId: "automation.night", configId: "17") == .automationEditor(id: "17"))
         #expect(AutomationsRoute.editor(entityId: "automation.night", configId: nil)
             == .automationShow(entityId: "automation.night"))
-        #expect(AutomationsRoute.editor(entityId: "script.good_night", configId: nil) == .scriptEditor(id: "good_night"))
+        #expect(AutomationsRoute
+            .editor(entityId: "script.good_night", configId: nil) == .scriptEditor(id: "good_night"))
         #expect(AutomationsRoute.editor(entityId: "scene.movie", configId: "9") == .sceneEditor(id: "9"))
         #expect(AutomationsRoute.editor(entityId: "scene.movie", configId: nil) == nil)
         #expect(AutomationsRoute.editor(entityId: "light.a", configId: "1") == nil)

@@ -15,9 +15,9 @@ public enum AutomationYAML {
 
     public static func string(from value: HADashboardValue) -> String {
         switch value {
-        case .object(let object) where !object.isEmpty:
+        case let .object(object) where !object.isEmpty:
             lines(object, indent: 0).joined(separator: "\n")
-        case .array(let array) where !array.isEmpty:
+        case let .array(array) where !array.isEmpty:
             lines(array, indent: 0).joined(separator: "\n")
         default:
             scalar(value, indent: 0)
@@ -47,9 +47,9 @@ public enum AutomationYAML {
             let value = object[key] ?? .null
             let name = isPlain(key) ? key : quoted(key)
             switch value {
-            case .object(let child) where !child.isEmpty:
+            case let .object(child) where !child.isEmpty:
                 return ["\(pad)\(name):"] + lines(child, indent: indent + 2)
-            case .array(let child) where !child.isEmpty:
+            case let .array(child) where !child.isEmpty:
                 return ["\(pad)\(name):"] + lines(child, indent: indent + 2)
             default:
                 return ["\(pad)\(name): \(scalar(value, indent: indent + 2))"]
@@ -62,9 +62,9 @@ public enum AutomationYAML {
         return array.flatMap { item -> [String] in
             var nested: [String]
             switch item {
-            case .object(let child) where !child.isEmpty:
+            case let .object(child) where !child.isEmpty:
                 nested = lines(child, indent: indent + 2)
-            case .array(let child) where !child.isEmpty:
+            case let .array(child) where !child.isEmpty:
                 nested = lines(child, indent: indent + 2)
             default:
                 return ["\(pad)- \(scalar(item, indent: indent + 2))"]

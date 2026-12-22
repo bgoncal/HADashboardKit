@@ -93,7 +93,12 @@ struct AutomationTraceTimelineTests {
                 "name": "Cycle decorative lights", "message": "triggered by time pattern", "domain": "automation",
                 "entity_id": "automation.cycle_decorative_lights", "when": 1_797_898_500.135265,
             ],
-            ["name": "Decorative lights", "state": "on", "entity_id": "switch.decorative_lights", "when": 1_797_898_500.135969],
+            [
+                "name": "Decorative lights",
+                "state": "on",
+                "entity_id": "switch.decorative_lights",
+                "when": 1_797_898_500.135969,
+            ],
         ]
         let entries = timeline.entries(for: trace, logbook: logbook)
         #expect(entries.map(\.lines) == [
@@ -165,7 +170,11 @@ struct AutomationTraceTimelineTests {
     }
 
     @Test func theLastLineSaysHowTheRunEnded() {
-        func footer(_ execution: String?, state: String = "stopped", error: String? = nil) -> AutomationTraceTimelineEntry? {
+        func footer(
+            _ execution: String?,
+            state: String = "stopped",
+            error: String? = nil
+        ) -> AutomationTraceTimelineEntry? {
             timeline.entries(for: trace([], steps: [], execution: execution, state: state, error: error)).last
         }
         #expect(footer(nil, state: "running")?.lines == ["Still running"])
@@ -249,7 +258,10 @@ struct AutomationTraceTimelineTests {
         let parallel: HADashboardValue = ["parallel": [["action": "a.left"], ["action": "a.right"]]]
         let both = trace([parallel], steps: [("sequence/0", nil), ("sequence/0/parallel/0/sequence/0", nil)])
         #expect(lines(both).dropLast() == ["Execute in parallel", "a.left"])
-        let sequence: HADashboardValue = ["alias": "In order", "sequence": [["action": "a.first"], ["action": "a.second"]]]
+        let sequence: HADashboardValue = [
+            "alias": "In order",
+            "sequence": [["action": "a.first"], ["action": "a.second"]],
+        ]
         let ordered = trace([sequence], steps: [
             ("sequence/0", nil), ("sequence/0/sequence/0", nil), ("sequence/0/sequence/1", nil),
         ])
@@ -281,7 +293,13 @@ struct AutomationTraceTimelineTests {
         )]]
         steps["sequence/1"] = [AutomationTraceStep(path: "sequence/1", timestamp: Self.start.addingTimeInterval(0.002))]
         let run = AutomationTrace(
-            summary: AutomationTraceSummary(domain: .script, itemId: "goodnight", runId: "r", state: .running, start: Self.start),
+            summary: AutomationTraceSummary(
+                domain: .script,
+                itemId: "goodnight",
+                runId: "r",
+                state: .running,
+                start: Self.start
+            ),
             steps: steps,
             config: ["sequence": [["action": "script.bedtime"], ["action": "a.off", "enabled": false]]]
         )
@@ -311,7 +329,10 @@ struct AutomationTraceTimelineTests {
             value["message"] = message.map(HADashboardValue.string)
             return .object(value)
         }
-        var steps = ["sequence/0": [AutomationTraceStep(path: "sequence/0", timestamp: Self.start.addingTimeInterval(0.001))]]
+        var steps = ["sequence/0": [AutomationTraceStep(
+            path: "sequence/0",
+            timestamp: Self.start.addingTimeInterval(0.001)
+        )]]
         steps["sequence/1"] = [AutomationTraceStep(path: "sequence/1", timestamp: Self.start.addingTimeInterval(10))]
         let run = AutomationTrace(
             summary: AutomationTraceSummary(

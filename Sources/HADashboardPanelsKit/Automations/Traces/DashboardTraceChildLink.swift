@@ -21,7 +21,11 @@ enum DashboardTraceChildLink {
         }
     }
 
-    static func title(of child: AutomationTraceID, context: DashboardContext, strings: AutomationsTraceStrings) -> String {
+    static func title(
+        of child: AutomationTraceID,
+        context: DashboardContext,
+        strings: AutomationsTraceStrings
+    ) -> String {
         guard let entityId = entityId(domain: child.domain, itemId: child.itemId, context: context) else {
             return strings.pathViewChildTraceUnnamed
         }

@@ -53,7 +53,10 @@ struct AutomationTracePathTests {
         // A branch of a parallel written as one action, traced through `sequence`.
         #expect(try data("action/3/parallel/0/sequence/0") == ["action": "g.h"])
         #expect(try data("action/3/parallel/1/sequence/0") == ["action": "i.j"])
-        let script: HADashboardValue = ["sequence": [["action": "a.b"], ["repeat": ["count": 2, "sequence": [["delay": 1]]]]]]
+        let script: HADashboardValue = ["sequence": [
+            ["action": "a.b"],
+            ["repeat": ["count": 2, "sequence": [["delay": 1]]]],
+        ]]
         #expect(try data("sequence/0", in: script) == ["action": "a.b"])
         #expect(try data("sequence/1/repeat/sequence/0", in: script) == ["delay": 1])
         // A path ending in a slash leads to the first of a list, as `Number("")` is zero.
@@ -121,7 +124,8 @@ struct AutomationTracePathTests {
         let slot = AutomationTracePath.waitTakenSlot
         #expect(slot(template, ["wait": ["completed": true, "remaining": 3]]) == "on_complete")
         #expect(slot(template, ["wait": ["completed": false, "remaining": 0]]) == "on_timeout")
-        #expect(slot(template, ["wait": .object(["completed": false, "remaining": .null]), "timeout": true]) == "on_timeout")
+        #expect(slot(template, ["wait": .object(["completed": false, "remaining": .null]), "timeout": true]) ==
+            "on_timeout")
         #expect(slot(template, ["wait": ["completed": false, "remaining": 2.5]]) == nil)
         #expect(slot(template, nil) == nil)
         #expect(slot(trigger, ["wait": ["trigger": ["platform": "sun"], "remaining": 3]]) == "on_complete")
@@ -142,7 +146,8 @@ struct AutomationTracePathTests {
         }
         let details = [
             "condition/0/entity_id/0", "action/1/if/condition/0", "action/0/choose/1/conditions/0",
-            "action/4/repeat/while/0", "action/4/repeat/until/0", "action/0/choose", "action", "condition/0/conditions/0",
+            "action/4/repeat/while/0", "action/4/repeat/until/0", "action/0/choose", "action",
+            "condition/0/conditions/0",
         ]
         for path in details {
             #expect(!AutomationTrace.isNode(path), "\(path)")
