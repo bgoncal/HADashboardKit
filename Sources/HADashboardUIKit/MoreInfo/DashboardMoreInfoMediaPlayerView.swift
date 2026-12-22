@@ -7,6 +7,7 @@ struct DashboardMoreInfoMediaPlayerView: View {
     @EnvironmentObject private var context: DashboardContext
     @StateObject private var volume = DashboardControlValue()
     @State private var artwork: UIImage?
+    @State private var isJoining = false
 
     let entity: HAEntity
     let now: Date
@@ -62,19 +63,25 @@ struct DashboardMoreInfoMediaPlayerView: View {
                 )
             ))
         }
-        // What has no native version yet keeps its button, which says so.
-        let unavailable: (DashboardUnavailableFeature, MaterialDesignIcons, String) -> HAMoreInfoMediaPlayer.RowItem = {
-            feature, icon, label in
-            .command(HAMoreInfoCommand(id: feature.rawValue, icon: icon, label: label) {
-                context.perform(.unavailable(feature))
-            })
-        }
         let row: [HAMoreInfoMediaPlayer.RowItem?] = [
             hasSecondaryStop ? command(.stop).map { .command($0) } : nil,
             supports(.browseMedia)
-                ? unavailable(.mediaBrowser, .playBoxMultipleIcon, context.strings.mediaBrowse) : nil,
+                ? .command(HAMoreInfoCommand(
+                    id: DashboardUnavailableFeature.mediaBrowser.rawValue,
+                    icon: .playBoxMultipleIcon,
+                    label: context.strings.mediaBrowse
+                ) {
+                    // The media browser's own page, on this player.
+                    context.perform(.navigate(path: "/media-browser/\(entity.entityId)"))
+                }) : nil,
             !isUnavailable && supports(.grouping)
-                ? unavailable(.mediaJoin, .speakerMultipleIcon, context.strings.mediaJoin) : nil,
+                ? .command(HAMoreInfoCommand(
+                    id: DashboardUnavailableFeature.mediaJoin.rawValue,
+                    icon: .speakerMultipleIcon,
+                    label: context.strings.mediaJoin
+                ) {
+                    isJoining = true
+                }) : nil,
             supports(.selectSource) && !sources.isEmpty
                 ? select("source", context.strings.source, .loginVariantIcon, sources, .selectSource) : nil,
             supports(.selectSoundMode) && !soundModes.isEmpty
@@ -130,6 +137,10 @@ struct DashboardMoreInfoMediaPlayerView: View {
         )
         .onAppear { volume.sync(level) }
         .onChange(of: level) { volume.sync($0) }
+        .sheet(isPresented: $isJoining) {
+            DashboardMediaPlayerJoinSheet(entityId: entity.entityId)
+                .environmentObject(context)
+        }
         .task(id: picture) {
             guard let picture else {
                 artwork = nil
