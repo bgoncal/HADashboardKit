@@ -23,8 +23,7 @@ struct DashboardBackupDetailView: View {
                 )
                 LabeledContent(
                     strings.backupSize,
-                    value: Measurement(value: backup.size, unit: UnitInformationStorage.bytes)
-                        .formatted(.byteCount(style: .file).locale(locale))
+                    value: DashboardBackupSupport.size(backup.size, locale: locale)
                 )
                 LabeledContent(
                     strings.backupCreated,

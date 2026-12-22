@@ -16,6 +16,9 @@ enum SystemPagesMachineSnapshotPage: String, CaseIterable {
     case hardwareCore = "hardware-core"
     /// Every device the Supervisor sees.
     case hardwareAll = "hardware-all"
+    /// `/config/hardware/all` on a server without a Supervisor: the overview, as the frontend
+    /// redirects the address.
+    case hardwareAllCore = "hardware-all-core"
     /// The storage page on Home Assistant OS, with its menu in the bar.
     case storage
     /// The storage mounted beside the data disk, one of which failed.
@@ -35,15 +38,16 @@ enum SystemPagesMachineSnapshotPage: String, CaseIterable {
     /// The page on a host of its own, in a stack, as the app pushes it.
     @MainActor
     func view() -> some View {
-        let host = SystemPagesMachineFixtures.host(supervisor: self != .networkCore && self != .hardwareCore)
-        if self == .hardwareCore {
+        let isCore = self == .networkCore || self == .hardwareCore || self == .hardwareAllCore
+        let host = SystemPagesMachineFixtures.host(supervisor: !isCore)
+        if self == .hardwareCore || self == .hardwareAllCore {
             host.subscriptionMessages["hardware/subscribe_system_status"] = []
         }
         return NavigationStack {
             switch self {
             case .network, .networkCore: SystemPagesRouteView(route: .network, host: host)
             case .hardware, .hardwareCore: SystemPagesRouteView(route: .hardware, host: host)
-            case .hardwareAll: SystemPagesRouteView(route: .hardwareAll, host: host)
+            case .hardwareAll, .hardwareAllCore: SystemPagesRouteView(route: .hardwareAll, host: host)
             case .storage: SystemPagesRouteView(route: .storage, host: host)
             case .storageMounts: DashboardStorageMountsPage(host: host)
             case .moveDataDisk: DashboardMoveDataDiskView(host: host)

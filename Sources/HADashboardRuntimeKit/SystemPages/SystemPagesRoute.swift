@@ -45,7 +45,8 @@ public enum SystemPagesRoute: Equatable, Sendable {
     case storage
     /// `/config/hardware`, `/config/hardware/overview`
     case hardware
-    /// `/config/hardware/all`: every device the Supervisor sees.
+    /// `/config/hardware/all`: every device the Supervisor sees. A server without one has no such
+    /// list: see ``resolved(hasSupervisor:)``.
     case hardwareAll
 
     // MARK: Developer tools and discovery
@@ -159,5 +160,12 @@ public enum SystemPagesRoute: Equatable, Sendable {
     private static func encoded(_ id: String) -> String {
         id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/")))
             ?? id
+    }
+
+    /// The page an address leads to on this server: the list of all hardware is the Supervisor's,
+    /// so a server without one is shown the hardware overview instead, as the frontend redirects
+    /// `/config/hardware/all` (`ha-config-hardware`'s `beforeRender`).
+    public func resolved(hasSupervisor: Bool) -> SystemPagesRoute {
+        self == .hardwareAll && !hasSupervisor ? .hardware : self
     }
 }

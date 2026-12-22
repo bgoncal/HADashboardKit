@@ -66,7 +66,7 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
         case .hardware:
             AnyView(DashboardSystemHardwarePage(host: host))
         case .hardwareAll:
-            AnyView(DashboardSystemHardwareAllPage(host: host))
+            AnyView(DashboardSystemHardwareAllRoute(host: host))
         // Drawn by the pages the kit already had; a link's `service` is written for the action.
         case let .toolsAction(query):
             AnyView(

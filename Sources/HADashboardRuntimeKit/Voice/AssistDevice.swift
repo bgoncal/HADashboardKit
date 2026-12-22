@@ -27,7 +27,7 @@ public struct AssistDevice: Identifiable, Equatable, Sendable {
     /// The pipeline the device uses, from the state of its pipeline entity
     /// (`ha-config-voice-assistants-assist-devices._data`): `preferred` stands for the preferred
     /// one, any other state is a pipeline's id, or its name.
-    public func pipeline(selected state: String?, in pipelines: AssistPipelines) -> (name: String?, isPreferred: Bool) {
+    public func pipeline(selected state: String?, in pipelines: VoiceAssistPipelines) -> (name: String?, isPreferred: Bool) {
         let isPreferred = state == "preferred"
         let pipeline = isPreferred ? pipelines.preferredId : state
         return (pipelines.pipeline(pipeline)?.name ?? pipeline, isPreferred)

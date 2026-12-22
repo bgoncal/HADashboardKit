@@ -8,7 +8,7 @@ import SwiftUI
 public struct DashboardAssistRunDebugPage<Host: DashboardVoiceHost>: View {
     @Environment(\.dashboardVoiceStrings) private var strings
     @ObservedObject private var host: Host
-    @State private var pipelines = AssistPipelines()
+    @State private var pipelines = VoiceAssistPipelines()
     @State private var pipelineId: String?
     /// The runs of the conversation, the newest first.
     @State private var runs: [PipelineRun] = []
@@ -57,7 +57,7 @@ public struct DashboardAssistRunDebugPage<Host: DashboardVoiceHost>: View {
             }
         }
         .task {
-            pipelines = await host.voice(.pipelines, AssistPipelines.init(value:)) ?? pipelines
+            pipelines = await host.voice(.pipelines, VoiceAssistPipelines.init(value:)) ?? pipelines
         }
         .alert(strings.debugInputText, isPresented: $isAskingText) {
             TextField(strings.debugInputText, text: $text)

@@ -2,7 +2,7 @@ import Foundation
 
 /// The Assist pipelines in full, in the server's order as the frontend lists them, and which one
 /// is preferred (`assist_pipeline/pipeline/list`).
-public struct AssistPipelines: Equatable, Sendable {
+public struct VoiceAssistPipelines: Equatable, Sendable {
     public var pipelines: [AssistPipeline]
     public var preferredId: String?
 

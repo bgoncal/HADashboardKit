@@ -242,6 +242,31 @@ struct ConfigTablesTests {
         #expect(ConfigAutomationKind.allCases.map(\.rawValue) == ["automation", "scene", "script"])
     }
 
+    /// A host with a server builds its snapshot with the attributes the strategies read only, so
+    /// `editable` is read from the states as they are: without that every helper reads as one of
+    /// YAML, and none can be changed or deleted from the helpers list.
+    @Test func aHelpersEditableIsReadFromTheLiveStatesNotTheSnapshot() {
+        #expect(!StrategyStateAttribute.allCases.map(\.rawValue).contains("editable"))
+        let snapshot = HomeAssistantSnapshot(states: [
+            DashboardEntityState(entityId: "input_boolean.agent_toggle", state: "off", attributes: [:]),
+            DashboardEntityState(entityId: "timer.yaml", state: "idle", attributes: [:]),
+            DashboardEntityState(entityId: "counter.unknown", state: "0", attributes: [:]),
+        ])
+        let live = ["input_boolean.agent_toggle": true, "timer.yaml": false]
+        let table = HelpersTable(
+            registries: ConfigRegistries(),
+            helperEntries: [],
+            hass: snapshot,
+            isEditable: { live[$0] },
+            name: { $0 }
+        )
+        #expect(table.rows.map(\.entityId) == ["counter.unknown", "input_boolean.agent_toggle", "timer.yaml"])
+        #expect(table.rows.map(\.isEditable) == [false, true, false])
+        // Without the live states the snapshot is all there is, and it does not say.
+        let blind = HelpersTable(registries: ConfigRegistries(), helperEntries: [], hass: snapshot) { $0 }
+        #expect(blind.rows.map(\.isEditable) == [false, false, false])
+    }
+
     @Test func helpersAreTheHelperDomainsAndTheHelperIntegrationsEntities() {
         let table = HelpersTable(
             registries: registries,

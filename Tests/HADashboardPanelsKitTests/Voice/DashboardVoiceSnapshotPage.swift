@@ -46,7 +46,7 @@ enum DashboardVoiceSnapshotPage: String, CaseIterable {
                     host: host,
                     edit: DashboardAssistPipelineEdit(
                         pipelineId: DashboardVoicePreviewFixtures.localId,
-                        draft: AssistPipelines(value: DashboardVoicePreviewFixtures.pipelines)
+                        draft: VoiceAssistPipelines(value: DashboardVoicePreviewFixtures.pipelines)
                             .pipeline(DashboardVoicePreviewFixtures.localId)?.draft
                     ),
                     hasCloudSubscription: false

@@ -9,10 +9,15 @@ public struct HelpersTable: Equatable, Sendable {
     /// - Parameters:
     ///   - helperEntries: the entries of the integrations that make helpers.
     ///   - name: an entity's name as the frontend writes it.
+    ///   - isEditable: whether a helper's state says it was made in the interface (its `editable`
+    ///     attribute), read from the states as they are. The snapshot only keeps the attributes
+    ///     the strategies read (``StrategyStateAttribute``), `editable` not among them, so a host
+    ///     with a server hands this; without it the snapshot's own attributes are read.
     public init(
         registries: ConfigRegistries,
         helperEntries: [ConfigEntry],
         hass: HomeAssistantSnapshot,
+        isEditable: ((String) -> Bool?)? = nil,
         name: (String) -> String
     ) {
         let helperDomains = Set(HelperDomain.allCases.map(\.rawValue))
@@ -26,7 +31,7 @@ public struct HelpersTable: Equatable, Sendable {
                     entityId: entityId,
                     name: name(entityId),
                     type: String(entityId.prefix { $0 != "." }),
-                    isEditable: state?.attributes["editable"]?.boolValue ?? false,
+                    isEditable: isEditable?(entityId) ?? state?.attributes["editable"]?.boolValue ?? false,
                     categoryId: entries[entityId]?.categories[scope]
                 )
             }

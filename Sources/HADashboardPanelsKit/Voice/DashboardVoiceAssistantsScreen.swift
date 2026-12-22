@@ -12,7 +12,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dashboardConfigDestination) private var destination
     @ObservedObject private var host: Host
-    @State private var state = DashboardSystemLoadState<AssistPipelines>.loading
+    @State private var state = DashboardSystemLoadState<VoiceAssistPipelines>.loading
     @State private var exposesNew: Bool?
     @State private var exposed = ExposedEntities()
     @State private var cloud: CloudStatus?
@@ -88,7 +88,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
         }
     }
 
-    private func content(_ pipelines: AssistPipelines) -> some View {
+    private func content(_ pipelines: VoiceAssistPipelines) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                 assistCard(pipelines)
@@ -103,7 +103,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
         }
     }
 
-    private func assistCard(_ pipelines: AssistPipelines) -> some View {
+    private func assistCard(_ pipelines: VoiceAssistPipelines) -> some View {
         HACard {
             HStack {
                 Text(verbatim: strings.assistantName(.assist))
@@ -152,7 +152,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
         }
     }
 
-    private func pipelineRow(_ pipeline: AssistPipeline, in pipelines: AssistPipelines) -> some View {
+    private func pipelineRow(_ pipeline: AssistPipeline, in pipelines: VoiceAssistPipelines) -> some View {
         let isPreferred = pipeline.id == pipelines.preferredId
         return HAListItemButton {
             open(pipeline)
@@ -325,7 +325,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
     private func load() async {
         switch await host.voice(.pipelines) {
         case let .success(value):
-            state = .loaded(AssistPipelines(value: value))
+            state = .loaded(VoiceAssistPipelines(value: value))
         case let .failure(error):
             if state.value == nil {
                 state = .failed(error.message)

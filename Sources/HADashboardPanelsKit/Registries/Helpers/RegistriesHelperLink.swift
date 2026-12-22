@@ -7,13 +7,22 @@ import SwiftUI
 /// registries, has none, and the row leads where it always did.
 @MainActor
 enum RegistriesHelperLink {
-    /// - Parameter type: The helper's kind as the helpers table has it: one of the helper domains,
-    ///   or the domain of the integration a helper's entry belongs to.
-    static func page(host: any DashboardPanelsHost, type: String, entityId: String) -> AnyView? {
-        guard let domain = HelperDomain(rawValue: type), let host = host as? any DashboardRegistriesHost else {
+    /// The kind of form a row of the helpers list opens, `nil` for a row that opens the entity's
+    /// settings: a helper of one of the helper domains (the row's type, as the helpers table has
+    /// it) that was made in the interface. One of YAML cannot be changed, and a helper an
+    /// integration's entry makes is changed through that entry's options.
+    static func formDomain(of row: HelpersTableRow) -> HelperDomain? {
+        row.isEditable ? HelperDomain(rawValue: row.type) : nil
+    }
+
+    /// The page a row of the helpers list pushes instead of the entity's settings, `nil` when it
+    /// pushes those: the helper's form (``formDomain(of:)``), on a host that can change the
+    /// registries.
+    static func page(host: any DashboardPanelsHost, row: HelpersTableRow) -> AnyView? {
+        guard let domain = formDomain(of: row), let host = host as? any DashboardRegistriesHost else {
             return nil
         }
-        return form(host: host, domain: domain, entityId: entityId)
+        return form(host: host, domain: domain, entityId: row.entityId)
     }
 
     /// "Create helper" with the forms of the helpers the frontend creates itself, for a host that

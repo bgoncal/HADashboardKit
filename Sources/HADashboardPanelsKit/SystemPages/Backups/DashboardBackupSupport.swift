@@ -17,9 +17,18 @@ enum DashboardBackupSupport {
             ?? strings.thisSystem
     }
 
-    /// `bytesToString`
+    /// What the frontend's `bytesToString` writes for nothing at all, in every language.
+    static let zeroSize = "0 Bytes"
+
+    /// A size as the frontend's `bytesToString` says it, in the system's own units and the
+    /// user's language. Nothing is "0 Bytes" as the frontend writes it, not the "Zero kB" the
+    /// system spells out.
     static func size(_ bytes: Double, locale: Locale) -> String {
-        Measurement(value: bytes, unit: UnitInformationStorage.bytes).formatted(.byteCount(style: .file).locale(locale))
+        guard bytes > 0 else {
+            return zeroSize
+        }
+        return Measurement(value: bytes, unit: UnitInformationStorage.bytes)
+            .formatted(.byteCount(style: .file).locale(locale))
     }
 
     /// The icon of a location: a disk, a network storage, or its integration's.

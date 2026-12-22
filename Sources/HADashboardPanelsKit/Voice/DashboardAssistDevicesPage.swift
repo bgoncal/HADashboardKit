@@ -7,7 +7,7 @@ public struct DashboardAssistDevicesPage<Host: DashboardVoiceHost>: View {
     @Environment(\.dashboardVoiceStrings) private var strings
     @ObservedObject private var host: Host
     @State private var devices: [AssistDevice]?
-    @State private var pipelines = AssistPipelines()
+    @State private var pipelines = VoiceAssistPipelines()
     @State private var failure: String??
 
     public init(host: Host) {
@@ -69,7 +69,7 @@ public struct DashboardAssistDevicesPage<Host: DashboardVoiceHost>: View {
     }
 
     private func load() async {
-        pipelines = await host.voice(.pipelines, AssistPipelines.init(value:)) ?? pipelines
+        pipelines = await host.voice(.pipelines, VoiceAssistPipelines.init(value:)) ?? pipelines
         switch await host.voice(.assistDevices) {
         case let .success(value):
             devices = AssistDevice.list(from: value)

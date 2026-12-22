@@ -11,7 +11,6 @@ import SwiftUI
 public struct DashboardMoreInfoSettingsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dashboardMoreInfoPush) private var push
     @Environment(\.dashboardConfigDestination) private var configDestination
     @State private var original: EntitySettingsDraft?
     @State private var draft: EntitySettingsDraft?
@@ -24,6 +23,9 @@ public struct DashboardMoreInfoSettingsScreen: View {
     /// The units the entity can be shown in, for what it measures.
     @State private var convertibleUnits: [String] = []
 
+    /// The address of the page pushed over the settings, while one is.
+    @State private var pushedAddress: String?
+
     let entityId: String
 
     /// The settings of an entity, read from the context's `loadEntitySettings`. Pushed on a stack:
@@ -32,10 +34,14 @@ public struct DashboardMoreInfoSettingsScreen: View {
         self.entityId = entityId
     }
 
-    /// Opens a page of the server's settings about the entity: pushed onto the details when the
-    /// host draws it there, asked of the host as a navigation otherwise.
+    /// Opens a page of the server's settings about the entity (its labels, what it is to the
+    /// voice assistants): pushed from this screen itself when the host draws the page, so going
+    /// back returns here whatever stack the screen is on (the details' or a list's), and asked of
+    /// the host as a navigation otherwise.
     private var pageLink: DashboardMoreInfoPageLink {
-        DashboardMoreInfoPageLink(entityId: entityId, context: context, destination: configDestination, push: push)
+        DashboardMoreInfoPageLink(entityId: entityId, context: context, destination: configDestination) {
+            pushedAddress = $0.address
+        }
     }
 
     public var body: some View {
@@ -53,13 +59,23 @@ public struct DashboardMoreInfoSettingsScreen: View {
         .background(Color.haCardBackground.ignoresSafeArea())
         .navigationTitle(context.strings.moreInfoSettings)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(
+            isPresented: Binding(get: { pushedAddress != nil }, set: { if !$0 { pushedAddress = nil } })
+        ) {
+            DashboardMoreInfoHostScreen(address: pushedAddress ?? "")
+        }
         .task(id: entityId) {
             let start = ContinuousClock.now
             let entry = await context.loadEntitySettings(entityId)
             await DashboardPushTransition.settle(since: start)
             let unit = context.states.entity(entityId)?.attributes.dictionary["unit_of_measurement"] as? String
+            // Read again when the screen comes back from a page it pushed (the labels may have
+            // changed there): what was typed and not saved yet stays.
+            let hasUnsavedChanges = draft != nil && draft != original
             original = entry.map { EntitySettingsDraft(entry: $0, unitOfMeasurement: unit) }
-            draft = original
+            if !hasUnsavedChanges {
+                draft = original
+            }
             hasOwnArea = original?.areaId != nil
             isLoading = false
         }

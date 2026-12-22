@@ -27,6 +27,8 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                     registries: registries,
                     helperEntries: helperEntries,
                     hass: context.hass,
+                    // The states as they are: the snapshot does not keep `editable`.
+                    isEditable: { context.states.entity($0)?.attributes.dictionary["editable"] as? Bool },
                     name: context.entityName
                 ))
             } else if hasFailed {
@@ -74,8 +76,7 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 ForEach(rows) { row in
                     NavigationLink {
                         // A helper the frontend edits with a form of its own opens that form.
-                        if row.isEditable,
-                           let form = RegistriesHelperLink.page(host: host, type: row.type, entityId: row.entityId) {
+                        if let form = RegistriesHelperLink.page(host: host, row: row) {
                             form
                                 .modifier(host.surroundings())
                         } else {

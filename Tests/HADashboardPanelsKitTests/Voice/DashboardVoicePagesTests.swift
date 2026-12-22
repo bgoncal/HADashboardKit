@@ -28,13 +28,13 @@ struct DashboardVoicePagesTests {
         #expect(model.draft.textToSpeechVoice == "en_US-amy-medium")
         #expect(await model.save())
         #expect(server.requests.last == .createPipeline(model.draft))
-        #expect(AssistPipelines(value: server.pipelines).pipelines.map(\.name) == ["Home Assistant", "Local", "Kitchen"])
+        #expect(VoiceAssistPipelines(value: server.pipelines).pipelines.map(\.name) == ["Home Assistant", "Local", "Kitchen"])
     }
 
     @Test func anExistingPipelineIsSentOnlyOnceChanged() async throws {
         let server = DashboardVoicePreviewServer()
         let pipeline = try #require(
-            AssistPipelines(value: server.pipelines).pipeline(DashboardVoicePreviewFixtures.localId)
+            VoiceAssistPipelines(value: server.pipelines).pipeline(DashboardVoicePreviewFixtures.localId)
         )
         let model = DashboardAssistPipelineEditorModel(pipelineId: pipeline.id, draft: pipeline.draft) {
             server.answer($0)
@@ -63,9 +63,9 @@ struct DashboardVoicePagesTests {
     @Test func theFixtureServerKeepsWhatThePagesChange() {
         let server = DashboardVoicePreviewServer()
         _ = server.answer(.setPreferredPipeline(id: DashboardVoicePreviewFixtures.localId))
-        #expect(AssistPipelines(value: server.pipelines).preferredId == DashboardVoicePreviewFixtures.localId)
+        #expect(VoiceAssistPipelines(value: server.pipelines).preferredId == DashboardVoicePreviewFixtures.localId)
         _ = server.answer(.deletePipeline(id: DashboardVoicePreviewFixtures.homeAssistantId))
-        #expect(AssistPipelines(value: server.pipelines).pipelines.map(\.id) == [DashboardVoicePreviewFixtures.localId])
+        #expect(VoiceAssistPipelines(value: server.pipelines).pipelines.map(\.id) == [DashboardVoicePreviewFixtures.localId])
         _ = server.answer(.exposeEntities(assistants: ["conversation"], entityIds: ["light.ceiling"], shouldExpose: false))
         #expect(!ExposedEntities(value: server.exposedEntities).entityIds(exposedTo: .assist).contains("light.ceiling"))
         _ = server.answer(.setExposesNewEntities(assistant: "conversation", false))

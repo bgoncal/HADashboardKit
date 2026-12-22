@@ -14,8 +14,7 @@ struct DashboardBackupRow: View {
                     .foregroundStyle(Color(uiColor: .label))
                 Text([
                     backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
-                    Measurement(value: backup.size, unit: UnitInformationStorage.bytes)
-                        .formatted(.byteCount(style: .file).locale(locale)),
+                    DashboardBackupSupport.size(backup.size, locale: locale),
                 ].joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(Color(uiColor: .secondaryLabel))

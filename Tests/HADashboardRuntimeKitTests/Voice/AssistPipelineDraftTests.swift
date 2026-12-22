@@ -11,7 +11,7 @@ struct AssistPipelineDraftTests {
     ]
 
     @Test func aPipelineIsReadInFullFromTheDemoServersAnswer() {
-        let pipelines = AssistPipelines(value: .object([
+        let pipelines = VoiceAssistPipelines(value: .object([
             "pipelines": [.object([
                 "conversation_engine": "conversation.home_assistant", "conversation_language": "en", "language": "en",
                 "name": "Home Assistant", "stt_engine": .null, "stt_language": .null, "tts_engine": .null,
@@ -164,7 +164,7 @@ struct AssistPipelineDraftTests {
     }
 
     @Test func aDeviceUsesThePreferredPipelineOrTheOneItNames() {
-        let pipelines = AssistPipelines(
+        let pipelines = VoiceAssistPipelines(
             pipelines: [AssistPipeline(id: "a", name: "Home Assistant", language: "en", conversationEngine: "c")],
             preferredId: "a"
         )

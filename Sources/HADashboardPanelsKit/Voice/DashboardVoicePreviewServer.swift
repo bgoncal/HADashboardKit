@@ -36,7 +36,7 @@ public final class DashboardVoicePreviewServer: ObservableObject {
         case .pipelines:
             return .success(pipelines)
         case let .pipeline(id):
-            let list = AssistPipelines(value: pipelines)
+            let list = VoiceAssistPipelines(value: pipelines)
             let wanted = id ?? list.preferredId
             let found = pipelines["pipelines"]?.arrayValue?.first { $0["id"]?.stringValue == wanted }
             return found.map(Result.success) ?? .failure(DashboardPanelError(message: "Not found"))

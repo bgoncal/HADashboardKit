@@ -60,6 +60,11 @@ struct MachineHardwareTests {
         #expect(SystemPagesRoute(address: "/config/hardware/all") == .hardwareAll)
         #expect(SystemPagesRoute.hardware.address == "/config/hardware/overview")
         #expect(SystemPagesRoute.hardwareAll.address == "/config/hardware/all")
+        // `beforeRender`: without a Supervisor the list of all hardware is the overview.
+        #expect(SystemPagesRoute.hardwareAll.resolved(hasSupervisor: false) == .hardware)
+        #expect(SystemPagesRoute.hardwareAll.resolved(hasSupervisor: true) == .hardwareAll)
+        #expect(SystemPagesRoute.hardware.resolved(hasSupervisor: false) == .hardware)
+        #expect(SystemPagesRoute.storage.resolved(hasSupervisor: false) == .storage)
     }
 }
 
