@@ -9,9 +9,10 @@ import SwiftUI
 /// `conditions` that filter the entities.
 struct DashboardMapCardView: View {
     @EnvironmentObject private var context: DashboardContext
-    /// A map follows as many entities as it lists, so it is redrawn with the dashboard's
-    /// aggregate cards rather than for each entity.
-    @ObservedObject private var states: DashboardStateStore
+    /// Not observed: the places are worked out again when the states move, and kept as they were
+    /// when nothing in them changed, so the map is not drawn again each second states change.
+    private let states: DashboardStateStore
+    @State private var mapPlaces: [MapPlace] = []
 
     private let card: HADashboardMapCard
 
@@ -29,13 +30,29 @@ struct DashboardMapCardView: View {
                 labels: HAMap.Labels(resetFocus: context.strings.mapResetFocus),
                 onSelect: { place in context.run(.moreInfo(entityId: place.id)) }
             )
+            // The store says where it is at once, then each time the states have moved.
+            .onReceive(states.$revision) { _ in
+                refresh()
+            }
+            .onChange(of: card) { _, _ in
+                refresh()
+            }
         } else {
             DashboardUnsupportedCardView(type: "map")
         }
     }
 
+    /// Works the places out again from the states, keeping them as they were when nothing in them
+    /// changed.
+    private func refresh() {
+        let places = MapRules.places(for: card, entities: Array(states.all), presenter: context.presenter)
+        if places != mapPlaces {
+            mapPlaces = places
+        }
+    }
+
     private var places: [HAMapPlace] {
-        MapRules.places(for: card, entities: Array(states.all), presenter: context.presenter).map { place in
+        mapPlaces.map { place in
             HAMapPlace(
                 id: place.entityId,
                 name: place.name,
