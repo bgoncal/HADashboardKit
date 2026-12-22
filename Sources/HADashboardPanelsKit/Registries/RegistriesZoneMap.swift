@@ -4,13 +4,14 @@ import SwiftUI
 /// Where a zone being edited is, and how wide: the map of the frontend's location selector, drawn
 /// from the form's numbers as they are typed.
 struct RegistriesZoneMap: View {
+    @Environment(\.registriesShowsZoneMap) private var showsMap
     let name: String
     let icon: String?
     let data: [String: HADashboardValue]
 
     var body: some View {
         // The design system's map needs iOS 17; before it the numbers stand alone.
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, *), showsMap {
             map
         }
     }

@@ -65,9 +65,9 @@ struct RegistriesConfigEntryDetailsTests {
         #expect(RegistriesServerRequest.disableConfigEntry(entryId: "hue").data == [
             "entry_id": "hue", "disabled_by": "user",
         ])
-        #expect(RegistriesServerRequest.enableConfigEntry(entryId: "hue").data == [
+        #expect(RegistriesServerRequest.enableConfigEntry(entryId: "hue").data == .object([
             "entry_id": "hue", "disabled_by": .null,
-        ])
+        ]))
         #expect(RegistriesServerRequest.reloadConfigEntry(entryId: "hue").method == .post)
         #expect(RegistriesServerRequest.reloadConfigEntry(entryId: "hue").path
             == "config/config_entries/entry/hue/reload")

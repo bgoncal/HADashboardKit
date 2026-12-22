@@ -45,31 +45,8 @@ public struct RegistriesLabelsPage<Host: DashboardRegistriesHost>: View {
             RegistriesAddButton(title: strings.labelCreate) { editing = .new }
         }
         .registriesSheet(host: host, item: $editing) { target in
-            editor(target.item)
+            RegistriesLabelEditorPage(host: host, label: target.item, onDone: { reloadToken += 1 })
         }
-    }
-
-    private func editor(_ label: ConfigLabel?) -> some View {
-        RegistriesFormPage(
-            host: host,
-            title: label.map { strings.editItem($0.name) } ?? strings.labelNew,
-            fields: RegistriesLabelEditor.fields(strings),
-            data: RegistriesLabelEditor.data(of: label),
-            labels: RegistriesLabelEditor.labels(strings),
-            saveTitle: label == nil ? strings.create : strings.update,
-            needsChange: label != nil,
-            save: { await host.registriesError(RegistriesLabelEditor.request($0, labelId: label?.labelId)) },
-            deletion: label.map { label in
-                RegistriesDeletion(
-                    button: strings.delete,
-                    title: strings.labelDeleteTitle,
-                    text: strings.labelDeleteText(label.name),
-                    confirm: strings.delete,
-                    run: { await host.registriesError(.deleteLabel(labelId: label.labelId)) }
-                )
-            },
-            onDone: { reloadToken += 1 }
-        )
     }
 }
 

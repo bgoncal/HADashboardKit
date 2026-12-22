@@ -60,7 +60,7 @@ public struct RegistriesPeoplePage<Host: DashboardRegistriesHost>: View {
             RegistriesAddButton(title: strings.personAdd) { editing = .new }
         }
         .registriesSheet(host: host, item: $editing) { target in
-            editor(target.item)
+            RegistriesPersonEditorPage(host: host, person: target.item, onDone: { reloadToken += 1 })
         }
         .environmentObject(host.context)
     }
@@ -74,30 +74,6 @@ public struct RegistriesPeoplePage<Host: DashboardRegistriesHost>: View {
         if let person = people.first(where: { $0.id == personId && !$0.isFromYAML }) {
             editing = .existing(id: person.id, person)
         }
-    }
-
-    private func editor(_ person: ConfigPerson?) -> some View {
-        RegistriesFormPage(
-            host: host,
-            title: person.map { strings.editItem($0.name) } ?? strings.personAdd,
-            fields: RegistriesPersonEditor.fields,
-            data: RegistriesPersonEditor.data(of: person),
-            labels: RegistriesPersonEditor.labels(strings),
-            helpers: RegistriesPersonEditor.helpers(strings),
-            saveTitle: person == nil ? strings.create : strings.update,
-            needsChange: person != nil,
-            save: { await host.registriesError(RegistriesPersonEditor.request($0, person: person)) },
-            deletion: person.map { person in
-                RegistriesDeletion(
-                    button: strings.delete,
-                    title: strings.personDeleteTitle(person.name),
-                    text: strings.personDeleteText,
-                    confirm: strings.delete,
-                    run: { await host.registriesError(.deletePerson(personId: person.id)) }
-                )
-            },
-            onDone: { reloadToken += 1 }
-        )
     }
 }
 

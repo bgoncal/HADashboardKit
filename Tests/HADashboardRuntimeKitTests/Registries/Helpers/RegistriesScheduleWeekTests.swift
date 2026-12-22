@@ -64,7 +64,7 @@ struct RegistriesScheduleWeekTests {
         #expect(RegistriesScheduleBlock.isData([:]))
         #expect(!RegistriesScheduleBlock.isData(["list": [1, 2]]))
         #expect(!RegistriesScheduleBlock.isData(["nested": ["a": 1]]))
-        #expect(!RegistriesScheduleBlock.isData(["nothing": .null]))
+        #expect(!RegistriesScheduleBlock.isData(.object(["nothing": .null])))
         #expect(!RegistriesScheduleBlock.isData("eco"))
         #expect(!RegistriesScheduleBlock.isData([1, 2]))
     }

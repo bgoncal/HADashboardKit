@@ -41,7 +41,7 @@ public struct RegistriesTagsPage<Host: DashboardRegistriesHost>: View {
             RegistriesAddButton(title: strings.tagAdd) { editing = .new }
         }
         .registriesSheet(host: host, item: $editing) { target in
-            editor(target.item)
+            RegistriesTagEditorPage(host: host, tag: target.item, onDone: { reloadToken += 1 })
         }
     }
 
@@ -52,43 +52,6 @@ public struct RegistriesTagsPage<Host: DashboardRegistriesHost>: View {
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = host.context.presenter.language
         return panelStrings.config.tagsLastScanned(formatter.localizedString(for: date, relativeTo: Date()))
-    }
-
-    private func editor(_ tag: ConfigTag?) -> some View {
-        RegistriesFormPage(
-            host: host,
-            title: tag == nil ? strings.tagNew : strings.tagDetails,
-            fields: RegistriesTagEditor.fields(isNew: tag == nil),
-            data: RegistriesTagEditor.data(of: tag),
-            labels: RegistriesTagEditor.labels(strings),
-            helpers: RegistriesTagEditor.helpers(strings),
-            saveTitle: tag == nil ? strings.create : strings.update,
-            needsChange: tag != nil,
-            save: { await host.registriesError(RegistriesTagEditor.request($0, tagId: tag?.id)) },
-            deletion: tag.map { tag in
-                RegistriesDeletion(
-                    button: strings.delete,
-                    title: strings.tagDeleteTitle,
-                    text: strings.tagDeleteText(tag.displayName),
-                    confirm: strings.delete,
-                    run: { await host.registriesError(.deleteTag(tagId: tag.id)) }
-                )
-            },
-            onDone: { reloadToken += 1 },
-            header: { _ in EmptyView() },
-            footer: { _ in
-                if let tag {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                        HAInputHelperText(strings.tagUsage)
-                        HAQRCode(data: RegistriesTagEditor.qrCodeData(tagId: tag.id), errorCorrectionLevel: .quartile)
-                            .frame(maxWidth: 200)
-                            .frame(maxWidth: .infinity)
-                            .accessibilityLabel(strings.tagQRCode(tag.displayName))
-                        HAListItemText(headline: strings.tagId, supportingText: tag.id)
-                    }
-                }
-            }
-        )
     }
 }
 

@@ -135,7 +135,8 @@ struct RegistriesEntityEditorTests {
         #expect(Editor.precisionOptions(unknown) { reading, decimals in
             "\(reading)/\(decimals.map(String.init) ?? "-")"
         }.first?.label == "Default (0.0/0)")
-        #expect(Editor.number(15.6, decimals: 2) == "15.60")
+        // In the device's format: a point or a comma.
+        #expect(["15.60", "15,60"].contains(Editor.number(15.6, decimals: 2)))
     }
 
     @Test func aCoverPicksItsTypeAmongTheFrontendsClasses() {
@@ -349,9 +350,9 @@ struct RegistriesEntityEditorTests {
         deviceDisabled.isDeviceDisabled = true
         #expect(Editor.status(deviceDisabled) == .deviceDisabled)
         // `_enableEntry`.
-        #expect(Editor.enableRequest(deviceDisabled).data == [
+        #expect(Editor.enableRequest(deviceDisabled).data == .object([
             "entity_id": "binary_sensor.sun_solar_rising", "disabled_by": .null,
-        ])
+        ]))
     }
 
     // MARK: - What is sent
@@ -369,10 +370,10 @@ struct RegistriesEntityEditorTests {
         ])
         let request = Editor.request(grid, data: Editor.data(of: grid))
         #expect(request.command == "config/entity_registry/update")
-        #expect(request.data == [
+        #expect(request.data == .object([
             "entity_id": "sensor.grid_power", "name": .null, "icon": .null, "area_id": "utility_room",
             "labels": ["energy"], "new_entity_id": "sensor.grid_power",
-        ])
+        ]))
     }
 
     @Test func nameIconIdAreaAndLabelsAreSentAsTyped() {
@@ -460,9 +461,9 @@ struct RegistriesEntityEditorTests {
             attributes: ["unit_of_measurement": "°C"]
         )
         #expect(Editor.data(of: picked)["precision"] == "3")
-        #expect(Editor.changes(picked, data: data(picked, [.precision: "default"]))["options"] == [
+        #expect(Editor.changes(picked, data: data(picked, [.precision: "default"]))["options"] == .object([
             "display_precision": .null,
-        ])
+        ]))
 
         let number = Fixtures.input(
             ["entity_id": "number.target", "original_device_class": "temperature"],
@@ -484,7 +485,7 @@ struct RegistriesEntityEditorTests {
         let coded = Fixtures.input(Fixtures.openableLock.merging(["options": ["lock": ["default_code": "1234"]]]))
         #expect(Editor.data(of: coded)["default_code"] == "1234")
         #expect(Editor.changes(coded, data: Editor.data(of: coded))["options"] == nil)
-        #expect(Editor.changes(coded, data: data(coded, [.defaultCode: ""]))["options"] == ["default_code": .null])
+        #expect(Editor.changes(coded, data: data(coded, [.defaultCode: ""]))["options"] == .object(["default_code": .null]))
 
         let alarm = Fixtures.input(Fixtures.securityAlarm)
         let alarmSet = Editor.changes(alarm, data: data(alarm, [.defaultCode: "0000"]))
@@ -509,7 +510,7 @@ struct RegistriesEntityEditorTests {
         let recolored = Editor.changes(calendar, data: data(calendar, [.calendarColor: "red"]))
         #expect(recolored["options_domain"] == "calendar")
         #expect(recolored["options"] == ["color": "red"])
-        #expect(Editor.changes(calendar, data: data(calendar, [.calendarColor: nil]))["options"] == ["color": .null])
+        #expect(Editor.changes(calendar, data: data(calendar, [.calendarColor: nil]))["options"] == .object(["color": .null]))
         #expect(Editor.changes(calendar, data: Editor.data(of: calendar))["options"] == nil)
 
         let tracker = Fixtures.input(

@@ -40,36 +40,8 @@ public struct RegistriesCategoriesPage<Host: DashboardRegistriesHost>: View {
             RegistriesAddButton(title: strings.categoryAdd) { editing = .new }
         }
         .registriesSheet(host: host, item: $editing) { target in
-            editor(target.item)
+            RegistriesCategoryEditorPage(host: host, scope: scope, category: target.item, onDone: { reloadToken += 1 })
         }
-    }
-
-    private func editor(_ category: ConfigCategory?) -> some View {
-        RegistriesFormPage(
-            host: host,
-            title: category == nil ? strings.categoryCreate : strings.categoryEdit,
-            fields: RegistriesCategoryEditor.fields,
-            data: RegistriesCategoryEditor.data(of: category),
-            labels: RegistriesCategoryEditor.labels(strings),
-            saveTitle: category == nil ? strings.add : strings.save,
-            needsChange: category != nil,
-            save: { data in
-                let request = RegistriesCategoryEditor.request(data, scope: scope, categoryId: category?.categoryId)
-                return await host.registriesError(request).map { $0.isEmpty ? strings.categoryUnknownError : $0 }
-            },
-            deletion: category.map { category in
-                RegistriesDeletion(
-                    button: strings.categoryDelete,
-                    title: strings.categoryDeleteTitle,
-                    text: strings.categoryDeleteText,
-                    confirm: strings.delete,
-                    run: {
-                        await host.registriesError(.deleteCategory(scope: scope, categoryId: category.categoryId))
-                    }
-                )
-            },
-            onDone: { reloadToken += 1 }
-        )
     }
 }
 

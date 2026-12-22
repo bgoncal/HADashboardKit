@@ -40,7 +40,12 @@ public struct RegistriesZonesPage<Host: DashboardRegistriesHost>: View {
             RegistriesAddButton(title: strings.zoneCreate) { editing = .new }
         }
         .registriesSheet(host: host, item: $editing) { target in
-            editor(target)
+            RegistriesZoneEditorPage(
+                host: host,
+                target: target,
+                home: (core["latitude"]?.doubleValue ?? 0, core["longitude"]?.doubleValue ?? 0),
+                onDone: { reloadToken += 1 }
+            )
         }
         .alert(strings.zoneCannotEdit, isPresented: $cannotEdit) {
             Button(strings.ok, role: .cancel) {}
@@ -155,63 +160,6 @@ public struct RegistriesZonesPage<Host: DashboardRegistriesHost>: View {
                 cannotEdit = true
             }
         }
-    }
-
-    @ViewBuilder
-    private func editor(_ target: RegistriesZoneTarget) -> some View {
-        switch target {
-        case .new:
-            zoneEditor(nil)
-        case let .zone(zone):
-            zoneEditor(zone)
-        case let .home(name, data):
-            RegistriesFormPage(
-                host: host,
-                title: strings.editItem(name),
-                fields: RegistriesZoneEditor.locationFields,
-                data: data,
-                labels: RegistriesZoneEditor.labels(strings),
-                saveTitle: strings.save,
-                needsChange: true,
-                save: { await host.registriesError(RegistriesZoneEditor.homeRequest($0)) },
-                onDone: { reloadToken += 1 },
-                header: { data in
-                    RegistriesZoneMap(name: name, icon: "mdi:home", data: data)
-                }
-            )
-        }
-    }
-
-    private func zoneEditor(_ zone: ConfigZone?) -> some View {
-        let home = (latitude: core["latitude"]?.doubleValue ?? 0, longitude: core["longitude"]?.doubleValue ?? 0)
-        return RegistriesFormPage(
-            host: host,
-            title: zone.map { strings.editItem($0.name) } ?? strings.zoneNew,
-            fields: RegistriesZoneEditor.fields,
-            data: RegistriesZoneEditor.data(of: zone, home: home),
-            labels: RegistriesZoneEditor.labels(strings),
-            helpers: RegistriesZoneEditor.helpers(strings),
-            saveTitle: zone == nil ? strings.create : strings.save,
-            needsChange: true,
-            validate: { RegistriesZoneEditor.problem($0, strings: strings) },
-            save: { await host.registriesError(RegistriesZoneEditor.request($0, zoneId: zone?.id)) },
-            deletion: zone.map { zone in
-                RegistriesDeletion(
-                    button: strings.delete,
-                    title: strings.zoneDeleteText,
-                    confirm: strings.delete,
-                    run: { await host.registriesError(.deleteZone(zoneId: zone.id)) }
-                )
-            },
-            onDone: { reloadToken += 1 },
-            header: { data in
-                RegistriesZoneMap(
-                    name: data["name"]?.stringValue ?? "",
-                    icon: data["icon"]?.stringValue,
-                    data: data
-                )
-            }
-        )
     }
 }
 

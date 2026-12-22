@@ -39,6 +39,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     ///   - validate: What is wrong with the form before it is sent, `nil` when nothing is.
     ///   - save: Sends the form and says what went wrong: `nil` once the server took it.
     ///   - onDone: Called once the server took the change or deleted the item.
+    ///   - failure: What the page says went wrong from the start, for a preview or a test of it.
     init(
         host: Host,
         title: String,
@@ -52,10 +53,12 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         save: @escaping ([String: HADashboardValue]) async -> String?,
         deletion: RegistriesDeletion? = nil,
         onDone: @escaping () -> Void = {},
+        failure: String? = nil,
         @ViewBuilder header: @escaping ([String: HADashboardValue]) -> Header,
         @ViewBuilder footer: @escaping (Binding<[String: HADashboardValue]>) -> Footer
     ) {
         self.host = host
+        _error = State(initialValue: failure)
         self.title = title
         self.fields = fields
         _data = State(initialValue: data)

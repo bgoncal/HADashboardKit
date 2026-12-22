@@ -70,10 +70,10 @@ struct RegistriesDeviceEditorTests {
         #expect(RegistriesDeviceEditor.request(data, device: device) == .updateDevice(deviceId: "lamp", changes: [
             "name_by_user": "Lamp", "area_id": "kitchen", "labels": ["a", "b"], "disabled_by": .null,
         ]))
-        #expect(RegistriesDeviceEditor.request(data, device: device).data == [
+        #expect(RegistriesDeviceEditor.request(data, device: device).data == .object([
             "device_id": "lamp", "name_by_user": "Lamp", "area_id": "kitchen", "labels": ["a", "b"],
             "disabled_by": .null,
-        ])
+        ]))
         // `trim() || null`, `areaId || null`.
         let cleared = RegistriesDeviceEditor.changes(["name_by_user": " ", "enabled": true], device: device)
         #expect(cleared == ["name_by_user": .null, "area_id": .null, "labels": [], "disabled_by": .null])
@@ -91,9 +91,9 @@ struct RegistriesDeviceEditorTests {
         // An entry was disabled in the device's place: the device itself is left enabled.
         let instead = RegistriesDeviceEditor.changes(["enabled": false], device: device, disabledEntryInstead: true)
         #expect(instead["disabled_by"] == nil)
-        #expect(RegistriesDeviceEditor.enableRequest(deviceId: "lamp").data == [
+        #expect(RegistriesDeviceEditor.enableRequest(deviceId: "lamp").data == .object([
             "device_id": "lamp", "disabled_by": .null,
-        ])
+        ]))
     }
 
     @Test func disablingTheLastDeviceOfAnEntryOffersToDisableTheEntry() {
