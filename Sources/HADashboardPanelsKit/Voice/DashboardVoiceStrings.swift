@@ -6,7 +6,10 @@ import HADashboardUIKit
 ///
 /// The English is the frontend's (`src/translations/en.json`), key by key, under
 /// `ui.panel.config.voice_assistants` unless said otherwise.
-public struct DashboardVoiceStrings {
+/// Held by reference, as the pages' other words are: a view that reads them from the environment
+/// then carries a pointer rather than every word, which on a phone's main thread is the difference
+/// between a form that opens and a stack that overflows.
+public final class DashboardVoiceStrings {
     public init() {}
 
     /// The words of Home Assistant Cloud's pages.

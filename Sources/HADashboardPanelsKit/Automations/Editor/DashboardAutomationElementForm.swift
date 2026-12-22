@@ -31,11 +31,13 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
                     )] }
                 )
             }
+            // Each kind's parts behind an erased view: as one view type, every form an action can
+            // hold is a value so large that building it overflows a phone's main thread's stack.
             switch kind {
-            case .trigger: triggerParts(element)
-            case .condition: conditionParts(element)
+            case .trigger: AnyView(triggerParts(element))
+            case .condition: AnyView(conditionParts(element))
             case .action: actionParts(element)
-            case .unknown: EmptyView()
+            case .unknown: AnyView(EmptyView())
             }
         }
     }
@@ -82,37 +84,38 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
         }
     }
 
-    @ViewBuilder
-    private func actionParts(_ element: AutomationElement) -> some View {
+    private func actionParts(_ element: AutomationElement) -> AnyView {
         switch element.actionType {
         case .service:
-            DashboardAutomationServiceForm(host: host, value: $value, isReadOnly: isReadOnly)
+            AnyView(DashboardAutomationServiceForm(host: host, value: $value, isReadOnly: isReadOnly))
         case .checkCondition:
             // A condition among actions is edited as the condition it is.
-            DashboardAutomationElementForm(
+            AnyView(DashboardAutomationElementForm(
                 host: host,
                 kind: .condition,
                 value: DashboardAutomationBindings.condition($value),
                 isReadOnly: isReadOnly
-            )
+            ))
         case .deviceAction:
-            DashboardAutomationDeviceForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
+            AnyView(DashboardAutomationDeviceForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly))
         case .waitForTrigger:
-            list("wait_for_trigger", .trigger, strings.elements.triggers)
+            AnyView(list("wait_for_trigger", .trigger, strings.elements.triggers))
         case .repeat:
-            DashboardAutomationRepeatForm(host: host, value: $value, isReadOnly: isReadOnly)
+            AnyView(DashboardAutomationRepeatForm(host: host, value: $value, isReadOnly: isReadOnly))
         case .choose:
-            DashboardAutomationChooseForm(host: host, value: $value, isReadOnly: isReadOnly)
+            AnyView(DashboardAutomationChooseForm(host: host, value: $value, isReadOnly: isReadOnly))
         case .if:
-            list("if", .condition, strings.elements.ifHeader)
-            list("then", .action, strings.elements.thenHeader)
-            list("else", .action, strings.elements.elseHeader)
+            AnyView(VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                list("if", .condition, strings.elements.ifHeader)
+                list("then", .action, strings.elements.thenHeader)
+                list("else", .action, strings.elements.elseHeader)
+            })
         case .sequence:
-            list("sequence", .action, strings.elements.actions)
+            AnyView(list("sequence", .action, strings.elements.actions))
         case .parallel:
-            list("parallel", .action, strings.elements.actions)
+            AnyView(list("parallel", .action, strings.elements.actions))
         default:
-            EmptyView()
+            AnyView(EmptyView())
         }
     }
 }

@@ -5,7 +5,10 @@ import Foundation
 /// Each protocol's words are a struct of its own, under its name.
 ///
 /// The English is the frontend's (`src/translations/en.json`), key by key.
-public struct DashboardIntegrationsStrings {
+/// Held by reference, as the pages' other words are: a view that reads them from the environment
+/// then carries a pointer rather than every word, which on a phone's main thread is the difference
+/// between a form that opens and a stack that overflows.
+public final class DashboardIntegrationsStrings {
     // MARK: The connectivity list (`ha-config-connectivity`)
 
     /// `ui.panel.config.dashboard.connectivity.main`

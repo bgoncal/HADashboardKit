@@ -3,7 +3,10 @@ import Foundation
 /// The words of the registry editors and of the device, entity, helper and integration dialogs.
 /// English by default, as the frontend writes them (`src/translations/en.json`); the host sets its
 /// translations in `\.registriesStrings`. Plurals and words with a name in them are functions.
-public struct RegistriesStrings: Sendable {
+/// Held by reference, as the pages' other words are: a view that reads them from the environment
+/// then carries a pointer rather than every word, which on a phone's main thread is the difference
+/// between a form that opens and a stack that overflows.
+public final class RegistriesStrings: @unchecked Sendable {
     public var helpers = RegistriesHelperStrings()
     public var devices = RegistriesDeviceStrings()
     public var entries = RegistriesEntryStrings()
