@@ -157,5 +157,5 @@ public struct DashboardAssistDebugPage<Host: DashboardVoiceHost>: View {
     NavigationStack {
         DashboardAssistDebugPage(host: DashboardVoicePreviewHost(), pipelineId: DashboardVoicePreviewFixtures.homeAssistantId)
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

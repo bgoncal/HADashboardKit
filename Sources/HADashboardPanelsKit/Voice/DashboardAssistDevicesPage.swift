@@ -85,5 +85,5 @@ public struct DashboardAssistDevicesPage<Host: DashboardVoiceHost>: View {
     NavigationStack {
         DashboardAssistDevicesPage(host: DashboardVoicePreviewHost())
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

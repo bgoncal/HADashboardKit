@@ -328,5 +328,5 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
     NavigationStack {
         DashboardVoiceAssistantsScreen(host: DashboardVoicePreviewHost())
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

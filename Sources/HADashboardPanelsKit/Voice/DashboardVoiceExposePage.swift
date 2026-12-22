@@ -207,5 +207,5 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
     NavigationStack {
         DashboardVoiceExposePage(host: DashboardVoicePreviewHost(), assistants: ["conversation"])
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

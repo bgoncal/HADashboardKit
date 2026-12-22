@@ -35,5 +35,5 @@ public struct VoiceRouteView<Host: DashboardVoiceHost>: View {
     NavigationStack {
         VoiceRouteView(route: .assistants, host: DashboardVoicePreviewHost())
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

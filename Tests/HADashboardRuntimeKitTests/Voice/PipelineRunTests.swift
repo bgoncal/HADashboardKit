@@ -81,7 +81,8 @@ struct PipelineRunTests {
 
     @Test func aRunFromTextHasTheStagesItWasAskedFor() throws {
         let options = PipelineRunOptions(text: "hello")
-        let run = try #require(PipelineRun(start: #require(events.first), options: options))
+        let start = try #require(events.first)
+        let run = try #require(PipelineRun(start: start, options: options))
         #expect(run.hasStage(.intent))
         #expect(!run.hasStage(.speechToText))
         #expect(!run.hasStage(.textToSpeech))

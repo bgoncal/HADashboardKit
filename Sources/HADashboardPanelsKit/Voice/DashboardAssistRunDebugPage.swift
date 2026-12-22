@@ -144,5 +144,5 @@ public struct DashboardAssistRunDebugPage<Host: DashboardVoiceHost>: View {
     NavigationStack {
         DashboardAssistRunDebugPage(host: DashboardVoicePreviewHost())
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

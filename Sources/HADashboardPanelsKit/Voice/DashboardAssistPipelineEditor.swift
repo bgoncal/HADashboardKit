@@ -326,5 +326,5 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
             hasCloudSubscription: false
         ) {}
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

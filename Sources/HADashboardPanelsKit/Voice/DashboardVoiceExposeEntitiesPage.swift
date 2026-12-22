@@ -110,5 +110,5 @@ struct DashboardVoiceExposeEntitiesPage<Host: DashboardVoiceHost>: View {
             exposure: VoiceExposure(exposed: ExposedEntities(), available: [.assist])
         ) { _ in }
     }
-    .environmentObject(DashboardConfigPreviewFixtures.context)
+    .environmentObject(DashboardVoicePreviewFixtures.context)
 }

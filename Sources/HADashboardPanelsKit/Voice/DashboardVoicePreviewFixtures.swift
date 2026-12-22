@@ -7,6 +7,25 @@ public enum DashboardVoicePreviewFixtures {
     public static let localId = "01jlocal00000000000000000"
     public static let homeAssistantId = "01maacr7evm66cxwqsh21j2kh8"
 
+    /// The fixture home of the settings' pages, on a server that has Assist and Cloud set up, as
+    /// the pages only offer the assistants whose integration is there.
+    @MainActor public static let context: DashboardContext = {
+        var hass = DashboardConfigPreviewFixtures.hass
+        hass.components.formUnion(["conversation", "assist_pipeline", "cloud"])
+        let context = DashboardContext(
+            hass: hass,
+            states: DashboardStateStore(entities: DashboardConfigPreviewFixtures.states),
+            describer: DashboardPreviewFixtures.describer,
+            wording: DashboardWording(
+                userData: ["language": "en", "time_zone": "server"],
+                translations: DashboardConfigPreviewFixtures.translations,
+                timeZone: DashboardPanelsPreviewFixtures.timeZone
+            )
+        )
+        context.connectRenderer()
+        return context
+    }()
+
     public static let pipelines: HADashboardValue = [
         "pipelines": [
             [

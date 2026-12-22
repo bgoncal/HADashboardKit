@@ -20,7 +20,7 @@ public final class DashboardVoicePreviewHost: DashboardVoiceHost {
     /// The fixture host of the settings' pages, and a fixture server of its own.
     public convenience init() {
         self.init(
-            panels: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+            panels: DashboardPanelsPreviewHost(context: DashboardVoicePreviewFixtures.context),
             server: DashboardVoicePreviewServer()
         )
     }
