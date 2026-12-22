@@ -8,6 +8,7 @@ struct SystemServerRequestTests {
         #expect(SystemServerRequest.coreConfiguration.data == [:])
         #expect(SystemServerRequest.systemLog.data == [:])
         #expect(SystemServerRequest.createBackup.data == [:])
+        #expect(SystemServerRequest.integrationSetups.data == [:])
     }
 
     @Test func theSupervisorIsAskedForAnEndpoint() {

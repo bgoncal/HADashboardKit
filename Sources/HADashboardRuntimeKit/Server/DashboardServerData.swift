@@ -41,6 +41,8 @@ public struct DashboardServerData {
     public private(set) var components: Set<String> = []
     public private(set) var user: DashboardUser?
     public private(set) var isRunning = true
+    /// The state the server's core is in: whether it is still starting, and how far.
+    public private(set) var coreState = ServerCoreState.running
     public private(set) var isRecoveryMode = false
     /// The server's units by what they measure, and its time zone.
     public private(set) var unitSystem: [String: String] = [:]
@@ -77,7 +79,8 @@ public struct DashboardServerData {
         if let config = responses[Key.config] {
             currency = config["currency"]?.stringValue
             components = Set(config["components"]?.stringArrayValue ?? [])
-            isRunning = config["state"]?.stringValue.map { $0 == "RUNNING" } ?? true
+            coreState = config["state"]?.stringValue.map(ServerCoreState.init(name:)) ?? .running
+            isRunning = coreState == .running
             isRecoveryMode = config["recovery_mode"]?.boolValue ?? false
             unitSystem = config["unit_system"]?.objectValue?.compactMapValues(\.stringValue) ?? unitSystem
             timeZone = config["time_zone"]?.stringValue ?? timeZone

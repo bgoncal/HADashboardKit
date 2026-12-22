@@ -113,6 +113,19 @@ public protocol DashboardPanelsHost: ObservableObject {
     /// the developer tools listen to them. The stream ends when the server stops sending them.
     func events(ofType eventType: String) -> AsyncStream<HADashboardValue>
 
+    // MARK: Startup
+
+    /// The state the server's core is in, which says whether it is still starting
+    /// (``DashboardServerData/coreState`` reads it from the server's configuration). The startup
+    /// details are drawn again when it changes, as the host says it does.
+    var coreState: ServerCoreState { get }
+    /// How far the server's startup is, as it says through its `subscribe_bootstrap_progress`
+    /// subscription: where it is at once, then again as it moves, the last time once it runs. Each
+    /// message is read as a ``BootstrapProgress``. A stream that ends before its first message
+    /// says the server tells nothing of its startup, as one from before it had the subscription
+    /// does.
+    func bootstrapProgress() -> AsyncStream<HADashboardValue>
+
     // MARK: Data entry flows
 
     /// Asks what the pages that run data entry flows ask: a flow's steps over the server's REST
@@ -127,6 +140,18 @@ public extension DashboardPanelsHost {
     }
 
     func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
+        AsyncStream { $0.finish() }
+    }
+
+    /// A host that says nothing else says what the context knows: running, or not. One that draws
+    /// the home while the server starts (``DashboardGenerator/drawsHomeWhileStarting``) tells the
+    /// context it runs, so it has to answer this itself.
+    var coreState: ServerCoreState {
+        context.hass.isRunning ? .running : .notRunning
+    }
+
+    /// A host that does not follow the server's startup has nothing to say of it.
+    func bootstrapProgress() -> AsyncStream<HADashboardValue> {
         AsyncStream { $0.finish() }
     }
 

@@ -465,6 +465,8 @@ public final class DashboardPanelStrings {
     public var system = DashboardSystemStrings()
     /// The words of the pages that run data entry flows.
     public var flow = DashboardFlowStrings()
+    /// The words about the server's startup: its details, and what is said while it starts.
+    public var startup = DashboardStartupStrings()
 
     public init() {}
 }

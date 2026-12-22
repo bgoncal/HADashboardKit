@@ -63,13 +63,16 @@ public enum SystemServerRequest: Equatable, Sendable {
     /// How Assist's own agent understands sentences, without acting on them
     /// (`conversation/agent/homeassistant/debug`).
     case parseSentences([String], language: String)
+    /// How long each integration's setup took (`integration/setup_info`), for the slowest ones the
+    /// startup details list.
+    case integrationSetups
 
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
         switch self {
         case .coreConfiguration, .systemLog, .errorLog, .checkConfiguration, .network, .networkURLs, .hardware,
              .backups, .createBackup, .analytics, .assistPipelines, .exposedEntities, .dashboards, .panels, .actions,
-             .validateStatistics:
+             .validateStatistics, .integrationSetups:
             [:]
         case let .supervisor(endpoint):
             ["endpoint": .string(endpoint.rawValue), "method": "get"]

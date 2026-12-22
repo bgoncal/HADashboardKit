@@ -9,6 +9,8 @@ enum DashboardSystemPreviewFixtures {
         switch request {
         case .network:
             network
+        case .integrationSetups:
+            DashboardStartupPreviewFixtures.integrationSetups
         case .networkURLs:
             ["internal": .null, "external": "https://home.example.com", "cloud": .null]
         case .hardware:

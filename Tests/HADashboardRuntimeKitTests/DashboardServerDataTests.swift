@@ -61,6 +61,7 @@ struct DashboardServerDataTests {
 
         #expect(data.components == ["light", "conversation"])
         #expect(data.isRunning)
+        #expect(data.coreState == .running)
         #expect(!data.isRecoveryMode)
         #expect(data.unitSystem == ["temperature": "°C", "length": "km"])
         #expect(data.timeZone == "Europe/Amsterdam")
@@ -73,9 +74,28 @@ struct DashboardServerDataTests {
         data.applyServer([Key.config: ["state": "NOT_RUNNING", "recovery_mode": true]])
 
         #expect(!data.isRunning)
+        #expect(data.coreState == .notRunning)
         #expect(data.isRecoveryMode)
         // No answer about the user leaves whoever was known.
         #expect(data.user == nil)
+    }
+
+    @Test func theStateOfTheCoreIsReadAndOnlyRunningIsRunning() {
+        var data = DashboardServerData()
+        #expect(data.coreState == .running)
+
+        data.applyServer([Key.config: ["state": "STARTING"]])
+        #expect(data.coreState == .starting)
+        #expect(!data.isRunning)
+
+        data.applyServer([Key.config: ["state": "PAUSED"]])
+        #expect(data.coreState == .unknown)
+        #expect(!data.isRunning)
+
+        // A configuration that names no state is a running server's, as before.
+        data.applyServer([Key.config: ["components": ["light"]]])
+        #expect(data.coreState == .running)
+        #expect(data.isRunning)
     }
 
     @Test func theRegistriesAreReadAsTheServerSendsThem() {

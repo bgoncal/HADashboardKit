@@ -29,6 +29,12 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     @Published public private(set) var logOutRequests = 0
     /// What the system's pages and the developer tools read and change.
     public let systemServer = DashboardSystemPreviewServer()
+    /// The state the server's core is said to be in.
+    @Published public var coreState = ServerCoreState.running
+    /// What the server says of its startup to whoever follows it, oldest first; it then says no
+    /// more, as a server that is where its last message said. `nil` for a server that tells
+    /// nothing of its startup.
+    public var bootstrapProgressMessages: [HADashboardValue]? = [DashboardStartupPreviewFixtures.started]
 
     public init(context: DashboardContext = DashboardPanelsPreviewFixtures.context) {
         self.context = context
@@ -172,6 +178,16 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
 
     public func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
         DashboardSystemPreviewFixtures.events(ofType: eventType)
+    }
+
+    public func bootstrapProgress() -> AsyncStream<HADashboardValue> {
+        AsyncStream { continuation in
+            guard let bootstrapProgressMessages else {
+                continuation.finish()
+                return
+            }
+            bootstrapProgressMessages.forEach { continuation.yield($0) }
+        }
     }
 
     /// The views as a menu in the bar.

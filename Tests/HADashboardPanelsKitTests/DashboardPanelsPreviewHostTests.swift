@@ -28,6 +28,47 @@ struct DashboardPanelsPreviewHostTests {
         ])
     }
 
+    @Test func theStartupIsToldAsSetAndThenNoMoreIsSaid() async {
+        let host = DashboardPanelsPreviewHost()
+        host.bootstrapProgressMessages = [
+            DashboardStartupPreviewFixtures.settingUp, DashboardStartupPreviewFixtures.wrappingUp,
+        ]
+
+        var phases: [BootstrapPhase] = []
+        for await message in host.bootstrapProgress() {
+            phases.append(BootstrapProgress(value: message).phase)
+            if phases.count == 2 {
+                break
+            }
+        }
+
+        #expect(phases == [.setup, .wrapUp])
+        #expect(host.coreState == .running)
+    }
+
+    @Test func aServerThatTellsNothingOfItsStartupEndsTheStreamAtOnce() async {
+        let host = DashboardPanelsPreviewHost()
+        host.bootstrapProgressMessages = nil
+
+        var messages = 0
+        for await _ in host.bootstrapProgress() {
+            messages += 1
+        }
+
+        #expect(messages == 0)
+    }
+
+    @Test func theSlowestIntegrationsAreReadFromTheSetupTimes() async throws {
+        let host = DashboardPanelsPreviewHost()
+
+        let setups = try await host.system(.integrationSetups).get()
+        let slowest = IntegrationSetupTime.slowest(from: setups)
+
+        #expect(slowest.count == 10)
+        #expect(slowest.first == IntegrationSetupTime(domain: "esphome", seconds: 28.94))
+        #expect(slowest.last == IntegrationSetupTime(domain: "input_boolean", seconds: 0.27))
+    }
+
     @Test func aHostThatCannotReadHistoryAnswersNothing() async {
         let host = DashboardPanelsPreviewHost()
         host.canReadHistory = false

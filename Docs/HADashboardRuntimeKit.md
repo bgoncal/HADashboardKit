@@ -58,6 +58,11 @@ and whoever shows the dashboard answers.
 - `Config/Flows/`: data entry flows: their steps (`DataEntryFlowStep`), what one is opened on
   (`DataEntryFlowStart`), what is asked of the server (`DataEntryFlowServerRequest`), their words
   (`DataEntryFlowWords`) and the integrations that can be set up (`IntegrationDescriptions`).
+- `Startup/`: a server's startup: what it says of it (`BootstrapProgress`, `BootstrapPhase`), the state of its
+  core (`ServerCoreState`), what to show of the two together (`StartupProgressView`, the frontend's
+  `computeStartupProgress`), what a change of state means (`StartupTransition`), the slowest integrations
+  (`IntegrationSetupTime`), and `StartupProgressTracker`, which says when to tell the user the server is starting
+  and that it has started, as the frontend's startup toast does.
 - `Vocabulary/`: the fixed sets of names shared with the server, as enums.
 
 ## Building and testing

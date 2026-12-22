@@ -39,6 +39,16 @@ no flows. `DashboardAddIntegrationPage` and `DashboardCreateHelperPage` list wha
 the one picked; `dashboardDataEntryFlow(host:start:)` shows a flow in a sheet. Their words are in
 `DashboardPanelStrings.flow` (`DashboardFlowStrings`).
 
+The details of the server's startup are `DashboardStartupProgressPage`, the frontend's `dialog-startup-progress`:
+the step the startup is in, how many integrations are set up, the ones being set up now, and once the server runs how
+long it took, what failed and the slowest integrations. `dashboardStartupProgress(host:isPresented:)` shows it in a
+sheet. It follows the startup through two things the host answers: `coreState`, the state of the server's core, and
+`bootstrapProgress()`, the messages of the server's `subscribe_bootstrap_progress` subscription (a stream that ends
+before its first message is a server that tells nothing of its startup, which is then shown by its core's state
+alone). The slowest integrations are read through `system(.integrationSetups)`. Its words are in
+`DashboardPanelStrings.startup` (`DashboardStartupStrings`), which also holds what is said in passing while the
+server starts and once it has.
+
 `DashboardPanelsPreviewHost` is a host with fixture data and no server, for previews, tests and the demo.
 
 ## Tests
