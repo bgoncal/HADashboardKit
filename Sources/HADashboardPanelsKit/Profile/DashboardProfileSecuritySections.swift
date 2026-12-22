@@ -10,6 +10,7 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
     let user: ProfileUser
     @State private var isConfirmingDeleteAll = false
     @State private var isCreatingToken = false
+    @State private var settingUpModule: ProfileMFAModule?
 
     var body: some View {
         let locale = model.locale
@@ -30,12 +31,28 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
             ForEach(user.mfaModules) { module in
                 DashboardProfileMFARow(
                     module: module,
-                    onEnable: { model.host.presentUnavailable(module.name) },
+                    onEnable: {
+                        // A host that answers the set-up's requests gets the native flow.
+                        if DashboardProfileSheets.isAvailable(on: model.host) {
+                            settingUpModule = module
+                        } else {
+                            model.host.presentUnavailable(module.name)
+                        }
+                    },
                     onDisable: { await model.disableMFAModule(module) }
                 )
             }
         } header: {
             Text(strings.profileMFAHeader)
+        }
+        .sheet(item: $settingUpModule) { module in
+            DashboardProfileSheets.mfaSetup(on: model.host, moduleId: module.id) { isSetUp in
+                if isSetUp {
+                    Task {
+                        await model.loadUser()
+                    }
+                }
+            }
         }
 
         Section {

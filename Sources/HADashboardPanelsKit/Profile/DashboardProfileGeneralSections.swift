@@ -15,6 +15,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
     @ObservedObject var model: DashboardProfileModel<Host>
     let user: ProfileUser
     @State private var isConfirmingLogOut = false
+    @State private var isEditingSidebar = false
 
     var body: some View {
         let locale = model.locale
@@ -122,9 +123,17 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
                     Text(strings.profileCustomizeSidebar)
                     Spacer(minLength: DesignSystem.Spaces.one)
                     Button(strings.profileEdit) {
-                        model.host.presentUnavailable(strings.profileCustomizeSidebar)
+                        // A host that answers the sidebar's requests gets the native editor.
+                        if DashboardProfileSheets.isAvailable(on: model.host) {
+                            isEditingSidebar = true
+                        } else {
+                            model.host.presentUnavailable(strings.profileCustomizeSidebar)
+                        }
                     }
                     .buttonStyle(.borderless)
+                    .sheet(isPresented: $isEditingSidebar) {
+                        DashboardProfileSheets.sidebarEditor(on: model.host)
+                    }
                 }
                 if user.isAdmin {
                     Toggle(isOn: Binding(

@@ -2,8 +2,8 @@ import HAKit
 import SwiftUI
 
 /// A person's details below their history: the frontend's `more-info-person`. A map of where they
-/// say they are and, for an administrator, "Create zone" where they are in none, which has no
-/// native version yet.
+/// say they are and, for an administrator, "Create zone" where they are in none, which opens the
+/// new zone's editor by its address.
 struct DashboardMoreInfoPersonView: View {
     @EnvironmentObject private var context: DashboardContext
 
@@ -31,7 +31,8 @@ struct DashboardMoreInfoPersonView: View {
                     )]
                 } ?? [],
                 actions: canCreateZone ? [HAMoreInfoAction(id: "create_zone", title: context.strings.createZone) {
-                    context.perform(.unavailable(.createZone))
+                    // The zone editor's own page, on where the person is.
+                    context.perform(.navigate(path: PersonZoneLink.newZoneAddress(of: entity.attributes.dictionary)))
                 }] : []
             )
         }
