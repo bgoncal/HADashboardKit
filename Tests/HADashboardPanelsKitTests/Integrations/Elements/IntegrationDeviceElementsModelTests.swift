@@ -176,5 +176,23 @@ struct IntegrationDeviceElementsModelTests {
         #expect(model.sheet == nil)
         #expect(model.confirmation == nil)
     }
+
+    @Test func aDevicesLockIsFoundAmongItsEntities() async {
+        var hass = DashboardIntegrationsPreviewFixtures.hass
+        for id in ["lock.front_door", "event.front_door_alarm", "sensor.front_door_battery"] {
+            hass.entities[id] = DashboardEntityRegistryEntry(entityId: id, deviceId: "matter-lock", platform: "matter")
+        }
+        let context = DashboardContext(hass: hass, describer: DashboardPreviewFixtures.describer)
+        let host = DashboardPanelsPreviewHost(context: context)
+        let lock = await model(ConfigDevice(id: "matter-lock", name: "Front door"), domains: ["matter"], host: host)
+        #expect(lock.hasLock)
+        #expect(lock.lockEntities?.lock == "lock.front_door")
+        #expect(lock.lockEntities?.events == ["event.front_door_alarm"])
+        // The lock's dialogs have no native version: its node's are offered, "Manage access" is not.
+        #expect(lock.blocks(strings: strings) { $0 }.first?.actions.contains { $0.id == "matter.manage_lock" } == false)
+        let bulb = await model(ConfigDevice(id: "matter-1", name: "Bulb"), domains: ["matter"], host: host)
+        #expect(!bulb.hasLock)
+        #expect(bulb.lockEntities == nil)
+    }
 }
 #endif

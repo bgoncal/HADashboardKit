@@ -2,6 +2,7 @@
 import Foundation
 @testable import HADashboardPanelsKit
 import HADashboardUIKit
+import HAKit
 import SwiftUI
 import Testing
 
@@ -143,6 +144,45 @@ struct IntegrationElementsSnapshotTests {
             sections(ConfigDevice(id: "matter-12", name: "Hallway bulb"), domains: ["matter"], host: host),
             suite: Self.suite,
             named: "matterDevice"
+        )
+    }
+
+    @Test func matterLock() async throws {
+        // A lock that was locked, after a wrong PIN and an unlocking, with an event the page does
+        // not list.
+        let now = DashboardSystemPreviewServer.now
+        var hass = DashboardIntegrationsPreviewFixtures.hass
+        let ids = ["lock.front_door", "event.front_door_operation", "event.front_door_alarm", "event.front_door_door"]
+        for id in ids {
+            hass.entities[id] = DashboardEntityRegistryEntry(entityId: id, deviceId: "matter-lock", platform: "matter")
+        }
+        func state(_ id: String, _ state: String, secondsAgo: TimeInterval, event: String? = nil) throws -> HAEntity {
+            try HAEntity(
+                entityId: id,
+                state: state,
+                lastChanged: now.addingTimeInterval(-secondsAgo),
+                lastUpdated: now,
+                attributes: event.map { ["event_type": $0] } ?? [:],
+                context: .init(id: id, userId: nil, parentId: nil)
+            )
+        }
+        let states = try [
+            state(ids[0], "locked", secondsAgo: 300),
+            state(ids[1], "2026-12-22T10:00:00", secondsAgo: 3600, event: "unlock"),
+            state(ids[2], "2026-12-21T09:00:00", secondsAgo: 90000, event: "invalid_pin"),
+            state(ids[3], "2026-12-22T11:00:00", secondsAgo: 60, event: "door_open"),
+        ]
+        let context = DashboardContext(
+            hass: hass,
+            states: DashboardStateStore(entities: states),
+            describer: DashboardPreviewFixtures.describer
+        )
+        let host = DashboardPanelsPreviewHost(context: context)
+        await IntegrationsSnapshot.assert(
+            sections(ConfigDevice(id: "matter-lock", name: "Front door"), domains: ["matter"], host: host),
+            suite: Self.suite,
+            named: "matterLock",
+            size: CGSize(width: 402, height: 1300)
         )
     }
 

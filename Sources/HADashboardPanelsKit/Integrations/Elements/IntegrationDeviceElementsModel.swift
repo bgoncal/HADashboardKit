@@ -38,9 +38,17 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
         device.viaDeviceId != nil
     }
 
+    /// The device's lock entity and its event entities, when it has a lock.
+    var lockEntities: (lock: String, events: [String])? {
+        MatterLockEvent.entityIds(
+            ofDevice: device.id,
+            in: host.context.hass.entities.values.map { ($0.entityId, $0.deviceId) }
+        )
+    }
+
     /// Whether the device has a lock entity.
     var hasLock: Bool {
-        host.context.hass.entities.values.contains { $0.deviceId == device.id && $0.entityId.hasPrefix("lock.") }
+        lockEntities != nil
     }
 
     func load() async {

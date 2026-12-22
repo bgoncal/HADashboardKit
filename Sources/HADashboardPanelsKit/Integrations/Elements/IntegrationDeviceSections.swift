@@ -3,8 +3,8 @@ import SwiftUI
 
 /// What the integrations of a device add to its page (the frontend's `integration-elements`), as
 /// sections of the page's list: each integration's alerts, what it says of the device under the
-/// title of its block, and what it offers to do with it. A dialog opens as a sheet; what takes the
-/// device away asks first, as the frontend asks.
+/// title of its block, and what it offers to do with it, then a Matter lock's recent events. A
+/// dialog opens as a sheet; what takes the device away asks first, as the frontend asks.
 struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var strings
     @Environment(\.dashboardPanelNow) private var now
@@ -42,6 +42,14 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                     )
                     .modifier(IntegrationDevicePresentations(model: model, isPresenter: action.id == model.presenter))
                 }
+            }
+            // A Matter lock's events follow what its node says of itself, as in the frontend.
+            if block.id == .matter, !block.rows.isEmpty, let lock = model.lockEntities {
+                MatterLockEventsSection(
+                    states: model.host.context.states,
+                    lockEntityId: lock.lock,
+                    eventEntityIds: lock.events
+                )
             }
         }
     }

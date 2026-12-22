@@ -68,6 +68,19 @@ extension DashboardMatterStrings {
         }
     }
 
+    /// `ui.panel.config.matter.lock.events.types.<type>`; the type's own name for one that has no
+    /// words.
+    func lockEvent(_ type: MatterLockEventType) -> String {
+        switch type {
+        case .lock: lockEventsTypesLock
+        case .unlock: lockEventsTypesUnlock
+        case .lockJammed: lockEventsTypesLockJammed
+        case .lockFailure: lockEventsTypesLockFailure
+        case .invalidPin: lockEventsTypesInvalidPin
+        case .unknown: type.rawValue
+        }
+    }
+
     /// `ui.panel.config.matter.network_type.<type>`
     func networkType(_ type: MatterNetworkType) -> String {
         switch type {
