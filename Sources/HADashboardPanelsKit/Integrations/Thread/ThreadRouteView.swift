@@ -13,14 +13,19 @@ public struct ThreadRouteView<Host: DashboardIntegrationsHost>: View {
 
     public var body: some View {
         switch route {
-        case .dashboard, .networkInfo:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+        case let .dashboard(configEntryId):
+            ThreadDashboardPage(host: host, configEntryId: configEntryId)
+        case let .networkInfo(datasetId, _):
+            ThreadNetworkInfoPage(host: host, datasetId: datasetId)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        ThreadRouteView(route: .dashboard(configEntryId: nil), host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        ThreadRouteView(route: .dashboard(configEntryId: nil), host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }

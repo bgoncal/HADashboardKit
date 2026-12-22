@@ -13,14 +13,23 @@ public struct MatterRouteView<Host: DashboardIntegrationsHost>: View {
 
     public var body: some View {
         switch route {
-        case .dashboard, .add, .options, .visualization:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+        case .dashboard:
+            MatterDashboardPage(host: host)
+        case .add:
+            MatterAddDeviceSheet(host: host)
+        case .options:
+            MatterOptionsPage(host: host)
+        case .visualization:
+            MatterVisualizationPage(host: host)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        MatterRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        MatterRouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }
