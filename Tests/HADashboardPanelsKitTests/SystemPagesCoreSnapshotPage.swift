@@ -20,11 +20,17 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
     case general
     /// The same on a server whose settings are written in YAML: nothing can be changed.
     case generalYAML = "general-yaml"
+    /// The restart dialog, on a server with a Supervisor: every option.
+    case restart
+    /// The system information, once every check has ended.
+    case systemInformation = "system-information"
+    /// The integrations' startup times.
+    case integrationStartup = "integration-startup"
 
     /// Taller than a phone where the page is long, so the whole of it is drawn.
     var size: CGSize {
         switch self {
-        case .general, .generalYAML: CGSize(width: 402, height: 1300)
+        case .general, .generalYAML, .systemInformation: CGSize(width: 402, height: 1300)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -52,8 +58,30 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
             host.answers["get_config"] = DashboardSystemPreviewServer.coreConfiguration
                 .merging(["config_source": "yaml"])
             route = .general
+        case .systemInformation:
+            route = .systemInformation
+        case .integrationStartup:
+            return AnyView(
+                NavigationStack {
+                    DashboardIntegrationStartupPage(host: host)
+                }
+                .environmentObject(host.context)
+                .offlineImages()
+            )
+        case .restart:
+            return AnyView(
+                NavigationStack {
+                    DashboardRestartPage(host: host)
+                }
+                .environmentObject(host.context)
+            )
         }
-        return NavigationStack {
+        return AnyView(view(of: route, host: host))
+    }
+
+    @MainActor
+    private func view(of route: SystemPagesRoute, host: DashboardSystemPagesPreviewHost) -> some View {
+        NavigationStack {
             SystemPagesRouteView(route: route, host: host)
         }
         .environmentObject(host.context)

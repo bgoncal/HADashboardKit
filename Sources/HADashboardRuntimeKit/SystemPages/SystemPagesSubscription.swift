@@ -20,6 +20,10 @@ public enum SystemPagesSubscription: Equatable, Sendable {
 
     // MARK: Machine: network, storage, hardware
 
+    /// How busy the processor and the memory are, every few seconds
+    /// (`hardware/subscribe_system_status`).
+    case systemStatus
+
     // MARK: Developer tools and discovery
 
     /// What DHCP and its kin saw on the network, as it is seen (`dhcp/subscribe_discovery`).
@@ -34,6 +38,8 @@ public enum SystemPagesSubscription: Equatable, Sendable {
         switch self {
         case .backupEvents:
             .read("backup/subscribe_events")
+        case .systemStatus:
+            .read("hardware/subscribe_system_status")
         // Developer tools and discovery
         case .dhcpDiscovery:
             .read("dhcp/subscribe_discovery")

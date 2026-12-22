@@ -11,6 +11,7 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
     @State private var page: RepairsPage?
     @State private var hasFailed = false
     @State private var showsIgnored = false
+    @State private var shownLeftover: DashboardRepairsLeftover?
     @State private var repairing: DataEntryFlowStart?
 
     public init(host: Host) {
@@ -44,11 +45,13 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
                             Text(strings.repairsShowIgnored)
                         }
                     }
+                    DashboardRepairsLeftoverButtons(host: host, shown: $shownLeftover)
                 } label: {
                     Label(strings.repairsTitle, systemSymbol: .ellipsis)
                 }
             }
         }
+        .dashboardRepairsLeftovers(host: host, shown: $shownLeftover)
         .task {
             await load()
         }

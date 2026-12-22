@@ -24,6 +24,15 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
 
     private var page: AnyView {
         switch route {
+        // Backups
+        case .backupOverview:
+            AnyView(DashboardBackupOverviewPage(host: host))
+        case let .backups(query):
+            AnyView(DashboardBackupsListPage(host: host, query: query))
+        case let .backupDetails(id):
+            AnyView(DashboardBackupDetailsPage(host: host, backupId: id))
+        case .backupSettings:
+            AnyView(DashboardBackupSettingsPage(host: host))
         // Developer tools and discovery
         case let .toolsState(query):
             AnyView(DashboardToolsStatesPage(host: host, link: ToolsStateLink(query: query)))
@@ -39,9 +48,15 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardSystemLogsPage(host: host, query: query))
         case .general:
             AnyView(DashboardSystemGeneralPage(host: host))
+        case .systemInformation:
+            AnyView(DashboardSystemInformationPage(host: host))
         // Machine: network, storage, hardware
         case .network:
             AnyView(DashboardNetworkSettingsPage(host: host))
+        case .hardware:
+            AnyView(DashboardSystemHardwarePage(host: host))
+        case .hardwareAll:
+            AnyView(DashboardSystemHardwareAllPage(host: host))
         default:
             AnyView(SystemPagesPendingPage(address: route.address))
         }

@@ -37,6 +37,8 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
     case zeroconf
     /// A service's discovery information in the Zeroconf browser.
     case zeroconfDiscovery = "zeroconf-discovery"
+    /// The statistics, with what is wrong with some.
+    case statistics
 
     var size: CGSize {
         PanelSnapshotRenderer.phone
@@ -87,6 +89,8 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
                 title: "Raw data: serviceList",
                 value: SystemPagesToolsFixtures.ssdpDevices.first?["upnp"]?["serviceList"] ?? .null
             )
+        case .statistics:
+            DashboardToolsStatisticsPage(host: host)
         case .zeroconf:
             DashboardZeroconfBrowserPage(host: host)
         case .zeroconfDiscovery:

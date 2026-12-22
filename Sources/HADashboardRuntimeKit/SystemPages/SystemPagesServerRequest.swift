@@ -73,6 +73,9 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// How much processor and memory a container of the Supervisor's uses: `core` or `supervisor`
     /// (`supervisor/api` `GET /<container>/stats`).
     case supervisorContainerStats(container: String)
+    /// The integrations' names for their system health checks, in a language
+    /// (`frontend/get_translations` of the `system_health` category).
+    case systemHealthTranslations(language: String)
     /// How long each integration's setup took (`integration/setup_info`).
     case integrationSetups
     /// What every integration says of itself: its name, whether it is built in, where its
@@ -131,6 +134,13 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     case scanAccessPoints(interface: String)
     /// Renames the host on the network (`POST /host/options` with its `hostname`).
     case setHostname(String)
+    /// The board the server runs on and the radios plugged into it, as the hardware integrations
+    /// tell it (`hardware/info`).
+    case hardwareInfo
+    /// Home Assistant OS: its version and the board it runs on (`GET /os/info`).
+    case operatingSystemInfo
+    /// The devices the Supervisor sees attached (`GET /hardware/info`).
+    case supervisorHardware
 
     // MARK: Developer tools and discovery
 
@@ -272,6 +282,12 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
                 timeout: .standard,
                 isDestructive: true
             )
+        case .hardwareInfo:
+            .read("hardware/info")
+        case .operatingSystemInfo:
+            .supervisor("/os/info")
+        case .supervisorHardware:
+            .supervisor("/hardware/info")
         // Core settings and logs
         case .coreConfig:
             .read("get_config")
@@ -303,6 +319,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .supervisor("/resolution/info")
         case let .supervisorContainerStats(container):
             .supervisor("/\(container)/stats")
+        case let .systemHealthTranslations(language):
+            .read("frontend/get_translations", ["language": .string(language), "category": "system_health"])
         case .integrationSetups:
             .read("integration/setup_info")
         case .integrationManifests:

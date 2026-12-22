@@ -130,7 +130,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(panelStrings.closeLabel) {
+                CloseButton {
                     leave(for: .close)
                 }
             }

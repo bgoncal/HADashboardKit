@@ -47,7 +47,7 @@ struct DashboardSSDPDiscoveryView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(panelStrings.closeLabel) {
+                CloseButton {
                     dismiss()
                 }
             }

@@ -188,5 +188,34 @@ public struct SystemPagesCoreStrings {
         action == .shutdown ? "Shutting down system" : "Rebooting system"
     }
 
+    // MARK: System information and startup times (`ui.panel.config.repairs.*`, `ui.dialogs.*`)
+
+    /// `ui.panel.config.repairs.system_information`
+    public var systemInformation = "System information"
+    /// `ui.panel.config.repairs.integration_startup_time`
+    public var integrationStartupTime = "Integration startup times"
+    /// `ui.dialogs.unhealthy.title`
+    public var unhealthyTitle = "Your installation is unhealthy"
+    /// `ui.dialogs.unsupported.title`
+    public var unsupportedTitle = "You are running an unsupported installation"
+    /// `ui.panel.config.common.learn_more`
+    public var learnMore = "Learn more"
+    /// `ui.panel.config.system_health.core_stats`
+    public var coreStats = "Core metrics"
+    /// `ui.panel.config.system_health.supervisor_stats`
+    public var supervisorStats = "Supervisor metrics"
+    /// `ui.panel.config.system_health.cpu_usage`
+    public var cpuUsage = "Processor usage"
+    /// `ui.panel.config.system_health.ram_usage`
+    public var ramUsage = "Memory usage"
+    /// `ui.panel.config.info.system_health.manage`
+    public var healthManage = "Manage"
+    /// `ui.panel.config.info.system_health.more_info`
+    public var healthMoreInfo = "more info"
+    /// `ui.panel.config.repairs.copy`
+    public var healthCopy = "Copy"
+    /// `ui.common.copied_clipboard`
+    public var copiedToClipboard = "Copied to clipboard"
+
     public init() {}
 }

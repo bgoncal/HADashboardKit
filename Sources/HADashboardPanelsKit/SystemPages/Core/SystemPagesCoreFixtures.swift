@@ -33,6 +33,20 @@ public enum SystemPagesCoreFixtures {
                 ],
             ],
         ]
+        answers["frontend/get_translations"] = healthTranslations
+        answers["integration/setup_info"] = [
+            ["domain": "zha", "seconds": 12.431],
+            ["domain": "hue", "seconds": 3.2],
+            ["domain": "met", "seconds": 0.514],
+            ["domain": "sun", "seconds": 0.02],
+        ]
+        answers["manifest/list"] = [
+            ["domain": "zha", "name": "Zigbee Home Automation", "is_built_in": true],
+            ["domain": "hue", "name": "Philips Hue", "is_built_in": true],
+        ]
+        answers["supervisor/api GET /resolution/info"] = ["unhealthy": [], "unsupported": ["software"]]
+        answers["supervisor/api GET /core/stats"] = ["cpu_percent": 3.2, "memory_percent": 11.8]
+        answers["supervisor/api GET /supervisor/stats"] = ["cpu_percent": 0.4, "memory_percent": 2.1]
         if case let .success(log) = DashboardSystemPreviewServer().answer(.systemLog) {
             answers["system_log/list"] = log
         }
@@ -41,6 +55,7 @@ public enum SystemPagesCoreFixtures {
 
     private static var subscriptionMessages: [String: [HADashboardValue]] {
         [
+            "system_health/info": systemHealth,
             "system_log/subscribe_raw": [
                 [
                     .string(
@@ -79,4 +94,49 @@ public enum SystemPagesCoreFixtures {
         "2026-06-01 11:39:58.001 homeassistant kernel: usb 1-1.3: new full-speed USB device number 4",
         "2026-06-01 11:39:59.220 homeassistant systemd[1]: Started Docker Application Container Engine.",
     ].joined(separator: "\n")
+
+    /// `frontend/get_translations` of the `system_health` category, for the fixture's checks.
+    static let healthTranslations: HADashboardValue = [
+        "resources": [
+            "component.homeassistant.system_health.info.version": "Version",
+            "component.homeassistant.system_health.info.installation_type": "Installation type",
+            "component.homeassistant.system_health.info.python_version": "Python version",
+            "component.homeassistant.system_health.info.os_name": "Operating system family",
+            "component.homeassistant.system_health.info.timezone": "Timezone",
+            "component.cloud.system_health.info.logged_in": "Logged in",
+            "component.cloud.system_health.info.can_reach_cloud": "Reach Home Assistant Cloud",
+            "component.recorder.system_health.info.estimated_db_size": "Estimated database size (MiB)",
+        ],
+    ]
+
+    /// What the system health subscription sends: everything known, a check that ends, the end.
+    static let systemHealth: [HADashboardValue] = [
+        [
+            "type": "initial",
+            "data": [
+                "homeassistant": [
+                    "info": [
+                        "version": "core-2026.12.3",
+                        "installation_type": "Home Assistant OS",
+                        "python_version": "3.14.2",
+                        "os_name": "Linux",
+                        "timezone": "Europe/Amsterdam",
+                    ],
+                ],
+                "cloud": [
+                    "manage_url": "/config/cloud",
+                    "info": ["logged_in": false, "can_reach_cloud": ["type": "pending"]],
+                ],
+                "recorder": ["info": ["estimated_db_size": "412.50 MiB"]],
+            ],
+        ],
+        [
+            "type": "update",
+            "domain": "cloud",
+            "key": "can_reach_cloud",
+            "success": false,
+            "error": ["type": "failed", "error": "unreachable", "more_info": "https://nabucasa.com"],
+        ],
+        ["type": "finish"],
+    ]
 }
