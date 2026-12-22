@@ -16,6 +16,14 @@ public enum AppsServerRequest: Equatable, Sendable {
     /// `POST /store/reload`, without a time limit: looks for new versions (`reloadHassioAddons`).
     case reloadStore
 
+    // MARK: The store
+
+    /// `GET /store`, without a time limit: the apps there are to install and the repositories they
+    /// come from (`fetchSupervisorStore`).
+    case store
+    /// `POST /addons/<slug>/install`, without a time limit (`installHassioAddon`).
+    case install(slug: String)
+
     // MARK: An app
 
     /// `GET /addons/<slug>/info` (`fetchHassioAddonInfo`).
@@ -68,6 +76,10 @@ public enum AppsServerRequest: Equatable, Sendable {
             .supervisor(endpoint: "/jobs/info", method: .get, data: nil, timeout: .serverDefault)
         case .reloadStore:
             .supervisor(endpoint: "/store/reload", method: .post, data: nil, timeout: .unlimited)
+        case .store:
+            .supervisor(endpoint: "/store", method: .get, data: nil, timeout: .unlimited)
+        case let .install(slug):
+            .supervisor(endpoint: "/addons/\(slug)/install", method: .post, data: nil, timeout: .unlimited)
         case let .app(slug):
             .supervisor(endpoint: "/addons/\(slug)/info", method: .get, data: nil, timeout: .serverDefault)
         case let .stats(slug):
@@ -131,10 +143,11 @@ public enum AppsServerRequest: Equatable, Sendable {
     /// Whether the request changes something on the server, so is not sent again on its own.
     public var changesServer: Bool {
         switch self {
-        case .apps, .jobs, .app, .stats, .changelog, .documentation, .validateOptions, .audioHardware:
+        case .apps, .jobs, .store, .app, .stats, .changelog, .documentation, .validateOptions,
+             .audioHardware:
             false
-        case .reloadStore, .start, .stop, .restart, .rebuild, .uninstall, .setOption, .setProtected, .setOptions,
-             .setNetwork, .setAudio:
+        case .install, .reloadStore, .start, .stop, .restart, .rebuild, .uninstall, .setOption, .setProtected,
+             .setOptions, .setNetwork, .setAudio:
             true
         }
     }
@@ -150,8 +163,8 @@ public enum AppsServerRequest: Equatable, Sendable {
             !isProtected
         case let .setOptions(_, options):
             options == nil
-        case .apps, .jobs, .reloadStore, .app, .stats, .changelog, .documentation, .validateOptions, .start,
-             .setOption, .setNetwork, .setAudio, .audioHardware:
+        case .apps, .jobs, .store, .install, .reloadStore, .app, .stats, .changelog, .documentation,
+             .validateOptions, .start, .setOption, .setNetwork, .setAudio, .audioHardware:
             false
         }
     }

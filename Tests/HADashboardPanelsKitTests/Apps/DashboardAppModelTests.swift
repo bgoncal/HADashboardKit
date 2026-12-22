@@ -44,6 +44,29 @@ struct DashboardAppModelTests {
         }
     }
 
+    @Test func anAppOfTheStoreIsInstalledAndReadAgain() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        let model = await model("core_samba", host: host)
+        #expect(model.app.value?.isInstalled == false)
+        #expect(model.app.value?.latestVersion == "12.5.0")
+        await model.install(strings: strings)
+        #expect(host.appsServer.requests.suffix(2) == [.install(slug: "core_samba"), .app(slug: "core_samba")])
+        #expect(model.app.value?.isInstalled == true)
+        #expect(model.app.value?.version == "12.5.0")
+        #expect(model.running == nil)
+    }
+
+    @Test func aFailedInstallIsToldWithTheWayToTheSupervisorsLogs() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.failure = (.install(slug: "core_samba"), "Can't pull image")
+        let model = await model("core_samba", host: host)
+        await model.install(strings: strings)
+        #expect(model.notice?.title == "Failed to install app")
+        #expect(model.notice?.text == "Can't pull image")
+        #expect(model.notice?.offersLogs == true)
+        #expect(model.app.value?.isInstalled == false)
+    }
+
     @Test func aStartValidatesTheOptionsFirst() async {
         let host = DashboardAppsPreviewFixtures.host()
         let model = await model("core_configurator", host: host)

@@ -56,7 +56,7 @@ struct AppsRouteTests {
         // An app's log is the logs page's, for the app.
         #expect(!AppsRoute.app(slug: "a", tab: .logs, isFromStore: false).hasPage)
         #expect(AppsRoute.logsAddress(slug: "core_ssh") == "/config/logs?provider=core_ssh")
-        #expect(!AppsRoute.available.hasPage)
+        #expect(AppsRoute.available.hasPage)
         #expect(!AppsRoute.repositories.hasPage)
         #expect(!AppsRoute.registries.hasPage)
         #expect(!AppsRoute.info.hasPage)

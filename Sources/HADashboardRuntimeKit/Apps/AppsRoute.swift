@@ -72,10 +72,10 @@ public enum AppsRoute: Equatable, Sendable {
     /// to answer.
     public var hasPage: Bool {
         switch self {
-        case .installed: true
+        case .installed, .available: true
         // An app's log is the logs page's, for the app (``logsAddress(slug:)``).
         case let .app(_, tab, _): tab != .logs
-        case .available, .repositories, .registries, .info: false
+        case .repositories, .registries, .info: false
         }
     }
 

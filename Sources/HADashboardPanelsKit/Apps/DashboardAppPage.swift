@@ -116,6 +116,8 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
             infoCard(app)
             if app.isInstalled {
                 controlsCard(app)
+            }
+            if app.isInstalled || app.hasDocumentation {
                 tabs(app)
             }
             if let longDescription = app.longDescription {
@@ -258,8 +260,20 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
     @ViewBuilder
     private func infoActions(_ app: SupervisorApp) -> some View {
         let offersUpdate = app.isUpdateAvailable && model.updateEntityId != nil
-        if offersUpdate || app.showsWebUI || app.showsIngressUI {
+        if offersUpdate || app.showsWebUI || app.showsIngressUI || !app.isInstalled {
             HStack(spacing: DesignSystem.Spaces.one) {
+                if !app.isInstalled {
+                    IntegrationProgressButton(
+                        strings.dashboardInstall,
+                        icon: .downloadIcon,
+                        state: model.running == .install ? .inProgress : .idle
+                    ) {
+                        Task {
+                            await model.install(strings: strings)
+                        }
+                    }
+                    .disabled(!app.isAvailable)
+                }
                 if offersUpdate, let entityId = model.updateEntityId {
                     // The update is the entity's to do, with its choice of a backup first.
                     IntegrationProgressButton(strings.update, icon: .arrowUpBoldCircleOutlineIcon) {
@@ -440,9 +454,11 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
             if app.hasDocumentation {
                 tab(.documentation, strings.panelDocumentation, icon: .fileDocumentIcon)
             }
-            tab(.configuration, strings.panelConfiguration, icon: .cogsIcon)
-            HAListItemButton(headline: strings.panelLog, icon: .textBoxOutlineIcon) {
-                push(AppsRoute.logsAddress(slug: model.slug), name: strings.panelLog)
+            if app.isInstalled {
+                tab(.configuration, strings.panelConfiguration, icon: .cogsIcon)
+                HAListItemButton(headline: strings.panelLog, icon: .textBoxOutlineIcon) {
+                    push(AppsRoute.logsAddress(slug: model.slug), name: strings.panelLog)
+                }
             }
         }
     }

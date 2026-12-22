@@ -49,6 +49,10 @@ public struct SupervisorApp: Equatable, Sendable, Identifiable {
     public var version: String? { text("version").flatMap { $0.isEmpty ? nil : $0 } }
     public var latestVersion: String? { text("version_latest") }
     public var isInstalled: Bool { version != nil }
+    /// Whether the store lists the app as installed (`installed` of `StoreAddon`).
+    public var isInstalledInStore: Bool { flag("installed") }
+    /// The repository the app comes from, by its slug.
+    public var repository: String { text("repository") ?? "" }
     public var isUpdateAvailable: Bool { flag("update_available") }
     public var hasIcon: Bool { flag("icon") }
     public var hasLogo: Bool { flag("logo") }

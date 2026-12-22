@@ -38,8 +38,15 @@ public final class DashboardAppsPreviewServer {
             return .success(jobs)
         case .reloadStore:
             return .success(.null)
+        case .store:
+            return .success(store)
+        case let .install(slug):
+            // An installed app has a version, and starts stopped.
+            if let app = Self.available[slug] {
+                apps[slug] = app.merging(["version": app["version_latest"] ?? "1.0.0", "state": "stopped"])
+            }
         case let .app(slug):
-            return apps[slug].map { .success($0) }
+            return (apps[slug] ?? Self.available[slug]).map { .success($0) }
                 ?? .failure(DashboardPanelError(message: "App \(slug) does not exist"))
         case .stats:
             return .success(Self.stats)
@@ -88,6 +95,21 @@ public final class DashboardAppsPreviewServer {
             // what it has, and a test of what the events change comes to its end.
             continuation.finish()
         }
+    }
+
+    /// `SupervisorStore`: every app of the repositories, the installed ones marked, and the
+    /// repositories.
+    public var store: HADashboardValue {
+        let installed = apps.values.map { app in
+            HADashboardValue.object((app.objectValue ?? [:]).filter { Self.listFields.contains($0.key) })
+                .merging(["installed": true])
+        }
+        let others = Self.available.filter { apps[$0.key] == nil }.values.map { app in
+            HADashboardValue.object((app.objectValue ?? [:]).filter { Self.listFields.contains($0.key) })
+                .merging(["installed": false])
+        }
+        let all = (installed + others).sorted { ($0["slug"]?.stringValue ?? "") < ($1["slug"]?.stringValue ?? "") }
+        return .object(["addons": .array(all), "repositories": Self.repositories])
     }
 
     private func change(_ slug: String, _ fields: [String: HADashboardValue]) {
@@ -221,6 +243,45 @@ public final class DashboardAppsPreviewServer {
         ]
         return .object(base.merging(fields) { _, new in new })
     }
+
+    /// `StoreRepository`, as `/store` lists them.
+    public static let repositories: HADashboardValue = [
+        [
+            "slug": "a0d7b954", "name": "Home Assistant Community Apps", "maintainer": "Franck Nijhof",
+            "source": "https://github.com/hassio-addons/repository", "url": "https://addons.community",
+        ],
+        [
+            "slug": "core", "name": "Official apps", "maintainer": "Home Assistant",
+            "source": "core", "url": "https://home-assistant.io/apps",
+        ],
+        [
+            "slug": "local", "name": "Local apps", "maintainer": "you", "source": "local",
+            "url": "https://home-assistant.io/hassio",
+        ],
+        [
+            "slug": "empty", "name": "A repository with no apps", "maintainer": "",
+            "source": "https://example.com/r", "url": "",
+        ],
+    ]
+
+    /// The apps of the store that are not installed (`StoreAddonDetails`).
+    public static let available: [String: HADashboardValue] = [
+        "core_samba": details(
+            slug: "core_samba",
+            name: "Samba share",
+            description: "Expose Home Assistant folders with SMB/CIFS",
+            ["version": .null, "version_latest": "12.5.0", "state": "unknown", "host_network": true],
+        ),
+        "a0d7b954_grafana": details(
+            slug: "a0d7b954_grafana",
+            name: "Grafana",
+            description: "The open platform for beautiful analytics and monitoring",
+            [
+                "version": .null, "version_latest": "11.0.1", "state": "unknown", "repository": "a0d7b954",
+                "ingress": true, "available": false, "icon": false,
+            ],
+        ),
+    ]
 
     public static let installed: [String: HADashboardValue] = [
         "core_mosquitto": details(

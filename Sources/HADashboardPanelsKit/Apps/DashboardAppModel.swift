@@ -122,6 +122,15 @@ final class DashboardAppModel<Host: DashboardAppsHost>: ObservableObject {
         return true
     }
 
+    /// Installs the app (`_installClicked`); what the Supervisor says of a failure is told with
+    /// the way to its logs, where it says more.
+    func install(strings: DashboardAppsStrings) async {
+        let title = strings.dashboardActionErrorInstall
+        if await perform(.install, .install(slug: slug), failure: title, offersLogs: true) {
+            await load()
+        }
+    }
+
     /// Starts the app once the Supervisor says its saved options are valid (`_startClicked`).
     func start(strings: DashboardAppsStrings) async {
         running = .start

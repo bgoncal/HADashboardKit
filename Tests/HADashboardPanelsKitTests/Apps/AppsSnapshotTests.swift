@@ -99,6 +99,34 @@ struct AppsSnapshotTests {
         await assert(app("made_up"), host: DashboardAppsPreviewFixtures.host(), named: "app-failed")
     }
 
+    // MARK: The store
+
+    @Test func store() async {
+        await assert(.available, host: DashboardAppsPreviewFixtures.host(), named: "store", height: 1500)
+    }
+
+    @Test func storeThatCouldNotBeRead() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.failure = (.store, "Supervisor is not reachable")
+        await assert(.available, host: host, named: "store-failed")
+    }
+
+    @Test func appOfTheStoreToInstall() async {
+        await assert(
+            .app(slug: "core_samba", tab: .info, isFromStore: true),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "app-to-install"
+        )
+    }
+
+    @Test func appOfTheStoreThatCannotBeInstalledHere() async {
+        await assert(
+            .app(slug: "a0d7b954_grafana", tab: .info, isFromStore: true),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "app-not-available"
+        )
+    }
+
     // MARK: An app's other tabs
 
     @Test func documentation() async {

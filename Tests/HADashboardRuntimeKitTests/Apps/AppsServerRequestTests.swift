@@ -82,6 +82,19 @@ struct AppsServerRequestTests {
         #expect(AppsServerRequest.setProtected(slug: "a", true).changesServer)
     }
 
+    @Test func theStoreIsReadAndAnAppInstalledWithoutALimit() {
+        #expect(message(.store) == .object([
+            "type": "supervisor/api", "endpoint": "/store", "method": "get", "timeout": .null,
+        ]))
+        #expect(message(.install(slug: "core_samba")) == .object([
+            "type": "supervisor/api", "endpoint": "/addons/core_samba/install", "method": "post", "timeout": .null,
+        ]))
+        #expect(!AppsServerRequest.store.changesServer)
+        #expect(AppsServerRequest.install(slug: "a").changesServer)
+        #expect(!AppsServerRequest.install(slug: "a").isDestructive)
+        #expect(!AppsServerRequest.store.isDestructive)
+    }
+
     @Test func theDocumentationIsReadOverTheRESTAPI() {
         let request = AppsServerRequest.documentation(slug: "core_mosquitto")
         #expect(request.message == .rest(path: "hassio/addons/core_mosquitto/documentation"))

@@ -8,7 +8,14 @@ struct AppCardView<Host: DashboardAppsHost>: View {
     @ObservedObject var host: Host
     let app: SupervisorApp
     var operation: AppOperation?
+    /// Whether the card is one of the store's: it then says that the app is installed rather than
+    /// what it is doing, and that it has an update only when it is.
+    var isStoreListing = false
     let action: () -> Void
+
+    private var showsUpdate: Bool {
+        app.isUpdateAvailable && (!isStoreListing || app.isInstalledInStore)
+    }
 
     var body: some View {
         Button(action: action) {
@@ -27,9 +34,19 @@ struct AppCardView<Host: DashboardAppsHost>: View {
                     Spacer(minLength: .zero)
                 }
                 HStack(spacing: DesignSystem.Spaces.one) {
-                    AppStateLabel(state: app.state, operation: operation)
+                    if !isStoreListing {
+                        AppStateLabel(state: app.state, operation: operation)
+                    } else if app.isInstalledInStore {
+                        HStack(spacing: DesignSystem.Spaces.half) {
+                            MaterialDesignIconsImage(icon: .checkCircleIcon, size: 16)
+                                .foregroundStyle(Color.haSuccessColor)
+                            Text(strings.stateInstalled)
+                                .font(.system(size: 14))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     Spacer(minLength: DesignSystem.Spaces.one)
-                    if app.isUpdateAvailable {
+                    if showsUpdate {
                         AppTagLabel(
                             label: strings.stateUpdateAvailable,
                             icon: .arrowUpBoldCircleOutlineIcon,
@@ -53,6 +70,7 @@ struct AppCardView<Host: DashboardAppsHost>: View {
             }
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(app.isAvailable ? 1 : 0.6)
             .background(
                 Color.haCardBackground,
                 in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
