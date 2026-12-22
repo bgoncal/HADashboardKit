@@ -18,7 +18,8 @@ extension DashboardPanelsPreviewHost: DashboardHomeEditingHost {
     }
 
     public func homeEditing(_ request: HomeEditingServerRequest) async
-        -> Result<HADashboardValue, DashboardPanelError> {
+        -> Result<HADashboardValue, DashboardPanelError>
+    {
         homeEditingServer.answer(request)
     }
 }

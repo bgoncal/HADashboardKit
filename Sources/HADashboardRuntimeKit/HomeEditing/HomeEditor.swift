@@ -27,11 +27,11 @@ public struct HomeEditor: Equatable, Sendable {
     public init(config: HADashboardValue?) {
         let config = config?.objectValue ?? [:]
         self.config = config
-        self.favoriteEntities = config["favorite_entities"]?.arrayValue?.compactMap(\.stringValue) ?? []
-        self.showsSuggestedEntities = config["hide_suggested_entities"]?.boolValue != true
-        self.showsWelcomeMessage = config["hide_welcome_message"]?.boolValue != true
-        self.shortcuts = config["shortcuts"]?.arrayValue ?? []
-        self.initial = Self.state(favoriteEntities, showsSuggestedEntities, showsWelcomeMessage, shortcuts)
+        favoriteEntities = config["favorite_entities"]?.arrayValue?.compactMap(\.stringValue) ?? []
+        showsSuggestedEntities = config["hide_suggested_entities"]?.boolValue != true
+        showsWelcomeMessage = config["hide_welcome_message"]?.boolValue != true
+        shortcuts = config["shortcuts"]?.arrayValue ?? []
+        initial = Self.state(favoriteEntities, showsSuggestedEntities, showsWelcomeMessage, shortcuts)
     }
 
     /// Whether anything differs from what the editor opened with: "Save" waits for it.
@@ -136,7 +136,8 @@ public struct HomeEditor: Equatable, Sendable {
     public mutating func setSummary(_ key: HomeShortcutSummaryKey, isShown: Bool) {
         shortcuts = resolvedShortcuts.map { item in
             guard item["type"]?.stringValue == "summary", item["key"]?.stringValue == key.rawValue,
-                  var fields = item.objectValue else {
+                  var fields = item.objectValue
+            else {
                 return item
             }
             fields["hidden"] = isShown ? nil : true
@@ -185,7 +186,8 @@ public struct HomeEditor: Equatable, Sendable {
 
     /// `Array.move(fromOffsets:toOffset:)` without SwiftUI.
     static func moved<Element>(_ items: [Element], fromOffsets source: IndexSet, toOffset destination: Int)
-        -> [Element] {
+        -> [Element]
+    {
         let moving = source.filter(items.indices.contains).map { items[$0] }
         var result: [Element] = []
         for (index, item) in items.enumerated() {

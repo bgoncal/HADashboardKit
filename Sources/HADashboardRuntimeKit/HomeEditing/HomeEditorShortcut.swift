@@ -19,7 +19,8 @@ public enum HomeEditorShortcut: Equatable, Identifiable, Sendable {
     public init?(_ value: HADashboardValue) {
         if value["type"]?.stringValue == "summary" {
             guard let key = value["key"]?.stringValue.flatMap(HomeShortcutSummaryKey.init(rawValue:)),
-                  key != .unknown else {
+                  key != .unknown
+            else {
                 return nil
             }
             self = .summary(key, isHidden: value["hidden"]?.boolValue ?? false)

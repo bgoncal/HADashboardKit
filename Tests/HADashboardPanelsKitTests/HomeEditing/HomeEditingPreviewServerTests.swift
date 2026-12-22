@@ -11,7 +11,9 @@ struct HomeEditingPreviewServerTests {
         let home = try await host.homeEditing(.systemData(.home)).get()
         #expect(home["value"]?["favorite_entities"]?.arrayValue?.count == 2)
         let security = try await host.homeEditing(.systemData(.security)).get()
-        #expect(security == ["value": .null])
+        #expect(security["value"]?["alert_entities"]?.arrayValue?.count == 2)
+        let core = try await host.homeEditing(.systemData(.core)).get()
+        #expect(core == ["value": .null])
         let panels = try await host.homeEditing(.panels).get()
         #expect(panels["map"]?["title"] == "map")
 

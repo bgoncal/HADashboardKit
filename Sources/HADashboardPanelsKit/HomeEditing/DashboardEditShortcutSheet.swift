@@ -22,7 +22,7 @@ public struct DashboardEditShortcutSheet: View {
         onSave: @escaping (HomeCustomShortcut) -> Void
     ) {
         _shortcut = State(initialValue: shortcut)
-        self.initial = shortcut
+        initial = shortcut
         self.targets = targets
         self.onSave = onSave
     }

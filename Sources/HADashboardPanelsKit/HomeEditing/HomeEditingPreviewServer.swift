@@ -15,6 +15,14 @@ public final class HomeEditingPreviewServer {
                 ["type": "custom", "path": "/map", "label": "Where is everyone", "color": "teal"],
             ],
         ],
+        "security": [
+            "favorite_entities": ["lock.front_door"],
+            "alert_entities": [
+                ["entity": "alarm_control_panel.home"],
+                ["entity": "lock.front_door", "severity": "alert"],
+            ],
+            "hidden": ["camera.garden"],
+        ],
     ]
     /// The sidebar's panels.
     public var panels: HADashboardValue = [

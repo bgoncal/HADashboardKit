@@ -12,6 +12,10 @@ enum HomeEditingSnapshotPage: String, CaseIterable {
     case editHomeEmpty = "edit-home-empty"
     /// A link's editor.
     case editShortcut = "edit-shortcut"
+    /// The security summary's editor with a favourite and two alerts.
+    case editSecurity = "edit-security"
+    /// The security summary's editor on a server where nothing was saved yet.
+    case editSecurityEmpty = "edit-security-empty"
     /// The notice about the new overview.
     case newOverview = "new-overview"
     /// The banner that opens the notice.
@@ -40,6 +44,10 @@ enum HomeEditingSnapshotPage: String, CaseIterable {
                 targets: [HomeNavigationTarget(path: "/map", label: "Map", icon: "mdi:map")],
                 onSave: { _ in }
             )
+        case .editSecurity:
+            DashboardEditSecuritySheet(host: host)
+        case .editSecurityEmpty:
+            DashboardEditSecuritySheet(host: Self.emptied(host))
         case .newOverview:
             DashboardNewOverviewSheet()
         case .newOverviewBanner:

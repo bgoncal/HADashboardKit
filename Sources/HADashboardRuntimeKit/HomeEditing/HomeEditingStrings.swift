@@ -49,6 +49,27 @@ public final class HomeEditingStrings: @unchecked Sendable {
     /// (`panel.*`): what a shortcut to one is called.
     public var panelTitles: [String: String] = [:]
 
+    // MARK: Edit the security summary (`ui.panel.security.editor.*`)
+
+    public var securityEditorTitle = "Edit security and safety page"
+    /// `ui.panel.lovelace.editor.strategy.home.favorite_entities`.
+    public var favoriteEntities = "Favorite entities"
+    public var securityFavoriteEntitiesDescription = "Pin entities to the top of the page."
+    public var securityActiveAlertEntities = "Active alert entities"
+    public var securityActiveAlertEntitiesDescription = "Display any entities that require attention."
+    public var securityAddAlertEntity = "Add entity"
+    public var securityActiveAlertEntitiesHome =
+        "While an entity here is active, it shows on this page and on the Home dashboard."
+    public var securitySeverityLabel = "Severity"
+    public var securitySeverityAlert = "Alert"
+    public var securitySeverityWarning = "Warning"
+    public var securitySeverityAlertDescription =
+        "Shows in red, and gets its own card in the Home dashboard summaries."
+    public var securitySeverityWarningDescription =
+        "Shows in amber, and counts toward the warnings in the Home security summary."
+    public var securityLoadFailed = "Failed to load security and safety page configuration"
+    public var securitySaveFailed = "Failed to save security and safety page configuration"
+
     // MARK: Edit shortcut (`editor.edit_shortcut`, `editor.shortcut.*`)
 
     public var editShortcut = "Edit shortcut"
