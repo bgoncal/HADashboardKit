@@ -3,7 +3,7 @@ import Foundation
 /// A My link as it comes in: the redirect's key and the parameters after it. Read from the public
 /// link (`https://my.home-assistant.io/redirect/<key>/?domain=hue`) or from the address the site
 /// sends the frontend to (`/_my_redirect/<key>?domain=hue`).
-public struct MyLink: Equatable, Sendable {
+public struct MyLink: Hashable, Sendable {
     public let key: String
     /// The link's parameters, the last one said winning (`extractSearchParamsObject`).
     public let query: [String: String]
