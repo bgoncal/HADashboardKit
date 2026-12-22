@@ -36,11 +36,15 @@ enum IntegrationsSnapshot {
     ///   - view: the page, in the stack it is shown in.
     ///   - suite: the folder of the references: the suite's name.
     ///   - name: the page's name in the references' file names.
+    ///   - settle: how long the page is given, beyond its spinners, before it is drawn: what a
+    ///     subscription sends comes in after the page has loaded, and later still on a busy
+    ///     machine.
     static func assert(
         _ view: some View,
         suite: String,
         named name: String,
         size: CGSize = PanelSnapshotRenderer.phone,
+        settle: TimeInterval = 0.3,
         fileID: StaticString = #fileID,
         file: StaticString = #filePath,
         line: UInt = #line,
@@ -48,7 +52,7 @@ enum IntegrationsSnapshot {
     ) async {
         for style in [UIUserInterfaceStyle.light, .dark] {
             let image = await PanelSnapshotRenderer.image(
-                of: view
+                of: IntegrationsSnapshotSettle(seconds: settle) { view }
                     .environment(\.locale, Locale(identifier: "en_US"))
                     .environment(\.dashboardPanelNow, DashboardSystemPreviewServer.now)
                     .offlineImages(),
@@ -82,6 +86,28 @@ enum IntegrationsSnapshot {
                 )
             }
         }
+    }
+}
+
+/// Keeps the renderer waiting for a moment: it draws once no spinner turns, so a spinner too faint
+/// to see turns over the page until the time is up.
+private struct IntegrationsSnapshotSettle<Content: View>: View {
+    let seconds: TimeInterval
+    @ViewBuilder let content: Content
+    @State private var isSettled = false
+
+    var body: some View {
+        content
+            .overlay {
+                if !isSettled, seconds > 0 {
+                    ProgressView()
+                        .opacity(0.02)
+                }
+            }
+            .task {
+                try? await Task.sleep(for: .seconds(seconds))
+                isSettled = true
+            }
     }
 }
 #endif

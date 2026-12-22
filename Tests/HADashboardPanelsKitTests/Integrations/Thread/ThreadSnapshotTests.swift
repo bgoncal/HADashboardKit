@@ -28,7 +28,9 @@ struct ThreadSnapshotTests {
             view(ThreadDashboardPage(host: host), host: host),
             suite: "ThreadSnapshotTests",
             named: "dashboard",
-            size: CGSize(width: 402, height: 1500)
+            size: CGSize(width: 402, height: 1500),
+            // The border routers come over a subscription, after the networks.
+            settle: 1
         )
     }
 

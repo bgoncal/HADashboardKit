@@ -14,13 +14,15 @@ public struct ModbusRouteView<Host: DashboardIntegrationsHost>: View {
     public var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            ModbusDashboardPage(host: host)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        ModbusRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        ModbusRouteView(route: .dashboard, host: host)
     }
+    .environmentObject(host.context)
 }

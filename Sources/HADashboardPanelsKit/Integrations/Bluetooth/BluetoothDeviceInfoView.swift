@@ -8,7 +8,6 @@ import SwiftUI
 /// knows the device.
 struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var allStrings
-    @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var host: Host
     let advertisement: BluetoothAdvertisement
@@ -82,9 +81,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(panelStrings.closeLabel) {
-                    dismiss()
-                }
+                CloseButton()
             }
         }
     }
