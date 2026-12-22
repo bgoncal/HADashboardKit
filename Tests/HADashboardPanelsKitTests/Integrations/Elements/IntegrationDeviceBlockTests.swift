@@ -151,7 +151,7 @@ struct IntegrationDeviceBlockTests {
             diagnostics,
             isBridged: false,
             isThreadLoaded: true,
-            hasLock: true,
+            lockEntityId: "lock.front_door",
             strings: strings.matter
         )
         #expect(block.title == "Matter info")
@@ -159,13 +159,14 @@ struct IntegrationDeviceBlockTests {
             "Node ID: 12", "Network type: Thread", "Device type: Routing end device", "Network name: MyHome",
             "MAC address: 1e:2b:3a:4d:5e:6f", "IP address(es): fd12:3456:789a:1::c8\nfe80::1c2b:3aff:fe4d:5e6f",
         ])
-        // The lock's dialogs have no native version: "Manage access" is left out.
         #expect(block.actions.map(\.title) == [
-            "Share device", "Manage fabrics", "Re-interview device", "View Thread network", "Ping device",
+            "Share device", "Manage fabrics", "Re-interview device", "View Thread network", "Manage access",
+            "Ping device",
         ])
         #expect(block.actions.map(\.kind) == [
             .sheet(.matterOpenCommissioningWindow), .sheet(.matterManageFabrics), .sheet(.matterReinterview),
-            .link(address: "/config/thread"), .sheet(.matterPing),
+            .link(address: "/config/thread"), .sheet(.matterManageLock(entityId: "lock.front_door")),
+            .sheet(.matterPing),
         ])
     }
 
@@ -174,7 +175,7 @@ struct IntegrationDeviceBlockTests {
             nil,
             isBridged: false,
             isThreadLoaded: true,
-            hasLock: false,
+            lockEntityId: nil,
             strings: strings.matter
         )
         #expect(block.rows.isEmpty)
@@ -185,7 +186,7 @@ struct IntegrationDeviceBlockTests {
             offline,
             isBridged: false,
             isThreadLoaded: true,
-            hasLock: false,
+            lockEntityId: nil,
             strings: strings.matter
         )
         #expect(offlineBlock.actions.map(\.title) == ["Ping device"])
@@ -200,7 +201,7 @@ struct IntegrationDeviceBlockTests {
             diagnostics,
             isBridged: true,
             isThreadLoaded: true,
-            hasLock: true,
+            lockEntityId: "lock.front_door",
             strings: strings.matter
         )
         #expect(block.isEmpty)
@@ -218,9 +219,10 @@ struct IntegrationDeviceBlockTests {
     @Test func everySheetHasANameOfItsOwn() {
         let sheets: [IntegrationDeviceSheet] = [
             .zhaReconfigure(ZHADevice(ieee: "00:11", name: "Plug")),
-            .zwaveAddNode(entryId: "e", longRangeSupported: false), .zwaveReinterview, .zwaveRefreshValues, .zwaveRebuildRoutes, .zwaveStatistics, .zwaveRemove(entryId: "e"),
-            .zwaveHardReset(entryId: "e"), .matterOpenCommissioningWindow, .matterManageFabrics, .matterReinterview,
-            .matterPing, .mqttDebugInfo,
+            .zwaveAddNode(entryId: "e", longRangeSupported: false), .zwaveReinterview, .zwaveRefreshValues,
+            .zwaveRebuildRoutes, .zwaveStatistics, .zwaveRemove(entryId: "e"), .zwaveHardReset(entryId: "e"),
+            .matterOpenCommissioningWindow, .matterManageFabrics, .matterReinterview, .matterPing,
+            .matterManageLock(entityId: "lock.front_door"), .mqttDebugInfo,
         ]
         #expect(Set(sheets.map(\.id)).count == sheets.count)
     }

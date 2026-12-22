@@ -81,6 +81,46 @@ extension DashboardMatterStrings {
         }
     }
 
+    /// `ui.panel.config.matter.lock.users.user_type.<type>`
+    func lockUserType(_ type: MatterLockUserType) -> String {
+        switch type {
+        case .unrestrictedUser: lockUsersUserTypeUnrestrictedUser
+        case .yearDayScheduleUser: lockUsersUserTypeYearDayScheduleUser
+        case .weekDayScheduleUser: lockUsersUserTypeWeekDayScheduleUser
+        case .programmingUser: lockUsersUserTypeProgrammingUser
+        case .nonAccessUser: lockUsersUserTypeNonAccessUser
+        case .forcedUser: lockUsersUserTypeForcedUser
+        case .disposableUser: lockUsersUserTypeDisposableUser
+        case .expiringUser: lockUsersUserTypeExpiringUser
+        case .scheduleRestrictedUser: lockUsersUserTypeScheduleRestrictedUser
+        case .remoteOnlyUser: lockUsersUserTypeRemoteOnlyUser
+        case .unknown: type.rawValue
+        }
+    }
+
+    /// `ui.panel.config.matter.lock.users.user_types.<type>.label` and `.description`, for the
+    /// kinds of access the editor offers; any other kind goes by its name alone.
+    func lockSimpleUserType(_ type: MatterLockUserType) -> (label: String, description: String?) {
+        switch type {
+        case .unrestrictedUser:
+            (lockUsersUserTypesUnrestrictedUserLabel, lockUsersUserTypesUnrestrictedUserDescription)
+        case .disposableUser:
+            (lockUsersUserTypesDisposableUserLabel, lockUsersUserTypesDisposableUserDescription)
+        default:
+            (lockUserType(type), nil)
+        }
+    }
+
+    /// `ui.panel.config.matter.lock.errors.<error>`
+    func lockFormError(_ error: MatterLockUserFormError) -> String {
+        switch error {
+        case .nameRequired: lockErrorsNameRequired
+        case .pinRequired: lockErrorsPinRequired
+        case let .pinLength(minimum, maximum): lockErrorsPinLength(String(minimum), String(maximum))
+        case .pinDigitsOnly: lockErrorsPinDigitsOnly
+        }
+    }
+
     /// `ui.panel.config.matter.network_type.<type>`
     func networkType(_ type: MatterNetworkType) -> String {
         switch type {

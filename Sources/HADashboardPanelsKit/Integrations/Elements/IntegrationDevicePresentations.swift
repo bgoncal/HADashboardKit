@@ -66,6 +66,8 @@ struct IntegrationDevicePresentations<Host: DashboardIntegrationsHost>: ViewModi
             AnyView(MatterReinterviewNodeSheet(host: host, deviceId: deviceId))
         case .matterPing:
             AnyView(MatterPingNodeSheet(host: host, deviceId: deviceId))
+        case let .matterManageLock(entityId):
+            AnyView(MatterLockManageSheet(host: host, entityId: entityId))
         case .mqttDebugInfo:
             AnyView(MQTTDeviceDebugInfoSheet(host: host, deviceId: deviceId))
         }

@@ -139,7 +139,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
                     matter,
                     isBridged: isBridged,
                     isThreadLoaded: host.context.hass.components.contains("thread"),
-                    hasLock: hasLock,
+                    lockEntityId: lockEntities?.lock,
                     strings: strings.matter
                 )
             case .unknown:

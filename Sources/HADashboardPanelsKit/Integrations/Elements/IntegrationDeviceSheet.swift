@@ -15,6 +15,7 @@ enum IntegrationDeviceSheet: Equatable, Identifiable {
     case matterManageFabrics
     case matterReinterview
     case matterPing
+    case matterManageLock(entityId: String)
     case mqttDebugInfo
 
     var id: String {
@@ -31,6 +32,7 @@ enum IntegrationDeviceSheet: Equatable, Identifiable {
         case .matterManageFabrics: "matter.manage_fabrics"
         case .matterReinterview: "matter.reinterview"
         case .matterPing: "matter.ping"
+        case .matterManageLock: "matter.manage_lock"
         case .mqttDebugInfo: "mqtt.debug_info"
         }
     }

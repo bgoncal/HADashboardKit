@@ -47,6 +47,32 @@ public enum DashboardMatterPreviewFixtures {
         ],
     ]
 
+    /// The action `matter.get_lock_info`'s answer for a lock (`MatterLockInfo`).
+    public static let lockInfo: HADashboardValue = [
+        "supports_user_management": true, "supported_credential_types": ["pin", "rfid"], "max_users": 10,
+        "max_pin_users": 10, "max_rfid_users": 10, "max_credentials_per_user": 5, "min_pin_length": 4,
+        "max_pin_length": 8, "min_rfid_length": 4, "max_rfid_length": 20,
+    ]
+
+    /// The users of the action `matter.get_lock_users`'s answer (`MatterLockUser`): two in use, and
+    /// a slot that is free.
+    public static let lockUsers: [HADashboardValue] = [
+        [
+            "user_index": 1, "user_name": "Bruno", "user_unique_id": 1, "user_status": "occupied_enabled",
+            "user_type": "unrestricted_user", "credential_rule": "single",
+            "credentials": [["type": "pin", "index": 1], ["type": "rfid", "index": 1]], "next_user_index": 2,
+        ],
+        [
+            "user_index": 2, "user_name": .null, "user_unique_id": 2, "user_status": "occupied_enabled",
+            "user_type": "disposable_user", "credential_rule": "single", "credentials": [["type": "pin", "index": 2]],
+            "next_user_index": .null,
+        ],
+        [
+            "user_index": 3, "user_name": .null, "user_unique_id": .null, "user_status": "available",
+            "user_type": "unrestricted_user", "credential_rule": "single", "credentials": [], "next_user_index": .null,
+        ],
+    ]
+
     /// `matter/ping_node`: which of the node's addresses answered.
     public static let ping: HADashboardValue = ["fd12:3456:789a:1::c8": true, "fe80::1c2b:3aff:fe4d:5e6f": false]
 

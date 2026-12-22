@@ -149,11 +149,12 @@ extension IntegrationDeviceBlock {
     /// - Parameters:
     ///   - diagnostics: what the device's node says of itself; `nil` when it could not be read.
     ///   - isBridged: whether the device is reached through another, which is offered nothing.
+    ///   - lockEntityId: the device's lock entity, whose users "Manage access" opens.
     static func matter(
         _ diagnostics: MatterNodeDiagnostics?,
         isBridged: Bool,
         isThreadLoaded: Bool,
-        hasLock: Bool,
+        lockEntityId: String?,
         strings: DashboardMatterStrings
     ) -> IntegrationDeviceBlock {
         var rows: [IntegrationDeviceInfoRow] = []
@@ -181,7 +182,12 @@ extension IntegrationDeviceBlock {
             ))
         }
         let actions = MatterDeviceAction
-            .actions(isBridged: isBridged, diagnostics: diagnostics, isThreadLoaded: isThreadLoaded, hasLock: hasLock)
+            .actions(
+                isBridged: isBridged,
+                diagnostics: diagnostics,
+                isThreadLoaded: isThreadLoaded,
+                hasLock: lockEntityId != nil
+            )
             .compactMap { action -> IntegrationDeviceBlockAction? in
                 let kind: IntegrationDeviceBlockAction.Kind? = switch action {
                 case .openCommissioningWindow: .sheet(.matterOpenCommissioningWindow)
@@ -189,8 +195,7 @@ extension IntegrationDeviceBlock {
                 case .reinterview: .sheet(.matterReinterview)
                 case .viewThreadNetwork: .link(address: "/config/thread")
                 case .ping: .sheet(.matterPing)
-                // No native version: the lock's users and credentials.
-                case .manageLock: nil
+                case .manageLock: lockEntityId.map { .sheet(.matterManageLock(entityId: $0)) }
                 }
                 return kind.map {
                     IntegrationDeviceBlockAction(

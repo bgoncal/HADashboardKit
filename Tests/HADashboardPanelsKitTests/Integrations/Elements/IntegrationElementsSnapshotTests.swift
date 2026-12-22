@@ -186,6 +186,38 @@ struct IntegrationElementsSnapshotTests {
         )
     }
 
+    @Test func matterLockUsers() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        await IntegrationsSnapshot.assert(
+            view(MatterLockManageSheet(host: host, entityId: "lock.front_door"), host: host),
+            suite: Self.suite,
+            named: "matterLockUsers"
+        )
+    }
+
+    @Test func matterLockWithoutUserManagement() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.matter.lockInfo = ["supports_user_management": false, "supported_credential_types": []]
+        await IntegrationsSnapshot.assert(
+            view(MatterLockManageSheet(host: host, entityId: "lock.front_door"), host: host),
+            suite: Self.suite,
+            named: "matterLockWithoutUserManagement"
+        )
+    }
+
+    @Test func matterLockNewUser() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        let lock = MatterLockInfo(value: DashboardMatterPreviewFixtures.lockInfo)
+        await IntegrationsSnapshot.assert(
+            view(
+                MatterLockUserEditPage(host: host, entityId: "lock.front_door", lock: lock, user: nil, onSaved: {}),
+                host: host
+            ),
+            suite: Self.suite,
+            named: "matterLockNewUser"
+        )
+    }
+
     @Test func zwaveNodeStatistics() async {
         let host = DashboardIntegrationsPreviewFixtures.host()
         host.integrationsServer.zwaveJS.nodeStatistics = [

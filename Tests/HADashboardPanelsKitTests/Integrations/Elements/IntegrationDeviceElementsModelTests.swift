@@ -188,8 +188,9 @@ struct IntegrationDeviceElementsModelTests {
         #expect(lock.hasLock)
         #expect(lock.lockEntities?.lock == "lock.front_door")
         #expect(lock.lockEntities?.events == ["event.front_door_alarm"])
-        // The lock's dialogs have no native version: its node's are offered, "Manage access" is not.
-        #expect(lock.blocks(strings: strings) { $0 }.first?.actions.contains { $0.id == "matter.manage_lock" } == false)
+        // "Manage access" opens the lock's users, by its entity.
+        let manage = lock.blocks(strings: strings) { $0 }.first?.actions.first { $0.id == "matter.manage_lock" }
+        #expect(manage?.kind == .sheet(.matterManageLock(entityId: "lock.front_door")))
         let bulb = await model(ConfigDevice(id: "matter-1", name: "Bulb"), domains: ["matter"], host: host)
         #expect(!bulb.hasLock)
         #expect(bulb.lockEntities == nil)
