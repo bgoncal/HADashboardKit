@@ -13,6 +13,12 @@ public struct AutomationsEditorStrings: Sendable {
     public var enable = "Enable"
     public var disable = "Disable"
     public var ok = "OK"
+    /// `ui.common.edit`: the row of an automation's, script's or scene's page that opens its editor.
+    public var edit = "Edit"
+    /// `picker.add_automation`, `script.picker.add_script`, `scene.picker.add_scene`.
+    public var createAutomation = "Create automation"
+    public var createScript = "Create script"
+    public var createScene = "Create scene"
     public var moveUp = "Move up"
     public var moveDown = "Move down"
     public var leave = "Leave"

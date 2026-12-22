@@ -90,21 +90,19 @@ public enum AutomationYAML {
     private static func string(_ value: String, indent: Int) -> String {
         if value.contains("\n"), isBlockSafe(value) {
             let pad = String(repeating: " ", count: indent)
-            let endsWithNewline = value.hasSuffix("\n")
-            let body = endsWithNewline ? String(value.dropLast()) : value
-            let lines = body.components(separatedBy: "\n").map { $0.isEmpty ? "" : pad + $0 }
-            return ([endsWithNewline ? "|" : "|-"] + lines).joined(separator: "\n")
+            let lines = value.components(separatedBy: "\n").map { $0.isEmpty ? "" : pad + $0 }
+            return (["|-"] + lines).joined(separator: "\n")
         }
         return isPlain(value) ? value : quoted(value)
     }
 
-    /// Whether a text can be written as a literal block: no line that YAML would trim or fold.
+    /// Whether a text can be written as a literal block: no line that YAML would trim or fold, and
+    /// no line break at its end, which a block at the end of the text would lose.
     private static func isBlockSafe(_ value: String) -> Bool {
-        let body = value.hasSuffix("\n") ? String(value.dropLast()) : value
-        guard !body.hasSuffix("\n"), !body.contains("\t"), !body.contains("\r") else {
+        guard !value.hasSuffix("\n"), !value.contains("\t"), !value.contains("\r") else {
             return false
         }
-        let lines = body.components(separatedBy: "\n")
+        let lines = value.components(separatedBy: "\n")
         return lines.first?.hasPrefix(" ") == false && !lines.contains { $0.hasSuffix(" ") }
     }
 
