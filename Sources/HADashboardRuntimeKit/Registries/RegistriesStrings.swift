@@ -35,6 +35,14 @@ public struct RegistriesStrings: Sendable {
     /// `ui.components.color-picker.colors.*`, by the colour's name.
     public var colorName: @Sendable (_ color: RegistriesThemeColor) -> String = { $0.englishName }
 
+    // MARK: Pictures (`ui.components.picture-upload.*`)
+
+    public var pictureAdd = "Add picture"
+    public var pictureClear = "Clear picture"
+    public var pictureCurrent = "Current picture"
+    public var pictureFormats = "Supports JPEG, PNG, or GIF image."
+    public var pictureUnsupported = "Unsupported format, please choose a JPEG, PNG, or GIF image."
+
     // MARK: Areas (`ui.panel.config.areas.*`)
 
     public var areasTitle = "Areas"

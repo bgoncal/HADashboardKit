@@ -3,10 +3,13 @@ import Foundation
 /// The person editor (`dialog-person-detail`): a name, a picture and the devices that say where
 /// the person is. Whether the person can log in is the users page's work here.
 public enum RegistriesPersonEditor {
-    /// Name, picture (its address), and the device trackers.
+    /// Name and the device trackers. The picture, which the dialog has after the name
+    /// (``pictureFollows``), is the page's to draw: its value is the picture's address.
+    public static let pictureFollows = "name"
+
+    /// The fields, in the dialog's order.
     public static let fields: [HADashboardFormField] = [
         HADashboardFormField(name: "name", kind: .selector(.text(HADashboardTextSelector())), isRequired: true),
-        HADashboardFormField(name: "picture", kind: .selector(.text(HADashboardTextSelector(type: .url)))),
         HADashboardFormField(
             name: "device_trackers",
             kind: .selector(.entity(HADashboardEntitySelector(
@@ -17,11 +20,11 @@ public enum RegistriesPersonEditor {
     ]
 
     public static func labels(_ strings: RegistriesStrings) -> [String: String] {
-        ["name": strings.personName, "picture": strings.personPicture, "device_trackers": strings.personTrackDevice]
+        ["name": strings.personName, "device_trackers": strings.personTrackDevice]
     }
 
     public static func helpers(_ strings: RegistriesStrings) -> [String: String] {
-        ["picture": strings.areaPictureHelper, "device_trackers": strings.personDeviceTrackersIntro]
+        ["device_trackers": strings.personDeviceTrackersIntro]
     }
 
     public static func data(of person: ConfigPerson?) -> [String: HADashboardValue] {

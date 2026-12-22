@@ -55,6 +55,7 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
                 )
             },
             onDone: onDone,
+            inset: RegistriesPictureField.inset(host: host, after: RegistriesAreaEditor.pictureFollows),
             header: { _ in
                 if let areaId {
                     HAListItemText(headline: strings.areaId, supportingText: areaId)

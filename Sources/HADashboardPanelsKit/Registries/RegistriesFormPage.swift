@@ -28,6 +28,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     private let save: ([String: HADashboardValue]) async -> String?
     private let deletion: RegistriesDeletion?
     private let onDone: () -> Void
+    private let inset: RegistriesFormInset?
     private let header: ([String: HADashboardValue]) -> Header
     private let footer: (Binding<[String: HADashboardValue]>) -> Footer
 
@@ -54,11 +55,13 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         deletion: RegistriesDeletion? = nil,
         onDone: @escaping () -> Void = {},
         failure: String? = nil,
+        inset: RegistriesFormInset? = nil,
         @ViewBuilder header: @escaping ([String: HADashboardValue]) -> Header,
         @ViewBuilder footer: @escaping (Binding<[String: HADashboardValue]>) -> Footer
     ) {
         self.host = host
         _error = State(initialValue: failure)
+        self.inset = inset
         self.title = title
         self.fields = fields
         _data = State(initialValue: data)
@@ -82,13 +85,11 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
                     HAAlertView(error.isEmpty ? strings.unknownError : error, alertType: .error)
                 }
                 header(data)
-                DashboardFormView(
-                    fields: fields,
-                    data: $data,
-                    isDisabled: isSending,
-                    label: { field, _ in labels[field.name] ?? field.name },
-                    helper: { field, _ in helpers[field.name] }
-                )
+                form(fieldsBeforeInset)
+                if let inset {
+                    inset.content($data)
+                    form(Array(fields.dropFirst(fieldsBeforeInset.count)))
+                }
                 footer($data)
                 if let deletion {
                     Button(deletion.button) {
@@ -144,6 +145,24 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         }
     }
 
+    /// The fields up to the one the inset follows: all of them when there is none.
+    private var fieldsBeforeInset: [HADashboardFormField] {
+        guard let inset, let index = fields.firstIndex(where: { $0.name == inset.after }) else {
+            return fields
+        }
+        return Array(fields.prefix(through: index))
+    }
+
+    private func form(_ fields: [HADashboardFormField]) -> some View {
+        DashboardFormView(
+            fields: fields,
+            data: $data,
+            isDisabled: isSending,
+            label: { field, _ in labels[field.name] ?? field.name },
+            helper: { field, _ in helpers[field.name] }
+        )
+    }
+
     /// Nothing required is missing and, for what exists, something changed.
     private var canSave: Bool {
         HADashboardFormField.missingRequired(fields, in: trimmed).isEmpty && (!needsChange || data != initialData)
@@ -196,7 +215,8 @@ extension RegistriesFormPage where Header == EmptyView, Footer == EmptyView {
         validate: @escaping ([String: HADashboardValue]) -> String? = { _ in nil },
         save: @escaping ([String: HADashboardValue]) async -> String?,
         deletion: RegistriesDeletion? = nil,
-        onDone: @escaping () -> Void = {}
+        onDone: @escaping () -> Void = {},
+        inset: RegistriesFormInset? = nil
     ) {
         self.init(
             host: host,
@@ -211,6 +231,7 @@ extension RegistriesFormPage where Header == EmptyView, Footer == EmptyView {
             save: save,
             deletion: deletion,
             onDone: onDone,
+            inset: inset,
             header: { _ in EmptyView() },
             footer: { _ in EmptyView() }
         )
@@ -231,6 +252,7 @@ extension RegistriesFormPage where Footer == EmptyView {
         save: @escaping ([String: HADashboardValue]) async -> String?,
         deletion: RegistriesDeletion? = nil,
         onDone: @escaping () -> Void = {},
+        inset: RegistriesFormInset? = nil,
         @ViewBuilder header: @escaping ([String: HADashboardValue]) -> Header
     ) {
         self.init(
@@ -246,6 +268,7 @@ extension RegistriesFormPage where Footer == EmptyView {
             save: save,
             deletion: deletion,
             onDone: onDone,
+            inset: inset,
             header: header,
             footer: { _ in EmptyView() }
         )

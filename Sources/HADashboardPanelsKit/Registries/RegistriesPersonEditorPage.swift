@@ -30,7 +30,8 @@ struct RegistriesPersonEditorPage<Host: DashboardRegistriesHost>: View {
                     run: { await host.registriesError(.deletePerson(personId: person.id)) }
                 )
             },
-            onDone: onDone
+            onDone: onDone,
+            inset: RegistriesPictureField.inset(host: host, after: RegistriesPersonEditor.pictureFollows)
         )
     }
 }

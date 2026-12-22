@@ -3,19 +3,15 @@ import Foundation
 /// The area editor (`dialog-area-registry-detail`): its fields, what it starts with, and what it
 /// sends.
 public enum RegistriesAreaEditor {
-    /// Name, icon, floor, labels and picture, then the aliases and the related sensors, each in a
-    /// section that folds, in the dialog's order. The picture is its address: uploading one is the
-    /// frontend's picture dialog's work.
+    /// Name, icon, floor and labels, then the aliases and the related sensors, each in a section
+    /// that folds, in the dialog's order. The picture, which the dialog has after the labels
+    /// (``pictureFollows``), is the page's to draw: its value is the picture's address.
     public static func fields(_ strings: RegistriesStrings = RegistriesStrings()) -> [HADashboardFormField] {
         [
             HADashboardFormField(name: "name", kind: .selector(.text(HADashboardTextSelector())), isRequired: true),
             HADashboardFormField(name: "icon", kind: .selector(.icon(placeholder: nil))),
             HADashboardFormField(name: "floor_id", kind: .selector(.floor(HADashboardPlaceSelector()))),
             HADashboardFormField(name: "labels", kind: .selector(.label(isMultiple: true))),
-            HADashboardFormField(
-                name: "picture",
-                kind: .selector(.text(HADashboardTextSelector(type: .url)))
-            ),
             HADashboardFormField(
                 name: "aliases_section",
                 kind: .expandable(
@@ -58,6 +54,9 @@ public enum RegistriesAreaEditor {
         )
     }
 
+    /// The field the picture is drawn under.
+    public static let pictureFollows = "labels"
+
     /// The names of the values the form keeps, as the server calls them.
     static let names = [
         "name", "icon", "floor_id", "labels", "picture", "aliases", "temperature_entity_id", "humidity_entity_id",
@@ -70,7 +69,6 @@ public enum RegistriesAreaEditor {
             "icon": strings.areaIcon,
             "floor_id": strings.areaFloor,
             "labels": strings.labels,
-            "picture": strings.areaPicture,
             "aliases": strings.addAlias,
             "temperature_entity_id": strings.areaTemperature,
             "humidity_entity_id": strings.areaHumidity,
@@ -80,7 +78,6 @@ public enum RegistriesAreaEditor {
 
     public static func helpers(_ strings: RegistriesStrings) -> [String: String] {
         [
-            "picture": strings.areaPictureHelper,
             "aliases_section": strings.areaAliasesDescription,
             "temperature_entity_id": strings.areaTemperatureDescription,
             "humidity_entity_id": strings.areaHumidityDescription,

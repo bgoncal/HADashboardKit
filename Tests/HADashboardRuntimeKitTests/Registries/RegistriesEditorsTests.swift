@@ -51,12 +51,13 @@ struct RegistriesEditorsTests {
     @Test func theAreaEditorAsksWhatTheDialogAsks() {
         let fields = RegistriesAreaEditor.fields()
         #expect(names(fields) == [
-            "name", "icon", "floor_id", "labels", "picture", "aliases", "temperature_entity_id",
-            "humidity_entity_id", "occupancy_entity_id",
+            "name", "icon", "floor_id", "labels", "aliases", "temperature_entity_id", "humidity_entity_id",
+            "occupancy_entity_id",
         ])
+        #expect(RegistriesAreaEditor.pictureFollows == "labels")
         #expect(fields.first?.isRequired == true)
         #expect(fields.filter { !$0.children.isEmpty }.map(\.isFlattened) == [true, true])
-        guard case let .selector(.entity(occupancy)) = fields[6].children[2].kind else {
+        guard case let .selector(.entity(occupancy)) = fields[5].children[2].kind else {
             Issue.record("The occupancy sensor is not an entity")
             return
         }
@@ -154,7 +155,8 @@ struct RegistriesEditorsTests {
     // MARK: People (`dialog-person-detail`)
 
     @Test func aPersonIsSentWithAllFourValues() {
-        #expect(RegistriesPersonEditor.fields.map(\.name) == ["name", "picture", "device_trackers"])
+        #expect(RegistriesPersonEditor.fields.map(\.name) == ["name", "device_trackers"])
+        #expect(RegistriesPersonEditor.pictureFollows == "name")
         let data: [String: HADashboardValue] = ["name": " Anne ", "device_trackers": ["device_tracker.phone"]]
         #expect(RegistriesPersonEditor.request(data, person: nil) == .createPerson(values: [
             "name": "Anne", "device_trackers": ["device_tracker.phone"], "user_id": .null, "picture": .null,
@@ -167,6 +169,24 @@ struct RegistriesEditorsTests {
             == .updatePerson(personId: "anne", changes: [
                 "name": "Anne", "device_trackers": [], "user_id": "user1", "picture": "/api/image/serve/1/512x512",
             ]))
+    }
+
+    // MARK: Pictures (`ha-picture-upload`)
+
+    @Test func aPictureIsUploadedAsAJPEGAPNGOrAGIFAndKeptByItsAddress() {
+        #expect(RegistriesPictureType.allCases.map(\.rawValue) == ["image/png", "image/jpeg", "image/gif", "unknown"])
+        #expect(RegistriesPictureType(mimeType: "IMAGE/PNG") == .png)
+        #expect(RegistriesPictureType(mimeType: "image/heic") == .unknown)
+        #expect(RegistriesPictureType(mimeType: nil) == .unknown)
+        let data = Data([1, 2, 3])
+        #expect(RegistriesPicture.upload(data, type: .jpeg)
+            == .uploadImage(data: data, fileName: "picture.jpg", contentType: "image/jpeg"))
+        #expect(RegistriesPicture.upload(data, type: .gif)
+            == .uploadImage(data: data, fileName: "picture.gif", contentType: "image/gif"))
+        #expect(RegistriesPicture.upload(data, type: .unknown) == nil)
+        #expect(RegistriesPicture.address(uploaded: ["id": "abc123", "name": "picture.jpg"])
+            == "/api/image/serve/abc123/512x512")
+        #expect(RegistriesPicture.address(uploaded: .null) == nil)
     }
 
     // MARK: Zones (`dialog-zone-detail`, `dialog-home-zone-detail`)
