@@ -23,7 +23,10 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case renameSheet
     case modeSheet
     case trace
-    case traceStopped
+    case traceFinished
+    case blueprints
+    case blueprintImport
+    case blueprint
 
     @MainActor
     @ViewBuilder
@@ -68,9 +71,23 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
                 )
             case .trace:
                 stack(AutomationsRouteView(route: .automationTrace(id: "1700000000001"), host: host))
-            case .traceStopped:
+            case .traceFinished:
                 stack(AutomationsRouteView(
-                    route: .automationTrace(id: "1700000000001", runId: DashboardTracePreviewFixtures.failedRunId),
+                    route: .automationTrace(id: "1700000000001", runId: DashboardTracePreviewFixtures.finishedRunId),
+                    host: host
+                ))
+            case .blueprints:
+                stack(AutomationsRouteView(route: .blueprints, host: host))
+            case .blueprintImport:
+                DashboardBlueprintImportSheet(
+                    host: host,
+                    url: "https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
+                        + "blueprints/motion_light.yaml",
+                    onImported: {}
+                )
+            case .blueprint:
+                stack(AutomationsRouteView(
+                    route: .blueprintEditor(path: "homeassistant/motion_light.yaml"),
                     host: host
                 ))
             case .modeSheet:
@@ -110,7 +127,7 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     /// How much of the page is drawn: a phone's screen, or all of a long page.
     var size: CGSize {
         switch self {
-        case .automationEditor, .sceneEditor, .actionChoose, .scriptEditor, .trace, .traceStopped:
+        case .automationEditor, .sceneEditor, .actionChoose, .scriptEditor, .trace, .traceFinished:
             CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
         case .triggerState, .actionService, .automationBlueprint:
             CGSize(width: PanelSnapshotRenderer.phone.width, height: 1200)

@@ -14,7 +14,7 @@ struct BlueprintTests {
                 "source_url": "https://github.com/home-assistant/core/blob/dev/motion_light.yaml",
                 "author": "Home Assistant",
                 "homeassistant": ["min_version": "2024.6.0"],
-                "input": [
+                "input": .object([
                     "motion_entity": [
                         "name": "Motion Sensor",
                         "selector": ["entity": ["filter": [["domain": ["binary_sensor"]]]]],
@@ -26,18 +26,18 @@ struct BlueprintTests {
                         "selector": ["number": ["min": 0, "max": 3600]],
                     ],
                     "bare": .null,
-                    "nothing": ["default": .null],
+                    "nothing": .object(["default": .null]),
                     "advanced": [
                         "name": "Advanced",
                         "icon": "mdi:cog",
                         "description": "Rarely needed.",
                         "collapsed": true,
                         "input": [
-                            "transition": ["default": 2, "selector": ["number": .null]],
+                            "transition": ["default": 2, "selector": .object(["number": .null])],
                             "note": ["name": "Note", "default": ""],
                         ],
                     ],
-                ],
+                ]),
             ],
         ],
         "community/broken.yaml": ["error": "Invalid blueprint"],
@@ -224,7 +224,9 @@ struct BlueprintTests {
         #expect(result.blueprint.domain == .script)
         #expect(result.blueprint.sourceURL == "https://x.dev/a.yaml")
         #expect(result.validationErrors == ["Requires at least Home Assistant 2030.1.0"])
-        let fine = try #require(BlueprintImportResult(["blueprint": ["metadata": ["name": "M"]], "validation_errors": .null]))
+        let fine = try #require(BlueprintImportResult(.object([
+            "blueprint": ["metadata": ["name": "M"]], "validation_errors": .null,
+        ])))
         #expect(fine.validationErrors == nil)
         #expect(!fine.exists)
         #expect(BlueprintImportResult(["raw_data": "x"]) == nil)

@@ -71,7 +71,7 @@ struct AutomationTracePathTests {
     @Test func triggersAreFlattened() {
         #expect(AutomationTracePath.flattenTriggers(config["triggers"]).count == 3)
         #expect(AutomationTracePath.flattenTriggers(["trigger": "sun"]) == [["trigger": "sun"]])
-        #expect(AutomationTracePath.flattenTriggers([.null, "text", ["triggers": .null]]).isEmpty)
+        #expect(AutomationTracePath.flattenTriggers([.null, "text", .object(["triggers": .null])]).isEmpty)
         #expect(AutomationTracePath.flattenTriggers(nil).isEmpty)
     }
 
@@ -121,13 +121,13 @@ struct AutomationTracePathTests {
         let slot = AutomationTracePath.waitTakenSlot
         #expect(slot(template, ["wait": ["completed": true, "remaining": 3]]) == "on_complete")
         #expect(slot(template, ["wait": ["completed": false, "remaining": 0]]) == "on_timeout")
-        #expect(slot(template, ["wait": ["completed": false, "remaining": .null], "timeout": true]) == "on_timeout")
+        #expect(slot(template, ["wait": .object(["completed": false, "remaining": .null]), "timeout": true]) == "on_timeout")
         #expect(slot(template, ["wait": ["completed": false, "remaining": 2.5]]) == nil)
         #expect(slot(template, nil) == nil)
         #expect(slot(trigger, ["wait": ["trigger": ["platform": "sun"], "remaining": 3]]) == "on_complete")
-        #expect(slot(trigger, ["wait": ["trigger": .null, "remaining": 0]]) == "on_timeout")
+        #expect(slot(trigger, ["wait": .object(["trigger": .null, "remaining": 0])]) == "on_timeout")
         // A wait for a trigger is not complete because its template would be.
-        #expect(slot(trigger, ["wait": ["completed": true, "trigger": .null, "remaining": 4]]) == nil)
+        #expect(slot(trigger, ["wait": .object(["completed": true, "trigger": .null, "remaining": 4])]) == nil)
     }
 
     @Test func thePathsTheGraphWouldDrawAreTold() {
