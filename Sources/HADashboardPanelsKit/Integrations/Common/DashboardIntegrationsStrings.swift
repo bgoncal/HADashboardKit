@@ -81,6 +81,10 @@ public struct DashboardIntegrationsStrings {
     public var unknown = "Unknown"
     /// `ui.common.search`
     public var search = "Search"
+    /// `ui.common.name`
+    public var name = "Name"
+    /// `ui.common.menu`
+    public var menu = "Menu"
 
     // MARK: The protocols
 

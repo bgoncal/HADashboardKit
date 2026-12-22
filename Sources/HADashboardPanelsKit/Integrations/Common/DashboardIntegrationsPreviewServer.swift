@@ -54,7 +54,8 @@ public final class DashboardIntegrationsPreviewServer {
 
     /// An entry of each protocol's integration, loaded.
     public static let configEntries: [HADashboardValue] = [
-        entry("01ZHA", domain: "zha", title: "Zigbee"),
+        // The registries fixture's own Zigbee entry, so its devices count as this network's.
+        entry("zha", domain: "zha", title: "ZBDongle-E"),
         entry("01ZWAVE", domain: "zwave_js", title: "Z-Wave JS"),
         entry("01MATTER", domain: "matter", title: "Matter"),
         entry("01THREAD", domain: "thread", title: "Thread"),

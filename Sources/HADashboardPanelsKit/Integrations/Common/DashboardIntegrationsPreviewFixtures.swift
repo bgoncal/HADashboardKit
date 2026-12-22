@@ -11,6 +11,14 @@ public enum DashboardIntegrationsPreviewFixtures {
         "radio_frequency", "infrared", "esphome",
     ]
 
+    /// What the fixture server calls the parts of the panels it names itself.
+    public static let translations: [String: String] = [
+        "component.zha.config_panel.zha_alarm_options.title": "Alarm control panel options",
+        "component.zha.config_panel.zha_alarm_options.alarm_master_code": "Master code",
+        "component.zha.config_panel.zha_alarm_options.alarm_failed_tries": "Failed tries before triggering",
+        "component.zha.config_panel.zha_alarm_options.alarm_arm_requires_code": "Code required to arm",
+    ]
+
     public static let hass: HomeAssistantSnapshot = {
         var hass = DashboardConfigPreviewFixtures.hass
         hass.components.formUnion(components)
@@ -26,7 +34,7 @@ public enum DashboardIntegrationsPreviewFixtures {
             describer: DashboardPreviewFixtures.describer,
             wording: DashboardWording(
                 userData: ["language": "en", "time_zone": "server"],
-                translations: DashboardConfigPreviewFixtures.translations,
+                translations: DashboardConfigPreviewFixtures.translations.merging(translations) { first, _ in first },
                 timeZone: DashboardPanelsPreviewFixtures.timeZone
             )
         )
