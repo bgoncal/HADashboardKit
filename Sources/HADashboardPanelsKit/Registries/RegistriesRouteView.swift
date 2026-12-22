@@ -7,16 +7,25 @@ import SwiftUI
 public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
     @ObservedObject private var host: Host
     private let route: RegistriesRoute
+    private let isPushed: Bool
 
-    public init(route: RegistriesRoute, host: Host) {
+    /// - Parameter isPushed: Whether the page is pushed on a stack, as the app's router does:
+    ///   an editor then leaves by the stack's back button. `false` for the root of a sheet's
+    ///   stack, where an editor draws its own "Cancel".
+    public init(route: RegistriesRoute, host: Host, isPushed: Bool = true) {
         self.route = route
         self.host = host
+        self.isPushed = isPushed
     }
 
     public var body: some View {
         // Each page erased: one switch over this many generic pages is slow to type-check and
         // deep on the stack.
-        page
+        if route.isEditor {
+            page.environment(\.registriesIsPushed, isPushed)
+        } else {
+            page
+        }
     }
 
     private var page: AnyView {
@@ -39,6 +48,8 @@ public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
             AnyView(RegistriesZonesPage(host: host))
         case .newZone:
             AnyView(RegistriesZonesPage(host: host, opening: .new))
+        case let .newZoneAt(latitude, longitude):
+            AnyView(RegistriesZonesPage(host: host, opening: .newAt(latitude: latitude, longitude: longitude)))
         case let .zone(entityId):
             AnyView(RegistriesZonesPage(host: host, opening: .zone(entityId: entityId)))
         case .users:
@@ -59,6 +70,10 @@ public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
             AnyView(RegistriesHelpersAddPage(host: host, domain: domain))
         case let .entitySettings(entityId):
             AnyView(RegistriesEntitySettingsPage(host: host, entityId: entityId))
+        case let .entityLabels(entityId):
+            AnyView(RegistriesEntityLabelsPage(host: host, entityId: entityId))
+        case let .entityVoice(entityId):
+            AnyView(RegistriesEntityVoicePage(host: host, entityId: entityId))
         }
     }
 }

@@ -205,7 +205,7 @@ public enum RegistriesEntityEditor {
                 mode: .dropdown
             )))
         }
-        add(.entityId, .text(HADashboardTextSelector(prefix: "\(entry.domain).")), isRequired: true)
+        add(.entityId, .text(HADashboardTextSelector(prefix: "\(entry.domain).", autocomplete: "off")), isRequired: true)
         if entry.deviceId == nil {
             add(.areaId, .area(HADashboardPlaceSelector()))
         }

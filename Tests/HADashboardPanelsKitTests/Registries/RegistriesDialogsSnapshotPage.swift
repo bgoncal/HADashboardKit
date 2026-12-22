@@ -28,11 +28,13 @@ enum RegistriesDialogsSnapshotPage: String, CaseIterable {
     case sensorSettings
     case entityVoice
     case entityLabels
+    /// The entity settings as the app pushes them by address: the stack's back button, no "Cancel".
+    case entitySettingsPushed
 
     /// Taller than a phone for the long forms, so the whole of them is drawn.
     var size: CGSize {
         switch self {
-        case .entitySettings, .sensorSettings, .helperSchedule, .helperNumber, .helperEdit, .device:
+        case .entitySettings, .entitySettingsPushed, .sensorSettings, .helperSchedule, .helperNumber, .helperEdit, .device:
             CGSize(width: 402, height: 1500)
         default:
             PanelSnapshotRenderer.phone
@@ -118,6 +120,8 @@ enum RegistriesDialogsSnapshotPage: String, CaseIterable {
                 RegistriesEntityVoicePage(host: host, entityId: "light.ceiling")
             case .entityLabels:
                 RegistriesEntityLabelsPage(host: host, entityId: "lock.front_door")
+            case .entitySettingsPushed:
+                RegistriesRouteView(route: .entitySettings(entityId: "lock.front_door"), host: host)
             }
         }
         .environmentObject(host.context)

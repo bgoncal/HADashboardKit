@@ -25,6 +25,7 @@ public struct RegistriesHelperFormPage<Host: DashboardRegistriesHost>: View {
     }
 
     @Environment(\.registriesStrings) private var strings
+    @Environment(\.registriesIsPushed) private var isPushed
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @State private var phase = Phase.loading
@@ -84,8 +85,10 @@ public struct RegistriesHelperFormPage<Host: DashboardRegistriesHost>: View {
             .navigationTitle(strings.helpers.typeName(domain))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton()
+                if !isPushed {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CloseButton()
+                    }
                 }
             }
     }

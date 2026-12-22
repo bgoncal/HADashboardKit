@@ -11,6 +11,8 @@ import SwiftUI
 public struct DashboardMoreInfoSettingsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dashboardMoreInfoPush) private var push
+    @Environment(\.dashboardConfigDestination) private var configDestination
     @State private var original: EntitySettingsDraft?
     @State private var draft: EntitySettingsDraft?
     @State private var isLoading = true
@@ -28,6 +30,12 @@ public struct DashboardMoreInfoSettingsScreen: View {
     /// saving or deleting goes back.
     public init(entityId: String) {
         self.entityId = entityId
+    }
+
+    /// Opens a page of the server's settings about the entity: pushed onto the details when the
+    /// host draws it there, asked of the host as a navigation otherwise.
+    private var pageLink: DashboardMoreInfoPageLink {
+        DashboardMoreInfoPageLink(entityId: entityId, context: context, destination: configDestination, push: push)
     }
 
     public var body: some View {
@@ -158,17 +166,17 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 }
                 Color.clear
                     .frame(height: DesignSystem.Spaces.one)
-                // Labels have no native version yet: the field says so.
+                // The labels and the voice assistants have pages of their own among the settings'.
                 HAFormFieldBox {
                     HAAddChipButton(context.strings.settingsAddLabel) {
-                        context.perform(.unavailable(.labels))
+                        pageLink.open(RegistriesRoute.entityLabels(entityId: entityId).address)
                     }
                 }
                 HAListItemNavigation(
                     headline: context.strings.settingsVoiceAssistants,
                     supportingText: context.strings.settingsVoiceAssistantsDescription
                 ) {
-                    context.perform(.unavailable(.voiceAssistants))
+                    pageLink.open(RegistriesRoute.entityVoice(entityId: entityId).address)
                 }
                 if !original.canChangeEnabled {
                     HAAlertView(context.strings.settingsDisabledBy(original.disabledBy ?? ""), alertType: .warning)

@@ -25,7 +25,7 @@ public enum RegistriesApplicationCredentialEditor {
             HADashboardFormField(name: "name", kind: .selector(.text(HADashboardTextSelector())), isRequired: true),
             HADashboardFormField(
                 name: "client_id",
-                kind: .selector(.text(HADashboardTextSelector())),
+                kind: .selector(.text(HADashboardTextSelector(autocomplete: "off"))),
                 isRequired: true
             ),
             HADashboardFormField(

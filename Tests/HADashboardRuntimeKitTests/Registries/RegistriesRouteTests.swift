@@ -28,6 +28,12 @@ struct RegistriesRouteTests {
         ("/config/helpers/add", .addHelper(domain: nil)),
         ("/config/helpers/add?domain=input_boolean", .addHelper(domain: "input_boolean")),
         ("/config/entities/entity/light.ceiling", .entitySettings(entityId: "light.ceiling")),
+        ("/config/entities/entity/light.ceiling/labels", .entityLabels(entityId: "light.ceiling")),
+        ("/config/entities/entity/light.ceiling/voice", .entityVoice(entityId: "light.ceiling")),
+        ("/config/zone/new?latitude=52.37&longitude=4.89", .newZoneAt(latitude: 52.37, longitude: 4.89)),
+        ("/config/zone/new?longitude=-0.5&latitude=-33", .newZoneAt(latitude: -33, longitude: -0.5)),
+        ("/config/zone/new?latitude=52.37", .newZone),
+        ("/config/zone/new?latitude=north&longitude=4.89", .newZone),
     ])
     func readsAnAddress(address: String, route: RegistriesRoute) {
         #expect(RegistriesRoute(address: address) == route)
@@ -37,7 +43,7 @@ struct RegistriesRouteTests {
         "/config", "/config/devices", "/config/devices/dashboard", "/config/integrations",
         "/config/integrations/dashboard", "/config/helpers", "/config/entities", "/config/zone/edit",
         "/config/category/made_up", "/config/automation/edit/new", "/profile", "/config/areas/area",
-        "/config/person/edit", "/lovelace/0", "",
+        "/config/person/edit", "/lovelace/0", "", "/config/entities/entity/light.a/made_up",
     ])
     func leavesOtherAddressesAlone(address: String) {
         #expect(RegistriesRoute(address: address) == nil)
@@ -49,13 +55,28 @@ struct RegistriesRouteTests {
         .device(deviceId: "abc"), .integration(domain: "hue"), .addIntegration(domain: nil, brand: nil),
         .addIntegration(domain: "mqtt", brand: nil), .addIntegration(domain: nil, brand: "google"),
         .applicationCredentials, .addHelper(domain: nil), .addHelper(domain: "timer"),
-        .entitySettings(entityId: "light.ceiling"),
+        .entitySettings(entityId: "light.ceiling"), .entityLabels(entityId: "light.ceiling"),
+        .entityVoice(entityId: "light.ceiling"), .newZoneAt(latitude: 52.37, longitude: -4.89),
     ])
     func writesItsAddressBack(route: RegistriesRoute) {
         #expect(RegistriesRoute(address: route.address) == route)
     }
 
+    @Test func onlyThePagesThatAreEditorsLeaveAsEditorsDo() {
+        #expect(RegistriesRoute.entitySettings(entityId: "light.a").isEditor)
+        #expect(RegistriesRoute.entityLabels(entityId: "light.a").isEditor)
+        #expect(RegistriesRoute.entityVoice(entityId: "light.a").isEditor)
+        #expect(RegistriesRoute.addHelper(domain: "timer").isEditor)
+        #expect(!RegistriesRoute.labels.isEditor)
+        #expect(!RegistriesRoute.newZone.isEditor)
+        #expect(!RegistriesRoute.device(deviceId: "d").isEditor)
+    }
+
     @Test func writesTheFrontendsAddresses() {
+        #expect(RegistriesRoute.entityLabels(entityId: "light.a").address == "/config/entities/entity/light.a/labels")
+        #expect(RegistriesRoute.entityVoice(entityId: "light.a").address == "/config/entities/entity/light.a/voice")
+        #expect(RegistriesRoute.newZoneAt(latitude: 52.37, longitude: 4.89).address
+            == "/config/zone/new?latitude=52.37&longitude=4.89")
         #expect(RegistriesRoute.areas.address == "/config/areas/dashboard")
         #expect(RegistriesRoute.newZone.address == "/config/zone/new")
         #expect(RegistriesRoute.zone(entityId: "zone.home").address == "/config/zone/edit/zone.home")

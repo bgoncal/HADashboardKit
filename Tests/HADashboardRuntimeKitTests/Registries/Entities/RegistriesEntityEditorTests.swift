@@ -65,7 +65,7 @@ struct RegistriesEntityEditorTests {
         #expect(options(.unitOfMeasurement, of: input) == ["K", "°C", "°F"])
         #expect(options(.precision, of: input) == ["default", "0", "1", "2", "3", "4", "5", "6"])
         #expect(field(.entityId, of: input)?.isRequired == true)
-        #expect(field(.entityId, of: input)?.kind == .selector(.text(HADashboardTextSelector(prefix: "sensor."))))
+        #expect(field(.entityId, of: input)?.kind == .selector(.text(HADashboardTextSelector(prefix: "sensor.", autocomplete: "off"))))
         #expect(field(.labels, of: input)?.kind == .selector(.label(isMultiple: true)))
         #expect(Editor.data(of: input) == [
             "main_entity": true, "unit_of_measurement": "°C", "precision": "default",

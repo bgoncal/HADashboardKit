@@ -70,13 +70,36 @@ struct RegistriesEditorsTests {
         let data: [String: HADashboardValue] = ["name": " Kitchen ", "labels": ["cozy"], "aliases": ["Cuisine", " "]]
         #expect(RegistriesAreaEditor.request(data, areaId: nil) == .createArea(values: [
             "name": "Kitchen", "labels": ["cozy"], "aliases": ["Cuisine"], "temperature_entity_id": .null,
-            "humidity_entity_id": .null, "occupancy_entity_id": .null,
+            "humidity_entity_id": .null,
         ]))
         #expect(RegistriesAreaEditor.request(data, areaId: "kitchen") == .updateArea(areaId: "kitchen", changes: [
             "name": "Kitchen", "labels": ["cozy"], "aliases": ["Cuisine"], "picture": .null, "icon": .null,
             "floor_id": .null, "temperature_entity_id": .null, "humidity_entity_id": .null,
-            "occupancy_entity_id": .null,
         ]))
+    }
+
+    /// Home Assistant 2026.12 has no occupancy sensor on an area and refuses the key.
+    @Test func theOccupancySensorIsSentOnlyWhenSetOrTakenAway() {
+        let none: [String: HADashboardValue] = ["name": "Kitchen"]
+        #expect(RegistriesAreaEditor.values(none, isNew: true)["occupancy_entity_id"] == nil)
+        #expect(RegistriesAreaEditor.values(none, isNew: false)["occupancy_entity_id"] == nil)
+        #expect(RegistriesAreaEditor.values(none, isNew: false, original: none)["occupancy_entity_id"] == nil)
+
+        let picked: [String: HADashboardValue] = ["name": "Kitchen", "occupancy_entity_id": "binary_sensor.motion"]
+        #expect(RegistriesAreaEditor.values(picked, isNew: true)["occupancy_entity_id"] == "binary_sensor.motion")
+        #expect(RegistriesAreaEditor.values(picked, isNew: false, original: none)["occupancy_entity_id"]
+            == "binary_sensor.motion")
+        // Taken away from an area that had one: cleared with `null`.
+        #expect(RegistriesAreaEditor.values(none, isNew: false, original: picked)["occupancy_entity_id"] == .null)
+        guard case let .updateArea(_, changes) = RegistriesAreaEditor.request(none, areaId: "kitchen", original: picked)
+        else {
+            Issue.record("An area that exists was not updated")
+            return
+        }
+        #expect(changes["occupancy_entity_id"] == .null)
+        // The sensors every supported server knows are always sent.
+        #expect(RegistriesAreaEditor.values(none, isNew: true)["temperature_entity_id"] == .null)
+        #expect(RegistriesAreaEditor.values(none, isNew: true)["humidity_entity_id"] == .null)
     }
 
     @Test func anAreasEditorStartsWithItsEntryWithoutItsNulls() {
@@ -141,15 +164,33 @@ struct RegistriesEditorsTests {
     @Test func aNewTagTakesACustomIdOnlyWhenAskedFor() {
         #expect(RegistriesTagEditor.fields(isNew: true).map(\.name) == ["name", "use_custom_id", "tag_id"])
         #expect(RegistriesTagEditor.fields(isNew: false).map(\.name) == ["name"])
-        #expect(RegistriesTagEditor.request(["name": " Door ", "tag_id": "abc"], tagId: nil)
-            == .createTag(tagId: nil, values: ["name": "Door"]))
         #expect(RegistriesTagEditor.request(["name": "Door", "use_custom_id": true, "tag_id": " abc "], tagId: nil)
             == .createTag(tagId: "abc", values: ["name": "Door"]))
-        #expect(RegistriesTagEditor.request(["name": "Door", "use_custom_id": true, "tag_id": ""], tagId: nil)
-            == .createTag(tagId: nil, values: ["name": "Door"]))
         #expect(RegistriesTagEditor.request(["name": "Front door"], tagId: "abc")
             == .updateTag(tagId: "abc", changes: ["name": "Front door"]))
         #expect(RegistriesTagEditor.qrCodeData(tagId: "abc") == "https://www.home-assistant.io/tag/abc")
+    }
+
+    /// The server refuses `tag/create` without a `tag_id`.
+    @Test func aNewTagWithoutAnIdOfItsOwnIsGivenOne() {
+        #expect(RegistriesTagEditor.request(["name": " Door ", "tag_id": "abc"], tagId: nil, generatedId: "made")
+            == .createTag(tagId: "made", values: ["name": "Door"]))
+        #expect(RegistriesTagEditor.request(["name": "Door", "use_custom_id": true, "tag_id": ""], tagId: nil, generatedId: "made")
+            .data == ["tag_id": "made", "name": "Door"])
+        guard case let .createTag(tagId?, _) = RegistriesTagEditor.request(["name": "Door"], tagId: nil) else {
+            Issue.record("A new tag was sent without an id")
+            return
+        }
+        #expect(UUID(uuidString: tagId) != nil)
+        #expect(tagId == tagId.lowercased())
+        #expect(RegistriesTagEditor.request(["name": "Door"], tagId: nil).data["tag_id"]?.stringValue?.isEmpty == false)
+    }
+
+    @Test func theCustomIdFieldShowsOnceACustomIdIsAskedFor() {
+        let field = RegistriesTagEditor.fields(isNew: true)[2]
+        #expect(!HADashboardFormVisibility.isVisible(field.visible, data: [:]))
+        #expect(!HADashboardFormVisibility.isVisible(field.visible, data: ["use_custom_id": false]))
+        #expect(HADashboardFormVisibility.isVisible(field.visible, data: ["use_custom_id": true]))
     }
 
     // MARK: People (`dialog-person-detail`)
@@ -205,6 +246,14 @@ struct RegistriesEditorsTests {
         #expect(RegistriesZoneEditor.data(of: zone, home: (0, 0)) == [
             "name": "Office", "icon": "mdi:briefcase", "latitude": 1, "longitude": 2, "radius": 50, "passive": false,
         ])
+    }
+
+    /// "Create zone" from a person's details: the new zone starts where the person is.
+    @Test func aNewZoneStartsAtThePlaceItWasAskedFor() {
+        let data = RegistriesZoneEditor.data(of: nil, home: (48.85, 2.35))
+        #expect(data["latitude"] == 48.85)
+        #expect(data["longitude"] == 2.35)
+        #expect(data["radius"] == 100)
     }
 
     @Test func aZoneIsSentWithoutAnEmptyIcon() {
@@ -288,6 +337,21 @@ struct RegistriesEditorsTests {
         #expect(RegistriesUserEditor.badges(of: owner, strings: strings) == ["Owner"])
         #expect(RegistriesUserEditor.badges(of: system, strings: strings) == ["System user"])
         #expect(RegistriesUserEditor.badges(of: user, strings: strings) == ["Local user", "Disabled"])
+    }
+
+    // MARK: What is typed as it is
+
+    /// What the server compares letter by letter is marked for the keyboard to leave alone.
+    @Test func usernamesAndIdsAreMarkedToBeKeptAsTyped() {
+        func autocomplete(_ field: HADashboardFormField?) -> String? {
+            guard case let .selector(.text(text))? = field?.kind else {
+                return nil
+            }
+            return text.autocomplete
+        }
+        #expect(autocomplete(RegistriesUserEditor.addFields.first { $0.name == "username" }) == "username")
+        #expect(autocomplete(RegistriesTagEditor.fields(isNew: true).first { $0.name == "tag_id" }) == "off")
+        #expect(autocomplete(RegistriesUserEditor.addFields.first { $0.name == "name" }) == nil)
     }
 
     // MARK: Words

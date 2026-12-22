@@ -9,17 +9,21 @@ public struct RegistriesHelpersAddPage<Host: DashboardRegistriesHost>: View {
     @ObservedObject private var host: Host
     @State private var picked: HelperDomain?
     private let domain: String?
+    private let onFinish: () -> Void
 
-    /// - Parameter domain: The address's `domain`, as written.
-    public init(host: Host, domain: String?) {
+    /// - Parameters:
+    ///   - domain: The address's `domain`, as written.
+    ///   - onFinish: Called once a helper was made, for a list of them to be read again.
+    public init(host: Host, domain: String?, onFinish: @escaping () -> Void = {}) {
         self.host = host
         self.domain = domain
+        self.onFinish = onFinish
     }
 
     public var body: some View {
         if let domain, !domain.isEmpty {
             if let helper = HelperDomain(rawValue: domain) {
-                RegistriesHelperFormPage(host: host, domain: helper)
+                RegistriesHelperFormPage(host: host, domain: helper, onDone: onFinish)
             } else {
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: domain))
             }
@@ -27,11 +31,12 @@ public struct RegistriesHelpersAddPage<Host: DashboardRegistriesHost>: View {
             DashboardCreateHelperPage(host: host, onFormHelper: { helper in
                 picked = HelperDomain(rawValue: helper.domain)
                 return picked != nil
-            })
+            }, onFinish: { _ in onFinish() })
             .navigationDestination(isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } })) {
                 if let picked {
-                    RegistriesHelperFormPage(host: host, domain: picked)
+                    RegistriesHelperFormPage(host: host, domain: picked, onDone: onFinish)
                         .modifier(host.surroundings())
+                        .environment(\.registriesIsPushed, true)
                 }
             }
         }
