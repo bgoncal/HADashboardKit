@@ -14,15 +14,18 @@ struct DashboardAutomationRenameSheet: View {
     @State private var description: String
     @State private var icon: String?
 
+    /// - Parameter defaultName: the name one that has none yet starts with, as the frontend's
+    ///   dialog does: "New automation", "New script".
     init(
         config: AutomationEditorConfig,
+        defaultName: String,
         confirmTitle: String,
         onConfirm: @escaping (_ alias: String, _ description: String, _ icon: String?) -> Void
     ) {
         self.kind = config.kind
         self.confirmTitle = confirmTitle
         self.onConfirm = onConfirm
-        _alias = State(initialValue: config.alias ?? "")
+        _alias = State(initialValue: config.nameToSave(default: defaultName))
         _description = State(initialValue: config.description ?? "")
         _icon = State(initialValue: config.icon)
     }
@@ -44,6 +47,7 @@ struct DashboardAutomationRenameSheet: View {
                 }
                 .padding(DesignSystem.Spaces.two)
             }
+
             .navigationTitle(alias.isEmpty ? (kind == .script ? editor.newScript : editor.newAutomation) : alias)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -67,6 +71,7 @@ struct DashboardAutomationRenameSheet: View {
 #Preview {
     DashboardAutomationRenameSheet(
         config: AutomationEditorConfig(kind: .automation, value: DashboardEditorPreviewFixtures.morningLights),
+        defaultName: "New automation",
         confirmTitle: "Rename",
         onConfirm: { _, _, _ in }
     )

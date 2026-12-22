@@ -9,12 +9,18 @@ public struct AutomationsTable: Equatable, Sendable {
 
     /// - Parameters:
     ///   - entities: the entity registry in full, for the categories, labels and areas.
-    ///   - states: the entities' states, by id, in the server's order.
+    ///   - hass: the home as of the last time it was read whole: which entities there are, and
+    ///     their areas.
+    ///   - live: an entity's state as it is now. The snapshot is as old as the dashboard and only
+    ///     keeps the attributes the strategies read (``StrategyStateAttribute``), `last_triggered`
+    ///     not among them, so a host with a server hands this; without it the snapshot's own
+    ///     states are read.
     ///   - name: an entity's name as the frontend writes it.
     public init(
         kind: ConfigAutomationKind,
         registries: ConfigRegistries,
         hass: HomeAssistantSnapshot,
+        live: ((String) -> AutomationsLiveState?)? = nil,
         name: (String) -> String
     ) {
         self.kind = kind
@@ -22,21 +28,21 @@ public struct AutomationsTable: Equatable, Sendable {
         self.rows = hass.entityIds
             .filter { Domain(entityId: $0) == kind.domain }
             .compactMap { entityId in
-                guard let state = hass.states[entityId] else {
+                guard let snapshot = hass.states[entityId] else {
                     return nil
                 }
+                let state = live?(entityId) ?? AutomationsLiveState(
+                    state: snapshot.state,
+                    lastTriggered: snapshot.attributes["last_triggered"]?.stringValue
+                )
                 let entry = entries[entityId]
-                let lastTriggered: Date? = switch kind {
-                case .scene: ServerDate.date(.string(state.state))
-                case .automation, .script: ServerDate.date(state.attributes["last_triggered"])
-                }
                 return AutomationsTableRow(
                     entityId: entityId,
                     name: name(entityId),
                     areaName: entry.flatMap { hass.area(registries.areaId(of: $0))?.name },
                     categoryId: entry?.categories[kind.categoryScope.rawValue],
                     labelIds: entry?.labels ?? [],
-                    lastTriggered: lastTriggered,
+                    lastTriggered: state.lastRun(of: kind),
                     isEnabled: kind != .automation || state.state == "on",
                     isUnavailable: state.state == "unavailable"
                 )

@@ -22,6 +22,10 @@ final class DashboardAutomationEditorModel: ObservableObject {
     private let server: Server
     /// Whether a script's object id is taken, for a new script named after it.
     var isScriptIdTaken: (String) -> Bool = { _ in false }
+    /// The entity of a stored id, when the home has one: an automation's by its `id` attribute, a
+    /// script's by its object id. One the server has no stored configuration for is shown from
+    /// its entity, read-only.
+    var entityIdOfStored: (String) -> String? = { _ in nil }
     /// The time a new automation's id is made of.
     var now: () -> Date = Date.init
 
@@ -42,6 +46,9 @@ final class DashboardAutomationEditorModel: ObservableObject {
     /// The configuration made from a blueprint, kept while the one it becomes is previewed.
     @Published private(set) var blueprintConfig: AutomationEditorConfig?
     @Published private(set) var isDeleted = false
+    /// The entity a stored id turned out to be of, when the server keeps its configuration
+    /// somewhere it cannot be changed from here.
+    private var readOnlyEntityId: String?
 
     init(kind: ConfigAutomationKind, source: DashboardEditorSource, server: @escaping Server) {
         self.kind = kind
@@ -71,6 +78,9 @@ final class DashboardAutomationEditorModel: ObservableObject {
         case let .readOnly(entityId):
             return entityId
         default:
+            if let readOnlyEntityId {
+                return readOnlyEntityId
+            }
             guard let id else {
                 return nil
             }
@@ -104,17 +114,17 @@ final class DashboardAutomationEditorModel: ObservableObject {
                 }
                 phase = .loaded
             case let .failure(failure):
-                phase = .failed(failure.message)
+                // One written in YAML has an entity and no stored configuration: the frontend
+                // goes on to `/config/automation/show/<entity_id>`, which shows it read-only.
+                if let entityId = entityIdOfStored(id), await loadReadOnly(entityId: entityId) == nil {
+                    readOnlyEntityId = entityId
+                } else {
+                    phase = .failed(failure.message)
+                }
             }
         case let .readOnly(entityId):
-            switch await server(.stateConfig(domain: domain, entityId: entityId)) {
-            case let .success(value):
-                config = AutomationEditorConfig(kind: kind, value: value["config"] ?? .object([:]))
-                saved = config
-                isReadOnly = true
-                phase = .loaded
-            case let .failure(failure):
-                phase = .failed(failure.message)
+            if let message = await loadReadOnly(entityId: entityId) {
+                phase = .failed(message.isEmpty ? nil : message)
             }
         }
         guard phase == .loaded else {
@@ -124,6 +134,22 @@ final class DashboardAutomationEditorModel: ObservableObject {
             await loadBlueprints()
         } else if id != nil || isReadOnly {
             await validate()
+        }
+    }
+
+    /// Reads the configuration an entity runs (`automation/config`, `script/config`), which is
+    /// shown and migrated at most. Answers with what the server said when it would not give it
+    /// (empty when it said nothing), `nil` when it was read.
+    private func loadReadOnly(entityId: String) async -> String? {
+        switch await server(.stateConfig(domain: domain, entityId: entityId)) {
+        case let .success(value):
+            config = AutomationEditorConfig(kind: kind, value: value["config"] ?? .object([:]))
+            saved = config
+            isReadOnly = true
+            phase = .loaded
+            return nil
+        case let .failure(failure):
+            return failure.message ?? ""
         }
     }
 

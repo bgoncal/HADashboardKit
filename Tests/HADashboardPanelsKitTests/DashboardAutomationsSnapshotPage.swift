@@ -72,6 +72,7 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
             case .renameSheet:
                 DashboardAutomationRenameSheet(
                     config: AutomationEditorConfig(kind: .script, value: DashboardEditorPreviewFixtures.goodNight),
+                    defaultName: "New script",
                     confirmTitle: "Rename",
                     onConfirm: { _, _, _ in }
                 )

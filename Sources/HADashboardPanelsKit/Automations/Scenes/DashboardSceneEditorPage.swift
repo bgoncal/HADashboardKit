@@ -47,6 +47,9 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
     public var body: some View {
         let words = strings.scenes
         let editor = strings.editor
+        // Read here so the page is drawn again once a copy is asked for, and the copy's page
+        // starts from it, not from what this was when the page was last drawn.
+        let copy = copy
         Group {
             switch model.phase {
             case .loading:
@@ -305,10 +308,7 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
         }
         .disabled(entityId == nil)
         Button {
-            var duplicate = model.config.fields
-            duplicate["id"] = nil
-            duplicate["name"] = .string("\(model.config.name) (\(words.duplicateSuffix))")
-            copy = .object(duplicate)
+            copy = model.config.duplicate(suffix: words.duplicateSuffix)
             showsCopy = true
         } label: {
             Label(words.duplicateScene, systemSymbol: .plusSquareOnSquare)

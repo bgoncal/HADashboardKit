@@ -7,6 +7,7 @@ import SwiftUI
 /// describe, and an action the server does not know (a template, for one), are edited as YAML.
 struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
@@ -20,13 +21,17 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
 
     var body: some View {
         let words = strings.elements
-        let description = descriptions[actionId]
+        let serverWords = context.automationWords
+        let description = descriptions[actionId].map(serverWords.translated)
+        let actionName = serverWords.actionName(actionId, domainName: context.presenter.integrationName)
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
             HAGroupedList {
                 HAListItemButton(
-                    headline: description?.name ?? (actionId.isEmpty
-                        ? words.fieldLabel(kind: .action, type: "service", field: "action")
-                        : actionId),
+                    headline: actionName ?? description?.name ?? (
+                        actionId.isEmpty
+                            ? words.fieldLabel(kind: .action, type: "service", field: "action")
+                            : actionId
+                    ),
                     supportingText: actionId.isEmpty ? nil : actionId,
                     isDisabled: isReadOnly
                 ) {
@@ -47,7 +52,7 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
             data(description)
             if description?.returnsResponse == true || value["response_variable"] != nil {
                 DashboardSelectorView(
-                    selector: .text(HADashboardTextSelector()),
+                    selector: AutomationElementForm.identifierSelector,
                     value: DashboardAutomationBindings.field($value, "response_variable"),
                     label: words.fieldLabel(kind: .action, type: "service", field: "response_variable"),
                     helper: description?.responseIsOptional == true ? words.responseVariableHelp : nil,
@@ -57,7 +62,9 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
             }
         }
         .sheet(isPresented: $picksAction) {
-            DashboardActionPicker(actions: actions) { action in
+            DashboardActionPicker(actions: actions.map { action in
+                context.automationWords.translated(action, domainName: context.presenter.integrationName)
+            }) { action in
                 pick(action)
                 picksAction = false
             }
@@ -67,6 +74,7 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
                 actions = ServerAction.actions(in: answer)
                 descriptions = AutomationServiceDescription.actions(in: answer)
             }
+            await DashboardAutomationWordsLoader.load(from: host)
         }
     }
 

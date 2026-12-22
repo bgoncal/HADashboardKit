@@ -9,6 +9,7 @@ import SwiftUI
 struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     let kind: AutomationElementKind
     @Binding var value: HADashboardValue
@@ -74,7 +75,8 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     }
 
     private func typeName(_ element: AutomationElement) -> String {
-        strings.elements.typeName(kind: kind, type: element.typeKey)
+        context.automationWords.platformName(kind: kind, key: element.typeKey)
+            ?? strings.elements.typeName(kind: kind, type: element.typeKey)
     }
 
     private func unsupported(_ element: AutomationElement) -> String {

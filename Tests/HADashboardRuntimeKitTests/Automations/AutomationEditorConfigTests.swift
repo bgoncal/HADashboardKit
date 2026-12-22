@@ -150,6 +150,16 @@ struct AutomationEditorConfigTests {
         #expect(fromBlueprint.blueprint == AutomationBlueprintUse(path: "me/a.yaml"))
     }
 
+    /// The frontend drops a duplicate's name and its save dialog starts with "New automation".
+    @Test func oneWithoutANameIsSavedUnderTheEditorsDefaultUnlessRenamed() {
+        let config = AutomationEditorConfig(kind: .automation, value: stored)
+        #expect(config.nameToSave(default: "New automation") == "Front door opened")
+        let copy = AutomationEditorConfig.new(kind: .automation, initial: config.duplicate())
+        #expect(copy.alias == nil)
+        #expect(copy.nameToSave(default: "New automation") == "New automation")
+        #expect(AutomationEditorConfig.new(kind: .script).nameToSave(default: "New script") == "New script")
+    }
+
     @Test func aCopyHasNoIdAndNoNameUnlessItIsAMigration() {
         let config = AutomationEditorConfig(kind: .automation, value: stored)
         let copy = config.duplicate()

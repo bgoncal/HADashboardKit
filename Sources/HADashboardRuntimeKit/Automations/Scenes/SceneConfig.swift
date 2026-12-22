@@ -14,6 +14,15 @@ public struct SceneConfig: Equatable, Sendable {
         .object(fields)
     }
 
+    /// What a copy of the scene starts with (`_duplicate` of `ha-scene-editor`): everything but its
+    /// id, under its name followed by the word for a duplicate, "Movie night (Duplicate)".
+    public func duplicate(suffix: String) -> HADashboardValue {
+        var copy = fields
+        copy["id"] = nil
+        copy["name"] = .string("\(name) (\(suffix))")
+        return .object(copy)
+    }
+
     public var id: String? {
         fields["id"]?.stringValue
     }

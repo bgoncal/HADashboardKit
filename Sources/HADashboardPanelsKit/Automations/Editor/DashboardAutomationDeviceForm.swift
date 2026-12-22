@@ -32,7 +32,7 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
 
     var body: some View {
         let words = strings.elements
-        let describer = AutomationElementDescriber(strings: words, entityName: context.entityName)
+        let describer = context.automationDescriber(words)
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
             DashboardSelectorView(
                 selector: HADashboardSelector(["device": .object([:])]) ?? .template,

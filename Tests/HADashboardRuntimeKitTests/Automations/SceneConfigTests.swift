@@ -17,6 +17,19 @@ struct SceneConfigTests {
         "made_up": ["kept": true],
     ]
 
+    @Test func aCopyOfASceneHasNoIdAndSaysItIsADuplicate() {
+        let scene = SceneConfig([
+            "id": "1700000000003", "name": "Movie night", "icon": "mdi:movie",
+            "entities": ["light.ceiling": ["state": "off"]], "metadata": ["light.ceiling": ["entity_only": true]],
+        ])
+        let copy = SceneConfig(scene.duplicate(suffix: "Duplicate"))
+        #expect(copy.id == nil)
+        #expect(copy.name == "Movie night (Duplicate)")
+        #expect(copy.icon == "mdi:movie")
+        #expect(copy.entities == scene.entities)
+        #expect(copy.entityOnly == ["light.ceiling"])
+    }
+
     @Test func aSceneIsReadAndWrittenBackWhole() {
         let scene = SceneConfig(stored)
         #expect(scene.value == stored)

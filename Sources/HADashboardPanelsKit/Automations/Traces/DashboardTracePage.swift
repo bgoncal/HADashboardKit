@@ -107,6 +107,7 @@ public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
         .task {
             await model.load(runId: initialRunId)
             now = Date()
+            await DashboardAutomationWordsLoader.load(from: host, config: model.trace?.config)
         }
     }
 
@@ -242,7 +243,7 @@ public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
     }
 
     private var describer: AutomationElementDescriber {
-        AutomationElementDescriber(strings: strings.elements, entityName: context.entityName)
+        context.automationDescriber(strings.elements)
     }
 
     /// What a step is called where one is picked: its alias, what the editors call it, or its

@@ -14,9 +14,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @StateObject private var model: DashboardAutomationEditorModel
     private let add: AutomationsAddElement?
     @State private var showsYAML = false
-    @State private var renames = false
-    /// Whether the name being asked is asked in order to save.
-    @State private var savesOnceNamed = false
+    /// Why the name is being asked, while it is.
+    @State private var naming: DashboardAutomationNaming?
     @State private var changesMode = false
     @State private var confirmsDelete = false
     @State private var confirmsLeave = false
@@ -56,6 +55,9 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
 
     var body: some View {
         let editor = strings.editor
+        // Read here so the page is drawn again once a copy is asked for, and the copy's page
+        // starts from it, not from what this was when the page was last drawn.
+        let copy = copy
         Group {
             switch model.phase {
             case .loading:
@@ -97,18 +99,18 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 .disabled(model.phase != .loaded)
             }
         }
-        .sheet(isPresented: $renames) {
+        .sheet(item: $naming) { naming in
             DashboardAutomationRenameSheet(
                 config: model.config,
-                confirmTitle: savesOnceNamed ? editor.save : editor.rename
+                defaultName: isScript ? editor.newScript : editor.newAutomation,
+                confirmTitle: naming == .saving ? editor.save : editor.rename
             ) { alias, description, icon in
                 model.config.alias = alias
                 model.config.description = description
                 if isScript {
                     model.config.icon = icon
                 }
-                if savesOnceNamed {
-                    savesOnceNamed = false
+                if naming == .saving {
                     Task { await model.save() }
                 }
             }
@@ -142,8 +144,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             Button(editor.save) {
                 Task {
                     if model.config.alias == nil {
-                        savesOnceNamed = true
-                        renames = true
+                        naming = .saving
                     } else if await model.save() {
                         dismiss()
                     }
@@ -180,7 +181,15 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         }
         .task {
             model.isScriptIdTaken = { context.states.entity("script.\($0)") != nil }
+            model.entityIdOfStored = { id in
+                DashboardTraceChildLink.entityId(
+                    domain: kind == .script ? .script : .automation,
+                    itemId: id,
+                    context: context
+                )
+            }
             await model.load()
+            await DashboardAutomationWordsLoader.load(from: host, config: model.config.value)
         }
     }
 
@@ -371,8 +380,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         }
         .disabled(model.id == nil)
         Button {
-            savesOnceNamed = false
-            renames = true
+            naming = .renaming
         } label: {
             Label(editor.rename, systemSymbol: .pencil)
         }
@@ -433,8 +441,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     /// Saves, asking a new one's name first when it has none (`_promptAutomationAlias`).
     private func save() {
         if model.id == nil, model.config.alias == nil {
-            savesOnceNamed = true
-            renames = true
+            naming = .saving
         } else {
             Task { await model.save() }
         }

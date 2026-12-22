@@ -8,19 +8,47 @@ public struct AutomationElementDescriber {
     private let strings: AutomationsElementStrings
     private let entityName: (String) -> String
     private let actionName: (String) -> String?
+    private let platformName: (AutomationElementKind, String) -> String?
+    private let targetName: (AutomationTargetKind, String) -> String?
 
     /// - Parameters:
     ///   - entityName: what an entity is called.
-    ///   - actionName: what an action (`light.turn_on`) is called, when the server's actions are
-    ///     known.
+    ///   - actionName: what an action (`light.turn_on`) is called ("Light: Turn on"), when the
+    ///     server's words for it are known.
+    ///   - platformName: what an integration's own trigger or condition (`light.turned_on`) is
+    ///     called, when the server's words for it are known.
+    ///   - targetName: what a device, an area, a floor or a label an action acts on is called,
+    ///     when the home has it.
     public init(
         strings: AutomationsElementStrings,
         entityName: @escaping (String) -> String,
-        actionName: @escaping (String) -> String? = { _ in nil }
+        actionName: @escaping (String) -> String? = { _ in nil },
+        platformName: @escaping (AutomationElementKind, String) -> String? = { _, _ in nil },
+        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil }
     ) {
         self.strings = strings
         self.entityName = entityName
         self.actionName = actionName
+        self.platformName = platformName
+        self.targetName = targetName
+    }
+
+    /// The describer with the server's words for actions and for integrations' triggers and
+    /// conditions (`describeAction`, `describeTrigger`, `describeCondition`).
+    public init(
+        strings: AutomationsElementStrings,
+        words: AutomationServerWords,
+        entityName: @escaping (String) -> String,
+        domainName: @escaping (String) -> String,
+        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil }
+    ) {
+        self.init(
+            strings: strings,
+            entityName: entityName,
+            actionName: { words.actionName($0, domainName: domainName) },
+            platformName: { words.platformName(kind: $0, key: $1) },
+            targetName: targetName
+        )
     }
 
     /// What a row says of an element.
@@ -230,8 +258,8 @@ public struct AutomationElementDescriber {
         for id in target["entity_id"]?.stringArrayValue ?? [] {
             names.append(id == "all" ? strings.everyEntity : entityName(id))
         }
-        for key in ["device_id", "area_id", "floor_id", "label_id"] {
-            names.append(contentsOf: target[key]?.stringArrayValue ?? [])
+        for kind in AutomationTargetKind.allCases where kind != .entity && kind != .unknown {
+            names.append(contentsOf: (target[kind.rawValue]?.stringArrayValue ?? []).map { targetName(kind, $0) ?? $0 })
         }
         return names.isEmpty ? nil : ListFormatter.localizedString(byJoining: names)
     }
@@ -249,7 +277,8 @@ public struct AutomationElementDescriber {
 
     /// An integration's own trigger or condition, by its name and what it is about.
     private func platform(_ element: AutomationElement) -> String {
-        let name = strings.typeName(kind: element.kind, type: element.typeKey)
+        let name = platformName(element.kind, element.typeKey)
+            ?? strings.typeName(kind: element.kind, type: element.typeKey)
         return strings.performNamed(name, targets(element.value["target"]))
     }
 }

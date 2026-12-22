@@ -6,8 +6,8 @@ import Foundation
 public struct AutomationServiceDescription: Identifiable, Equatable, Sendable {
     public let domain: String
     public let service: String
-    public let name: String?
-    public let description: String?
+    public var name: String?
+    public var description: String?
     /// The target the action takes, as a target selector's options; `nil` when it takes none.
     public let target: HADashboardValue?
     /// Whether the action answers, and whether it has to be asked to (`response.optional`).
@@ -17,8 +17,8 @@ public struct AutomationServiceDescription: Identifiable, Equatable, Sendable {
     /// fields are among them.
     public let fields: [HADashboardFormField]
     /// What each field is called and what it is for, by key.
-    public let fieldNames: [String: String]
-    public let fieldDescriptions: [String: String]
+    public var fieldNames: [String: String]
+    public var fieldDescriptions: [String: String]
 
     /// `light.turn_on`
     public var id: String {

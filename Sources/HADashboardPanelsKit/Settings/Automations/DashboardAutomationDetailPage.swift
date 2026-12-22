@@ -10,6 +10,8 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    /// The entity as it is now: its switch and when it last ran follow its state.
+    @ObservedObject private var observed: DashboardEntityObservable
     private let entityId: String
     @State private var configuration: HADashboardValue?
     @State private var registries: ConfigRegistries?
@@ -19,6 +21,7 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     public init(host: Host, entityId: String) {
         self.host = host
         self.entityId = entityId
+        self.observed = host.context.states.observable(for: entityId)
     }
 
     private var kind: ConfigAutomationKind? {
@@ -26,7 +29,7 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        let entity = context.states.entity(entityId)
+        let entity = observed.entity
         let entry = registries?.entities.first { $0.entityId == entityId }
         List {
             Section {
@@ -120,16 +123,11 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     }
 
     private func lastRun(_ entity: HAEntity) -> String {
-        let text = kind == .scene ? entity.state : entity.attributes["last_triggered"] as? String
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        guard let text, let date = formatter.date(from: text) ?? plain.date(from: text) else {
-            return strings.config.never
-        }
-        let relative = RelativeDateTimeFormatter()
-        relative.locale = context.presenter.language
-        return relative.localizedString(for: date, relativeTo: Date())
+        AutomationsLastRun.text(
+            kind.flatMap { AutomationsLiveState(entity: entity).lastRun(of: $0) },
+            locale: context.presenter.language,
+            never: strings.config.never
+        )
     }
 
     private func load() async {

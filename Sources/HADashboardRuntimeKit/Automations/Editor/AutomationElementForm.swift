@@ -35,6 +35,13 @@ public enum AutomationElementForm {
     }
 
     private static let text: HADashboardValue = ["text": .object([:])]
+    /// A text a machine reads as it is typed: an event's type, a topic, an id, a time pattern, a
+    /// variable's name. The keyboard neither capitalises nor corrects it (`autocomplete` off, as
+    /// the selector's field is told).
+    private static let identifier: HADashboardValue = ["text": ["autocomplete": "off"]]
+
+    /// The selector of a field that takes an identifier, for the forms drawn by hand.
+    public static let identifierSelector: HADashboardSelector = .init(identifier) ?? .template
     private static let template: HADashboardValue = ["template": .object([:])]
     private static let object: HADashboardValue = ["object": .object([:])]
     private static let boolean: HADashboardValue = ["boolean": .object([:])]
@@ -125,7 +132,7 @@ public enum AutomationElementForm {
             } ?? time
             return [field("at", at, required: true), field("weekday", select(weekdays, multiple: true, key: "weekday"))]
         case .timePattern:
-            return [field("hours", text), field("minutes", text), field("seconds", text)]
+            return [field("hours", identifier), field("minutes", identifier), field("seconds", identifier)]
         case .sun:
             return [
                 field("event", select(["sunrise", "sunset"], key: "sun_event"), required: true),
@@ -142,27 +149,27 @@ public enum AutomationElementForm {
                 field("event", select(["enter", "leave"], key: "zone_event"), required: true),
             ]
         case .event:
-            return [field("event_type", text, required: true), field("event_data", object)]
+            return [field("event_type", identifier, required: true), field("event_data", object)]
         case .template:
             return [field("value_template", template, required: true), period("for", value)]
         case .homeassistant:
             return [field("event", select(["start", "shutdown"], key: "homeassistant_event"), required: true)]
         case .webhook:
             return [
-                field("webhook_id", text, required: true),
+                field("webhook_id", identifier, required: true),
                 field("allowed_methods", select(["POST", "PUT", "GET", "HEAD"], multiple: true, key: "method")),
                 field("local_only", boolean),
             ]
         case .mqtt:
-            return [field("topic", text, required: true), field("payload", text)]
+            return [field("topic", identifier, required: true), field("payload", identifier)]
         case .geoLocation:
             return [
-                field("source", text, required: true),
+                field("source", identifier, required: true),
                 field("zone", entity(["zone"]), required: true),
                 field("event", select(["enter", "leave"], key: "zone_event"), required: true),
             ]
         case .tag:
-            return [field("tag_id", text, required: true), field("device_id", ["device": ["multiple": true]])]
+            return [field("tag_id", identifier, required: true), field("device_id", ["device": ["multiple": true]])]
         case .calendar:
             return [
                 field("entity_id", entity(["calendar"]), required: true),
@@ -173,7 +180,7 @@ public enum AutomationElementForm {
             return [field("command", ["text": ["multiple": .bool(isList(value["command"]))]], required: true)]
         case .persistentNotification:
             return [
-                field("notification_id", text),
+                field("notification_id", identifier),
                 field(
                     "update_type",
                     select(["added", "removed", "current", "updated"], multiple: true, key: "update_type")
@@ -238,11 +245,11 @@ public enum AutomationElementForm {
         case .waitForTrigger:
             return [period("timeout", value), field("continue_on_timeout", boolean)]
         case .fireEvent:
-            return [field("event", text, required: true), field("event_data", object)]
+            return [field("event", identifier, required: true), field("event_data", object)]
         case .variables:
             return [field("variables", object, required: true)]
         case .stop:
-            return [field("stop", text), field("response_variable", text), field("error", boolean)]
+            return [field("stop", text), field("response_variable", identifier), field("error", boolean)]
         case .setConversationResponse:
             return [field("set_conversation_response", template, required: true)]
         case .service, .checkCondition, .deviceAction, .repeat, .choose, .if, .sequence, .parallel, .unknown:

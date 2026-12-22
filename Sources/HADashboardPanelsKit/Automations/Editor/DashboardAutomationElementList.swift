@@ -18,7 +18,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     @State private var picksPlatform = false
 
     private var describer: AutomationElementDescriber {
-        AutomationElementDescriber(strings: strings.elements, entityName: context.entityName)
+        context.automationDescriber(strings.elements)
     }
 
     var body: some View {
@@ -34,7 +34,8 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
 
     private func row(_ index: Int, _ value: HADashboardValue) -> some View {
         let element = AutomationElement(kind: kind, value: value)
-        let type = strings.elements.typeName(kind: kind, type: element.typeKey)
+        let type = context.automationWords.platformName(kind: kind, key: element.typeKey)
+            ?? strings.elements.typeName(kind: kind, type: element.typeKey)
         return NavigationLink {
             DashboardAutomationElementEditor(
                 host: host,

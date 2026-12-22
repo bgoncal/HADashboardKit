@@ -17,8 +17,7 @@ struct DashboardTraceStepDetailsView: View {
 
     var body: some View {
         let details = AutomationTraceStepDetails(trace: trace, path: path, strings: strings.traces) { value, kind in
-            AutomationElementDescriber(strings: strings.elements, entityName: context.entityName)
-                .describe(value, kind: kind)
+            context.automationDescriber(strings.elements).describe(value, kind: kind)
         }
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
             if details.showsNotTriggeredNotice {

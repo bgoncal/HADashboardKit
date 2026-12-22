@@ -59,6 +59,13 @@ public struct AutomationEditorConfig: Equatable, Sendable {
         return .object(copy)
     }
 
+    /// The name the dialog that names it starts with: its own, or for one that has none yet (a new
+    /// one, a duplicate, whose name the frontend drops) the editors' default, "New automation"
+    /// (`automation-save-dialog`: `config.alias || default_name`).
+    public func nameToSave(default defaultName: String) -> String {
+        alias ?? defaultName
+    }
+
     private func text(_ key: String) -> String? {
         fields[key]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     }

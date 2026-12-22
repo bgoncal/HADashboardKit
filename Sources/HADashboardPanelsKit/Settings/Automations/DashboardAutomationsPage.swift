@@ -10,6 +10,8 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    /// The states as they are: a row's switch and when it last ran follow them.
+    @ObservedObject private var states: DashboardStateStore
     private let kind: ConfigAutomationKind
     @State private var registries: ConfigRegistries?
     @State private var categories: [ConfigCategory] = []
@@ -18,6 +20,7 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
 
     public init(host: Host, kind: ConfigAutomationKind) {
         self.host = host
+        self.states = host.context.states
         self.kind = kind
     }
 
@@ -32,9 +35,13 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     public var body: some View {
         Group {
             if let registries {
-                list(AutomationsTable(kind: kind, registries: registries, hass: context.hass) { entityId in
-                    context.entityName(entityId)
-                })
+                list(AutomationsTable(
+                    kind: kind,
+                    registries: registries,
+                    hass: context.hass,
+                    live: { states.entity($0).map(AutomationsLiveState.init(entity:)) },
+                    name: context.entityName
+                ))
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {

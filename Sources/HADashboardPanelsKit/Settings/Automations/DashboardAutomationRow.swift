@@ -12,12 +12,12 @@ struct DashboardAutomationRow: View {
 
     private var lastRun: String {
         let label = kind == .scene ? strings.config.lastActivated : strings.config.lastTriggered
-        guard let date = row.lastTriggered else {
-            return "\(label): \(strings.config.never)"
-        }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = context.presenter.language
-        return "\(label): \(formatter.localizedString(for: date, relativeTo: Date()))"
+        let text = AutomationsLastRun.text(
+            row.lastTriggered,
+            locale: context.presenter.language,
+            never: strings.config.never
+        )
+        return "\(label): \(text)"
     }
 
     var body: some View {

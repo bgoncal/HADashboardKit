@@ -24,6 +24,9 @@ public final class DashboardContext: ObservableObject {
     @Published public var repairsCount: Int?
     /// How many discovered devices wait to be set up. `nil` until the server has answered.
     @Published public var discoveredDevicesCount: Int?
+    /// What the server calls the actions and the integrations' triggers and conditions, once a
+    /// page that says them has read them: the automation, script and trace pages share them.
+    @Published public var automationWords = AutomationServerWords()
 
     /// Carries out a tap. Set by whoever shows the dashboard.
     public var perform: (DashboardActionRequest) -> Void = { _ in }

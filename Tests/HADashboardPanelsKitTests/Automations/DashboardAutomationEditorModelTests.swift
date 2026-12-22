@@ -31,6 +31,54 @@ struct DashboardAutomationEditorModelTests {
         return model
     }
 
+    /// An automation written in YAML with an id has an entity, and nothing under its id in the
+    /// file the editors write: it is shown from its entity, read-only, under its own name.
+    @Test func aStoredIdTheServerHasNoFileConfigurationOfIsShownFromItsEntityReadOnly() async {
+        var requests: [AutomationsServerRequest] = []
+        let model = DashboardAutomationEditorModel(kind: .automation, source: .stored(id: "agent_morning")) { request in
+            requests.append(request)
+            switch request {
+            case .config:
+                return .failure(DashboardPanelError(message: "Resource not found"))
+            case .stateConfig:
+                return .success(["config": ["id": "agent_morning", "alias": "Morning lights", "triggers": []]])
+            default:
+                return .success(.object([:]))
+            }
+        }
+        model.entityIdOfStored = { $0 == "agent_morning" ? "automation.morning_lights" : nil }
+        await model.load()
+        #expect(model.phase == .loaded)
+        #expect(model.isReadOnly)
+        #expect(!model.isDirty)
+        #expect(model.config.alias == "Morning lights")
+        #expect(model.id == "agent_morning")
+        #expect(Array(requests.prefix(2)) == [
+            .config(kind: .automation, id: "agent_morning"),
+            .stateConfig(domain: .automation, entityId: "automation.morning_lights"),
+        ])
+        #expect(model.entityId(in: DashboardContext()) == "automation.morning_lights")
+        // Read-only: nothing is saved, and it cannot be deleted from here.
+        #expect(await model.save() == false)
+        #expect(!requests.contains { if case .save = $0 { true } else { false } })
+    }
+
+    @Test func aStoredIdWithNoEntityEitherSaysWhatTheServerSaid() async {
+        var requests: [AutomationsServerRequest] = []
+        let model = DashboardAutomationEditorModel(kind: .script, source: .stored(id: "gone")) { request in
+            requests.append(request)
+            return .failure(DashboardPanelError(message: "Resource not found"))
+        }
+        await model.load()
+        #expect(model.phase == .failed("Resource not found"))
+        #expect(requests == [.config(kind: .script, id: "gone")])
+        // An entity whose configuration the server would not give either.
+        model.entityIdOfStored = { _ in "script.gone" }
+        await model.load()
+        #expect(model.phase == .failed("Resource not found"))
+        #expect(requests.last == .stateConfig(domain: .script, entityId: "script.gone"))
+    }
+
     @Test func aStoredAutomationIsReadCheckedAndNotDirty() async {
         let server = Server()
         let model = model(.automation, .stored(id: "1700000000001"), server: server)
