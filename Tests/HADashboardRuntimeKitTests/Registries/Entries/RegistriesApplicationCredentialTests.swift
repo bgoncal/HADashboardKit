@@ -50,7 +50,7 @@ struct RegistriesApplicationCredentialTests {
             integrations: [("spotify", "Spotify"), ("google", "Google Calendar")]
         )
         #expect(fields.map(\.name) == ["domain", "name", "client_id", "client_secret"])
-        #expect(fields.allSatisfy(\.isRequired))
+        #expect(fields.allSatisfy { $0.isRequired })
         #expect(fields[0].kind == .selector(.select(HADashboardSelectSelector(
             options: [
                 HADashboardSelectOption(value: "google", label: "Google Calendar"),
