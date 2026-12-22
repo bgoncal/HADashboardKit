@@ -210,14 +210,19 @@ public final class DashboardContext: ObservableObject {
     // MARK: - Acting on a tap
 
     /// A tap on something with a double-tap action, waiting to know whether a second one follows:
-    /// what was tapped, and the single tap's action, which runs when none does.
-    private var pendingTap: (key: String, task: Task<Void, Never>)?
+    /// what was tapped, the single tap's action, which runs when none does, and whether the tap
+    /// was already felt.
+    private var pendingTap: (key: String, task: Task<Void, Never>, wasFelt: Bool)?
 
     /// How long a tap waits for a second one where a double tap does something: the frontend's
     /// `action-handler` waits 250 ms.
     static let doubleTapInterval: Duration = .milliseconds(250)
 
     /// Runs what a card's configuration says a tap does.
+    ///
+    /// Where the tap has to wait to know it is not the first of two, it is felt at once all the
+    /// same when its action is one that is felt: a touch felt a quarter of a second after the
+    /// finger feels late. Whichever action runs in the end is then not felt a second time.
     ///
     /// - Parameters:
     ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
@@ -240,8 +245,12 @@ public final class DashboardContext: ObservableObject {
         if let pendingTap, pendingTap.key == key {
             pendingTap.task.cancel()
             self.pendingTap = nil
-            run(doubleTap, entityId: entityId, from: origin)
+            run(doubleTap, entityId: entityId, fallback: .none, from: origin, isFelt: !pendingTap.wasFelt)
             return
+        }
+        let felt = feedback(for: action ?? fallback, entityId: entityId)
+        if let felt {
+            feedback(felt)
         }
         let task = Task { [weak self] in
             try? await Task.sleep(for: Self.doubleTapInterval)
@@ -251,9 +260,9 @@ public final class DashboardContext: ObservableObject {
             if pendingTap?.key == key {
                 pendingTap = nil
             }
-            run(action, entityId: entityId, fallback: fallback, from: origin)
+            run(action, entityId: entityId, fallback: fallback, from: origin, isFelt: felt == nil)
         }
-        pendingTap = (key, task)
+        pendingTap = (key, task, felt != nil)
     }
 
     /// Runs what a card's configuration says a tap does.
@@ -268,7 +277,51 @@ public final class DashboardContext: ObservableObject {
         fallback: HADashboardAction = .none,
         from origin: DashboardNavigationOrigin = .card
     ) {
-        switch action ?? fallback {
+        run(action, entityId: entityId, fallback: fallback, from: origin, isFelt: true)
+    }
+
+    /// What running an action is felt as, or `nil` for one that is not felt: one that does
+    /// nothing, leaves the app, or is about an entity the card does not have.
+    ///
+    /// A tap that acts is felt, as in the frontend's `handleAction`. So is one that opens an
+    /// entity's details or another page of the app (an area's card opening its area, a summary
+    /// opening its panel), which the frontend has no feedback for: what comes up over the dashboard
+    /// is what the tap brought. A question asked before an action runs is felt as a warning.
+    func feedback(for action: HADashboardAction, entityId: String?) -> DashboardFeedback? {
+        switch action {
+        case let .confirmed(action, confirmation):
+            if let userId = hass.user?.id, confirmation.exemptedUserIds.contains(userId) {
+                return feedback(for: action, entityId: entityId)
+            }
+            return .warning
+        case let .moreInfo(actionEntityId):
+            return (actionEntityId ?? entityId) == nil ? nil : .tap
+        case .toggle:
+            return entityId == nil ? nil : .tap
+        case .navigate, .performAction:
+            return .tap
+        case .none, .unknown, .url, .assist, .fireDomEvent:
+            return nil
+        }
+    }
+
+    /// Runs an action.
+    ///
+    /// - Parameter isFelt: whether the action is made felt as it runs. Not when the tap that
+    ///   asked for it was felt already, while it waited to know it was not a double tap.
+    private func run(
+        _ action: HADashboardAction?,
+        entityId: String?,
+        fallback: HADashboardAction,
+        from origin: DashboardNavigationOrigin,
+        isFelt: Bool
+    ) {
+        let action = action ?? fallback
+        // One that only asks is felt here; what the yes runs is felt when it does.
+        if isFelt, let felt = feedback(for: action, entityId: entityId) {
+            feedback(felt)
+        }
+        switch action {
         case .none:
             break
         case let .unknown(name):
@@ -277,9 +330,9 @@ public final class DashboardContext: ObservableObject {
         case let .confirmed(action, confirmation):
             // The frontend's `handleAction`: asked, unless the user is one of those who are not.
             if let userId = hass.user?.id, confirmation.exemptedUserIds.contains(userId) {
-                run(action, entityId: entityId, from: origin)
+                // Felt above, as the action it is for this user.
+                run(action, entityId: entityId, fallback: .none, from: origin, isFelt: false)
             } else {
-                feedback(.warning)
                 perform(.confirm(DashboardConfirmationRequest(
                     action: action,
                     entityId: entityId,
@@ -289,26 +342,17 @@ public final class DashboardContext: ObservableObject {
             }
         case let .moreInfo(actionEntityId):
             if let entityId = actionEntityId ?? entityId {
-                // A tap that opens an entity's details is felt: the details come up over the
-                // dashboard, and the tap is what brought them. The frontend has no such feedback.
-                feedback(.tap)
                 perform(.moreInfo(entityId: entityId))
             }
         case .toggle:
             if let entityId {
-                // A tap that acts is felt, as in the frontend's `handleAction`.
-                feedback(.tap)
                 perform(.toggle(entityId: entityId))
             }
         case let .navigate(path, _):
-            // A tap that opens another page of the app is felt too: an area's card opening its
-            // area, a summary opening its panel. The frontend has no such feedback.
-            feedback(.tap)
             perform(.navigate(path: path, origin: origin))
         case let .url(path):
             perform(.openURL(path))
         case let .performAction(call):
-            feedback(.tap)
             perform(.performAction(call))
         case .assist:
             perform(.assist)

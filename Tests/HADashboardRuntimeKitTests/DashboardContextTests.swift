@@ -74,6 +74,99 @@ struct DashboardContextTests {
         #expect(requests().last == .toggle(entityId: "light.b"))
     }
 
+    @Test func aTapThatWaitsForASecondIsFeltAtOnceAndNotAgainWhenItRuns() async throws {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+        let wait = DashboardContext.doubleTapInterval * 3
+
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        // Felt under the finger, before the action has run.
+        #expect(felt == [.tap])
+        #expect(requests().isEmpty)
+
+        try await Task.sleep(for: wait)
+        #expect(requests() == [.toggle(entityId: "light.a")])
+        #expect(felt == [.tap])
+    }
+
+    @Test func twoTapsAreFeltOnceWhicheverActionRuns() async throws {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+        let wait = DashboardContext.doubleTapInterval * 3
+
+        // The first tap was felt: the double tap's action, though one that is felt, is not again.
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        #expect(felt == [.tap])
+        try await Task.sleep(for: wait)
+        #expect(requests() == [.moreInfo(entityId: "light.a")])
+        #expect(felt == [.tap])
+    }
+
+    @Test func aWaitingTapThatIsNotFeltLeavesTheFeelingToTheActionThatRuns() async throws {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+        let wait = DashboardContext.doubleTapInterval * 3
+        let url = HADashboardAction.url(path: "https://example.com")
+
+        // A tap that leaves the app is not felt, at once or later.
+        context.run(url, entityId: "light.a", doubleTap: .toggle)
+        #expect(felt.isEmpty)
+        try await Task.sleep(for: wait)
+        #expect(requests() == [.openURL("https://example.com")])
+        #expect(felt.isEmpty)
+
+        // Its double tap acts, and is felt when it does.
+        context.run(url, entityId: "light.a", doubleTap: .toggle)
+        context.run(url, entityId: "light.a", doubleTap: .toggle)
+        #expect(felt == [.tap])
+        #expect(requests().last == .toggle(entityId: "light.a"))
+
+        // The card type's default action is the one a tap with none configured is felt for.
+        context.run(nil, entityId: "light.b", fallback: .moreInfo(entityId: nil), doubleTap: .toggle)
+        #expect(felt == [.tap, .tap])
+        try await Task.sleep(for: wait)
+        #expect(requests().last == .moreInfo(entityId: "light.b"))
+        #expect(felt == [.tap, .tap])
+    }
+
+    @Test func aWaitingTapThatAsksFirstIsFeltAsAWarningOnce() async throws {
+        let (context, requests) = context()
+        var felt: [DashboardFeedback] = []
+        context.feedback = { felt.append($0) }
+        let call = HADashboardServiceCall(domain: "scene", service: "turn_on")
+        let asked = HADashboardAction.confirmed(.performAction(call), HADashboardActionConfirmation(text: "Sure?"))
+
+        context.run(asked, doubleTap: .toggle)
+        #expect(felt == [.warning])
+        try await Task.sleep(for: DashboardContext.doubleTapInterval * 3)
+        #expect(requests().count == 1)
+        #expect(felt == [.warning])
+    }
+
+    @Test func whatAnActionIsFeltAs() {
+        let (context, _) = context()
+        let call = HADashboardServiceCall(domain: "scene", service: "turn_on")
+        let confirmation = HADashboardActionConfirmation(text: "Sure?")
+
+        #expect(context.feedback(for: .toggle, entityId: "light.a") == .tap)
+        #expect(context.feedback(for: .toggle, entityId: nil) == nil)
+        #expect(context.feedback(for: .moreInfo(entityId: nil), entityId: "light.a") == .tap)
+        #expect(context.feedback(for: .moreInfo(entityId: "light.b"), entityId: nil) == .tap)
+        #expect(context.feedback(for: .moreInfo(entityId: nil), entityId: nil) == nil)
+        #expect(context.feedback(for: .navigate(path: "/home/areas-kitchen", replace: false), entityId: nil) == .tap)
+        #expect(context.feedback(for: .performAction(call), entityId: nil) == .tap)
+        #expect(context.feedback(for: .confirmed(.toggle, confirmation), entityId: "light.a") == .warning)
+        #expect(context.feedback(for: .none, entityId: "light.a") == nil)
+        #expect(context.feedback(for: .url(path: "https://example.com"), entityId: "light.a") == nil)
+        #expect(context.feedback(for: .assist(pipelineId: nil, startListening: false), entityId: nil) == nil)
+        #expect(context.feedback(for: .fireDomEvent(["a": "b"]), entityId: nil) == nil)
+        #expect(context.feedback(for: .unknown("teleport"), entityId: nil) == nil)
+    }
+
     @Test func anActionThatActsIsFeltAndOneThatLeavesTheAppIsNot() {
         let (context, _) = context()
         var felt: [DashboardFeedback] = []
