@@ -23,6 +23,9 @@ enum ZWaveJSSnapshotPage: String, CaseIterable {
     case rebuildRoutes = "rebuild-routes"
     case hardReset = "hard-reset"
     case visualization
+    case reinterviewNode = "reinterview-node"
+    case rebuildNodeRoutes = "rebuild-node-routes"
+    case refreshNodeValues = "refresh-node-values"
 
     /// Taller than a phone where the page is long, so the whole of it is drawn.
     var size: CGSize {
@@ -83,6 +86,12 @@ enum ZWaveJSSnapshotPage: String, CaseIterable {
                 ZWaveJSHardResetControllerSheet(host: host, entryId: entry)
             case .visualization:
                 ZWaveJSRouteView(route: .visualization(configEntry: entry), host: host)
+            case .reinterviewNode:
+                ZWaveJSReinterviewNodeSheet(host: host, deviceId: "zwave-5")
+            case .rebuildNodeRoutes:
+                ZWaveJSRebuildNodeRoutesSheet(host: host, deviceId: "zwave-5")
+            case .refreshNodeValues:
+                ZWaveJSRefreshNodeValuesSheet(host: host, deviceId: "zwave-5")
             }
         }
         .integrationsDestination(host: host)

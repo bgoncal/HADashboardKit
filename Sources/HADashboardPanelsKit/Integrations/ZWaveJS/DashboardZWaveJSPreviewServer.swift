@@ -67,8 +67,10 @@ public final class DashboardZWaveJSPreviewServer {
             return .success(["value_id": "5-112-0-1", "status": "queued"])
         case .rawConfigParameter:
             return .success(["value": 7])
-        case .setRawConfigParameter, .invokeCCApi:
+        case .setRawConfigParameter, .invokeCCApi, .refreshNodeValues, .refreshNodeCCValues:
             return .success(.null)
+        case .rebuildNodeRoutes:
+            return .success(true)
         case .tryParseDSKFromQRCode:
             return .success(.null)
         case .parseQRCode:
@@ -95,6 +97,8 @@ public final class DashboardZWaveJSPreviewServer {
             return stream(DashboardZWaveJSPreviewFixtures.logMessages, staysOpen: true)
         case .addNode:
             return stream(addNodeMessages, staysOpen: true)
+        case .refreshNodeInfo:
+            return stream(DashboardZWaveJSPreviewFixtures.reinterviewMessages, staysOpen: false)
         case .removeNode, .removeFailedNode:
             return stream(removeNodeMessages, staysOpen: false)
         case .rebuildRoutesProgress:

@@ -9,8 +9,8 @@ import SwiftUI
 /// while the controller can include one.
 ///
 /// A backup is read over its subscription and handed to the system's share sheet. Restoring one
-/// takes a file to pick, which has no native version yet: the row says so. Migrating starts the
-/// integration's config flow on this entry, as the frontend does.
+/// takes a file to pick, and migrating to another adapter is a reconfigure flow on this entry:
+/// neither has a native version yet, and their rows say so.
 public struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
@@ -29,7 +29,6 @@ public struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
     @State private var pushed: String?
     @State private var isAddingNode = false
     @State private var isRemovingNode = false
-    @State private var migration: DataEntryFlowStart?
 
     public init(host: Host, entryId: String) {
         self.host = host
@@ -103,7 +102,6 @@ public struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
             Text(notice.text)
         }
         .dashboardShareSheet(item: $share)
-        .dashboardDataEntryFlow(host: host, start: $migration)
         .task(id: entryId) {
             await load()
             // An inclusion or exclusion already under way is shown, as the frontend shows it.
@@ -232,7 +230,8 @@ public struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                     supportingText: strings.dashboardNvmBackupMigrateDescription,
                     action: strings.dashboardNvmBackupMigrateAction
                 ) {
-                    migration = .config(handler: "zwave_js")
+                    // A reconfigure flow on this entry: no native version yet.
+                    host.presentUnavailable(strings.dashboardNvmBackupMigrate)
                 }
             }
         }

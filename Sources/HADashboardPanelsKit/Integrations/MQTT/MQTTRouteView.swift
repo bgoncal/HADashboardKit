@@ -2,7 +2,11 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The page of the MQTT panel at a route.
+///
+/// The map of what MQTT set up (`/config/mqtt/visualization`) is a graph with an explorer in the
+/// frontend and has no native version yet: its address says so.
 public struct MQTTRouteView<Host: DashboardIntegrationsHost>: View {
+    @Environment(\.dashboardIntegrationsStrings) private var strings
     private let route: MQTTRoute
     @ObservedObject private var host: Host
 
@@ -14,13 +18,20 @@ public struct MQTTRouteView<Host: DashboardIntegrationsHost>: View {
     public var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            MQTTConfigPage(host: host)
+        case .visualization:
+            HAEmptyStateView(icon: .vectorPolylineIcon, heading: strings.mqtt.showMap) {}
+                .navigationTitle(strings.mqtt.showMap)
+                .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        MQTTRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        MQTTRouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }

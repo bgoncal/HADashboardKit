@@ -157,4 +157,11 @@ public enum DashboardZWaveJSPreviewFixtures {
         ],
         ["event": "interview progress", "progress": 60],
     ]
+
+    /// A re-interview that reports its share and completes.
+    public static let reinterviewMessages: [HADashboardValue] = [
+        ["event": "interview started"],
+        ["event": "interview progress", "progress": 45],
+        ["event": "interview completed"],
+    ]
 }
