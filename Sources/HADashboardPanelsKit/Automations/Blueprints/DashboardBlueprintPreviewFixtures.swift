@@ -72,8 +72,8 @@ public enum DashboardBlueprintPreviewFixtures {
             "name": "Motion-activated Light",
             "description": "Turn on a light when motion is detected.",
             "domain": "automation",
-            "source_url": "https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
-                + "blueprints/motion_light.yaml",
+            "source_url": .string("https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
+                + "blueprints/motion_light.yaml"),
             "author": "Home Assistant",
             "input": [
                 "motion_entity": [
@@ -173,8 +173,8 @@ public enum DashboardBlueprintPreviewFixtures {
                 "name": "Zone Notification",
                 "description": "Send a notification to a device when a person leaves a specific zone.",
                 "domain": "automation",
-                "source_url": "https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
-                    + "blueprints/notify_leaving_zone.yaml",
+                "source_url": .string("https://github.com/home-assistant/core/blob/dev/homeassistant/components/automation/"
+                    + "blueprints/notify_leaving_zone.yaml"),
                 "author": "Home Assistant",
                 "input": [
                     "person_entity": [
@@ -187,8 +187,8 @@ public enum DashboardBlueprintPreviewFixtures {
                     ],
                     "notify_device": [
                         "name": "Device to notify",
-                        "description": "Device needs to run the official Home Assistant app to receive "
-                            + "notifications.",
+                        "description": .string("Device needs to run the official Home Assistant app to receive "
+                            + "notifications."),
                         "selector": ["device": ["filter": [["integration": "mobile_app"]], "multiple": false]],
                     ],
                 ],
@@ -234,17 +234,17 @@ public enum DashboardBlueprintPreviewFixtures {
         "homeassistant/confirmable_notification.yaml": [
             "metadata": [
                 "name": "Confirmable Notification",
-                "description": "A script that sends an actionable notification with a confirmation before "
-                    + "running the specified action.",
+                "description": .string("A script that sends an actionable notification with a confirmation before "
+                    + "running the specified action."),
                 "domain": "script",
-                "source_url": "https://github.com/home-assistant/core/blob/master/homeassistant/components/script/"
-                    + "blueprints/confirmable_notification.yaml",
+                "source_url": .string("https://github.com/home-assistant/core/blob/master/homeassistant/components/script/"
+                    + "blueprints/confirmable_notification.yaml"),
                 "author": "Home Assistant",
                 "input": [
                     "notify_device": [
                         "name": "Device to notify",
-                        "description": "Device needs to run the official Home Assistant app to receive "
-                            + "notifications.",
+                        "description": .string("Device needs to run the official Home Assistant app to receive "
+                            + "notifications."),
                         "selector": ["device": ["filter": [["integration": "mobile_app"]], "multiple": false]],
                     ],
                     "title": [

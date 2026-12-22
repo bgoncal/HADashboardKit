@@ -1,0 +1,124 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// The form of an action to perform (`ha-service-control`): the action, picked from the server's,
+/// what it acts on when it takes a target, its data with a control for each field the action
+/// describes, and the variable its answer is kept in when it answers. Data the action does not
+/// describe, and an action the server does not know (a template, for one), are edited as YAML.
+struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
+    @Environment(\.dashboardAutomationsStrings) private var strings
+    @ObservedObject var host: Host
+    @Binding var value: HADashboardValue
+    let isReadOnly: Bool
+    @State private var actions: [ServerAction] = []
+    @State private var descriptions: [String: AutomationServiceDescription] = [:]
+    @State private var picksAction = false
+
+    private var actionId: String {
+        value["action"]?.stringValue ?? ""
+    }
+
+    var body: some View {
+        let words = strings.elements
+        let description = descriptions[actionId]
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            HAGroupedList {
+                HAListItemButton(
+                    headline: description?.name ?? (actionId.isEmpty
+                        ? words.fieldLabel(kind: .action, type: "service", field: "action")
+                        : actionId),
+                    supportingText: actionId.isEmpty ? nil : actionId,
+                    isDisabled: isReadOnly
+                ) {
+                    picksAction = true
+                }
+            }
+            if let text = description?.description {
+                HAInputHelperText(text)
+            }
+            if description?.target != nil || value["target"] != nil {
+                DashboardSelectorView(
+                    selector: HADashboardSelector(["target": description?.target ?? .object([:])]) ?? .template,
+                    value: DashboardAutomationBindings.field($value, "target"),
+                    label: words.fieldLabel(kind: .action, type: "service", field: "target"),
+                    isDisabled: isReadOnly
+                )
+            }
+            data(description)
+            if description?.returnsResponse == true || value["response_variable"] != nil {
+                DashboardSelectorView(
+                    selector: .text(HADashboardTextSelector()),
+                    value: DashboardAutomationBindings.field($value, "response_variable"),
+                    label: words.fieldLabel(kind: .action, type: "service", field: "response_variable"),
+                    helper: description?.responseIsOptional == true ? words.responseVariableHelp : nil,
+                    isRequired: description?.returnsResponse == true && description?.responseIsOptional == false,
+                    isDisabled: isReadOnly
+                )
+            }
+        }
+        .sheet(isPresented: $picksAction) {
+            DashboardActionPicker(actions: actions) { action in
+                pick(action)
+                picksAction = false
+            }
+        }
+        .task {
+            if case let .success(answer) = await host.system(.actions) {
+                actions = ServerAction.actions(in: answer)
+                descriptions = AutomationServiceDescription.actions(in: answer)
+            }
+        }
+    }
+
+    /// The data's fields when the action describes every key written; the data as YAML otherwise.
+    @ViewBuilder
+    private func data(_ description: AutomationServiceDescription?) -> some View {
+        let written = value["data"]?.objectValue ?? [:]
+        let known = Set(description?.fields.map(\.name) ?? [])
+        if let description, value["data"] == nil || value["data"]?.objectValue != nil, known.isSuperset(of: written.keys) {
+            if !description.fields.isEmpty {
+                DashboardFormView(
+                    fields: description.fields,
+                    data: Binding(
+                        get: { value["data"]?.objectValue ?? [:] },
+                        set: { DashboardAutomationBindings.field($value, "data").wrappedValue = .object($0) }
+                    ),
+                    isDisabled: isReadOnly,
+                    label: { field, _ in description.fieldNames[field.name] ?? field.name },
+                    helper: { field, _ in description.fieldDescriptions[field.name] }
+                )
+            }
+        } else {
+            DashboardAutomationYAMLField(
+                label: strings.elements.fieldLabel(kind: .action, type: "service", field: "data"),
+                value: DashboardAutomationBindings.object($value, "data"),
+                isDisabled: isReadOnly
+            )
+        }
+    }
+
+    /// Another action keeps the target when it takes one, and starts with no data.
+    private func pick(_ action: ServerAction) {
+        var fields = value.objectValue ?? [:]
+        fields["action"] = .string(action.id)
+        fields["data"] = .object([:])
+        if !action.acceptsTarget {
+            fields["target"] = nil
+        }
+        value = .object(fields)
+    }
+}
+
+#Preview {
+    ScrollView {
+        DashboardAutomationServiceForm(
+            host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+            value: .constant([
+                "action": "light.turn_on", "target": ["entity_id": "light.ceiling"], "data": ["brightness_pct": 60],
+            ]),
+            isReadOnly: false
+        )
+        .padding()
+    }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}

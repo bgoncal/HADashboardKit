@@ -1,0 +1,174 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// A list of triggers, conditions or actions as the editors show one (`ha-automation-trigger`,
+/// `ha-automation-condition`, `ha-automation-action`): a row for each, saying what it is, that
+/// opens its editor; a long press offers what the frontend's row menu does (duplicate, move,
+/// disable, delete); and a last row that adds one, of a type picked from a menu.
+struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
+    @Environment(\.dashboardAutomationsStrings) private var strings
+    @EnvironmentObject private var context: DashboardContext
+    @ObservedObject var host: Host
+    let title: String?
+    let kind: AutomationElementKind
+    @Binding var elements: [HADashboardValue]
+    var isReadOnly = false
+    /// The entity, device or area a new element starts with.
+    var target: AutomationsAddElement?
+
+    private var describer: AutomationElementDescriber {
+        AutomationElementDescriber(strings: strings.elements, entityName: context.entityName)
+    }
+
+    var body: some View {
+        HAGroupedList(header: title) {
+            ForEach(Array(elements.enumerated()), id: \.offset) { index, value in
+                row(index, value)
+            }
+            if !isReadOnly {
+                addMenu
+            }
+        }
+    }
+
+    private func row(_ index: Int, _ value: HADashboardValue) -> some View {
+        let element = AutomationElement(kind: kind, value: value)
+        let type = strings.elements.typeName(kind: kind, type: element.typeKey)
+        return NavigationLink {
+            DashboardAutomationElementEditor(
+                host: host,
+                kind: kind,
+                value: DashboardAutomationBindings.element($elements, at: index),
+                isReadOnly: isReadOnly,
+                onDelete: { remove(index) }
+            )
+            .modifier(host.surroundings())
+        } label: {
+            HAListItemBase {
+                HAListItemText(
+                    headline: describer.describe(value, kind: kind),
+                    supportingText: element.isEnabled ? type : "\(type) · \(strings.editor.disabled)",
+                    wrapsSupportingText: true
+                )
+            } start: {
+                EmptyView()
+            } end: {
+                HAListItemIcon(icon: .chevronRightIcon)
+            }
+            .opacity(element.isEnabled ? 1 : 0.6)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            if !isReadOnly {
+                rowMenu(index, element)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func rowMenu(_ index: Int, _ element: AutomationElement) -> some View {
+        Button {
+            elements.insert(element.value, at: index + 1)
+        } label: {
+            Label(strings.editor.duplicate, systemSymbol: .plusSquareOnSquare)
+        }
+        if index > 0 {
+            Button {
+                elements.swapAt(index, index - 1)
+            } label: {
+                Label(strings.editor.moveUp, systemSymbol: .arrowUp)
+            }
+        }
+        if index < elements.count - 1 {
+            Button {
+                elements.swapAt(index, index + 1)
+            } label: {
+                Label(strings.editor.moveDown, systemSymbol: .arrowDown)
+            }
+        }
+        Button {
+            var changed = element
+            changed.isEnabled.toggle()
+            elements[index] = changed.value
+        } label: {
+            Label(
+                element.isEnabled ? strings.editor.disable : strings.editor.enable,
+                systemSymbol: element.isEnabled ? .stopCircle : .playCircle
+            )
+        }
+        Button(role: .destructive) {
+            remove(index)
+        } label: {
+            Label(strings.editor.delete, systemSymbol: .trash)
+        }
+    }
+
+    private func remove(_ index: Int) {
+        if elements.indices.contains(index) {
+            elements.remove(at: index)
+        }
+    }
+
+    private var addTitle: String {
+        switch kind {
+        case .trigger: strings.editor.addTrigger
+        case .condition: strings.editor.addCondition
+        case .action, .unknown: strings.editor.addAction
+        }
+    }
+
+    /// The types a new element can be, each with what it starts as.
+    private var choices: [(name: String, value: HADashboardValue)] {
+        let words = strings.elements
+        switch kind {
+        case .trigger:
+            return AutomationTriggerType.offered.map {
+                (words.typeName(kind: kind, type: $0.rawValue), AutomationElement.new(trigger: $0))
+            }
+        case .condition:
+            return AutomationConditionType.offered.map {
+                (words.typeName(kind: kind, type: $0.rawValue), AutomationElement.new(condition: $0))
+            }
+        case .action:
+            return AutomationActionType.offered.map {
+                (words.typeName(kind: kind, type: $0.stringKey), AutomationElement.new(action: $0))
+            }
+        case .unknown:
+            return []
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            ForEach(Array(choices.enumerated()), id: \.offset) { _, choice in
+                Button(choice.name) {
+                    elements.append(AutomationElement(kind: kind, value: choice.value).targeting(target).value)
+                }
+            }
+        } label: {
+            HAListItemBase {
+                HAListItemText(headline: addTitle)
+            } start: {
+                HAListItemIcon(icon: .plusIcon)
+            } end: {
+                EmptyView()
+            }
+            .foregroundStyle(Color.haPrimary)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ScrollView {
+            DashboardAutomationElementList(
+                host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+                title: "When",
+                kind: .trigger,
+                elements: .constant(DashboardEditorPreviewFixtures.morningLights["triggers"]?.arrayValue ?? [])
+            )
+            .padding()
+        }
+    }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}
