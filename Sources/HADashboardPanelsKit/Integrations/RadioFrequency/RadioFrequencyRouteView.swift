@@ -1,7 +1,7 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The page of the Radio frequency panel at a route.
+/// The page of the radio frequency panel at a route.
 public struct RadioFrequencyRouteView<Host: DashboardIntegrationsHost>: View {
     private let route: RadioFrequencyRoute
     @ObservedObject private var host: Host
@@ -12,15 +12,15 @@ public struct RadioFrequencyRouteView<Host: DashboardIntegrationsHost>: View {
     }
 
     public var body: some View {
-        switch route {
-        case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
-        }
+        RadioFrequencyPage(host: host, showsDevices: route == .devices)
     }
 }
 
 #Preview {
-    NavigationStack {
-        RadioFrequencyRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        RadioFrequencyRouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }

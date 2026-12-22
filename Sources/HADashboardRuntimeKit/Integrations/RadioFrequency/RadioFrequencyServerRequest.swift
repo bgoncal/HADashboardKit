@@ -1,17 +1,22 @@
 import Foundation
 
-/// What the Radio frequency panel reads from the server or asks it to do, one case per call, with the
-/// fields the frontend sends.
+/// What the radio frequency panel reads from the server (`src/data/radio_frequency.ts`).
 public enum RadioFrequencyServerRequest: IntegrationPanelRequest {
+    /// `radio_frequency/list`: the transmitter and receiver entities, with the frequencies and
+    /// modulations each supports.
+    case list
+
     public var message: IntegrationServerMessage {
-        switch self {}
+        switch self {
+        case .list: .command(type: "radio_frequency/list", data: [:])
+        }
     }
 
     public var changesServer: Bool {
-        switch self {}
+        false
     }
 
     public var isDestructive: Bool {
-        switch self {}
+        false
     }
 }

@@ -23,6 +23,32 @@ public enum DashboardIntegrationsPreviewFixtures {
         var hass = DashboardConfigPreviewFixtures.hass
         hass.components.formUnion(components)
         hass.user = DashboardUser(id: "user", name: "Bruno", isAdmin: true)
+        // Infrared and radio frequency have no list of their own to ask the server for (or only
+        // part of one): their pages read the entities, so the home has a few.
+        let formatter = ISO8601DateFormatter()
+        let used = formatter.string(from: DashboardSystemPreviewServer.now.addingTimeInterval(-2 * 3600))
+        let proxies: [(id: String, device: String?, name: String, deviceClass: String, state: String)] = [
+            ("infrared.living_room_emitter", "ir-1", "Emitter", "emitter", used),
+            ("infrared.living_room_receiver", "ir-1", "Receiver", "receiver", "unknown"),
+            ("infrared.bedroom_blaster", nil, "Bedroom blaster", "emitter", "unavailable"),
+            ("radio_frequency.garage_transmitter", "rf-1", "Garage transmitter", "transmitter", used),
+            ("radio_frequency.garage_receiver", "rf-1", "Garage receiver", "receiver", "unknown"),
+        ]
+        for proxy in proxies {
+            hass.states[proxy.id] = DashboardEntityState(
+                entityId: proxy.id,
+                state: proxy.state,
+                attributes: ["device_class": .string(proxy.deviceClass), "friendly_name": .string(proxy.name)]
+            )
+            hass.entities[proxy.id] = DashboardEntityRegistryEntry(
+                entityId: proxy.id,
+                deviceId: proxy.device,
+                platform: "esphome",
+                name: proxy.name
+            )
+        }
+        hass.devices["ir-1"] = DashboardDevice(id: "ir-1", name: "Living room IR proxy")
+        hass.devices["rf-1"] = DashboardDevice(id: "rf-1", name: "Garage RF bridge")
         return hass
     }()
 

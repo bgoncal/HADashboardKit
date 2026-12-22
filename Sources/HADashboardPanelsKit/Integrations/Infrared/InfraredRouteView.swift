@@ -1,7 +1,7 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The page of the Infrared panel at a route.
+/// The page of the infrared panel at a route.
 public struct InfraredRouteView<Host: DashboardIntegrationsHost>: View {
     private let route: InfraredRoute
     @ObservedObject private var host: Host
@@ -14,13 +14,18 @@ public struct InfraredRouteView<Host: DashboardIntegrationsHost>: View {
     public var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            InfraredDashboardPage(host: host)
+        case .devices:
+            InfraredDevicesPage(host: host)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        InfraredRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        InfraredRouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }
