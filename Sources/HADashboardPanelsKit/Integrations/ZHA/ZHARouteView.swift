@@ -14,13 +14,36 @@ public struct ZHARouteView<Host: DashboardIntegrationsHost>: View {
     public var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            ZHADashboardPage(host: host)
+        case let .add(viaIEEE):
+            ZHAAddDevicesPage(host: host, viaIEEE: viaIEEE)
+        case .groups:
+            ZHAGroupsPage(host: host)
+        case let .group(id):
+            ZHAGroupPage(host: host, groupId: id)
+        case .addGroup:
+            ZHAAddGroupPage(host: host)
+        case let .device(ieee, tab):
+            ZHADevicePage(host: host, ieee: ieee, tab: tab)
+        case let .visualization(deviceId):
+            ZHAVisualizationPage(host: host, deviceId: deviceId)
+        case .options:
+            ZHAOptionsPage(host: host)
+        case .networkInfo:
+            ZHANetworkInfoPage(host: host)
+        case .networkHealth:
+            ZHANetworkHealthPage(host: host)
+        case let .section(id):
+            ZHAConfigSectionPage(host: host, sectionId: id)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        ZHARouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        ZHARouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }
