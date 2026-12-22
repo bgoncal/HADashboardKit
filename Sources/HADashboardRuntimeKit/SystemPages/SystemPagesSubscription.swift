@@ -11,15 +11,40 @@ public enum SystemPagesSubscription: Equatable, Sendable {
 
     // MARK: Core settings and logs
 
+    /// The log lines an integration writes, as they come: first the recent ones, in batches
+    /// (`system_log/subscribe_raw`).
+    case integrationLog(integration: String)
+    /// What each integration says of its health: everything known at once, then each check as it
+    /// ends, then that there is no more (`system_health/info`).
+    case systemHealth
+
     // MARK: Machine: network, storage, hardware
 
     // MARK: Developer tools and discovery
+
+    /// What DHCP and its kin saw on the network, as it is seen (`dhcp/subscribe_discovery`).
+    case dhcpDiscovery
+    /// What SSDP discovered, as it is discovered (`ssdp/subscribe_discovery`).
+    case ssdpDiscovery
+    /// What Zeroconf discovered, as it is discovered (`zeroconf/subscribe_discovery`).
+    case zeroconfDiscovery
 
     /// The message that starts the subscription: a call that only reads.
     public var call: SystemPagesServerCall {
         switch self {
         case .backupEvents:
             .read("backup/subscribe_events")
+        // Developer tools and discovery
+        case .dhcpDiscovery:
+            .read("dhcp/subscribe_discovery")
+        case .ssdpDiscovery:
+            .read("ssdp/subscribe_discovery")
+        case .zeroconfDiscovery:
+            .read("zeroconf/subscribe_discovery")
+        case let .integrationLog(integration):
+            .read("system_log/subscribe_raw", ["integration": .string(integration)])
+        case .systemHealth:
+            .read("system_health/info")
         }
     }
 }

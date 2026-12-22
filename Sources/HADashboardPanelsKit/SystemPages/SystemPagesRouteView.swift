@@ -24,6 +24,24 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
 
     private var page: AnyView {
         switch route {
+        // Developer tools and discovery
+        case let .toolsState(query):
+            AnyView(DashboardToolsStatesPage(host: host, link: ToolsStateLink(query: query)))
+        case let .toolsStatistics(query):
+            AnyView(DashboardToolsStatisticsPage(host: host, query: query))
+        case let .dhcp(query):
+            AnyView(DashboardDHCPBrowserPage(host: host, query: query))
+        case let .ssdp(query):
+            AnyView(DashboardSSDPBrowserPage(host: host, query: query))
+        case let .zeroconf(query):
+            AnyView(DashboardZeroconfBrowserPage(host: host, query: query))
+        case let .logs(query):
+            AnyView(DashboardSystemLogsPage(host: host, query: query))
+        case .general:
+            AnyView(DashboardSystemGeneralPage(host: host))
+        // Machine: network, storage, hardware
+        case .network:
+            AnyView(DashboardNetworkSettingsPage(host: host))
         default:
             AnyView(SystemPagesPendingPage(address: route.address))
         }
