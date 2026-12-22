@@ -165,7 +165,9 @@ public enum DashboardsServerRequest: Equatable, Sendable {
         case let .saveEnergyPreferences(preferences):
             preferences
         case let .statisticIds(type):
-            .object(["statistic_type": type.map { .string($0.rawValue) } ?? .null])
+            // No kind asked for is no field at all, as the frontend's `undefined` is: the server
+            // refuses a `null` there.
+            type.map { .object(["statistic_type": .string($0.rawValue)]) } ?? .object([:])
         case let .statisticsMetadata(ids):
             ["statistic_ids": .array(ids.map(HADashboardValue.string))]
         case let .configEntries(domain, types):

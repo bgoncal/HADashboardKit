@@ -137,9 +137,10 @@ struct DashboardsServerRequestTests {
         #expect(DashboardsServerRequest.statisticIds(type: .sum).message == [
             "type": "recorder/list_statistic_ids", "statistic_type": "sum",
         ])
-        #expect(DashboardsServerRequest.statisticIds(type: nil).message == .object([
-            "type": "recorder/list_statistic_ids", "statistic_type": .null,
-        ]))
+        // No kind asked for is no field at all: the server refuses a `null` there.
+        #expect(DashboardsServerRequest.statisticIds(type: nil).message == [
+            "type": "recorder/list_statistic_ids",
+        ])
         #expect(DashboardsServerRequest.statisticsMetadata(ids: ["sensor.a", "sensor.b"]).message == [
             "type": "recorder/get_statistics_metadata", "statistic_ids": ["sensor.a", "sensor.b"],
         ])
