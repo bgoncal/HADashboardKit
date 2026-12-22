@@ -330,5 +330,48 @@ public struct SystemPagesMachineStrings {
     /// `ui.panel.config.system_dashboard.restart_homeassistant`
     public var hardwareRestart = "Restart Home Assistant"
 
+    // MARK: Storage (`ui.panel.config.storage.*`)
+
+    /// `ui.panel.config.storage.network_mounts.title`
+    public var mountsTitle = "Additional storage"
+    /// `ui.panel.config.storage.network_mounts.reload`
+    public var mountsReload = "Reload storage"
+    /// `ui.panel.config.storage.network_mounts.no_mounts`
+    public var mountsNone = "No additional storage configured"
+    /// `ui.panel.config.storage.network_mounts.mount_usage.*`, by the usage's raw value.
+    public var mountUsages = ["backup": "Backup", "media": "Media", "share": "Share"]
+    /// `ui.panel.config.storage.network_mounts.mount_type.*`, by the type's raw value.
+    public var mountTypes = [
+        "nfs": "Network File System (NFS)", "cifs": "Samba/Windows (CIFS)", "disk": "Local disk",
+    ]
+    /// `ui.panel.config.storage.datadisk.title`
+    public var dataDiskTitle = "Move data disk"
+    /// `ui.panel.config.storage.datadisk.description`
+    public var dataDiskDescription: (_ currentPath: String, _ minutes: Int) -> String = { path, minutes in
+        "You are currently using '\(path)' as data disk. Moving the data disk will reboot your device and it's "
+            + "estimated to take \(minutes) minutes. Your Home Assistant installation will not be accessible during "
+            + "this period. Do not disconnect the power during the move!"
+    }
+
+    /// `ui.panel.config.storage.datadisk.extra_information`
+    public var dataDiskExtra: (_ size: String, _ serial: String) -> String = { "Size: \($0), S/N: \($1)" }
+    /// `ui.panel.config.storage.datadisk.select_device`
+    public var dataDiskSelect = "Select new data disk"
+    /// `ui.panel.config.storage.datadisk.no_devices_title`
+    public var dataDiskNoDevicesTitle = "No suitable storage found"
+    /// `ui.panel.config.storage.datadisk.no_devices_text`
+    public var dataDiskNoDevicesText = "There is no suitable external device found. The storage capacity of the "
+        + "external data disk must be larger than the storage capacity of the existing disk."
+    /// `ui.panel.config.storage.datadisk.moving`
+    public var dataDiskMoving = "Moving data disk"
+    /// `ui.panel.config.storage.datadisk.moving_desc`
+    public var dataDiskMovingDescription = "Rebooting and moving data disk. Please have patience."
+    /// `ui.panel.config.storage.datadisk.failed_to_move`
+    public var dataDiskFailed = "Failed to move data disk"
+    /// `ui.panel.config.storage.datadisk.move`
+    public var dataDiskMove = "Move"
+    /// `ui.common.menu`
+    public var menu = "Menu"
+
     public init() {}
 }

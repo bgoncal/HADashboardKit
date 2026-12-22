@@ -15,6 +15,8 @@ public enum SystemPagesMachineFixtures {
                 "http/config": httpConfig,
                 "supervisor/api GET /network/info": supervisorNetwork,
                 "supervisor/api GET /network/interface/wlan0/accesspoints": accessPoints,
+                "supervisor/api GET /mounts": SystemPagesHardwareFixtures.mounts,
+                "supervisor/api GET /os/datadisk/list": SystemPagesHardwareFixtures.dataDisks,
                 "hardware/info": SystemPagesHardwareFixtures.hardware,
                 "supervisor/api GET /os/info": SystemPagesHardwareFixtures.operatingSystem,
                 "supervisor/api GET /hardware/info": SystemPagesHardwareFixtures.supervisorHardware,

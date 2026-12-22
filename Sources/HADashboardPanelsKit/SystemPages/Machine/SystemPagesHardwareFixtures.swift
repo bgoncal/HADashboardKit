@@ -84,4 +84,34 @@ public enum SystemPagesHardwareFixtures {
             ]
         }
     }
+
+    /// `GET /mounts`: a share that is up, one that failed, and a local disk.
+    public static let mounts: HADashboardValue = [
+        "default_backup_mount": "nas_backups",
+        "mounts": [
+            [
+                "name": "nas_backups", "usage": "backup", "type": "cifs", "read_only": false, "state": "active",
+                "server": "192.0.2.20", "share": "backups",
+            ],
+            [
+                "name": "films", "usage": "media", "type": "nfs", "read_only": true, "state": "failed",
+                "server": "nas.example.com", "path": "/volume1/films",
+            ],
+            [
+                "name": "archive", "usage": "share", "type": "disk", "read_only": false, "state": "active",
+                "uuid": "0d4b6e7a-11f2-4c9c-9a57-3a1b5c6d7e8f", "filesystem": "ext4",
+            ],
+        ],
+    ]
+
+    /// `GET /os/datadisk/list`
+    public static let dataDisks: HADashboardValue = [
+        "devices": ["/dev/sda"],
+        "disks": [
+            [
+                "name": "Samsung Portable SSD T7", "vendor": "Samsung", "model": "PSSD T7", "serial": "S6XJNS0T",
+                "size": 1_000_204_886_016, "id": "Samsung-PSSD-T7-S6XJNS0T", "dev_path": "/dev/sda",
+            ],
+        ],
+    ]
 }

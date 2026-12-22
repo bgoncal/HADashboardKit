@@ -59,6 +59,8 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
         // Machine: network, storage, hardware
         case .network:
             AnyView(DashboardNetworkSettingsPage(host: host))
+        case .storage:
+            AnyView(DashboardSystemStoragePage(host: host))
         case .hardware:
             AnyView(DashboardSystemHardwarePage(host: host))
         case .hardwareAll:

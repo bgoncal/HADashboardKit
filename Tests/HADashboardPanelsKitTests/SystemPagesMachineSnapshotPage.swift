@@ -16,12 +16,18 @@ enum SystemPagesMachineSnapshotPage: String, CaseIterable {
     case hardwareCore = "hardware-core"
     /// Every device the Supervisor sees.
     case hardwareAll = "hardware-all"
+    /// The storage page on Home Assistant OS, with its menu in the bar.
+    case storage
+    /// The storage mounted beside the data disk, one of which failed.
+    case storageMounts = "storage-mounts"
+    /// Moving the data disk: the disk to move to.
+    case moveDataDisk = "move-data-disk"
 
     /// The whole of a long page, at a phone's width.
     var size: CGSize {
         switch self {
         case .network, .networkCore: CGSize(width: 402, height: 2600)
-        case .hardware: CGSize(width: 402, height: 1000)
+        case .hardware, .storage: CGSize(width: 402, height: 1000)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -33,13 +39,15 @@ enum SystemPagesMachineSnapshotPage: String, CaseIterable {
         if self == .hardwareCore {
             host.subscriptionMessages["hardware/subscribe_system_status"] = []
         }
-        let route: SystemPagesRoute = switch self {
-        case .network, .networkCore: .network
-        case .hardware, .hardwareCore: .hardware
-        case .hardwareAll: .hardwareAll
-        }
         return NavigationStack {
-            SystemPagesRouteView(route: route, host: host)
+            switch self {
+            case .network, .networkCore: SystemPagesRouteView(route: .network, host: host)
+            case .hardware, .hardwareCore: SystemPagesRouteView(route: .hardware, host: host)
+            case .hardwareAll: SystemPagesRouteView(route: .hardwareAll, host: host)
+            case .storage: SystemPagesRouteView(route: .storage, host: host)
+            case .storageMounts: DashboardStorageMountsPage(host: host)
+            case .moveDataDisk: DashboardMoveDataDiskView(host: host)
+            }
         }
         .environmentObject(host.context)
         .environment(\.dashboardPanelNow, DashboardSystemPreviewServer.now)

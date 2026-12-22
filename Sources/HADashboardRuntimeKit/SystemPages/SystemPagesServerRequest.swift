@@ -144,6 +144,15 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     case operatingSystemInfo
     /// The devices the Supervisor sees attached (`GET /hardware/info`).
     case supervisorHardware
+    /// The storage the Supervisor mounted beside the data disk (`GET /mounts`).
+    case supervisorMounts
+    /// Mounts a storage again (`POST /mounts/<name>/reload`).
+    case reloadMount(name: String)
+    /// The disks the data can be moved to (`GET /os/datadisk/list`).
+    case dataDisks
+    /// Moves the data to another disk (`POST /os/datadisk/move`): the host reboots and is away
+    /// for as long as the move takes.
+    case moveDataDisk(device: String)
 
     // MARK: Developer tools and discovery
 
@@ -291,6 +300,19 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .supervisor("/os/info")
         case .supervisorHardware:
             .supervisor("/hardware/info")
+        case .supervisorMounts:
+            .machineSupervisor("/mounts")
+        case let .reloadMount(name):
+            .machineSupervisor("/mounts/\(name)/reload", method: "post")
+        case .dataDisks:
+            .machineSupervisor("/os/datadisk/list")
+        case let .moveDataDisk(device):
+            .machineSupervisor(
+                "/os/datadisk/move",
+                method: "post",
+                data: ["device": .string(device)],
+                isDestructive: true
+            )
         // Core settings and logs
         case .coreConfig:
             .read("get_config")
