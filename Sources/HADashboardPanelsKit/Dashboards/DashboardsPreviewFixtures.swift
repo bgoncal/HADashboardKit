@@ -47,6 +47,103 @@ enum DashboardsPreviewFixtures {
         ["id": "c3", "type": "js", "url": "/local/legacy-card.js"],
     ]
 
+    /// As Home Assistant 2026.12 answers `energy/get_prefs`, with a fixed cost as newer servers keep
+    /// them. The `null`s are written out as the server sends them.
+    static let energyPreferences: [String: HADashboardValue] = [
+        "energy_sources": [
+            .object([
+                "type": "grid", "name": "Grid", "stat_energy_from": "nativedemo:grid_import",
+                "stat_energy_to": "nativedemo:grid_export", "stat_cost": "nativedemo:grid_import_cost",
+                "stat_compensation": .null, "entity_energy_price": .null, "number_energy_price": .null,
+                "entity_energy_price_export": .null, "number_energy_price_export": 0.08,
+                "stat_rate": "sensor.grid_power",
+            ]),
+            .object([
+                "type": "solar", "name": "Roof panels", "stat_energy_from": "nativedemo:solar_production",
+                "stat_rate": "sensor.solar_power", "config_entry_solar_forecast": .null,
+            ]),
+            [
+                "type": "battery", "name": "Home battery", "stat_energy_from": "nativedemo:battery_discharge",
+                "stat_energy_to": "nativedemo:battery_charge", "stat_soc": "sensor.home_battery_charge",
+                "capacity": 10.0,
+            ],
+            .object([
+                "type": "gas", "stat_energy_from": "nativedemo:gas_consumption", "stat_cost": .null,
+                "entity_energy_price": .null, "number_energy_price": 1.2,
+            ]),
+            .object([
+                "type": "water", "name": "Water", "stat_energy_from": "nativedemo:water_consumption",
+                "stat_cost": "nativedemo:water_cost", "entity_energy_price": .null, "number_energy_price": .null,
+            ]),
+        ],
+        "device_consumption": [
+            ["stat_consumption": "nativedemo:fridge_energy", "name": "Fridge", "stat_rate": "sensor.fridge_power"],
+            ["stat_consumption": "nativedemo:kitchen_energy", "name": "Kitchen"],
+            [
+                "stat_consumption": "nativedemo:oven_energy", "name": "Oven",
+                "included_in_stat": "nativedemo:kitchen_energy",
+            ],
+        ],
+        "device_consumption_water": [["stat_consumption": "nativedemo:shower_water", "name": "Shower"]],
+        "device_consumption_gas": [],
+        "fixed_costs": [
+            .object([
+                "id": "standing", "type": "grid", "name": "Standing charge", "number_amount": 0.45,
+                "entity_amount": .null, "period": "day",
+            ]),
+        ],
+    ]
+
+    /// One list of issues an item, in each list's order: the gas source's price entity is missing.
+    static let energyValidation: HADashboardValue = [
+        "energy_sources": [
+            [], [], [],
+            [[
+                "type": "entity_unavailable",
+                "affected_entities": [["sensor.gas_price", "unavailable"]],
+                "translation_placeholders": .null,
+            ]],
+            [],
+        ],
+        "device_consumption": [[], [], []],
+        "device_consumption_water": [[]],
+        "device_consumption_gas": [],
+    ]
+
+    static let statisticIds: HADashboardValue = .array([
+        statistic("nativedemo:grid_import", "Grid import", "kWh", "energy"),
+        statistic("nativedemo:grid_export", "Grid export", "kWh", "energy"),
+        statistic("nativedemo:grid_import_cost", "Grid import cost", "EUR", nil),
+        statistic("nativedemo:solar_production", "Solar production", "kWh", "energy"),
+        statistic("nativedemo:battery_charge", "Battery charge", "kWh", "energy"),
+        statistic("nativedemo:battery_discharge", "Battery discharge", "kWh", "energy"),
+        statistic("nativedemo:gas_consumption", "Gas consumption", "m³", "volume"),
+        statistic("nativedemo:water_consumption", "Water consumption", "L", "volume"),
+        statistic("nativedemo:water_cost", "Water cost", "EUR", nil),
+        statistic("nativedemo:fridge_energy", "Fridge energy", "kWh", "energy"),
+        statistic("nativedemo:kitchen_energy", "Kitchen energy", "kWh", "energy"),
+        statistic("nativedemo:oven_energy", "Oven energy", "kWh", "energy"),
+        statistic("nativedemo:shower_water", "Shower water", "L", "volume"),
+        statistic("sensor.grid_power", nil, "W", "power"),
+        statistic("sensor.solar_power", nil, "W", "power"),
+        statistic("sensor.fridge_power", nil, "W", "power"),
+        statistic("sensor.gas_flow", nil, "m³/h", "volume_flow_rate"),
+    ])
+
+    private static func statistic(_ id: String, _ name: String?, _ unit: String, _ unitClass: String?)
+        -> HADashboardValue {
+        [
+            "statistic_id": .string(id),
+            "display_unit_of_measurement": .string(unit),
+            "has_mean": .bool(unitClass == "power"),
+            "has_sum": .bool(unitClass != "power"),
+            "name": name.map(HADashboardValue.string) ?? .null,
+            "source": .string(id.contains(":") ? "nativedemo" : "recorder"),
+            "statistics_unit_of_measurement": .string(unit),
+            "unit_class": unitClass.map(HADashboardValue.string) ?? .null,
+        ]
+    }
+
     private static func panel(
         _ urlPath: String,
         component: String,

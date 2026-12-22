@@ -74,9 +74,9 @@ public enum DashboardsServerRequest: Equatable, Sendable {
     case statisticIds(type: StatisticKind?)
     /// The names and units of some statistics (`recorder/get_statistics_metadata`).
     case statisticsMetadata(ids: [String])
-    /// The config entries of an integration (`config_entries/get`), which the solar forecast is
-    /// chosen among.
-    case configEntries(domain: String)
+    /// The config entries of an integration, of some kinds of integration (`config_entries/get`
+    /// with its `type_filter`): the services of the integrations that forecast solar production.
+    case configEntries(domain: String, types: [String])
 
     // MARK: Entity details
 
@@ -168,8 +168,8 @@ public enum DashboardsServerRequest: Equatable, Sendable {
             .object(["statistic_type": type.map { .string($0.rawValue) } ?? .null])
         case let .statisticsMetadata(ids):
             ["statistic_ids": .array(ids.map(HADashboardValue.string))]
-        case let .configEntries(domain):
-            ["domain": .string(domain)]
+        case let .configEntries(domain, types):
+            ["type_filter": .array(types.map(HADashboardValue.string)), "domain": .string(domain)]
         case let .updateEntityOptions(entityId, domain, options):
             ["entity_id": .string(entityId), "options_domain": .string(domain), "options": options]
         case let .entityRegistryEntry(entityId):

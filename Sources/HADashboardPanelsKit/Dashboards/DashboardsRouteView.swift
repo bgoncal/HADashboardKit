@@ -24,8 +24,11 @@ public struct DashboardsRouteView<Host: DashboardDashboardsHost>: View {
             DashboardsManagementPage(host: host)
         case .resources:
             DashboardResourcesPage(host: host)
-        case .energy, .profile:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.common.failedToLoad) {}
+        case let .energy(route):
+            DashboardEnergyConfigPage(host: host, route: route)
+        case .profile:
+            // Drawn by the host with `DashboardProfilePage`, as the type's comment says.
+            HAEmptyStateView(icon: .accountIcon, description: strings.management.panelTitles["profile"]) {}
         case let .myLink(link):
             DashboardMyLinkPage(host: host, link: link)
         }

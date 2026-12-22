@@ -1,0 +1,318 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// The editor of an item of the energy configuration (`ha-energy-editor-page` around the frontend's
+/// source, device and fixed cost editors): the statistics it measures with, its name, how its
+/// costs are tracked, and for what has them a solar forecast, a state of charge, a capacity, the
+/// device it is already counted by, or the period of a fixed cost. Saving stores the whole
+/// configuration with the item in its place; an item that exists can be removed, after asking.
+///
+/// What the frontend's editors offer beyond these fields is kept as the item has it (see
+/// ``EnergyConfigField``), and said so.
+struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
+    @Environment(\.dashboardsStrings) private var allStrings
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var model: DashboardEnergyConfigModel<Host>
+    let group: EnergyConfigGroup
+    let item: EnergyConfigItem?
+
+    @State private var draft: EnergyConfigDraft?
+    @State private var costChoices: [String: EnergyConfigCostChoice] = [:]
+    @State private var isSaving = false
+    @State private var error: String?
+    @State private var isConfirmingLeave = false
+    @State private var removing: EnergyConfigItem?
+    @State private var notice: DashboardsNotice?
+
+    private var strings: DashboardsEnergyStrings {
+        allStrings.energy
+    }
+
+    private var siblings: [EnergyConfigItem] {
+        model.document?.items(in: group) ?? []
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+                if let error {
+                    HAAlertView(error, alertType: .error)
+                }
+                if let draft {
+                    ForEach(group.fields) { field in
+                        fieldView(field, draft: draft)
+                    }
+                    if hasHiddenSettings(draft) {
+                        HAAlertView(strings.keptAsIs, alertType: .info)
+                    }
+                    if let item, model.isAdmin {
+                        Button(strings.card(group).delete, role: .destructive) {
+                            removing = item
+                        }
+                        .buttonStyle(.secondaryNegativeButton)
+                        .disabled(isSaving)
+                    }
+                }
+            }
+            .padding(DesignSystem.Spaces.two)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .disabled(isSaving || !model.isAdmin)
+        }
+        .navigationTitle(item.map(model.name(of:)) ?? strings.card(group).add)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(draft?.isDirty == true)
+        .toolbar {
+            if draft?.isDirty == true {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(allStrings.common.cancel) {
+                        isConfirmingLeave = true
+                    }
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                if isSaving {
+                    ProgressView()
+                } else {
+                    Button(allStrings.common.save) {
+                        Task {
+                            await save()
+                        }
+                    }
+                    .disabled(draft?.isDirty != true || draft?.isValid(costChoices: costChoices) != true)
+                }
+            }
+        }
+        .confirmationDialog(strings.unsavedConfirmTitle, isPresented: $isConfirmingLeave, titleVisibility: .visible) {
+            Button(strings.leave, role: .destructive) {
+                dismiss()
+            }
+            Button(allStrings.common.cancel, role: .cancel) {}
+        } message: {
+            Text(strings.unsavedConfirmText)
+        }
+        .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice) {
+            dismiss()
+        })
+        .onAppear {
+            guard draft == nil else {
+                return
+            }
+            let started = EnergyConfigDraft(group: group, item: item)
+            draft = started
+            for field in group.fields {
+                if case let .cost(keys) = field.kind {
+                    costChoices[field.key] = started.costChoice(keys)
+                }
+            }
+        }
+    }
+
+    /// Whether the item holds what the editor does not show.
+    private func hasHiddenSettings(_ draft: EnergyConfigDraft) -> Bool {
+        let hidden = [
+            "power_config", "stat_energy_from_grid", "stat_energy_from_solar", "stat_energy_to_home",
+            "stat_energy_to_grid", "entity_capacity",
+        ]
+        return hidden.contains { draft.value[$0] != nil }
+    }
+
+    private func setText(_ text: String?, _ key: String) {
+        error = nil
+        draft?.setText(text, for: key)
+    }
+
+    // One arm a kind of field.
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
+    @ViewBuilder
+    private func fieldView(_ field: EnergyConfigField, draft: EnergyConfigDraft) -> some View {
+        let label = strings.text(field.label)
+        let helper = strings.helper(of: field)
+        switch field.kind {
+        case let .statistic(unitClasses, deviceClasses):
+            HAPickerField(
+                label: label,
+                value: draft.text(field.key).isEmpty ? nil : draft.text(field.key),
+                items: model.statisticItems(
+                    unitClasses: unitClasses,
+                    deviceClasses: deviceClasses,
+                    excluding: draft.excludedStatistics(for: field.key, among: siblings)
+                ),
+                helper: helper,
+                isRequired: field.isRequired,
+                onChange: { setText($0, field.key) }
+            )
+        case .name:
+            HAInput(
+                label: label,
+                text: Binding(get: { draft.text(field.key) }, set: { setText($0, field.key) }),
+                placeholder: placeholder(draft),
+                isRequired: field.isRequired,
+                keepsCase: true
+            )
+        case let .entity(domains, deviceClass):
+            HAPickerField(
+                label: label,
+                value: draft.text(field.key).isEmpty ? nil : draft.text(field.key),
+                items: model.entityItems(domains: domains, deviceClass: deviceClass),
+                helper: helper,
+                onChange: { setText($0, field.key) }
+            )
+        case let .number(unit):
+            HANumberInput(
+                label: label,
+                value: Binding(
+                    get: { draft.value[field.key]?.doubleValue },
+                    set: { self.draft?.setNumber($0, for: field.key) }
+                ),
+                helper: helper,
+                mode: .box,
+                minimum: 0,
+                step: nil,
+                unit: unit
+            )
+        case let .cost(keys):
+            costField(field, keys: keys, draft: draft)
+        case .upstreamDevice:
+            HAPickerField(
+                label: label,
+                value: draft.text(field.key).isEmpty ? nil : draft.text(field.key),
+                items: siblings.filter { $0.index != item?.index && !$0.key.isEmpty }.map {
+                    HAPickerItem(id: $0.key, primary: model.name(of: $0), secondary: $0.key)
+                },
+                helper: helper,
+                onChange: { setText($0, field.key) }
+            )
+        case .period:
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                HARadioGroup(
+                    label: label,
+                    options: EnergyFixedCostPeriod.offered.map {
+                        HAChoiceOption(id: $0.rawValue, label: strings.period($0))
+                    },
+                    selection: Binding(get: { draft.text(field.key) }, set: { setText($0, field.key) })
+                )
+                if let helper {
+                    HAInputHelperText(helper)
+                }
+            }
+        case .solarForecast:
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                HACheckboxList(
+                    label: label,
+                    options: model.forecastEntries.map { HAChoiceOption(id: $0.id, label: $0.title) },
+                    selection: Binding(get: { draft.solarForecasts }, set: { self.draft?.solarForecasts = $0 })
+                )
+                if let helper {
+                    HAInputHelperText(helper)
+                }
+            }
+        }
+    }
+
+    /// The statistic's own name stands in for a name that is not given.
+    private func placeholder(_ draft: EnergyConfigDraft) -> String? {
+        let key = group.key(of: draft.value)
+        return group.kind == .fixedCost || key.isEmpty ? nil : model.label(ofStatistic: key)
+    }
+
+    /// How costs are tracked: the choice, then the one field the choice needs.
+    @ViewBuilder
+    private func costField(_ field: EnergyConfigField, keys: EnergyConfigCostKeys, draft: EnergyConfigDraft)
+        -> some View {
+        let choice = costChoices[field.key] ?? draft.costChoice(keys)
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            HARadioGroup(
+                label: strings.text(field.label),
+                options: keys.choices.map {
+                    HAChoiceOption(id: $0.rawValue, label: strings.costChoice($0, keys: keys))
+                },
+                selection: Binding(
+                    get: { choice.rawValue },
+                    set: { raw in
+                        guard let picked = raw.flatMap(EnergyConfigCostChoice.init(rawValue:)), picked != choice,
+                              var changed = self.draft else {
+                            return
+                        }
+                        costChoices[field.key] = picked
+                        keys.set(picked, value: nil, in: &changed.value)
+                        self.draft = changed
+                    }
+                )
+            )
+            if let helper = strings.helper(of: field) {
+                HAInputHelperText(helper)
+            }
+            switch choice {
+            case .none:
+                EmptyView()
+            case .statistic:
+                if let statistic = keys.statistic {
+                    HAPickerField(
+                        label: strings.costLabel(choice, keys: keys),
+                        value: draft.text(statistic).isEmpty ? nil : draft.text(statistic),
+                        items: model.statisticItems(unitClasses: [], deviceClasses: [], excluding: []),
+                        isRequired: true,
+                        onChange: { set(keys, .statistic, $0.map(HADashboardValue.string)) }
+                    )
+                }
+            case .entity:
+                HAPickerField(
+                    label: strings.costLabel(choice, keys: keys),
+                    value: draft.text(keys.entity).isEmpty ? nil : draft.text(keys.entity),
+                    items: model.entityItems(domains: ["sensor", "input_number"], deviceClass: nil),
+                    isRequired: true,
+                    onChange: { set(keys, .entity, $0.map(HADashboardValue.string)) }
+                )
+            case .number:
+                HANumberInput(
+                    label: strings.costLabel(choice, keys: keys),
+                    value: Binding(
+                        get: { draft.value[keys.number]?.doubleValue },
+                        set: { set(keys, .number, $0.map(HADashboardValue.number)) }
+                    ),
+                    helper: keys == .fixedAmount ? strings.text("fixed_costs.dialog.amount_number_helper") : nil,
+                    mode: .box,
+                    step: nil,
+                    unit: model.host.currency,
+                    isRequired: true
+                )
+            }
+        }
+    }
+
+    private func set(_ keys: EnergyConfigCostKeys, _ choice: EnergyConfigCostChoice, _ value: HADashboardValue?) {
+        guard var changed = draft else {
+            return
+        }
+        error = nil
+        keys.set(choice, value: value, in: &changed.value)
+        draft = changed
+    }
+
+    private func save() async {
+        guard let draft else {
+            return
+        }
+        isSaving = true
+        defer { isSaving = false }
+        if let failure = await model.save(draft) {
+            error = strings.saveFailed(failure.message ?? allStrings.common.unknownError)
+        } else {
+            // Nothing is unsaved any more, so the page leaves without asking.
+            self.draft = nil
+            dismiss()
+        }
+    }
+}
+
+#Preview {
+    let host = DashboardPanelsPreviewHost()
+    return NavigationStack {
+        DashboardEnergyConfigEditorPage(
+            model: DashboardEnergyConfigModel(host: host),
+            group: EnergyConfigGroup(tab: .electricity, kind: .solar),
+            item: nil
+        )
+    }
+    .environmentObject(host.context)
+}

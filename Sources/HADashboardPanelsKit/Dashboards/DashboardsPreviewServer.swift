@@ -18,6 +18,10 @@ public final class DashboardsPreviewServer {
     public var userData: [String: HADashboardValue] = [:]
     /// The configurations stored for dashboards, by address.
     public var configs: [String: HADashboardValue] = [:]
+    /// The energy configuration, list by list.
+    public var energyPreferences: [String: HADashboardValue] = DashboardsPreviewFixtures.energyPreferences
+    /// What the server finds wrong with the energy configuration.
+    public var energyValidation: HADashboardValue = DashboardsPreviewFixtures.energyValidation
     private var nextId = 1
 
     public init() {}
@@ -97,6 +101,22 @@ public final class DashboardsPreviewServer {
         case let .saveUserData(key, value):
             userData[key.rawValue] = value
             return .success(.null)
+        case .energyPreferences:
+            return .success(.object(energyPreferences))
+        case let .saveEnergyPreferences(preferences):
+            // Each list that is sent replaces the one kept, as the server stores them.
+            energyPreferences.merge(preferences.objectValue ?? [:]) { _, new in new }
+            return .success(.object(energyPreferences))
+        case .energyInfo:
+            return .success(["cost_sensors": [:], "solar_forecast_domains": ["forecast_solar"]])
+        case .validateEnergy:
+            return .success(energyValidation)
+        case .statisticIds:
+            return .success(DashboardsPreviewFixtures.statisticIds)
+        case .statisticsMetadata:
+            return .success(DashboardsPreviewFixtures.statisticIds)
+        case .configEntries:
+            return .success([["entry_id": "forecast1", "domain": "forecast_solar", "title": "Roof, south"]])
         default:
             return .failure(DashboardPanelError(message: nil))
         }

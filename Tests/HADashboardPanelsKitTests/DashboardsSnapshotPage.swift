@@ -26,6 +26,20 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     case resourceEdit = "resource-edit"
     case takeControl = "take-control"
     case takeControlYAML = "take-control-yaml"
+    /// The energy configuration's electricity tab.
+    case energyElectricity = "energy-electricity"
+    /// Its gas tab, with what is wrong with the gas source.
+    case energyGas = "energy-gas"
+    /// Its heat tab, with nothing set up.
+    case energyHeat = "energy-heat"
+    /// A new solar source.
+    case energySolarNew = "energy-solar-new"
+    /// The grid connection being changed, by its address.
+    case energyGridEdit = "energy-grid-edit"
+    /// A fixed cost being changed.
+    case energyFixedCost = "energy-fixed-cost"
+    /// The first step of the energy dashboard's set-up.
+    case energySetup = "energy-setup"
     /// A My link the frontend does not know.
     case myLinkNotSupported = "my-link-not-supported"
     /// A My link to a page of an integration that is not set up.
@@ -37,6 +51,10 @@ enum DashboardsSnapshotPage: String, CaseIterable {
         if self == .resourcesEmpty {
             host.dashboardsServer.resources = []
         }
+        if self == .energySetup {
+            host.dashboardsServer.energyPreferences = ["energy_sources": [], "device_consumption": []]
+            host.dashboardsServer.energyValidation = [:]
+        }
         let dashboards = ManagedDashboard.items(
             dashboards: .array(host.dashboardsServer.dashboards),
             panels: .object(host.dashboardsServer.panels),
@@ -47,7 +65,7 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     }
 
     // One arm a state.
-    // swiftlint:disable:next cyclomatic_complexity
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
     @MainActor @ViewBuilder
     private func content(host: DashboardPanelsPreviewHost, dashboards: [ManagedDashboard]) -> some View {
         let rooms = dashboards.first { $0.urlPath == "lovelace-rooms" }
@@ -108,6 +126,43 @@ enum DashboardsSnapshotPage: String, CaseIterable {
             DashboardTakeControlSheet(host: host, urlPath: "map", generated: ["views": []])
         case .takeControlYAML:
             DashboardTakeControlSheet(host: host, urlPath: "wall-tablet", mode: .yaml, generated: ["views": []])
+        case .energyElectricity:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host)
+            }
+        case .energyGas:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(tab: .gas))
+            }
+        case .energyHeat:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(tab: .heat))
+            }
+        case .energySolarNew:
+            NavigationStack {
+                DashboardsRouteView(route: .energy(EnergyConfigRoute(
+                    tab: .electricity,
+                    editor: .init(kind: .solar, key: EnergyConfigRoute.newKey)
+                )), host: host)
+            }
+        case .energyGridEdit:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(
+                    tab: .electricity,
+                    editor: .init(kind: .grid, key: "nativedemo:grid_import")
+                ))
+            }
+        case .energyFixedCost:
+            NavigationStack {
+                DashboardEnergyConfigPage(host: host, route: EnergyConfigRoute(
+                    tab: .electricity,
+                    editor: .init(kind: .fixedCost, key: "standing")
+                ))
+            }
+        case .energySetup:
+            NavigationStack {
+                DashboardEnergySetupWizard(host: host) {}
+            }
         case .myLinkNotSupported:
             NavigationStack {
                 DashboardMyLinkPage(host: host, link: MyLink(key: "nope"))

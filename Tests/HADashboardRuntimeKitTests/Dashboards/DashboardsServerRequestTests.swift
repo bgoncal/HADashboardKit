@@ -143,8 +143,8 @@ struct DashboardsServerRequestTests {
         #expect(DashboardsServerRequest.statisticsMetadata(ids: ["sensor.a", "sensor.b"]).message == [
             "type": "recorder/get_statistics_metadata", "statistic_ids": ["sensor.a", "sensor.b"],
         ])
-        #expect(DashboardsServerRequest.configEntries(domain: "forecast_solar").message == [
-            "type": "config_entries/get", "domain": "forecast_solar",
+        #expect(DashboardsServerRequest.configEntries(domain: "forecast_solar", types: ["service"]).message == [
+            "type": "config_entries/get", "type_filter": ["service"], "domain": "forecast_solar",
         ])
     }
 
@@ -181,7 +181,7 @@ struct DashboardsServerRequestTests {
             .deleteResource(id: "a"), .userData(.sidebar), .saveUserData(.sidebar, [:]),
             .startMFASetup(moduleId: "totp"), .submitMFASetup(flowId: "a", userInput: [:]),
             .disableMFA(moduleId: "totp"), .energyPreferences, .saveEnergyPreferences([:]), .energyInfo,
-            .validateEnergy, .statisticIds(type: nil), .statisticsMetadata(ids: []), .configEntries(domain: "a"),
+            .validateEnergy, .statisticIds(type: nil), .statisticsMetadata(ids: []), .configEntries(domain: "a", types: []),
             .updateEntityOptions(entityId: "a", domain: "light", options: [:]), .entityRegistryEntry(entityId: "a"),
             .vacuumSegments(entityId: "a"),
         ]
