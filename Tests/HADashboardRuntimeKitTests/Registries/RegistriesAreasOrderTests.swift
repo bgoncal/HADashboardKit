@@ -85,7 +85,8 @@ struct RegistriesAreasOrderTests {
         // An area with no floor is sent a null, as the frontend sends it.
         #expect(order.requests[2].command == "config/area_registry/update")
         #expect(order.requests[2].data["area_id"] == "living")
-        #expect(order.requests[2].data["floor_id"] == HADashboardValue.null)
+        // The null is in what is sent, not left out.
+        #expect(order.requests[2].data.objectValue?["floor_id"] == HADashboardValue.null)
     }
 
     @Test func anAreaPutBackWhereItWasChangesNothing() {
