@@ -106,8 +106,11 @@ struct IntegrationDeviceElementsModelTests {
         let model = await model(ConfigDevice(id: "mqtt-1", name: "Sensor"), domains: ["mqtt"])
         #expect(model.host.integrationsServer.requests.isEmpty)
         let action = try #require(model.blocks(strings: strings) { $0 }.first?.actions.first)
+        #expect(model.presenter == nil)
         model.perform(action, strings: strings) {}
         #expect(model.sheet == .mqttDebugInfo)
+        // The row that was chosen is the one that presents.
+        #expect(model.presenter == "mqtt.debug_info")
     }
 
     @Test func removingAZigbeeDeviceAsksFirstAndThenLeavesThePage() async throws {
@@ -115,6 +118,7 @@ struct IntegrationDeviceElementsModelTests {
         let remove = try #require(model.blocks(strings: strings) { $0 }.first?.actions.last)
         var hasLeft = false
         model.perform(remove, strings: strings) { hasLeft = true }
+        #expect(model.presenter == "zha.remove")
         let question = try #require(model.confirmation)
         #expect(question.title == "Remove device")
         #expect(question.text == "This device will be permanently removed from the Zigbee network.")
@@ -168,6 +172,7 @@ struct IntegrationDeviceElementsModelTests {
         let model = await model(plug, domains: ["zha"])
         let manage = try #require(model.blocks(strings: strings) { $0 }.first?.actions.first { $0.id == "zha.manage" })
         model.perform(manage, strings: strings) {}
+        #expect(model.presenter == nil)
         #expect(model.sheet == nil)
         #expect(model.confirmation == nil)
     }

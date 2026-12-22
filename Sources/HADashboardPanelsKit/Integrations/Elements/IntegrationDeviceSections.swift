@@ -18,8 +18,6 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
 
     var body: some View {
         let blocks = model.blocks(strings: strings, lastSeen: lastSeen)
-        // The page presents from one row, whichever block it is in.
-        let presenter = blocks.first { !$0.actions.isEmpty }?.actions.first?.id
         ForEach(blocks) { block in
             if !block.alerts.isEmpty {
                 Section {
@@ -42,7 +40,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                         onUnavailable: { model.host.presentUnavailable(action.title) },
                         perform: { model.perform(action, strings: strings) { dismiss() } }
                     )
-                    .modifier(IntegrationDevicePresentations(model: model, isPresenter: action.id == presenter))
+                    .modifier(IntegrationDevicePresentations(model: model, isPresenter: action.id == model.presenter))
                 }
             }
         }

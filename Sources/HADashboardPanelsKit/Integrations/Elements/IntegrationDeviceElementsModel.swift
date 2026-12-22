@@ -15,6 +15,10 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
     @Published private(set) var matter: MatterNodeDiagnostics?
     /// Whether everything was asked for once: Matter's ping is offered before its node answers.
     @Published private(set) var isLoaded = false
+    /// The action whose row presents what is below: the one that was last chosen. A sheet opens
+    /// from the row that asked for it, which stays where it is while the others come and go (a
+    /// Matter node's dialogs are listed once it has answered, after its ping).
+    @Published private(set) var presenter: String?
     @Published var sheet: IntegrationDeviceSheet?
     @Published var confirmation: IntegrationConfirmation?
     @Published var error: String?
@@ -147,6 +151,10 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
         strings: DashboardIntegrationsStrings,
         onRemoved: @escaping @MainActor () -> Void
     ) {
+        if case .link = action.kind {
+            return
+        }
+        presenter = action.id
         switch action.kind {
         case .link:
             break

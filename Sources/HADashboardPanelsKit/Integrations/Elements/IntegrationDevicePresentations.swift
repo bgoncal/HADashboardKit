@@ -3,29 +3,39 @@ import SwiftUI
 
 /// Presents what a device's integrations open from its page: their dialogs as sheets, each in a
 /// navigation stack of its own with the host's surroundings, the question asked before a device
-/// is taken away, and what the server refused. Only the row that is the presenter presents, so
-/// one sheet opens however many rows the page has; the page reads the device again once a sheet
-/// is closed.
+/// is taken away, and what the server refused. Every action's row carries it, and only the row
+/// that was chosen presents, so one sheet opens however many rows the page has, from a row that
+/// does not move while the page reads on; the page reads the device again once a sheet is closed.
 struct IntegrationDevicePresentations<Host: DashboardIntegrationsHost>: ViewModifier {
     @ObservedObject var model: IntegrationDeviceElementsModel<Host>
     let isPresenter: Bool
 
     func body(content: Content) -> some View {
-        if isPresenter {
-            content
-                .sheet(item: $model.sheet, onDismiss: {
-                    Task { await model.load() }
-                }, content: { sheet in
-                    NavigationStack {
-                        page(sheet)
-                    }
-                    .modifier(model.host.surroundings())
-                })
-                .integrationConfirmation($model.confirmation)
-                .integrationError($model.error)
-        } else {
-            content
-        }
+        content
+            .sheet(item: presented(\.sheet), onDismiss: {
+                Task { await model.load() }
+            }, content: { sheet in
+                NavigationStack {
+                    page(sheet)
+                }
+                .modifier(model.host.surroundings())
+            })
+            .integrationConfirmation(presented(\.confirmation))
+            .integrationError(presented(\.error))
+    }
+
+    /// What the model presents, for the row that presents it; nothing for any other row.
+    private func presented<Value>(
+        _ keyPath: ReferenceWritableKeyPath<IntegrationDeviceElementsModel<Host>, Value?>
+    ) -> Binding<Value?> {
+        Binding(
+            get: { isPresenter ? model[keyPath: keyPath] : nil },
+            set: { newValue in
+                if isPresenter {
+                    model[keyPath: keyPath] = newValue
+                }
+            }
+        )
     }
 
     private func page(_ sheet: IntegrationDeviceSheet) -> AnyView {
