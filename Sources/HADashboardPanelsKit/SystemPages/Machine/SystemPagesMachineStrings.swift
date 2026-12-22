@@ -305,5 +305,30 @@ public struct SystemPagesMachineStrings {
     /// `ui.common.default`
     public var adapterDefault = "Default"
 
+    // MARK: Hardware (`ui.panel.config.hardware.*`)
+
+    /// `ui.panel.config.hardware.caption`
+    public var hardwareTitle = "Hardware"
+    /// `ui.panel.config.hardware.processor`
+    public var hardwareProcessor = "Processor"
+    /// `ui.panel.config.hardware.memory`
+    public var hardwareMemory = "Memory"
+    /// `ui.panel.config.hardware.loading_system_data`
+    public var hardwareLoadingSystemData = "Loading processor and memory data..."
+    /// `ui.panel.config.hardware.generic_hardware`
+    public var hardwareGeneric = "Generic hardware"
+    /// `ui.panel.config.hardware.documentation`
+    public var hardwareDocumentation = "Documentation"
+    /// `ui.panel.config.hardware.documentation_description`
+    public var hardwareDocumentationDescription = "Find extra information about your device"
+    /// `ui.panel.config.hardware.system_hardware.title`
+    public var hardwareSystemHardware = "System hardware"
+    /// `ui.panel.config.hardware.system_hardware.search`
+    public var hardwareSearch = "Search hardware"
+    /// `ui.panel.config.hardware.system_hardware.failed_to_get`
+    public var hardwareFailedToGet = "Failed to get available hardware"
+    /// `ui.panel.config.system_dashboard.restart_homeassistant`
+    public var hardwareRestart = "Restart Home Assistant"
+
     public init() {}
 }

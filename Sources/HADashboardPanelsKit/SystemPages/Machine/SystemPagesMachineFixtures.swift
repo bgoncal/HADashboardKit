@@ -15,8 +15,11 @@ public enum SystemPagesMachineFixtures {
                 "http/config": httpConfig,
                 "supervisor/api GET /network/info": supervisorNetwork,
                 "supervisor/api GET /network/interface/wlan0/accesspoints": accessPoints,
+                "hardware/info": SystemPagesHardwareFixtures.hardware,
+                "supervisor/api GET /os/info": SystemPagesHardwareFixtures.operatingSystem,
+                "supervisor/api GET /hardware/info": SystemPagesHardwareFixtures.supervisorHardware,
             ],
-            subscriptionMessages: [:]
+            subscriptionMessages: ["hardware/subscribe_system_status": SystemPagesHardwareFixtures.systemStatus]
         )
     }
 
