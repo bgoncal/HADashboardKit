@@ -21,7 +21,9 @@ public struct DashboardIntegrationElements {
     public var devicePage: @MainActor (_ device: ConfigDevice, _ domains: [String]) -> AnyView?
 
     public init(
-        integrationPage: @escaping @MainActor (_ domain: String, _ entries: [ConfigEntry]) -> AnyView? = { _, _ in nil },
+        integrationPage: @escaping @MainActor (_ domain: String, _ entries: [ConfigEntry]) -> AnyView? = { _, _ in
+            nil
+        },
         entryPanelAddress: @escaping @MainActor (_ entry: ConfigEntry) -> String? = { _ in nil },
         devicePage: @escaping @MainActor (_ device: ConfigDevice, _ domains: [String]) -> AnyView? = { _, _ in nil }
     ) {

@@ -125,7 +125,11 @@ struct IntegrationElementsSnapshotTests {
             "node_id": 1, "ready": true, "status": 4, "is_secure": .null, "zwave_plus_version": .null,
             "highest_security_class": .null, "is_controller_node": true, "has_firmware_update_cc": false,
         ]
-        let device = ConfigDevice(id: "zwave-1", name: "Z-Wave stick", configEntries: [DashboardZWaveJSPreviewFixtures.entryId])
+        let device = ConfigDevice(
+            id: "zwave-1",
+            name: "Z-Wave stick",
+            configEntries: [DashboardZWaveJSPreviewFixtures.entryId]
+        )
         await IntegrationsSnapshot.assert(
             sections(device, domains: ["zwave_js"], host: host),
             suite: Self.suite,

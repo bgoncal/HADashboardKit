@@ -18,7 +18,8 @@ struct IntegrationDeviceBlockTests {
 
     @Test func aZigbeeRouterSaysWhatItIsAndOffersItsActions() throws {
         let server = DashboardZHAPreviewServer()
-        let device = try #require(try ZHADevice(value: server.answer(.device(ieee: DashboardZHAPreviewFixtures.plugIEEE)).get()))
+        let answer = try server.answer(.device(ieee: DashboardZHAPreviewFixtures.plugIEEE)).get()
+        let device = try #require(ZHADevice(value: answer))
         let block = IntegrationDeviceBlock.zha(device, lastSeen: "2 minutes ago", strings: strings.zha)
         #expect(block.id == .zha)
         #expect(block.title == "Zigbee info")
@@ -96,8 +97,8 @@ struct IntegrationDeviceBlockTests {
         ])
         #expect(block.actions.map(\.kind) == [
             .link(address: "/config/zwave_js/node_config/dev-1?config_entry=01ZW"),
-            .sheet(.zwaveReinterview), .sheet(.zwaveRefreshValues), .sheet(.zwaveRebuildRoutes), .sheet(.zwaveStatistics),
-            .sheet(.zwaveRemove(entryId: "01ZW")),
+            .sheet(.zwaveReinterview), .sheet(.zwaveRefreshValues), .sheet(.zwaveRebuildRoutes),
+            .sheet(.zwaveStatistics), .sheet(.zwaveRemove(entryId: "01ZW")),
         ])
         #expect(block.actions.last?.isWarning == true)
     }
@@ -188,7 +189,9 @@ struct IntegrationDeviceBlockTests {
             strings: strings.matter
         )
         #expect(offlineBlock.actions.map(\.title) == ["Ping device"])
-        #expect(pairs(offlineBlock) == ["Node ID: 4", "Network type: Wi-Fi", "Device type: End device", "IP address(es): "])
+        #expect(pairs(offlineBlock) == [
+            "Node ID: 4", "Network type: Wi-Fi", "Device type: End device", "IP address(es): ",
+        ])
     }
 
     @Test func aBridgedMatterDeviceGetsNothing() {
@@ -214,8 +217,8 @@ struct IntegrationDeviceBlockTests {
 
     @Test func everySheetHasANameOfItsOwn() {
         let sheets: [IntegrationDeviceSheet] = [
-            .zhaReconfigure(ZHADevice(ieee: "00:11", name: "Plug")), .zwaveAddNode(entryId: "e", longRangeSupported: false),
-            .zwaveReinterview, .zwaveRefreshValues, .zwaveRebuildRoutes, .zwaveStatistics, .zwaveRemove(entryId: "e"),
+            .zhaReconfigure(ZHADevice(ieee: "00:11", name: "Plug")),
+            .zwaveAddNode(entryId: "e", longRangeSupported: false), .zwaveReinterview, .zwaveRefreshValues, .zwaveRebuildRoutes, .zwaveStatistics, .zwaveRemove(entryId: "e"),
             .zwaveHardReset(entryId: "e"), .matterOpenCommissioningWindow, .matterManageFabrics, .matterReinterview,
             .matterPing, .mqttDebugInfo,
         ]

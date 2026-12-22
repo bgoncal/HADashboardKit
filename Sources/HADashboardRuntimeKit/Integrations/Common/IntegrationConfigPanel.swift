@@ -68,7 +68,9 @@ public enum IntegrationConfigPanel {
     /// the panel, instead of opening the entry's options, for an entry the user did not disable
     /// and that has nothing wrong to say (it is not waiting to load, being set up, or failed).
     public static func entryAddress(for entry: ConfigEntry, registered: String? = nil) -> String? {
-        let statesWithText: [ConfigEntryState] = [.notLoaded, .setupInProgress, .setupError, .migrationError, .setupRetry]
+        let statesWithText: [ConfigEntryState] = [
+            .notLoaded, .setupInProgress, .setupError, .migrationError, .setupRetry,
+        ]
         guard !entry.isDisabled, !statesWithText.contains(entry.state) else {
             return nil
         }

@@ -25,7 +25,10 @@ extension IntegrationDeviceBlock {
         }
         let unknown = strings.deviceInfoUnknown
         rows += [
-            IntegrationDeviceInfoRow(label: strings.visualizationDeviceType, value: strings.deviceType(device.deviceType)),
+            IntegrationDeviceInfoRow(
+                label: strings.visualizationDeviceType,
+                value: strings.deviceType(device.deviceType)
+            ),
             IntegrationDeviceInfoRow(label: Verbatim.lqi, value: number(device.lqi) ?? unknown),
             IntegrationDeviceInfoRow(label: Verbatim.rssi, value: number(device.rssi) ?? unknown),
             IntegrationDeviceInfoRow(label: strings.deviceInfoLastSeen, value: lastSeen ?? unknown),
@@ -86,7 +89,10 @@ extension IntegrationDeviceBlock {
                     strings.deviceInfoUnknown
                 }
                 rows += [
-                    IntegrationDeviceInfoRow(label: strings.deviceInfoNodeReady, value: node.isReady ? shared.yes : shared.no),
+                    IntegrationDeviceInfoRow(
+                        label: strings.deviceInfoNodeReady,
+                        value: node.isReady ? shared.yes : shared.no
+                    ),
                     IntegrationDeviceInfoRow(label: strings.deviceInfoHighestSecurity, value: security),
                     IntegrationDeviceInfoRow(
                         label: strings.deviceInfoZwavePlus,
@@ -158,7 +164,10 @@ extension IntegrationDeviceBlock {
                     label: strings.deviceInfoNetworkType,
                     value: strings.networkType(diagnostics.networkType)
                 ),
-                IntegrationDeviceInfoRow(label: strings.deviceInfoNodeType, value: strings.nodeType(diagnostics.nodeType)),
+                IntegrationDeviceInfoRow(
+                    label: strings.deviceInfoNodeType,
+                    value: strings.nodeType(diagnostics.nodeType)
+                ),
             ]
             if let name = diagnostics.networkName {
                 rows.append(IntegrationDeviceInfoRow(label: strings.deviceInfoNetworkName, value: name))

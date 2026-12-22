@@ -73,7 +73,12 @@ struct IntegrationElementRow: View {
 #Preview {
     NavigationStack {
         List {
-            IntegrationElementRow(title: "Zigbee settings", symbol: .gearshape, address: "/config/zha", onUnavailable: {})
+            IntegrationElementRow(
+                title: "Zigbee settings",
+                symbol: .gearshape,
+                address: "/config/zha",
+                onUnavailable: {}
+            )
             IntegrationElementRow(title: "Remove", symbol: .trash, isWarning: true, onUnavailable: {})
         }
     }

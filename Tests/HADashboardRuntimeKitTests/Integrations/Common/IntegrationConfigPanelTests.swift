@@ -36,7 +36,8 @@ struct IntegrationConfigPanelTests {
     }
 
     @Test func thePagesLinkNeedsTheIntegrationLoaded() {
-        #expect(IntegrationConfigPanel.pageAddress(forDomain: "zha", components: ["zha", "hue"]) == "/config/zha/dashboard")
+        #expect(IntegrationConfigPanel.pageAddress(forDomain: "zha", components: ["zha", "hue"])
+            == "/config/zha/dashboard")
         #expect(IntegrationConfigPanel.pageAddress(forDomain: "zha", components: ["hue"]) == nil)
         #expect(IntegrationConfigPanel.pageAddress(forDomain: "hue", components: ["hue"]) == nil)
         #expect(IntegrationConfigPanel.pageAddress(forDomain: "knx", components: ["knx"], registered: "knx") == "/knx")

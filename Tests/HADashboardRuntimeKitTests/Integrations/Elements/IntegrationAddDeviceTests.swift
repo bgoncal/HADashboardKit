@@ -16,7 +16,8 @@ struct IntegrationAddDeviceTests {
         for integration in IntegrationProtocol.offered {
             // Not loaded, whatever its entries.
             let entries = [entry("a", integration.rawValue)]
-            #expect(IntegrationAddDevice(protocol: integration, isLoaded: false, entries: entries) == .setUp(integration))
+            #expect(IntegrationAddDevice(protocol: integration, isLoaded: false, entries: entries)
+                == .setUp(integration))
             // Loaded, with no entry in use: the user's disabled ones and other integrations' do not count.
             let unused = [entry("a", integration.rawValue, isDisabled: true), entry("b", "hue")]
             #expect(IntegrationAddDevice(protocol: integration, isLoaded: true, entries: unused) == .setUp(integration))

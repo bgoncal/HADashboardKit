@@ -37,9 +37,11 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                         .textSelection(.enabled)
                 }
                 ForEach(block.actions) { action in
-                    IntegrationElementRow(action: action, onUnavailable: { model.host.presentUnavailable(action.title) }) {
-                        model.perform(action, strings: strings) { dismiss() }
-                    }
+                    IntegrationElementRow(
+                        action: action,
+                        onUnavailable: { model.host.presentUnavailable(action.title) },
+                        perform: { model.perform(action, strings: strings) { dismiss() } }
+                    )
                     .modifier(IntegrationDevicePresentations(model: model, isPresenter: action.id == presenter))
                 }
             }

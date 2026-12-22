@@ -70,7 +70,8 @@ struct IntegrationDeviceActionTests {
 
     @Test func aDeviceSmartStartWaitsForIsOnlyRemoved() {
         #expect(ZWaveJSDeviceAction.actions(node: nil, isWaitingProvisioning: true) == [.unprovision])
-        #expect(ZWaveJSDeviceAction.actions(node: ZWaveJSNode(nodeId: 5), isWaitingProvisioning: true) == [.unprovision])
+        #expect(ZWaveJSDeviceAction.actions(node: ZWaveJSNode(nodeId: 5), isWaitingProvisioning: true)
+            == [.unprovision])
     }
 
     @Test func aZWaveNodeIsOfferedItsDialogsWithRemoveLast() {

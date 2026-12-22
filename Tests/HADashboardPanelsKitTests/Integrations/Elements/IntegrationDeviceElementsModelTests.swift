@@ -68,14 +68,16 @@ struct IntegrationDeviceElementsModelTests {
         let block = model.blocks(strings: strings) { $0 }.first
         #expect(block?.alerts.map(\.text) == [strings.zwaveJS.deviceInfoCustomDeviceConfig, "Update the firmware."])
         #expect(block?.actions.map(\.id) == [
-            "zwave_js.device_config", "zwave_js.reinterview_device", "zwave_js.refresh_values", "zwave_js.rebuild_routes",
-            "zwave_js.node_statistics", "zwave_js.remove",
+            "zwave_js.device_config", "zwave_js.reinterview_device", "zwave_js.refresh_values",
+            "zwave_js.rebuild_routes", "zwave_js.node_statistics", "zwave_js.remove",
         ])
     }
 
     @Test func theZWaveControllerIsAskedWhetherItReachesLongRange() async {
         let host = DashboardIntegrationsPreviewFixtures.host()
-        host.integrationsServer.zwaveJS.nodeStatus = ["node_id": 1, "ready": true, "status": 4, "is_controller_node": true]
+        host.integrationsServer.zwaveJS.nodeStatus = [
+            "node_id": 1, "ready": true, "status": 4, "is_controller_node": true,
+        ]
         let model = await model(zwaveDevice, domains: ["zwave_js"], host: host)
         #expect(host.integrationsServer.requests.last
             == .zwaveJS(.networkStatus(entryId: DashboardZWaveJSPreviewFixtures.entryId)))
@@ -94,7 +96,8 @@ struct IntegrationDeviceElementsModelTests {
         let node = await model(ConfigDevice(id: "matter-1", name: "Bulb"), domains: ["matter"])
         #expect(node.host.integrationsServer.requests == [.matter(.nodeDiagnostics(deviceId: "matter-1"))])
         #expect(node.blocks(strings: strings) { $0 }.first?.actions.last?.id == "matter.ping_device")
-        let bridged = await model(ConfigDevice(id: "matter-2", name: "Bulb", viaDeviceId: "bridge"), domains: ["matter"])
+        let bridgedDevice = ConfigDevice(id: "matter-2", name: "Bulb", viaDeviceId: "bridge")
+        let bridged = await model(bridgedDevice, domains: ["matter"])
         #expect(bridged.host.integrationsServer.requests.isEmpty)
         #expect(bridged.blocks(strings: strings) { $0 }.isEmpty)
     }

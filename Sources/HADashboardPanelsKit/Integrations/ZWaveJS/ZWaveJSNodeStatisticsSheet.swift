@@ -25,8 +25,16 @@ public struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View 
     public var body: some View {
         IntegrationPageScroll {
             HAGroupedList {
-                figure(strings.nodeStatisticsCommandsTxLabel, strings.nodeStatisticsCommandsTxTooltip, statistics?.commandsTX)
-                figure(strings.nodeStatisticsCommandsRxLabel, strings.nodeStatisticsCommandsRxTooltip, statistics?.commandsRX)
+                figure(
+                    strings.nodeStatisticsCommandsTxLabel,
+                    strings.nodeStatisticsCommandsTxTooltip,
+                    statistics?.commandsTX
+                )
+                figure(
+                    strings.nodeStatisticsCommandsRxLabel,
+                    strings.nodeStatisticsCommandsRxTooltip,
+                    statistics?.commandsRX
+                )
                 figure(
                     strings.nodeStatisticsCommandsDroppedTxLabel,
                     strings.nodeStatisticsCommandsDroppedTxTooltip,
@@ -50,7 +58,11 @@ public struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View 
                     )
                 }
                 if let rssi = statistics?.rssi, rssi != 0 {
-                    row(strings.nodeStatisticsRssiLabel, strings.nodeStatisticsRssiTooltip, signal(rssi, withUnit: false))
+                    row(
+                        strings.nodeStatisticsRssiLabel,
+                        strings.nodeStatisticsRssiTooltip,
+                        signal(rssi, withUnit: false)
+                    )
                 }
             }
             if let route = statistics?.lwr {
@@ -143,7 +155,9 @@ public struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View 
             return strings.routeStatisticsRepeatersDirect
         }
         return route.repeaters.enumerated().map { index, repeater in
-            let rssi = route.repeaterRSSI.indices.contains(index) ? signal(route.repeaterRSSI[index], withUnit: true) : ""
+            let rssi = route.repeaterRSSI.indices.contains(index)
+                ? signal(route.repeaterRSSI[index], withUnit: true)
+                : ""
             return "\(name(repeater)): \(rssi)"
         }
         .joined(separator: "\n")
