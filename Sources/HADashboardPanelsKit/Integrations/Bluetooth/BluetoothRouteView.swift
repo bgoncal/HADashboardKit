@@ -14,13 +14,23 @@ public struct BluetoothRouteView<Host: DashboardIntegrationsHost>: View {
     public var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            BluetoothDashboardPage(host: host)
+        case .adapterInfo:
+            BluetoothAdapterInfoPage(host: host)
+        case let .advertisementMonitor(address):
+            BluetoothAdvertisementMonitorPage(host: host, address: address)
+        case let .connectionMonitor(source):
+            BluetoothConnectionMonitorPage(host: host, source: source)
+        case .visualization:
+            BluetoothVisualizationPage(host: host)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        BluetoothRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        BluetoothRouteView(route: .dashboard, host: host)
     }
+    .integrationsDestination(host: host)
 }
