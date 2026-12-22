@@ -4,8 +4,8 @@ import SwiftUI
 
 /// A read-only page about an automation, a scene or a script, where its row on its page leads:
 /// what it is called and what its description says, whether it is on, when it last ran, its mode,
-/// area, category and labels, a scene's entities, and running it. Its editor has no native
-/// version.
+/// area, category and labels, a scene's entities, and running it. Its editor and its traces are
+/// pages of their own, which its last rows lead to by their address.
 public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -87,6 +87,7 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
                     }
                     .disabled(entity.state == "unavailable")
                 }
+                DashboardAutomationEditorLinks(host: host, entity: entity)
             }
         }
         .listStyle(.insetGrouped)

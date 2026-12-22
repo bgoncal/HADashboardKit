@@ -4,10 +4,8 @@ import SwiftUI
 /// The automations, scenes or scripts page of Home Assistant's settings (`ha-automation-picker`,
 /// `ha-scene-dashboard`, `ha-script-picker`), drawn the way the app's settings are: each with when
 /// it last ran, grouped by category, an automation with its switch, a scene with Activate and a
-/// script with Run. A row pushes a read-only page about it.
-///
-/// Creating and editing them are the editors' work, which have no native version: the page
-/// offers neither.
+/// script with Run. A row pushes a read-only page about it, which leads to its editor; the bar's
+/// plus creates one, in the editor at its address.
 public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -47,6 +45,9 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                DashboardAutomationCreateButton(host: host, kind: kind)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     DashboardCategoriesPage(host: host, scope: kind.categoryScope)
