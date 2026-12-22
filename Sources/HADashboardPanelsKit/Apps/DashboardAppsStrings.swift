@@ -19,6 +19,10 @@ public final class DashboardAppsStrings {
     public var update = "Update"
     /// `ui.common.menu`
     public var menu = "Menu"
+    /// `ui.common.save`
+    public var save = "Save"
+    /// `ui.common.reset`
+    public var reset = "Reset"
     /// `ui.panel.config.logs.supervisor_logs`
     public var supervisorLogs = "Supervisor logs"
     /// `ui.panel.config.common.learn_more`

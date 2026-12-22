@@ -73,9 +73,16 @@ public enum AppsRoute: Equatable, Sendable {
     public var hasPage: Bool {
         switch self {
         case .installed: true
-        case let .app(_, tab, _): tab == .info
+        // An app's log is the logs page's, for the app (``logsAddress(slug:)``).
+        case let .app(_, tab, _): tab != .logs
         case .available, .repositories, .registries, .info: false
         }
+    }
+
+    /// Where an app's log is read: the system's logs page, which the frontend's tab is too
+    /// (`error-log-card` with the app as its `provider`).
+    public static func logsAddress(slug: String) -> String {
+        "/config/logs?provider=\(slug)"
     }
 
     /// Where an app's own interface is shown, through the server (`/app/<slug>`): a web page the

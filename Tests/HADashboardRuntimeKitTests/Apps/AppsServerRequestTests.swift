@@ -82,6 +82,50 @@ struct AppsServerRequestTests {
         #expect(AppsServerRequest.setProtected(slug: "a", true).changesServer)
     }
 
+    @Test func theDocumentationIsReadOverTheRESTAPI() {
+        let request = AppsServerRequest.documentation(slug: "core_mosquitto")
+        #expect(request.message == .rest(path: "hassio/addons/core_mosquitto/documentation"))
+        #expect(request.message.restAddress == "/api/hassio/addons/core_mosquitto/documentation")
+        #expect(!request.changesServer)
+        #expect(!request.isDestructive)
+    }
+
+    @Test func theConfigurationIsSavedAsTheFrontendSavesIt() {
+        func options(_ data: [String: HADashboardValue]) -> HADashboardValue {
+            .object([
+                "type": "supervisor/api", "endpoint": "/addons/a_b/options", "method": "post", "data": .object(data),
+            ])
+        }
+        // Options are validated first, with the options themselves, then saved under `options`.
+        #expect(message(.validateOptions(slug: "a_b", options: ["port": 1883])) == [
+            "type": "supervisor/api", "endpoint": "/addons/a_b/options/validate", "method": "post",
+            "data": ["port": 1883],
+        ])
+        #expect(message(.setOptions(slug: "a_b", options: ["port": 1883])) == options(["options": ["port": 1883]]))
+        // Put back to their defaults with a `null`, said outright.
+        #expect(message(.setOptions(slug: "a_b", options: nil)) == options(["options": .null]))
+        #expect(message(.setNetwork(slug: "a_b", ports: ["1883/tcp": 1883, "8884/tcp": nil]))
+            == options(["network": .object(["1883/tcp": 1883, "8884/tcp": .null])]))
+        #expect(message(.setNetwork(slug: "a_b", ports: nil)) == options(["network": .null]))
+        #expect(message(.setAudio(slug: "a_b", input: "mic", output: nil))
+            == options(["audio_input": "mic", "audio_output": .null]))
+        #expect(message(.setAudio(slug: "a_b", input: nil, output: "hdmi"))
+            == options(["audio_input": .null, "audio_output": "hdmi"]))
+        #expect(message(.audioHardware) == ["type": "supervisor/api", "endpoint": "/hardware/audio", "method": "get"])
+        for request in [AppsServerRequest.setOptions(slug: "a", options: [:]), .setOptions(slug: "a", options: nil),
+                        .setNetwork(slug: "a", ports: [:]), .setNetwork(slug: "a", ports: nil),
+                        .setAudio(slug: "a", input: nil, output: nil)] {
+            #expect(request.changesServer)
+        }
+        #expect(!AppsServerRequest.audioHardware.changesServer)
+        #expect(!AppsServerRequest.validateOptions(slug: "a", options: [:]).changesServer)
+        // Throwing the options away is asked about first; nothing else of the configuration is.
+        #expect(AppsServerRequest.setOptions(slug: "a", options: nil).isDestructive)
+        #expect(!AppsServerRequest.setOptions(slug: "a", options: [:]).isDestructive)
+        #expect(!AppsServerRequest.setNetwork(slug: "a", ports: nil).isDestructive)
+        #expect(!AppsServerRequest.setAudio(slug: "a", input: nil, output: nil).isDestructive)
+    }
+
     @Test func whatDeletesStopsOrLowersProtectionIsDestructive() {
         #expect(AppsServerRequest.uninstall(slug: "a", removesConfiguration: false).isDestructive)
         #expect(AppsServerRequest.stop(slug: "a").isDestructive)

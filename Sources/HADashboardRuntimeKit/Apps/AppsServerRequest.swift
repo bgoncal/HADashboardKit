@@ -24,9 +24,12 @@ public enum AppsServerRequest: Equatable, Sendable {
     case stats(slug: String)
     /// `GET /api/hassio/addons/<slug>/changelog`, as text (`fetchHassioAddonChangelog`).
     case changelog(slug: String)
-    /// `POST /addons/<slug>/options/validate` with no data: whether the saved options are valid,
-    /// asked before a start (`validateHassioAddonOption`).
-    case validateOptions(slug: String)
+    /// `GET /api/hassio/addons/<slug>/documentation`, as text (`fetchHassioAddonDocumentation`).
+    case documentation(slug: String)
+    /// `POST /addons/<slug>/options/validate`: whether options are valid (`validateHassioAddonOption`).
+    /// With no data, asked before a start, the saved options are the ones validated; with options,
+    /// asked before they are saved, those are.
+    case validateOptions(slug: String, options: HADashboardValue? = nil)
     /// `POST /addons/<slug>/start`, without a time limit.
     case start(slug: String)
     /// `POST /addons/<slug>/stop`, without a time limit.
@@ -41,6 +44,20 @@ public enum AppsServerRequest: Equatable, Sendable {
     case setOption(slug: String, AppOptionChange)
     /// `POST /addons/<slug>/security` with `protected` (`setHassioAddonSecurity`).
     case setProtected(slug: String, Bool)
+
+    // MARK: An app's configuration
+
+    /// `POST /addons/<slug>/options` with `options`: the app's own options, or `null` to put them
+    /// back to their defaults.
+    case setOptions(slug: String, options: HADashboardValue?)
+    /// `POST /addons/<slug>/options` with `network`: the port of the host each of the app's ports
+    /// is reached at (`null` for a port that is not), or `null` to put them back to their defaults.
+    case setNetwork(slug: String, ports: [String: Int?]?)
+    /// `POST /addons/<slug>/options` with `audio_input` and `audio_output`: the devices the app
+    /// hears and plays through, `null` for the default one.
+    case setAudio(slug: String, input: String?, output: String?)
+    /// `GET /hardware/audio`: the audio devices there are (`fetchHassioHardwareAudio`).
+    case audioHardware
 
     /// How the request reaches the server, with the fields the frontend sends.
     public var message: AppsServerMessage {
@@ -57,11 +74,13 @@ public enum AppsServerRequest: Equatable, Sendable {
             .supervisor(endpoint: "/addons/\(slug)/stats", method: .get, data: nil, timeout: .serverDefault)
         case let .changelog(slug):
             .rest(path: "hassio/addons/\(slug)/changelog")
-        case let .validateOptions(slug):
+        case let .documentation(slug):
+            .rest(path: "hassio/addons/\(slug)/documentation")
+        case let .validateOptions(slug, options):
             .supervisor(
                 endpoint: "/addons/\(slug)/options/validate",
                 method: .post,
-                data: nil,
+                data: options,
                 timeout: .serverDefault
             )
         case let .start(slug):
@@ -88,28 +107,51 @@ public enum AppsServerRequest: Equatable, Sendable {
                 data: ["protected": .bool(isProtected)],
                 timeout: .serverDefault
             )
+        case let .setOptions(slug, options):
+            Self.options(slug, ["options": options ?? .null])
+        case let .setNetwork(slug, ports):
+            Self.options(slug, ["network": ports.map { ports in
+                .object(ports.mapValues { $0.map { .number(Double($0)) } ?? .null })
+            } ?? .null])
+        case let .setAudio(slug, input, output):
+            Self.options(slug, [
+                "audio_input": input.map(HADashboardValue.string) ?? .null,
+                "audio_output": output.map(HADashboardValue.string) ?? .null,
+            ])
+        case .audioHardware:
+            .supervisor(endpoint: "/hardware/audio", method: .get, data: nil, timeout: .serverDefault)
         }
+    }
+
+    /// `setHassioAddonOption` with fields that may be `null`, which is said and not left out.
+    private static func options(_ slug: String, _ data: [String: HADashboardValue]) -> AppsServerMessage {
+        .supervisor(endpoint: "/addons/\(slug)/options", method: .post, data: .object(data), timeout: .serverDefault)
     }
 
     /// Whether the request changes something on the server, so is not sent again on its own.
     public var changesServer: Bool {
         switch self {
-        case .apps, .jobs, .app, .stats, .changelog, .validateOptions:
+        case .apps, .jobs, .app, .stats, .changelog, .documentation, .validateOptions, .audioHardware:
             false
-        case .reloadStore, .start, .stop, .restart, .rebuild, .uninstall, .setOption, .setProtected:
+        case .reloadStore, .start, .stop, .restart, .rebuild, .uninstall, .setOption, .setProtected, .setOptions,
+             .setNetwork, .setAudio:
             true
         }
     }
 
-    /// Whether the request deletes an app and its data, stops what is running, or lowers the
-    /// system's protection: the pages ask before sending it where the frontend does.
+    /// Whether the request deletes an app and its data, stops what is running, lowers the system's
+    /// protection, or throws an app's options away: the pages ask before sending it where the
+    /// frontend does.
     public var isDestructive: Bool {
         switch self {
         case .uninstall, .stop, .restart, .rebuild:
             true
         case let .setProtected(_, isProtected):
             !isProtected
-        case .apps, .jobs, .reloadStore, .app, .stats, .changelog, .validateOptions, .start, .setOption:
+        case let .setOptions(_, options):
+            options == nil
+        case .apps, .jobs, .reloadStore, .app, .stats, .changelog, .documentation, .validateOptions, .start,
+             .setOption, .setNetwork, .setAudio, .audioHardware:
             false
         }
     }

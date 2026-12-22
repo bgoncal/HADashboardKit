@@ -441,7 +441,9 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
                 tab(.documentation, strings.panelDocumentation, icon: .fileDocumentIcon)
             }
             tab(.configuration, strings.panelConfiguration, icon: .cogsIcon)
-            tab(.logs, strings.panelLog, icon: .textBoxOutlineIcon)
+            HAListItemButton(headline: strings.panelLog, icon: .textBoxOutlineIcon) {
+                push(AppsRoute.logsAddress(slug: model.slug), name: strings.panelLog)
+            }
         }
     }
 

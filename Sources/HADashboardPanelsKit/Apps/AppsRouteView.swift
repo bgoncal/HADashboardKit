@@ -18,8 +18,12 @@ public struct AppsRouteView<Host: DashboardAppsHost>: View {
         switch route {
         case .installed:
             AnyView(DashboardAppsInstalledPage(host: host))
-        case let .app(slug, .info, isFromStore):
+        case let .app(slug, .info, isFromStore), let .app(slug, .unknown, isFromStore):
             AnyView(DashboardAppPage(host: host, slug: slug, isFromStore: isFromStore))
+        case let .app(slug, .documentation, _):
+            AnyView(DashboardAppDocumentationPage(host: host, slug: slug))
+        case let .app(slug, .configuration, _):
+            AnyView(DashboardAppConfigurationPage(host: host, slug: slug))
         case .app, .available, .repositories, .registries, .info:
             // Not drawn yet (``AppsRoute/hasPage``): the host says so.
             AnyView(DashboardAppsUnavailableView(host: host, route: route))

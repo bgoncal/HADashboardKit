@@ -102,6 +102,57 @@ public struct SupervisorApp: Equatable, Sendable, Identifiable {
 
     public var isRunning: Bool { state == .started }
 
+    // MARK: What the app's configuration shows
+
+    /// The app's own options, as they are saved.
+    public var options: [String: HADashboardValue] { fields["options"]?.objectValue ?? [:] }
+    /// What the options are made of, as the Supervisor describes them; `nil` for an app that does
+    /// not say.
+    public var schema: [HADashboardValue]? { fields["schema"]?.arrayValue }
+    /// The port of the host each of the app's ports is reached at, `nil` for a port that is not;
+    /// `nil` for an app with no ports.
+    public var network: [String: Int?]? {
+        guard let ports = fields["network"]?.objectValue else {
+            return nil
+        }
+        return ports.mapValues(\.intValue)
+    }
+
+    public var hasAudio: Bool { flag("audio") }
+    public var audioInput: String? { text("audio_input") }
+    public var audioOutput: String? { text("audio_output") }
+
+    /// Whether the app has anything of its own to set (`hasConfiguration`).
+    public var hasOptions: Bool { !options.isEmpty || !(schema ?? []).isEmpty }
+
+    /// What a port of the app is for, in a language or else in English, or as the app itself
+    /// describes it, or else its name (`_computeHelper` of the network card).
+    public func portDescription(_ port: String, language: String) -> String {
+        fields["translations"]?[language]?["network"]?[port]?.stringValue
+            ?? fields["translations"]?["en"]?["network"]?[port]?.stringValue
+            ?? fields["network_description"]?[port]?.stringValue
+            ?? port
+    }
+
+    /// The words of an option in a language or else in English: its name and what it is for
+    /// (`_getTranslationEntry`), an option of a group of options by the group's name before its own.
+    public func optionTranslation(
+        _ name: String,
+        path: [String] = [],
+        language: String
+    ) -> (name: String?, description: String?) {
+        for language in [language, "en"] {
+            var parent = fields["translations"]?[language]?["configuration"]
+            for key in path {
+                parent = parent?[key]?["fields"]
+            }
+            if let entry = parent?[name] {
+                return (entry["name"]?.stringValue, entry["description"]?.stringValue)
+            }
+        }
+        return (nil, nil)
+    }
+
     /// Whether the app's own page is offered through the server (`_computeShowIngressUI`).
     public var showsIngressUI: Bool { hasIngress && isRunning }
 

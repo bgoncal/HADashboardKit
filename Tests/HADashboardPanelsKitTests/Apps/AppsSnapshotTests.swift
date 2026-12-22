@@ -99,6 +99,51 @@ struct AppsSnapshotTests {
         await assert(app("made_up"), host: DashboardAppsPreviewFixtures.host(), named: "app-failed")
     }
 
+    // MARK: An app's other tabs
+
+    @Test func documentation() async {
+        await assert(
+            .app(slug: "core_mosquitto", tab: .documentation, isFromStore: false),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "documentation"
+        )
+    }
+
+    @Test func documentationThatCouldNotBeRead() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.failure = (.documentation(slug: "core_mosquitto"), "App has no documentation")
+        await assert(
+            .app(slug: "core_mosquitto", tab: .documentation, isFromStore: false),
+            host: host,
+            named: "documentation-failed"
+        )
+    }
+
+    @Test func configurationAsAFormWithPortsAndAudio() async {
+        await assert(
+            .app(slug: "core_mosquitto", tab: .configuration, isFromStore: false),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "configuration",
+            height: 1900
+        )
+    }
+
+    @Test func configurationAsText() async {
+        await assert(
+            .app(slug: "local_legacy", tab: .configuration, isFromStore: false),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "configuration-text"
+        )
+    }
+
+    @Test func configurationOfAnAppWithNothingToSet() async {
+        await assert(
+            .app(slug: "core_configurator", tab: .configuration, isFromStore: false),
+            host: DashboardAppsPreviewFixtures.host(),
+            named: "configuration-none"
+        )
+    }
+
     @Test func uninstallSheet() async {
         await IntegrationsSnapshot.assert(
             AppUninstallSheet(name: "Mosquitto broker") { _ in },

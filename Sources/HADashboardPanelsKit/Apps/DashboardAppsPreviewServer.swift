@@ -45,8 +45,23 @@ public final class DashboardAppsPreviewServer {
             return .success(Self.stats)
         case .changelog:
             return .success(.string(Self.changelog))
+        case .documentation:
+            return .success(.string(Self.documentation))
         case .validateOptions:
             return .success(optionsValidation)
+        case .audioHardware:
+            return .success(Self.audioHardware)
+        case let .setOptions(slug, options):
+            change(slug, ["options": options ?? Self.defaultOptions])
+        case let .setNetwork(slug, ports):
+            change(slug, ["network": ports.map { ports in
+                .object(ports.mapValues { $0.map { .number(Double($0)) } ?? .null })
+            } ?? Self.defaultNetwork])
+        case let .setAudio(slug, input, output):
+            change(slug, [
+                "audio_input": input.map(HADashboardValue.string) ?? .null,
+                "audio_output": output.map(HADashboardValue.string) ?? .null,
+            ])
         case let .start(slug):
             change(slug, ["state": "started"])
         case let .stop(slug):
@@ -95,6 +110,70 @@ public final class DashboardAppsPreviewServer {
         "blk_read": 0, "blk_write": 0, "cpu_percent": 0.4, "cpu_system_usage": 0, "cpu_usage": 0,
         "memory_limit": 8_233_619_456, "memory_percent": 3.2, "memory_usage": 263_475_822, "network_rx": 0,
         "network_tx": 0, "online_cpus": 4,
+    ]
+
+    public static let documentation = """
+    # Home Assistant App: Mosquitto broker
+
+    ## Installation
+
+    1. Open the app store and install the **Mosquitto broker** app.
+    2. Start the app.
+
+    ## Configuration
+
+    Add a login for each client under `logins`, then restart the app.
+    """
+
+    /// `HassioHardwareAudioList`.
+    public static let audioHardware: HADashboardValue = [
+        "audio": [
+            "input": ["alsa_input.usb-mic": "USB microphone"],
+            "output": ["alsa_output.hdmi": "HDMI", "alsa_output.usb-speaker": "USB speaker"],
+        ],
+    ]
+
+    /// What the fixture's broker is set to when its options are put back to their defaults.
+    public static let defaultOptions: HADashboardValue = .object([
+        "logins": .array([]), "require_certificate": false, "certfile": "fullchain.pem",
+        "customize": .object(["active": false, "folder": "mosquitto"]),
+    ])
+
+    /// The fixture's broker's ports as its image sets them.
+    public static let defaultNetwork: HADashboardValue = .object([
+        "1883/tcp": 1883, "1884/tcp": 1884, "8883/tcp": 8883, "8884/tcp": .null,
+    ])
+
+    /// The Supervisor's description of the fixture's broker's options (`schema` of
+    /// `HassioAddonDetails`), and its words for them.
+    static let brokerConfiguration: [String: HADashboardValue] = [
+        "options": .object([
+            "logins": .array([]), "require_certificate": false, "certfile": "fullchain.pem",
+            "customize": .object(["active": false, "folder": "mosquitto"]),
+        ]),
+        "schema": [
+            ["name": "logins", "type": "schema", "multiple": true, "required": true, "schema": [
+                ["name": "username", "type": "string", "required": true],
+                ["name": "password", "type": "string", "required": true],
+            ]],
+            ["name": "require_certificate", "type": "boolean", "required": true],
+            ["name": "certfile", "type": "string", "required": true],
+            ["name": "cafile", "type": "string", "optional": true],
+            ["name": "customize", "type": "schema", "required": true, "schema": [
+                ["name": "active", "type": "boolean", "required": true],
+                ["name": "folder", "type": "string", "required": true],
+            ]],
+            ["name": "debug", "type": "boolean", "optional": true],
+        ],
+        "translations": ["en": ["configuration": [
+            "logins": ["name": "Logins", "description": "The users the broker lets in."],
+            "require_certificate": ["name": "Require client certificate"],
+            "certfile": ["name": "Certificate file"],
+            "customize": ["name": "Customize", "fields": ["active": ["name": "Active"], "folder": ["name": "Folder"]]],
+        ], "network": ["1883/tcp": "Normal MQTT", "8883/tcp": "Normal MQTT with SSL"]]],
+        "network": .object(["1883/tcp": 1883, "1884/tcp": 1884, "8883/tcp": 8883, "8884/tcp": .null]),
+        "network_description": ["1884/tcp": "MQTT over WebSocket", "8884/tcp": "MQTT over WebSocket with SSL"],
+        "audio": true,
     ]
 
     public static let changelog = """
@@ -148,7 +227,7 @@ public final class DashboardAppsPreviewServer {
             slug: "core_mosquitto",
             name: "Mosquitto broker",
             description: "An Open Source MQTT broker",
-            [
+            brokerConfiguration.merging([
                 "version": "6.5.1", "version_latest": "6.5.2", "update_available": true, "auth_api": true,
                 "long_description": """
                 # Home Assistant App: Mosquitto broker
@@ -158,7 +237,7 @@ public final class DashboardAppsPreviewServer {
                 - Connect your MQTT devices
                 - Works with the MQTT integration
                 """,
-            ]
+            ]) { _, new in new }
         ),
         "core_configurator": details(
             slug: "core_configurator",
@@ -191,6 +270,12 @@ public final class DashboardAppsPreviewServer {
                 "stage": "deprecated", "state": "error", "icon": false, "logo": false, "changelog": false,
                 "documentation": false, "rating": 4, "signed": false, "webui": "http://[HOST]:8099/",
                 "startup": "once",
+                // An option of a kind the form does not show: edited as text.
+                "options": .object(["devices": .array([.string("/dev/ttyUSB0")]), "mode": "bridge"]),
+                "schema": [
+                    ["name": "devices", "type": "device", "multiple": true, "required": true],
+                    ["name": "mode", "type": "string", "required": true],
+                ],
             ]
         ),
     ]
