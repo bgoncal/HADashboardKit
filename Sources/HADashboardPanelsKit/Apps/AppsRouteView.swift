@@ -1,0 +1,37 @@
+import HADashboardUIKit
+import SwiftUI
+
+/// The page of an Apps address (``AppsRoute``), to be pushed in a navigation stack: all the app
+/// needs to draw this part of the settings.
+public struct AppsRouteView<Host: DashboardAppsHost>: View {
+    @ObservedObject private var host: Host
+    private let route: AppsRoute
+
+    public init(route: AppsRoute, host: Host) {
+        self.route = route
+        self.host = host
+    }
+
+    public var body: some View {
+        // Each arm erased: a view that switches over many pages asks more of the main thread's
+        // stack than a phone has.
+        switch route {
+        case .installed:
+            AnyView(DashboardAppsInstalledPage(host: host))
+        case let .app(slug, .info, isFromStore):
+            AnyView(DashboardAppPage(host: host, slug: slug, isFromStore: isFromStore))
+        case .app, .available, .repositories, .registries, .info:
+            // Not drawn yet (``AppsRoute/hasPage``): the host says so.
+            AnyView(DashboardAppsUnavailableView(host: host, route: route))
+        }
+    }
+}
+
+#Preview {
+    let host = DashboardAppsPreviewFixtures.host()
+    return NavigationStack {
+        AppsRouteView(route: .installed, host: host)
+    }
+    .appsDestination(host: host)
+    .environmentObject(host.context)
+}
