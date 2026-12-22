@@ -195,6 +195,15 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            ForEach(agents) { agent in
+                NavigationLink {
+                    DashboardBackupLocationPage(host: host, agentId: agent.id)
+                        .modifier(host.surroundings())
+                } label: {
+                    let name = DashboardBackupSupport.name(of: agent.id, among: agents, host: host, strings: strings)
+                    Text("\(strings.locationTitle): \(name)")
+                }
+            }
             if agents.isEmpty {
                 Text(strings.locationsNone)
                     .foregroundStyle(Color(uiColor: .secondaryLabel))

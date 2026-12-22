@@ -23,8 +23,6 @@ struct ToolsRouteTests {
         ("/developer-tools/event", .toolsEvent),
         ("/config/tools/statistics", .toolsStatistics(SystemPagesQuery())),
         ("/developer-tools/statistics", .toolsStatistics(SystemPagesQuery())),
-        ("/config/tools/action-history", .toolsActionHistory),
-        ("/config/tools/debug-console", .toolsDebugConsole),
         ("/config/dhcp", .dhcp(SystemPagesQuery())),
         (
             "/config/dhcp?mac_address=AA%3ABB%3ACC%3ADD%3AEE%3AFF",
@@ -50,8 +48,9 @@ struct ToolsRouteTests {
     func addressesAreWrittenUnderTheToolsNewHome() {
         #expect(SystemPagesRoute(address: "/developer-tools/state?open=light.ceiling")?.address
             == "/config/tools/state?open=light.ceiling")
-        #expect(SystemPagesRoute.toolsActionHistory.address == "/config/tools/action-history")
-        #expect(SystemPagesRoute.toolsDebugConsole.address == "/config/tools/debug-console")
+        // No page yet: the app keeps its note for them.
+        #expect(SystemPagesRoute(address: "/config/tools/action-history") == nil)
+        #expect(SystemPagesRoute(address: "/config/tools/debug-console") == nil)
         #expect(SystemPagesRoute.dhcp(SystemPagesQuery("mac_address=AA:BB")).address
             == "/config/dhcp?mac_address=AA%3ABB")
         #expect(SystemPagesRoute.ssdp(SystemPagesQuery()).address == "/config/ssdp")

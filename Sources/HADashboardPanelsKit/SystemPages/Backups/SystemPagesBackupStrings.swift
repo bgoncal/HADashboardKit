@@ -378,7 +378,51 @@ public struct SystemPagesBackupStrings {
     /// `ui.common.hide`, what puts the key away again.
     public var hide = "Hide"
 
-    public init() {}
+    // MARK: A location (`location.*`)
+
+    /// `location.header`
+    public var locationTitle = "Location"
+    /// `location.not_found`
+    public var locationNotFound = "Not found"
+    /// `location.not_found_description`
+    public var locationNotFoundDescription: (_ id: String) -> String = { "Location matching '\($0)' not found" }
+    /// `location.configuration.title`
+    public var locationConfiguration = "Configuration"
+    /// `location.configuration.cloud_description`
+    public var locationCloudDescription = "Home Assistant Link backup stores only one backup. The oldest backups "
+        + "are deleted."
+    /// `location.encryption.title`
+    public var locationEncryption = "Encryption"
+    /// `location.encryption.description`
+    public var locationEncryptionDescription = "All your backups are encrypted by default to keep your data "
+        + "private and secure."
+    /// `location.encryption.location_encrypted`
+    public var locationEncrypted = "Backups made to this location will be encrypted"
+    /// `location.encryption.location_unencrypted`
+    public var locationUnencrypted = "Backups made to this location will be unencrypted"
+    /// `location.encryption.location_encrypted_description`
+    public var locationEncryptedDescription = "Your data is private and secure by encrypting backups with your "
+        + "encryption key."
+    /// `location.encryption.location_encrypted_cloud_description`
+    public var locationEncryptedCloudDescription = "Home Assistant Link is privacy-focused. This is why it will "
+        + "only accept encrypted backups and why we don’t store your encryption key."
+    /// `location.encryption.location_unencrypted_description`
+    public var locationUnencryptedDescription = "Please keep your backups private and secure."
+    /// `location.encryption.encryption_turn_on`
+    public var encryptionTurnOn = "Turn on"
+    /// `location.encryption.encryption_turn_off`
+    public var encryptionTurnOff = "Turn off"
+    /// `location.encryption.encryption_turn_off_confirm_title`
+    public var encryptionTurnOffTitle = "Turn encryption off?"
+    /// `location.encryption.encryption_turn_off_confirm_text`
+    public var encryptionTurnOffText = "After confirming, backups created will be unencrypted for this location. "
+        + "Please ensure your backups remain private and secure."
+    /// `location.encryption.encryption_turn_off_confirm_action`
+    public var encryptionTurnOffAction = "Turn encryption off"
+    /// `location.save_error`
+    public var locationSaveError: (_ error: String) -> String = { "Error saving configuration: \($0)" }
+
+        public init() {}
 
     /// A type of backup, in words.
     public func name(of type: BackupType) -> String {

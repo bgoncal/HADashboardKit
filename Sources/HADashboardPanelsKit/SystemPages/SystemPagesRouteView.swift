@@ -33,6 +33,8 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardBackupDetailsPage(host: host, backupId: id))
         case .backupSettings:
             AnyView(DashboardBackupSettingsPage(host: host))
+        case let .backupLocation(agentId):
+            AnyView(DashboardBackupLocationPage(host: host, agentId: agentId))
         // Developer tools and discovery
         case let .toolsState(query):
             AnyView(DashboardToolsStatesPage(host: host, link: ToolsStateLink(query: query)))
@@ -65,8 +67,16 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardSystemHardwarePage(host: host))
         case .hardwareAll:
             AnyView(DashboardSystemHardwareAllPage(host: host))
-        default:
-            AnyView(SystemPagesPendingPage(address: route.address))
+        // Drawn by the pages the kit already had; a link's `service` is written for the action.
+        case let .toolsAction(query):
+            AnyView(
+                query["service"].map { DashboardActionsToolPage(host: host, yaml: "action: \($0)\ndata: {}") }
+                    ?? DashboardActionsToolPage(host: host)
+            )
+        case .toolsTemplate:
+            AnyView(DashboardTemplateToolPage(host: host))
+        case .toolsEvent:
+            AnyView(DashboardEventsToolPage(host: host))
         }
     }
 }

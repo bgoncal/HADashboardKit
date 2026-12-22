@@ -38,4 +38,25 @@ struct SystemPagesRouteTests {
         #expect(SystemPagesRoute.backupLocation(agentId: "hassio.local").address
             == "/config/backup/location/hassio.local")
     }
+
+    @Test(arguments: [
+        ("/config/general", SystemPagesRoute.general),
+        ("/config/logs", .logs(SystemPagesQuery())),
+        ("/config/logs?search=zha", .logs(SystemPagesQuery("search=zha"))),
+        ("/config/logs?provider=supervisor", .logs(SystemPagesQuery("provider=supervisor"))),
+        ("/config/repairs?dialog=system-health", .systemInformation),
+        ("/config/entity-id-format", .entityIdFormat),
+        ("/config/ai", .ai),
+        ("/config/labs", .labs(SystemPagesQuery())),
+        (
+            "/config/labs?domain=frontend&preview_feature=winter_mode",
+            .labs(SystemPagesQuery("domain=frontend&preview_feature=winter_mode"))
+        ),
+        ("/config/network", .network),
+        ("/config/storage", .storage),
+    ])
+    func coreAndMachine(_ address: String, _ route: SystemPagesRoute) {
+        #expect(SystemPagesRoute(address: address) == route)
+        #expect(SystemPagesRoute(address: route.address) == route)
+    }
 }

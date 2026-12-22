@@ -32,6 +32,10 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
     case generateLocations = "generate-locations"
     /// The key a download asks for, refused.
     case downloadKey = "download-key"
+    /// A location whose backups are encrypted.
+    case location
+    /// A location the server does not know.
+    case locationNotFound = "location-not-found"
 
     var size: CGSize {
         switch self {
@@ -79,6 +83,10 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
             SystemPagesRouteView(route: .backupDetails(id: "a1"), host: host)
         case .settings:
             SystemPagesRouteView(route: .backupSettings, host: host)
+        case .location:
+            SystemPagesRouteView(route: .backupLocation(agentId: "google_drive.home"), host: host)
+        case .locationNotFound:
+            SystemPagesRouteView(route: .backupLocation(agentId: "hassio.gone"), host: host)
         case .restore:
             DashboardBackupRestoreView(
                 host: host,

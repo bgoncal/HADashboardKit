@@ -60,10 +60,6 @@ public enum SystemPagesRoute: Equatable, Sendable {
     case toolsEvent
     /// `/config/tools/statistics`: the statistics; the query filters them.
     case toolsStatistics(SystemPagesQuery)
-    /// `/config/tools/action-history`
-    case toolsActionHistory
-    /// `/config/tools/debug-console`
-    case toolsDebugConsole
     /// `/config/dhcp`: what DHCP discovered; the query names a device (`mac_address`).
     case dhcp(SystemPagesQuery)
     /// `/config/ssdp`: what SSDP discovered.
@@ -112,8 +108,6 @@ public enum SystemPagesRoute: Equatable, Sendable {
         case .toolsTemplate: "/config/tools/template"
         case .toolsEvent: "/config/tools/event"
         case let .toolsStatistics(query): query.address("/config/tools/statistics")
-        case .toolsActionHistory: "/config/tools/action-history"
-        case .toolsDebugConsole: "/config/tools/debug-console"
         case let .dhcp(query): query.address("/config/dhcp")
         case let .ssdp(query): query.address("/config/ssdp")
         case let .zeroconf(query): query.address("/config/zeroconf")
@@ -149,8 +143,6 @@ public enum SystemPagesRoute: Equatable, Sendable {
         case "/config/tools/template": .toolsTemplate
         case "/config/tools/event": .toolsEvent
         case "/config/tools/statistics": .toolsStatistics(query)
-        case "/config/tools/action-history": .toolsActionHistory
-        case "/config/tools/debug-console": .toolsDebugConsole
         case "/config/dhcp": .dhcp(query)
         case "/config/ssdp": .ssdp(query)
         case "/config/zeroconf": .zeroconf(query)
