@@ -70,8 +70,10 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
             }
             if let area = context.hass.area(device.areaId) {
                 NavigationLink {
-                    DashboardAreaPage(host: host, areaId: area.areaId)
-                        .modifier(host.surroundings())
+                    RegistriesDestinationOr(address: RegistriesRoute.area(areaId: area.areaId).address) {
+                        DashboardAreaPage(host: host, areaId: area.areaId)
+                    }
+                    .modifier(host.surroundings())
                 } label: {
                     LabeledContent(strings.config.columnArea, value: area.name)
                 }
@@ -81,8 +83,10 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
 
     private func linked(_ title: String, _ other: ConfigDevice) -> some View {
         NavigationLink {
-            DashboardDevicePage(host: host, deviceId: other.id)
-                .modifier(host.surroundings())
+            RegistriesDestinationOr(address: RegistriesRoute.device(deviceId: other.id).address) {
+                DashboardDevicePage(host: host, deviceId: other.id)
+            }
+            .modifier(host.surroundings())
         } label: {
             LabeledContent(title, value: other.displayName ?? strings.config.unnamedDevice)
         }

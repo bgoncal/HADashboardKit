@@ -10,8 +10,10 @@ struct DashboardConfigEntryLink<Host: DashboardPanelsHost>: View {
 
     var body: some View {
         NavigationLink {
-            DashboardIntegrationPage(host: host, domain: entry.domain)
-                .modifier(host.surroundings())
+            RegistriesDestinationOr(address: RegistriesRoute.integration(domain: entry.domain).address) {
+                DashboardIntegrationPage(host: host, domain: entry.domain)
+            }
+            .modifier(host.surroundings())
         } label: {
             row
         }

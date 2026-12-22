@@ -56,8 +56,10 @@ public struct DashboardAreasPage<Host: DashboardPanelsHost>: View {
 
     private func row(_ area: DashboardArea, stats: AreaStats?) -> some View {
         NavigationLink {
-            DashboardAreaPage(host: host, areaId: area.areaId)
-                .modifier(host.surroundings())
+            RegistriesDestinationOr(address: RegistriesRoute.area(areaId: area.areaId).address) {
+                DashboardAreaPage(host: host, areaId: area.areaId)
+            }
+            .modifier(host.surroundings())
         } label: {
             DashboardConfigRow(title: area.name, lines: [summary(stats)].filter { !$0.isEmpty }) {
                 DashboardAreaPicture(area: area)

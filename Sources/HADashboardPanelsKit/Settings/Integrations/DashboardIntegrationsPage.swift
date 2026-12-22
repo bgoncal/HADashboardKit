@@ -120,8 +120,10 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
 
     private func link(_ card: IntegrationCard) -> some View {
         NavigationLink {
-            DashboardIntegrationPage(host: host, domain: card.domain)
-                .modifier(host.surroundings())
+            RegistriesDestinationOr(address: RegistriesRoute.integration(domain: card.domain).address) {
+                DashboardIntegrationPage(host: host, domain: card.domain)
+            }
+            .modifier(host.surroundings())
         } label: {
             DashboardIntegrationRow(card: card)
         }

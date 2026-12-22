@@ -66,8 +66,10 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
                 Section {
                     ForEach(group.rows) { row in
                         NavigationLink {
-                            DashboardDevicePage(host: host, deviceId: row.device.id)
-                                .modifier(host.surroundings())
+                            RegistriesDestinationOr(address: RegistriesRoute.device(deviceId: row.device.id).address) {
+                                DashboardDevicePage(host: host, deviceId: row.device.id)
+                            }
+                            .modifier(host.surroundings())
                         } label: {
                             DashboardDeviceRow(row: row)
                         }

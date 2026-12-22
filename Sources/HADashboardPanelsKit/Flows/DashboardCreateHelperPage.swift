@@ -14,9 +14,17 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
     @State private var query = ""
     @State private var flow: DataEntryFlowStart?
     private let onFinish: (DataEntryFlowStep?) -> Void
+    private let onFormHelper: ((IntegrationDescription) -> Bool)?
 
-    public init(host: Host, onFinish: @escaping (DataEntryFlowStep?) -> Void = { _ in }) {
+    /// - Parameter onFormHelper: Told the helper picked when it is one the frontend creates with a
+    ///   form of its own; `true` when the caller shows that form.
+    public init(
+        host: Host,
+        onFormHelper: ((IntegrationDescription) -> Bool)? = nil,
+        onFinish: @escaping (DataEntryFlowStep?) -> Void = { _ in }
+    ) {
         self.host = host
+        self.onFormHelper = onFormHelper
         self.onFinish = onFinish
     }
 
@@ -33,7 +41,7 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
                         Button {
                             if model.hasFlow(helper) {
                                 flow = .config(handler: helper.domain)
-                            } else {
+                            } else if onFormHelper?(helper) != true {
                                 host.presentUnavailable(helper.name)
                             }
                         } label: {

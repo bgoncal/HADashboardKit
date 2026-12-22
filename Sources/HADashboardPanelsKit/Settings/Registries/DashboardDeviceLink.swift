@@ -11,8 +11,10 @@ struct DashboardDeviceLink<Host: DashboardPanelsHost>: View {
 
     var body: some View {
         NavigationLink {
-            DashboardDevicePage(host: host, deviceId: device.id)
-                .modifier(host.surroundings())
+            RegistriesDestinationOr(address: RegistriesRoute.device(deviceId: device.id).address) {
+                DashboardDevicePage(host: host, deviceId: device.id)
+            }
+            .modifier(host.surroundings())
         } label: {
             DashboardConfigRow(
                 title: device.displayName ?? strings.config.unnamedDevice,
