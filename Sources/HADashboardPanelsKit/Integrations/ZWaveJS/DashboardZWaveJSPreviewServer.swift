@@ -16,6 +16,10 @@ public final class DashboardZWaveJSPreviewServer {
     public var dataCollection: HADashboardValue = ["enabled": true, "opted_in": true]
     /// What the exclusion sends, oldest first.
     public var removeNodeMessages = DashboardZWaveJSPreviewFixtures.removeNodeMessages
+    /// What an inclusion sends, oldest first; it then stays open, as an inclusion under way.
+    public var addNodeMessages = DashboardZWaveJSPreviewFixtures.addNodeMessages
+    /// Whether the controller supports SmartStart, which offers the ways to add a device.
+    public var supportsSmartStart = true
     /// What the rebuilding of the routes sends, oldest first.
     public var rebuildRoutesMessages = DashboardZWaveJSPreviewFixtures.rebuildRoutesMessages
 
@@ -50,8 +54,33 @@ public final class DashboardZWaveJSPreviewServer {
                 "inclusion": "Press the button on the device three times within 1.5 seconds.", "manual": "",
                 "wakeup": "", "reset": "", "device_database_url": "https://devices.zwave-js.io/?jumpTo=0x0086:0x0002",
             ])
-        case .beginRebuildingRoutes, .stopRebuildingRoutes, .stopInclusion, .stopExclusion:
+        case .beginRebuildingRoutes, .stopRebuildingRoutes, .stopInclusion, .stopExclusion, .cancelSecureBootstrapS2,
+             .grantSecurityClasses, .validateDSKAndEnterPIN:
             return .success(true)
+        case .supportsFeature:
+            return .success(["supported": .bool(supportsSmartStart)])
+        case .configParameters:
+            return .success(DashboardZWaveJSPreviewFixtures.configParameters)
+        case .nodeCapabilities:
+            return .success(DashboardZWaveJSPreviewFixtures.nodeCapabilities)
+        case .setConfigParameter:
+            return .success(["value_id": "5-112-0-1", "status": "queued"])
+        case .rawConfigParameter:
+            return .success(["value": 7])
+        case .setRawConfigParameter, .invokeCCApi:
+            return .success(.null)
+        case .tryParseDSKFromQRCode:
+            return .success(.null)
+        case .parseQRCode:
+            return .success([
+                "version": 1, "securityClasses": [0, 1], "dsk": "12345-54321-11111-22222-33333-44444-55555-66666",
+                "genericDeviceClass": 16, "specificDeviceClass": 1, "installerIconType": 1792, "manufacturerId": 134,
+                "productType": 3, "productId": 175, "applicationVersion": "1.4", "supportedProtocols": [0, 1],
+            ])
+        case .lookupDevice:
+            return .success(["label": "ZWA023", "description": "Smart Switch 7", "manufacturer": "Aeotec Ltd."])
+        case .provisionSmartStartNode:
+            return .success("zwave-provisioned")
         default:
             return .failure(DashboardPanelError(message: nil))
         }
@@ -64,6 +93,8 @@ public final class DashboardZWaveJSPreviewServer {
             return stream([DashboardZWaveJSPreviewFixtures.controllerStatistics], staysOpen: true)
         case .logUpdates:
             return stream(DashboardZWaveJSPreviewFixtures.logMessages, staysOpen: true)
+        case .addNode:
+            return stream(addNodeMessages, staysOpen: true)
         case .removeNode, .removeFailedNode:
             return stream(removeNodeMessages, staysOpen: false)
         case .rebuildRoutesProgress:

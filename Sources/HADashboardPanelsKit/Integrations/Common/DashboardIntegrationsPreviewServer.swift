@@ -38,6 +38,8 @@ public final class DashboardIntegrationsPreviewServer {
         return switch request {
         case let .common(.configEntries(domain)):
             .success(.array(configEntries.filter { $0["domain"]?.stringValue == domain }))
+        case .common(.updateDevice):
+            .success(.null)
         case let .zha(request): zha.answer(request)
         case let .zwaveJS(request): zwaveJS.answer(request)
         case let .matter(request): matter.answer(request)

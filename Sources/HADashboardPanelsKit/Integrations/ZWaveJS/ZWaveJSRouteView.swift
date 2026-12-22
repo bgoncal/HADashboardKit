@@ -2,7 +2,11 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The page of the Z-Wave panel at a route.
+///
+/// The network's map (`/config/zwave_js/visualization`) is a graph in the frontend and has no
+/// native version yet: its address says so.
 public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
+    @Environment(\.dashboardIntegrationsStrings) private var strings
     private let route: ZWaveJSRoute
     @ObservedObject private var host: Host
 
@@ -12,12 +16,42 @@ public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
     }
 
     public var body: some View {
-        HAEmptyStateView(icon: .alertCircleOutlineIcon, description: route.address)
+        switch route {
+        case .picker:
+            ZWaveJSEntryPickerPage(host: host)
+        case let .dashboard(configEntry):
+            ZWaveJSDashboardPage(host: host, entryId: configEntry)
+        case let .add(configEntry):
+            ZWaveJSAddNodeSheet(host: host, entryId: configEntry)
+        case let .statistics(configEntry):
+            ZWaveJSControllerStatisticsPage(host: host, entryId: configEntry)
+        case let .logs(configEntry):
+            ZWaveJSLogsPage(host: host, entryId: configEntry)
+        case let .provisioned(configEntry):
+            ZWaveJSProvisionedPage(host: host, entryId: configEntry)
+        case let .networkInfo(configEntry):
+            ZWaveJSNetworkInfoPage(host: host, entryId: configEntry)
+        case let .options(configEntry):
+            ZWaveJSOptionsPage(host: host, entryId: configEntry)
+        case let .nodeConfig(deviceId, _):
+            ZWaveJSNodeConfigPage(host: host, deviceId: deviceId)
+        case .visualization:
+            HAEmptyStateView(
+                icon: .vectorPolylineIcon,
+                heading: strings.zwaveJS.navigationVisualization,
+                description: strings.zwaveJS.dashboardVisualizationDescription
+            ) {}
+            .navigationTitle(strings.zwaveJS.navigationVisualization)
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 
 #Preview {
-    NavigationStack {
-        ZWaveJSRouteView(route: .picker, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        ZWaveJSRouteView(route: .picker, host: host)
     }
+    .integrationsDestination(host: host)
+    .environmentObject(host.context)
 }

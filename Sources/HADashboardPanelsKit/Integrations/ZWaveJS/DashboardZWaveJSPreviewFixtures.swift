@@ -92,4 +92,69 @@ public enum DashboardZWaveJSPreviewFixtures {
         ["event": "rebuild routes progress", "rebuild_routes_status": ["5": "done", "7": "skipped", "12": "pending"]],
         ["event": "rebuild routes done", "rebuild_routes_status": ["5": "done", "7": "skipped", "12": "failed"]],
     ]
+
+    /// `zwave_js/get_config_parameters`: a switch, a choice, a number within a range, a part of
+    /// a bitmask, and one that can only be read.
+    public static let configParameters: HADashboardValue = [
+        "5-112-0-1": [
+            "property": 1, "endpoint": 0, "value": 1, "configuration_value_type": "enumerated",
+            "metadata": [
+                "label": "LED indicator", "description": "Whether the LED shows the switch's state", "type": "number",
+                "min": 0, "max": 1, "writeable": true, "readable": true, "default": 1,
+                "states": ["0": "Disable", "1": "Enable"],
+            ],
+        ],
+        "5-112-0-2": [
+            "property": 2, "endpoint": 0, "value": 2, "configuration_value_type": "enumerated",
+            "metadata": [
+                "label": "State after power failure", "type": "number", "min": 0, "max": 2, "writeable": true,
+                "readable": true, "default": 0,
+                "states": ["0": "Always off", "1": "Always on", "2": "Previous state"],
+            ],
+        ],
+        "5-112-0-3": [
+            "property": 3, "endpoint": 0, "value": 30, "configuration_value_type": "range",
+            "metadata": [
+                "label": "Power report interval", "description": "How often the power is reported", "type": "number",
+                "min": 5, "max": 3600, "unit": "seconds", "writeable": true, "readable": true, "default": 60,
+                "states": [:],
+            ],
+        ],
+        "5-112-0-4-255": [
+            "property": 4, "property_key": 255, "endpoint": 0, "value": 12, "configuration_value_type": "range",
+            "metadata": [
+                "label": "Dimming speed", "type": "number", "min": 0, "max": 255, "writeable": true, "readable": true,
+                "default": 10, "states": [:],
+            ],
+        ],
+        "5-112-0-9": [
+            "property": 9, "endpoint": 0, "value": 3, "configuration_value_type": "undefined",
+            "metadata": [
+                "label": "Hardware revision", "type": "number", "min": 0, "max": 255, "writeable": false,
+                "readable": true, "states": [:],
+            ],
+        ],
+    ]
+
+    /// `zwave_js/node_capabilities`: the Configuration command class at version 4, which lets
+    /// every parameter be reset at once.
+    public static let nodeCapabilities: HADashboardValue = [
+        "0": [
+            ["id": 112, "name": "Configuration", "version": 4, "is_secure": true],
+            ["id": 37, "name": "Binary Switch", "version": 2, "is_secure": true],
+        ],
+    ]
+
+    /// An inclusion that finds a device, adds it and interviews it.
+    public static let addNodeMessages: [HADashboardValue] = [
+        ["event": "inclusion started", "secure": true],
+        ["event": "node found", "node": ["node_id": 23]],
+        ["event": "inclusion stopped"],
+        ["event": "device registered", "device": ["id": "zwave-23", "name": "Smart Switch 7"]],
+        [
+            "event": "node added",
+            "node": ["node_id": 23, "status": 4, "ready": false, "low_security": false, "low_security_reason": .null],
+        ],
+        ["event": "interview progress", "progress": 60],
+    ]
 }

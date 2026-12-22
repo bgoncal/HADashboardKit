@@ -85,6 +85,10 @@ public struct DashboardIntegrationsStrings {
     public var name = "Name"
     /// `ui.common.menu`
     public var menu = "Menu"
+    /// `ui.common.submit`
+    public var submit = "Submit"
+    /// `ui.common.and`
+    public var and = "and"
 
     // MARK: The protocols
 
