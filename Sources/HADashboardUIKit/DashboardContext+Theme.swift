@@ -64,7 +64,8 @@ public extension DashboardContext {
 
 extension HAThemePalette {
     /// Every colour variable a resolved theme has, by name: the frontend's defaults and whatever
-    /// the theme adds.
+    /// the theme adds. With them, the lengths and shadows the theme sets, for the surfaces whose
+    /// shape the frontend lets a theme change (a card's radius, border and shadow).
     init(id: String, light: ResolvedTheme, dark: ResolvedTheme) {
         func colors(_ theme: ResolvedTheme) -> [String: HAThemeRGBA] {
             var names = Set(FrontendThemeDefaults.light.keys).union(theme.rules.keys)
@@ -74,12 +75,18 @@ extension HAThemePalette {
             var result: [String: HAThemeRGBA] = [:]
             for name in names {
                 if let color = theme.color(of: name) {
-                    result[name] = HAThemeRGBA(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha)
+                    result[name] = HAThemeRGBA(color)
                 }
             }
             return result
         }
-        self.init(id: id, light: colors(light), dark: colors(dark))
+        self.init(
+            id: id,
+            light: colors(light),
+            dark: colors(dark),
+            lightMetrics: HAThemeMetrics(light),
+            darkMetrics: HAThemeMetrics(dark)
+        )
     }
 }
 
