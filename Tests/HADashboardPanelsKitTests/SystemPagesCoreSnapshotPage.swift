@@ -26,11 +26,19 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
     case systemInformation = "system-information"
     /// The integrations' startup times.
     case integrationStartup = "integration-startup"
+    /// Home Assistant Labs, a feature on and two off.
+    case labs
+    /// Asking before a preview feature is turned on, on a server that backs up.
+    case labsEnable = "labs-enable"
+    /// The AI tasks' preferences.
+    case ai
+    /// The entity ID format, with its examples.
+    case entityIdFormat = "entity-id-format"
 
     /// Taller than a phone where the page is long, so the whole of it is drawn.
     var size: CGSize {
         switch self {
-        case .general, .generalYAML, .systemInformation: CGSize(width: 402, height: 1300)
+        case .general, .generalYAML, .systemInformation, .labs: CGSize(width: 402, height: 1300)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -60,6 +68,24 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
             route = .general
         case .systemInformation:
             route = .systemInformation
+        case .labs:
+            route = .labs(SystemPagesQuery())
+        case .ai:
+            route = .ai
+        case .entityIdFormat:
+            route = .entityIdFormat
+        case .labsEnable:
+            return AnyView(
+                NavigationStack {
+                    DashboardLabsEnableView(
+                        host: host,
+                        confirmation: "This preview feature is stable but may evolve based on feedback. "
+                            + "Enabling it may affect your setup, and changes may persist after disabling."
+                    ) { _ in }
+                }
+                .environmentObject(host.context)
+                .environment(\.dashboardPanelNow, DashboardSystemPreviewServer.now)
+            )
         case .integrationStartup:
             return AnyView(
                 NavigationStack {

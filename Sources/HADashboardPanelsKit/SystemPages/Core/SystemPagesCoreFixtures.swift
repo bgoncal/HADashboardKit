@@ -33,7 +33,14 @@ public enum SystemPagesCoreFixtures {
                 ],
             ],
         ]
-        answers["frontend/get_translations"] = healthTranslations
+        answers["frontend/get_translations"] = translations
+        answers["labs/list"] = labFeatures
+        answers["ai_task/preferences/get"] = [
+            "gen_data_entity_id": "ai_task.openai_ai_task",
+            "allow_automatic_evaluation": false,
+        ]
+        answers["config/entity_registry/settings/get"] = ["entity_id_parts": ["area", "device", "entity"]]
+        answers["slugify"] = ["slug": "living_room_thermostat_temperature"]
         answers["integration/setup_info"] = [
             ["domain": "zha", "seconds": 12.431],
             ["domain": "hue", "seconds": 3.2],
@@ -95,9 +102,50 @@ public enum SystemPagesCoreFixtures {
         "2026-06-01 11:39:59.220 homeassistant systemd[1]: Started Docker Application Container Engine.",
     ].joined(separator: "\n")
 
-    /// `frontend/get_translations` of the `system_health` category, for the fixture's checks.
-    static let healthTranslations: HADashboardValue = [
+    /// `labs/list`, as the demo server answers it, the first feature turned on.
+    static let labFeatures: HADashboardValue = [
+        "features": [
+            [
+                "preview_feature": "snapshots",
+                "domain": "analytics",
+                "enabled": true,
+                "is_built_in": true,
+                "feedback_url": "https://forms.gle/GqvRmgmghSDco8M46",
+                "learn_more_url": "https://www.home-assistant.io/blog/2026/02/02/about-device-database/",
+                "report_issue_url": "https://github.com/OHF-Device-Database/device-database/issues/new",
+            ],
+            [
+                "preview_feature": "two_way_audio",
+                "domain": "camera",
+                "enabled": false,
+                "is_built_in": true,
+                "feedback_url": "https://forms.gle/YjoL6e6dtU4F9WBZ6",
+                "learn_more_url": "",
+                "report_issue_url": "",
+            ],
+            [
+                "preview_feature": "winter_mode",
+                "domain": "frontend",
+                "enabled": false,
+                "is_built_in": true,
+                "feedback_url": "",
+                "learn_more_url": "",
+                "report_issue_url": "",
+            ],
+        ],
+    ]
+
+    /// `frontend/get_translations` of the `system_health` and `preview_features` categories, for
+    /// the fixture's checks and features (the preview host answers by the command alone).
+    static let translations: HADashboardValue = [
         "resources": [
+            "component.analytics.preview_features.snapshots.name": "Snapshots",
+            "component.analytics.preview_features.snapshots.description":
+                "Share anonymised device information to help build the **Open Home Foundation Device Database**.",
+            "component.camera.preview_features.two_way_audio.name": "Two-way audio",
+            "component.camera.preview_features.two_way_audio.description": "Talk back through cameras that support it.",
+            "component.frontend.preview_features.winter_mode.name": "Winter mode",
+            "component.frontend.preview_features.winter_mode.description": "Adds falling snow to your screen.",
             "component.homeassistant.system_health.info.version": "Version",
             "component.homeassistant.system_health.info.installation_type": "Installation type",
             "component.homeassistant.system_health.info.python_version": "Python version",

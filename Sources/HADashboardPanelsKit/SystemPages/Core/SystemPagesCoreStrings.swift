@@ -217,5 +217,127 @@ public struct SystemPagesCoreStrings {
     /// `ui.common.copied_clipboard`
     public var copiedToClipboard = "Copied to clipboard"
 
+    // MARK: Labs (`ui.panel.config.labs.*`)
+
+    /// `ui.panel.config.labs.caption`
+    public var labsTitle = "Labs"
+    /// `ui.panel.config.labs.custom_integration`
+    public var labsCustomIntegration = "Custom integration"
+    /// `ui.panel.config.labs.intro_title`
+    public var labsIntroTitle = "Home Assistant Labs"
+    /// `ui.panel.config.labs.intro_subtitle`
+    public var labsIntroSubtitle = "Preview upcoming features"
+    /// `ui.panel.config.labs.intro_description`
+    public var labsIntroDescription = "Home Assistant Labs lets you preview new features we're actively working "
+        + "on. These features are stable and fully functional, but may not yet include the complete feature set we "
+        + "envision. We're still refining the design and approach based on your feedback."
+    /// `ui.panel.config.labs.intro_warning`
+    public var labsIntroWarning = "Preview features may change or be replaced with different solutions in future "
+        + "releases."
+    /// `ui.panel.config.labs.empty.title`
+    public var labsEmptyTitle = "No preview features available"
+    /// `ui.panel.config.labs.empty.description`
+    public var labsEmptyDescription = "There are currently no preview features available to try. Check back in "
+        + "future releases for new features!"
+    /// `ui.panel.config.labs.provide_feedback`
+    public var labsProvideFeedback = "Provide feedback"
+    /// `ui.panel.config.labs.report_issue`
+    public var labsReportIssue = "Report issue"
+    /// `ui.panel.config.labs.enable`
+    public var labsEnable = "Enable"
+    /// `ui.panel.config.labs.disable`
+    public var labsDisable = "Disable"
+    /// `ui.panel.config.labs.enable_title`
+    public var labsEnableTitle = "Enable preview feature?"
+    /// `ui.panel.config.labs.enable_confirmation`
+    public var labsEnableConfirmation = "This preview feature is stable but may evolve based on feedback. "
+        + "Enabling it may affect your setup, and changes may persist after disabling."
+    /// `ui.panel.config.labs.disable_title`
+    public var labsDisableTitle = "Disable preview feature?"
+    /// `ui.panel.config.labs.disable_confirmation`
+    public var labsDisableConfirmation = "This will disable the preview feature, but changes made while it was "
+        + "active may still affect your setup."
+    /// `ui.panel.config.labs.enable_failed`
+    public var labsEnableFailed: (_ error: String) -> String = { "Enabling preview feature failed: \($0)" }
+    /// `ui.panel.config.labs.disable_failed`
+    public var labsDisableFailed: (_ error: String) -> String = { "Disabling preview feature failed: \($0)" }
+    /// `ui.panel.config.labs.progress.creating_backup`
+    public var labsCreatingBackup = "Creating backup"
+    /// `ui.panel.config.labs.progress.backing_up_before_enabling`
+    public var labsBackingUpBeforeEnabling = "Home Assistant is being backed up before enabling the Home "
+        + "Assistant Labs preview feature"
+    /// `ui.panel.config.labs.create_backup.automatic`
+    public var labsBackupAutomatic = "Automatic backup before enabling"
+    /// `ui.panel.config.labs.create_backup.automatic_description_last`
+    public var labsBackupAutomaticLast: (_ relativeTime: String) -> String = { "Last automatic backup \($0)." }
+    /// `ui.panel.config.labs.create_backup.automatic_description_none`
+    public var labsBackupAutomaticNone = "No automatic backup yet."
+    /// `ui.panel.config.labs.create_backup.manual`
+    public var labsBackupManual = "Create manual backup before enabling"
+    /// `ui.panel.config.labs.create_backup.manual_description`
+    public var labsBackupManualDescription = "Includes Home Assistant settings and history."
+
+    // MARK: AI (`ui.panel.config.ai.*`, `ui.panel.config.ai_task.*`)
+
+    /// `ui.panel.config.ai.caption`
+    public var aiTitle = "AI"
+    /// `ui.panel.config.ai_task.header`
+    public var aiTaskHeader = "AI suggestions"
+    /// `ui.panel.config.ai_task.description`, without the button's icon.
+    public var aiTaskDescription = "Home Assistant can use generative AI to help you with tasks. Look for the "
+        + "button with the sparkle icon throughout Home Assistant to get suggestions. Select an AI task entity to "
+        + "use this feature."
+    /// `ui.panel.config.ai_task.gen_data_header`
+    public var aiGenDataHeader = "Data generation tasks"
+    /// `ui.panel.config.ai_task.gen_data_description`
+    public var aiGenDataDescription = "Suggest automation names."
+    /// `ui.panel.config.ai_task.gen_image_header`
+    public var aiGenImageHeader = "Image generation tasks"
+    /// `ui.panel.config.ai_task.gen_image_description`
+    public var aiGenImageDescription = "Generate images."
+    /// `ui.panel.config.ai_task.evaluate_header`
+    public var aiEvaluateHeader = "Decisions"
+    /// `ui.panel.config.ai_task.evaluate_description`
+    public var aiEvaluateDescription = "Evaluate questions."
+    /// `ui.components.entity.entity-picker.clear`, the choice of no entity.
+    public var aiNone = "None"
+
+    // MARK: Entity ID format (`ui.panel.config.entity_id_format.*`)
+
+    /// `ui.panel.config.entity_id_format.caption`
+    public var entityIdFormatTitle = "Entity ID format"
+    /// `ui.panel.config.entity_id_format.card.header`
+    public var entityIdFormatHeader = "Entity ID format for new entities"
+    /// `ui.panel.config.entity_id_format.card.description`
+    public var entityIdFormatDescription = "Entity IDs are used to reference entities in automations, scripts, "
+        + "and dashboards. This format only applies when a new ID is created. Using it is optional, and you can "
+        + "still rename each entity's ID afterwards in its settings. Parts without a value are omitted from the "
+        + "entity ID."
+    /// `ui.panel.config.entity_id_format.card.editor.label`
+    public var entityIdFormatLabel = "Format"
+    /// `ui.panel.config.entity_id_format.card.editor.add`
+    public var entityIdFormatAdd = "Add"
+    /// `ui.panel.config.entity_id_format.card.preview`
+    public var entityIdFormatExamples = "Examples"
+    /// `ui.panel.config.entity_id_format.card.preview_error`
+    public var entityIdFormatPreviewError = "Failed to generate preview"
+    /// `ui.panel.config.entity_id_format.card.unused_part`
+    public var entityIdFormatUnusedPart: (_ name: String) -> String = { "\($0) (not used in format)" }
+    /// `ui.panel.config.entity_id_format.card.reset`
+    public var entityIdFormatReset = "Reset to default"
+    /// `ui.components.entity.entity-name-picker.types.*`, by the part's raw value.
+    public var entityIdParts = [
+        "floor": "Floor", "area": "Area", "parent_device": "Parent device", "device": "Device", "entity": "Entity",
+    ]
+    /// `ui.panel.config.entity_id_format.card.examples.*`: the two entities the format is shown on.
+    public var entityIdExamples = [
+        EntityIdExample(name: "Thermostat", parts: [
+            .floor: "Ground floor", .area: "Living room", .device: "Thermostat", .entity: "Temperature",
+        ]),
+        EntityIdExample(name: "Power strip", parts: [
+            .floor: "First floor", .area: "Office", .parentDevice: "Power strip", .device: "Outlet 1",
+            .entity: "Power",
+        ]),
+    ]
     public init() {}
 }

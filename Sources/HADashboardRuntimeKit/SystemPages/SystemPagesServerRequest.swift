@@ -83,6 +83,9 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     case integrationManifests
     /// The preview features the integrations offer, and which are on (`labs/list`).
     case labFeatures
+    /// The integrations' words for their preview features, in a language
+    /// (`frontend/get_translations` of the `preview_features` category).
+    case previewFeatureTranslations(language: String)
     /// Turns a preview feature on or off, after a backup when asked (`labs/update`).
     case updateLabFeature(domain: String, previewFeature: String, enabled: Bool, createBackup: Bool?)
     /// Whether the Supervisor backs up before it updates Home Assistant Core
@@ -327,6 +330,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("manifest/list")
         case .labFeatures:
             .read("labs/list")
+        case let .previewFeatureTranslations(language):
+            .read("frontend/get_translations", ["language": .string(language), "category": "preview_features"])
         case let .updateLabFeature(domain, previewFeature, enabled, createBackup):
             .write("labs/update", LabPreviewFeature.update(
                 domain: domain,

@@ -50,6 +50,12 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardSystemGeneralPage(host: host))
         case .systemInformation:
             AnyView(DashboardSystemInformationPage(host: host))
+        case let .labs(query):
+            AnyView(DashboardLabsPage(host: host, query: query))
+        case .ai:
+            AnyView(DashboardAITaskPage(host: host))
+        case .entityIdFormat:
+            AnyView(DashboardEntityIdFormatPage(host: host))
         // Machine: network, storage, hardware
         case .network:
             AnyView(DashboardNetworkSettingsPage(host: host))
