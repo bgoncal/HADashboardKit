@@ -8,6 +8,7 @@ public struct DashboardsStrings: Sendable {
     public var management = DashboardsManagementStrings()
     public var myLinks = DashboardsMyLinkStrings()
     public var energy = DashboardsEnergyStrings()
+    public var profile = DashboardsProfileStrings()
 
     public init() {}
 }

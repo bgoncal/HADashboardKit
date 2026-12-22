@@ -144,6 +144,39 @@ enum DashboardsPreviewFixtures {
         ]
     }
 
+    /// The code the fixture's authenticator set-up accepts.
+    static let mfaCode = "123456"
+
+    /// The first step of setting up the authenticator app module, as `auth/setup_mfa` answers.
+    static func mfaSetupForm(errors: [String: HADashboardValue]) -> HADashboardValue {
+        [
+            "type": "form",
+            "flow_id": "mfa1",
+            "handler": "totp",
+            "step_id": "init",
+            "data_schema": [["type": "string", "name": "code", "required": true]],
+            "errors": .object(errors),
+            "description_placeholders": [
+                "code": "JBSWY3DPEHPK3PXP",
+                "url": "otpauth://totp/Home%20Assistant:paulus?secret=JBSWY3DPEHPK3PXP&issuer=Home%20Assistant",
+                "qr_code": "<svg></svg>",
+            ],
+            "last_step": .null,
+        ]
+    }
+
+    /// The server's words for the authenticator app's set-up (`auth/strings.json`, `mfa_setup`).
+    static let mfaTranslations: [String: String] = [
+        "component.auth.mfa_setup.totp.step.init.title": "Set up two-factor authentication using TOTP",
+        "component.auth.mfa_setup.totp.step.init.description":
+            "To activate two-factor authentication using time-based one-time passwords, scan the QR code with "
+            + "your authentication app.\n\n{qr_code}\n\nAfter scanning the code, enter the six-digit code from "
+            + "your app to verify the setup. If you have problems scanning the QR code, do a manual setup with "
+            + "code **`{code}`**.",
+        "component.auth.mfa_setup.totp.step.init.data.code": "Code",
+        "component.auth.mfa_setup.totp.error.invalid_code": "Invalid code, please try again.",
+    ]
+
     private static func panel(
         _ urlPath: String,
         component: String,

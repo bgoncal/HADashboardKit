@@ -101,6 +101,18 @@ public final class DashboardsPreviewServer {
         case let .saveUserData(key, value):
             userData[key.rawValue] = value
             return .success(.null)
+        case .startMFASetup:
+            return .success(DashboardsPreviewFixtures.mfaSetupForm(errors: [:]))
+        case let .submitMFASetup(_, userInput):
+            // The fixture's authenticator accepts one code.
+            guard userInput["code"]?.stringValue == DashboardsPreviewFixtures.mfaCode else {
+                return .success(DashboardsPreviewFixtures.mfaSetupForm(errors: ["base": "invalid_code"]))
+            }
+            return .success([
+                "type": "create_entry", "flow_id": "mfa1", "handler": "totp", "title": "Authenticator app",
+            ])
+        case .disableMFA:
+            return .success(.null)
         case .energyPreferences:
             return .success(.object(energyPreferences))
         case let .saveEnergyPreferences(preferences):

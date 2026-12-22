@@ -40,6 +40,10 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     case energyFixedCost = "energy-fixed-cost"
     /// The first step of the energy dashboard's set-up.
     case energySetup = "energy-setup"
+    /// The sidebar being customised.
+    case sidebar
+    /// The first step of setting up the authenticator app.
+    case mfaSetup = "mfa-setup"
     /// A My link the frontend does not know.
     case myLinkNotSupported = "my-link-not-supported"
     /// A My link to a page of an integration that is not set up.
@@ -50,6 +54,9 @@ enum DashboardsSnapshotPage: String, CaseIterable {
         let host = DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context)
         if self == .resourcesEmpty {
             host.dashboardsServer.resources = []
+        }
+        if self == .sidebar {
+            host.dashboardsServer.userData["sidebar"] = ["panelOrder": ["map", "energy"], "hiddenPanels": ["todo"]]
         }
         if self == .energySetup {
             host.dashboardsServer.energyPreferences = ["energy_sources": [], "device_consumption": []]
@@ -163,6 +170,14 @@ enum DashboardsSnapshotPage: String, CaseIterable {
             NavigationStack {
                 DashboardEnergySetupWizard(host: host) {}
             }
+        case .sidebar:
+            DashboardSidebarEditorSheet(host: host)
+        case .mfaSetup:
+            DashboardMFASetupSheet(
+                host: host,
+                moduleId: "totp",
+                words: MFASetupWords(translations: DashboardsPreviewFixtures.mfaTranslations)
+            )
         case .myLinkNotSupported:
             NavigationStack {
                 DashboardMyLinkPage(host: host, link: MyLink(key: "nope"))
