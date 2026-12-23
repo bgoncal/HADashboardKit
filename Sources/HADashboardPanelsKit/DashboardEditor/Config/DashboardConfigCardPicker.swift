@@ -2,8 +2,8 @@ import HADashboardRuntimeKit
 import HADashboardUIKit
 import SwiftUI
 
-/// Where a new card comes from (`hui-dialog-create-card`): the cards suggested for an entity of the
-/// home, or every type of card there is.
+/// Where a new card or badge comes from (`hui-dialog-create-card`, `hui-dialog-create-badge`): the ones
+/// suggested for an entity of the home, or every type there is.
 struct DashboardConfigCardPicker: View {
     @EnvironmentObject private var editing: DashboardConfigEditing
     @EnvironmentObject private var context: DashboardContext
@@ -14,10 +14,11 @@ struct DashboardConfigCardPicker: View {
     init(
         context: DashboardContext,
         dashboard: HADashboardValue,
+        kind: DashboardConfigFormKind = .card,
         onPick: @escaping (HADashboardValue, Bool) -> Void
     ) {
         self.init(
-            model: DashboardCardPickerModel(context: context, dashboard: dashboard),
+            model: DashboardCardPickerModel(context: context, dashboard: dashboard, kind: kind),
             onPick: onPick
         )
     }
@@ -38,14 +39,19 @@ struct DashboardConfigCardPicker: View {
                     tabs: [
                         HATabItem(
                             id: DashboardCardPickerTab.entity.rawValue,
-                            name: words.text("cardpicker.by_entity")
+                            name: model.words(card: "cardpicker.by_entity", badge: "badge_picker.by_entity")
                         ),
-                        HATabItem(id: DashboardCardPickerTab.card.rawValue, name: words.text("cardpicker.by_card")),
+                        HATabItem(
+                            id: DashboardCardPickerTab.card.rawValue,
+                            name: model.words(card: "cardpicker.by_card", badge: "badge_picker.by_badge")
+                        ),
                     ],
                     selection: $model.tab
                 )
                 switch model.shownTab {
                 case .entity: DashboardCardPickerEntities(model: model) { onPick($0, true) }
+                case .card where model.kind == .badge:
+                    DashboardBadgePickerTypes(model: model) { onPick($0, false) }
                 case .card: DashboardCardPickerTypes(model: model) { onPick($0, false) }
                 }
             }
@@ -58,15 +64,18 @@ struct DashboardConfigCardPicker: View {
                 model.shownTab == .entity ? "cardpicker.search_entities" : "edit_card.search_cards"
             )
         )
-        .navigationTitle(words.text("edit_card.pick_card"))
+        .navigationTitle(model.words(card: "edit_card.pick_card", badge: "edit_badge.pick_badge"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                if let copied = editing.clipboard[.card] {
+                if let copied = editing.clipboard[model.kind == .badge ? .badge : .card] {
                     Button {
                         onPick(copied, false)
                     } label: {
-                        Label(words.text("cardpicker.paste_card"), systemSymbol: .docOnClipboard)
+                        Label(
+                            model.words(card: "cardpicker.paste_card", badge: "badge_picker.paste_badge"),
+                            systemSymbol: .docOnClipboard
+                        )
                     }
                 }
             }

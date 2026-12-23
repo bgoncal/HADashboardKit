@@ -174,7 +174,7 @@ public struct DashboardEditorScreen<Host: DashboardEditorHost>: View {
     private func sheet(_ sheet: DashboardEditorSheet) -> some View {
         Group {
             switch sheet {
-            case let .item(item) where item.kind == .card:
+            case let .item(item) where item.kind != .section:
                 DashboardItemEditorSheet(item: item, model: model, services: DashboardConfigServices(host: host))
             case let .item(item):
                 DashboardEditorYAMLSheet(item: item)

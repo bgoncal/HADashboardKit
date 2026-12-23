@@ -75,6 +75,11 @@ enum DashboardConfigFormSamples {
     ].map { Sample(.card, $0) }
 
     static let parts: [Sample] = [
+        Sample(.badge, #"{"entity": "light.ceiling", "show_name": true, "x": null}"#),
+        Sample(.badge, #"{"type": "entity", "entity": "light.ceiling", "label": "A", "content": ["state"]}"#),
+        Sample(.badge, #"{"type": "state-label", "entity": "light.ceiling", "name": "Lamp"}"#),
+        Sample(.badge, #"{"type": "alert", "entity": "binary_sensor.smoke", "show_state": true}"#),
+        Sample(.badge, #"{"type": "shortcut", "text": "Go", "tap_action": \#(action)}"#),
         Sample(.row, #"{"entity": "sensor.living_room_temperature", "secondary": [{"type": "state", "x": null}]}"#),
         Sample(.headingBadge, #"{"type": "entity", "entity": "light.ceiling", "visibility": [{"condition": "moon"}]}"#),
         Sample(.headingBadge, #"{"type": "button", "text": "Go", "tap_action": \#(action)}"#),

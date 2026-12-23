@@ -162,7 +162,7 @@ public final class DashboardConfigEditorModel: ObservableObject {
         guard value.objectValue != nil else {
             return .failure(.invalid)
         }
-        if kind.requiresType, value["type"]?.stringValue?.isEmpty != false {
+        if value["type"]?.stringValue?.isEmpty ?? kind.requiresType {
             return .failure(.missingType)
         }
         return .success(value)

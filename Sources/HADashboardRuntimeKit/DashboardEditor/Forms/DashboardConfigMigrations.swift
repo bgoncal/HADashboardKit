@@ -128,7 +128,54 @@ enum DashboardConfigMigrations {
         return config
     }
 
+    /// `name`, `show_name`, `show_state`, `state_content` and `display_type` of an entity's badge
+    /// became its `label` and `content`.
+    static func badge(_ config: Config) -> Config {
+        let old = ["name", "show_name", "show_state", "state_content", "display_type"]
+        guard old.contains(where: { isSet($0, in: config) }) else {
+            return config
+        }
+        var config = config
+        let display = config["display_type"]?.stringValue
+        let showsName = config["show_name"]?.boolValue ?? (display == "complete")
+        let showsState = config["show_state"]?.boolValue ?? (display != "minimal")
+        let name = isSet("name", in: config) ? content(ofName: config["name"] ?? .null) : defaultName
+        if !isSet("label", in: config), showsName, showsState {
+            config["label"] = name
+        }
+        if !isSet("content", in: config) {
+            if showsState {
+                if let words = config["state_content"], !words.isNull {
+                    config["content"] = .array(DashboardContentNotation.words.items(words).flatMap { word in
+                        word == "name" ? DashboardContentNotation.content.items(name) : contentItems(ofWord: word)
+                    })
+                }
+            } else {
+                config["content"] = showsName ? name : []
+            }
+        }
+        for key in old {
+            config[key] = nil
+        }
+        return config
+    }
+
+    /// A `state-label` badge, which became an entity's badge that says its name.
+    static func stateLabelBadge(_ config: Config) -> Config {
+        var config = config
+        config["type"] = "entity"
+        if !isSet("show_name", in: config) {
+            config["show_name"] = true
+        }
+        return badge(config)
+    }
+
     // MARK: Pieces
+
+    /// The frontend's `DEFAULT_NAME_PARTS`: the device, and what it is on it.
+    static let defaultName: HADashboardValue = [
+        ["type": "name", "name": "device"], ["type": "name", "name": "entity"],
+    ]
 
     static func content(ofName name: HADashboardValue) -> HADashboardValue {
         if case .string = name {

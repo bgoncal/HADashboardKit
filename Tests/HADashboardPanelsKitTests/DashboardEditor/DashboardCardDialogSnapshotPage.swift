@@ -29,6 +29,11 @@ enum DashboardCardDialogSnapshotPage: String, CaseIterable {
     case pickSuggestion = "pick-suggestion"
     case pickSuggestionPad = "pick-suggestion-pad"
     case pickCard = "pick-card"
+    case badge
+    case badgeAlert = "badge-alert"
+    case badgeShortcut = "badge-shortcut"
+    case pickBadge = "pick-badge"
+    case pickBadgeSuggestion = "pick-badge-suggestion"
 
     @MainActor var size: CGSize {
         switch self {
@@ -84,22 +89,32 @@ enum DashboardCardDialogSnapshotPage: String, CaseIterable {
         case .pickEntity: await sheet(nil)
         case .pickSuggestion, .pickSuggestionPad: picker { $0.entityId = "light.ceiling" }
         case .pickCard: picker { $0.tab = DashboardCardPickerTab.card.rawValue }
+        case .badge:
+            await sheet(["type": "entity", "entity": "light.ceiling", "show_name": true], kind: .badge)
+        case .badgeAlert: await sheet(["type": "alert", "entity": "binary_sensor.front_door"], kind: .badge)
+        case .badgeShortcut:
+            await sheet([
+                "type": "shortcut", "text": "Energy", "icon": "mdi:lightning-bolt",
+                "tap_action": ["action": "navigate", "navigation_path": "/energy"],
+            ], kind: .badge)
+        case .pickBadge: picker(.badge) { $0.tab = DashboardCardPickerTab.card.rawValue }
+        case .pickBadgeSuggestion: picker(.badge) { $0.entityId = "light.ceiling" }
         }
     }
 
     @MainActor
-    private func sheet(_ card: HADashboardValue?) async -> AnyView {
+    private func sheet(_ value: HADashboardValue?, kind: DashboardItemKind = .card) async -> AnyView {
         let host = DashboardEditorDemoFixtures.host()
         let model = DashboardEditorDemoFixtures.model(host: host)
         await model.session.load()
-        let cards = "views/0/sections/0/cards"
+        let list = kind == .badge ? "views/0/badges" : "views/0/sections/0/cards"
         return AnyView(
             DashboardItemEditorSheet(
                 item: DashboardEditorItem(
-                    kind: .card,
-                    path: DashboardConfigPath(string: card == nil ? cards : "\(cards)/1"),
-                    isNew: card == nil,
-                    value: card
+                    kind: kind,
+                    path: DashboardConfigPath(string: value == nil ? list : "\(list)/1"),
+                    isNew: value == nil,
+                    value: value
                 ),
                 model: model,
                 services: DashboardConfigServices(host: host)
@@ -120,8 +135,15 @@ enum DashboardCardDialogSnapshotPage: String, CaseIterable {
     }
 
     @MainActor
-    private func picker(_ setUp: (DashboardCardPickerModel) -> Void) -> AnyView {
-        let model = DashboardCardPickerModel(context: DashboardPanelsPreviewFixtures.context, dashboard: .null)
+    private func picker(
+        _ kind: DashboardConfigFormKind = .card,
+        _ setUp: (DashboardCardPickerModel) -> Void
+    ) -> AnyView {
+        let model = DashboardCardPickerModel(
+            context: DashboardPanelsPreviewFixtures.context,
+            dashboard: .null,
+            kind: kind
+        )
         setUp(model)
         return AnyView(NavigationStack {
             DashboardConfigCardPicker(model: model) { _, _ in }

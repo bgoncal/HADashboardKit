@@ -274,4 +274,39 @@ struct DashboardConfigFormTests {
         #expect(tile["actions"] == nil)
         #expect(tile["default_action"] == "more-info")
     }
+
+    // MARK: Badges
+
+    /// `migrateEntityBadgeConfig` and `migrateStateLabelBadgeConfig`.
+    @Test func anOldBadgeIsWrittenInTheNewNotation() throws {
+        let name = DashboardConfigMigrations.defaultName
+        let named = #"{"type": "entity", "entity": "light.a", "show_name": true, "x": null}"#
+        #expect(try edited(named, .badge, ["color": "red"]) == [
+            "type": "entity", "entity": "light.a", "label": name, "color": "red", "x": .null,
+        ])
+        let onlyName = #"{"type": "entity", "entity": "light.a", "show_name": true, "show_state": false}"#
+        #expect(try edited(onlyName, .badge, ["color": "red"])["content"] == name)
+        let minimal = #"{"entity": "light.a", "display_type": "minimal"}"#
+        #expect(try edited(minimal, .badge, ["color": "red"])["content"] == [])
+        let words = #"{"entity": "light.a", "name": "Lamp", "state_content": ["name", "state"]}"#
+        #expect(try edited(words, .badge, ["color": "red"])["content"] == ["Lamp", ["type": "state"]])
+        let label = #"{"type": "state-label", "entity": "light.a", "name": "Lamp"}"#
+        #expect(try edited(label, .badge, ["color": "red"]) == [
+            "type": "entity", "entity": "light.a", "label": "Lamp", "color": "red",
+        ])
+    }
+
+    @Test func anAlertBadgeSaysWhichElementsItShows() throws {
+        let json = #"{"type": "alert", "entity": "binary_sensor.smoke"}"#
+        #expect(try form(json, .badge).data["displayed_elements"] == ["name", "icon"])
+        let changed = try edited(json, .badge, ["displayed_elements": ["state"]])
+        #expect(changed["show_name"] == false && changed["show_state"] == true && changed["show_icon"] == false)
+        #expect(changed["displayed_elements"] == nil)
+    }
+
+    @Test func aBadgeWithoutAnEditorIsYAML() throws {
+        for json in [#"{"type": "custom:x"}"#, #"{"type": "entity-filter"}"#, #"{"type": ""}"#] {
+            #expect(throws: (any Error).self) { try form(json, .badge) }
+        }
+    }
 }

@@ -3,8 +3,8 @@ import HADashboardRuntimeKit
 import HADashboardUIKit
 import SwiftUI
 
-/// Where the card picker is: what is searched, which parts of the home are open and which entity
-/// cards are suggested for.
+/// Where the picker of a card or a badge is: what is searched, which parts of the home are open and
+/// which entity cards are suggested for.
 @MainActor
 final class DashboardCardPickerModel: ObservableObject {
     @Published var tab: String? = DashboardCardPickerTab.entity.rawValue
@@ -13,18 +13,24 @@ final class DashboardCardPickerModel: ObservableObject {
     @Published var entityId: String?
     @Published private(set) var expanded: Set<String>
 
+    /// Whether cards or badges are picked.
+    let kind: DashboardConfigFormKind
     let tree: DashboardEntityTree
     let catalog: DashboardCardCatalog
+    let badges: DashboardBadgeCatalog
     private let context: DashboardContext
     private let stubs: DashboardCardStubs
     /// What a new card of each kind starts as, looked for once.
     private var made: [DashboardCardType: HADashboardValue] = [:]
+    private var madeBadges: [String: HADashboardValue] = [:]
 
-    init(context: DashboardContext, dashboard: HADashboardValue) {
+    init(context: DashboardContext, dashboard: HADashboardValue, kind: DashboardConfigFormKind = .card) {
         let tree = DashboardEntityTree(context: context)
         self.context = context
+        self.kind = kind
         self.tree = tree
         catalog = DashboardCardCatalog(words: context.strings.form.words)
+        badges = DashboardBadgeCatalog(words: context.strings.form.words)
         stubs = DashboardCardStubs(context: context, dashboard: dashboard)
         expanded = tree.initiallyExpanded
     }
@@ -62,8 +68,27 @@ final class DashboardCardPickerModel: ObservableObject {
         return stub
     }
 
+    func badgeStub(_ type: String) -> HADashboardValue {
+        if let stub = madeBadges[type] {
+            return stub
+        }
+        let stub = HADashboardValue.object(stubs.badge(type))
+        madeBadges[type] = stub
+        return stub
+    }
+
     var suggestions: [DashboardCardSuggestion] {
-        entityId.map { DashboardCardSuggestions(context: context).cards(for: $0) } ?? []
+        guard let entityId else {
+            return []
+        }
+        return kind == .badge
+            ? DashboardBadgeSuggestions(context: context).badges(for: entityId)
+            : DashboardCardSuggestions(context: context).cards(for: entityId)
+    }
+
+    /// The picker's words, which it has twice: about cards, and about badges.
+    func words(card: String, badge: String) -> String {
+        context.strings.form.words.text(kind == .badge ? badge : card)
     }
 
     /// The tree as rows: a branch's own only while it is open.

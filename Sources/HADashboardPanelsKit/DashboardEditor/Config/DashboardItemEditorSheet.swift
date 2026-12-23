@@ -2,8 +2,9 @@ import HADashboardRuntimeKit
 import HADashboardUIKit
 import SwiftUI
 
-/// The dialog of a card (`hui-dialog-edit-card`): its form or its YAML under how it looks. A new card is
-/// picked first (`hui-dialog-create-card`); one suggested for an entity goes on the dashboard as it is.
+/// The dialog of a card or a badge (`hui-dialog-edit-card`, `hui-dialog-edit-badge`): its form or its
+/// YAML under how it looks. A new one is picked first (`hui-dialog-create-card`,
+/// `hui-dialog-create-badge`); one suggested for an entity goes on the dashboard as it is.
 struct DashboardItemEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var model: DashboardEditorModel
@@ -18,12 +19,13 @@ struct DashboardItemEditorSheet: View {
     private let item: DashboardEditorItem
 
     init(item: DashboardEditorItem, model: DashboardEditorModel, services: DashboardConfigServices) {
-        let value = item.value ?? [:]
+        let value = item.kind == .badge ? Self.badge(item.value) : item.value ?? [:]
         self.item = item
         _original = State(initialValue: value)
         _isPicking = State(initialValue: item.value == nil)
         _editing = StateObject(wrappedValue: DashboardConfigEditing(
             root: value,
+            kind: item.kind == .badge ? .badge : .card,
             grid: DashboardConfigGridPlace(card: item.path, in: model.document),
             dashboard: model.document.raw,
             strings: model.strings,
@@ -36,7 +38,12 @@ struct DashboardItemEditorSheet: View {
         NavigationStack {
             Group {
                 if isPicking {
-                    DashboardConfigCardPicker(context: context, dashboard: editing.dashboard, onPick: pick)
+                    DashboardConfigCardPicker(
+                        context: context,
+                        dashboard: editing.dashboard,
+                        kind: editing.kind,
+                        onPick: pick
+                    )
                 } else {
                     editor
                 }
@@ -71,10 +78,13 @@ struct DashboardItemEditorSheet: View {
     }
 
     private var editor: some View {
-        DashboardConfigEditorPage(
-            kind: .card,
+        let words = context.strings.form.words
+        return DashboardConfigEditorPage(
+            kind: editing.kind,
             value: $editing.root,
-            title: DashboardConfigTitle.card(editing.root, words: context.strings.form.words),
+            title: editing.kind == .badge
+                ? DashboardConfigTitle.badge(editing.root, words: words)
+                : DashboardConfigTitle.card(editing.root, words: words),
             context: context,
             isRoot: true
         )
@@ -86,6 +96,14 @@ struct DashboardItemEditorSheet: View {
                 .disabled(editing.hasProblem || !item.isNew && !isChanged)
             }
         }
+    }
+
+    /// A badge that is nothing but an entity, written out as `ensureBadgeConfig` does.
+    private static func badge(_ value: HADashboardValue?) -> HADashboardValue {
+        guard let entity = value?.stringValue else {
+            return value ?? [:]
+        }
+        return ["type": "entity", "entity": .string(entity), "show_name": true]
     }
 
     private var isChanged: Bool {

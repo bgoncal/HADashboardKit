@@ -10,7 +10,7 @@ extension DashboardConfigForms {
             return condition(source)
         }
         let type = source.string("type")
-        if kind.requiresType, type?.isEmpty != false {
+        if type?.isEmpty ?? kind.requiresType {
             return .failure(DashboardConfigFormProblem(.missingType))
         }
         guard let form = form(kind, type: type, source) else {
@@ -26,7 +26,8 @@ extension DashboardConfigForms {
     ) -> DashboardConfigForm? {
         switch kind {
         case .card: return card(DashboardCardType(type: type), source)
-        case .badge, .condition: return nil
+        case .badge: return badge(type ?? "entity", source)
+        case .condition: return nil
         case .feature:
             return DashboardCardFeatureType(rawValue: type ?? "").flatMap { feature($0, source) }
         case .row:

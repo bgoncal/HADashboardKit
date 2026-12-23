@@ -53,7 +53,7 @@ struct DashboardConfigEditorPage: View {
                     model.toggle(value)
                 } label: {
                     Label(
-                        words.text(model.isYAML ? "edit_card.show_visual_editor" : "edit_card.show_code_editor"),
+                        words.text("\(editing.wordBase).show_\(model.isYAML ? "visual" : "code")_editor"),
                         systemSymbol: model.isYAML ? .sliderHorizontal3 : .curlybraces
                     )
                 }

@@ -38,4 +38,9 @@ final class DashboardConfigEditing: ObservableObject {
         self.clipboard = clipboard
         self.services = services
     }
+
+    /// Where the words of the dialog are: a card's and a badge's have the same names.
+    var wordBase: String {
+        kind == .badge ? "edit_badge" : "edit_card"
+    }
 }

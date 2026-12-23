@@ -96,4 +96,24 @@ struct DashboardCardPickerTests {
         #expect(tree.matching("living humidity").map(\.id) == ["sensor.living_room_humidity"])
         #expect(tree.matching("  ").isEmpty)
     }
+
+    @Test("Every badge of the picker has a name and an example, and an entity is suggested its own")
+    func badges() {
+        let catalog = DashboardBadgeCatalog(words: words)
+        let stubs = DashboardCardStubs(context: context)
+        #expect(catalog.badges.map(\.name) == ["Alert", "Entity", "Shortcut"])
+        for entry in catalog.badges {
+            #expect(!entry.description.isEmpty)
+            #expect(stubs.badge(entry.type)["type"] == .string(entry.type))
+        }
+        #expect(catalog.matching("short").map(\.type) == ["shortcut"])
+        #expect(DashboardBadgeCatalog.name(ofType: "custom:x", words: words) == "x")
+
+        let titles = { (id: String) in
+            DashboardBadgeSuggestions(context: context).badges(for: id).map { $0.title(words: words) }
+        }
+        #expect(titles("light.ceiling") == ["Entity", "Entity - With name"])
+        #expect(titles("alarm_control_panel.home") == ["Entity", "Entity - With name", "Alert"])
+        #expect(titles("sensor.nothing").isEmpty)
+    }
 }

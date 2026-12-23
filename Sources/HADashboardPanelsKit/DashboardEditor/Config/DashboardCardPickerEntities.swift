@@ -75,7 +75,7 @@ struct DashboardCardPickerEntities: View {
 
     @ViewBuilder
     private func picked(_ entityId: String) -> some View {
-        Text(words.text("cardpicker.selected_entity"))
+        Text(model.words(card: "cardpicker.selected_entity", badge: "badge_picker.selected_entity"))
             .haFont(.subheadline)
             .haTextStyle(.secondary)
         HAGroupedList {
@@ -93,23 +93,23 @@ struct DashboardCardPickerEntities: View {
             }
             .background(Color.haCardBackground)
         }
-        Text(words.text("cardpicker.suggestions_title"))
+        Text(model.words(card: "cardpicker.suggestions_title", badge: "badge_picker.suggestions_title"))
             .haFont(.subheadline)
             .haTextStyle(.secondary)
             .accessibilityAddTraits(.isHeader)
         DashboardCardPickerGrid {
             ForEach(model.suggestions) { suggestion in
                 let title = suggestion.title(words: words)
-                DashboardCardPickerTile(title: title, card: .object(suggestion.config)) {
+                DashboardCardPickerTile(title: title, card: .object(suggestion.config), kind: model.kind) {
                     onPick(.object(suggestion.config))
                 }
             }
         }
         VStack(spacing: DesignSystem.Spaces.one) {
-            Text(words.text("cardpicker.not_found"))
+            Text(model.words(card: "cardpicker.not_found", badge: "badge_picker.not_found"))
                 .haFont(.subheadline)
                 .haTextStyle(.secondary)
-            Button(words.text("cardpicker.browse_cards")) {
+            Button(model.words(card: "cardpicker.browse_cards", badge: "badge_picker.browse_badges")) {
                 model.tab = DashboardCardPickerTab.card.rawValue
             }
             .buttonStyle(.haCompact(appearance: .plain))

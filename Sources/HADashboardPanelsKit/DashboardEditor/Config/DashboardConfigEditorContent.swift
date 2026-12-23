@@ -57,7 +57,7 @@ struct DashboardConfigEditorContent: View {
     private func name(_ kind: DashboardConfigFormTabKind) -> String {
         switch kind {
         case .conditions, .card: words.text("card.conditional.\(kind.rawValue)")
-        default: words.text("edit_card.tab_\(kind.rawValue)")
+        default: words.text("\(editing.wordBase).tab_\(kind.rawValue)")
         }
     }
 
@@ -76,7 +76,7 @@ struct DashboardConfigEditorContent: View {
             AnyView(VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                 fields(form, .extras)
                 if isRoot {
-                    HAFormExpandable(title: words.text("edit_card.tab_visibility"), icon: .eyeIcon) {
+                    HAFormExpandable(title: words.text("\(editing.wordBase).tab_visibility"), icon: .eyeIcon) {
                         DashboardConfigVisibilityEditor(value: $value)
                     }
                 }

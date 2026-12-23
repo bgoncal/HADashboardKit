@@ -26,7 +26,7 @@ public enum DashboardConfigFormKind: String, CaseIterable, Sendable {
     /// Whether an item may be written as just its entity's id.
     public var allowsBareEntity: Bool {
         switch self {
-        case .card, .feature, .headerFooter, .element, .condition: false
+        case .card, .badge, .feature, .headerFooter, .element, .condition: false
         default: true
         }
     }
