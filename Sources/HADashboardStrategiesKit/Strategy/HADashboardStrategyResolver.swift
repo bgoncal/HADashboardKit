@@ -92,21 +92,7 @@ public struct HADashboardStrategyResolver: Sendable {
         guard let strategy = view.strategy else {
             return view
         }
-        let generated: HADashboardValue?
-        switch strategy.type {
-        case HomeOverviewViewStrategy.type:
-            generated = HomeOverviewViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
-        case HomeAreaViewStrategy.type:
-            generated = HomeAreaViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
-        case HomeMediaPlayersViewStrategy.type:
-            generated = HomeMediaPlayersViewStrategy.generate(hass: hass, strings: strings)
-        case HomeOtherDevicesViewStrategy.type:
-            generated = HomeOtherDevicesViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
-        case IframeViewStrategy.type:
-            generated = IframeViewStrategy.generate(config: strategy.options)
-        default:
-            generated = nil
-        }
+        let generated = generatedView(strategy)
         guard let generated else {
             return view
         }
@@ -121,5 +107,82 @@ public struct HADashboardStrategyResolver: Sendable {
         let merged = HADashboardValue.object(base.filter { !$0.value.isNull })
             .merging(generated.objectValue ?? [:])
         return HADashboardParser.view(from: merged)
+    }
+
+    /// What the strategy of a view generates, `nil` for one there is no port of.
+    private func generatedView(_ strategy: HADashboardStrategyReference) -> HADashboardValue? {
+        switch strategy.type {
+        case HomeOverviewViewStrategy.type:
+            HomeOverviewViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
+        case HomeAreaViewStrategy.type:
+            HomeAreaViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
+        case HomeMediaPlayersViewStrategy.type:
+            HomeMediaPlayersViewStrategy.generate(hass: hass, strings: strings)
+        case HomeOtherDevicesViewStrategy.type:
+            HomeOtherDevicesViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
+        case IframeViewStrategy.type:
+            IframeViewStrategy.generate(config: strategy.options)
+        default:
+            nil
+        }
+    }
+
+    /// A dashboard's configuration with every strategy in it worked out
+    /// (`expandLovelaceConfigStrategies`), as it is stored when the user takes control of it. `nil`
+    /// when any of them is one this resolver does not generate: storing the rest would lose what that
+    /// one shows.
+    public func expandedConfiguration(_ configuration: HADashboardValue) -> HADashboardValue? {
+        var expanded = configuration
+        if configuration["strategy"] != nil {
+            guard let strategy = try? HADashboardParser.dashboard(from: configuration).strategy else {
+                return nil
+            }
+            switch strategy.type {
+            case HomeDashboardStrategy.type:
+                expanded = HomeDashboardStrategy.generate(config: strategy.options, hass: hass, strings: strings)
+            case IframeViewStrategy.type:
+                expanded = IframeViewStrategy.generateDashboard(config: strategy.options)
+            default:
+                return nil
+            }
+            expanded = Self.withoutNulls(expanded)
+        }
+        var views: [HADashboardValue] = []
+        for view in expanded["views"]?.arrayValue ?? [] {
+            guard let view = expandedView(view) else {
+                return nil
+            }
+            views.append(view)
+        }
+        var object = expanded.objectValue ?? [:]
+        object["views"] = .array(views)
+        return .object(object)
+    }
+
+    private func expandedView(_ raw: HADashboardValue) -> HADashboardValue? {
+        var view = raw
+        if raw["strategy"] != nil {
+            guard let strategy = HADashboardParser.view(from: raw).strategy, let generated = generatedView(strategy),
+                  generated["strategy"] == nil
+            else {
+                return nil
+            }
+            var object = raw.objectValue ?? [:]
+            object["strategy"] = nil
+            view = HADashboardValue.object(object).merging(Self.withoutNulls(generated).objectValue ?? [:])
+        }
+        let hasGeneratedSection = view["sections"]?.arrayValue?.contains { $0["strategy"] != nil } ?? false
+        return hasGeneratedSection ? nil : view
+    }
+
+    /// What a strategy leaves undefined is not stored: the frontend's own JSON has no such keys.
+    private static func withoutNulls(_ value: HADashboardValue) -> HADashboardValue {
+        if let object = value.objectValue {
+            return .object(object.filter { !$0.value.isNull }.mapValues(withoutNulls))
+        }
+        if let array = value.arrayValue {
+            return .array(array.map(withoutNulls))
+        }
+        return value
     }
 }

@@ -6,6 +6,9 @@ import HADashboardKit
 /// frontend keeps for the session).
 @MainActor
 public final class DashboardClipboard: ObservableObject {
+    /// The one every dashboard's editor shares.
+    public static let shared = DashboardClipboard()
+
     @Published public private(set) var card: HADashboardValue?
     @Published public private(set) var badge: HADashboardValue?
     @Published public private(set) var section: HADashboardValue?

@@ -93,6 +93,15 @@ public final class DashboardGenerator {
         return resolved.strategy == nil ? resolved : nil
     }
 
+    /// A dashboard's configuration with its strategies worked out, as it is stored when the user takes
+    /// control of it; `nil` when one of them has no port here.
+    public func expandedConfiguration(
+        _ configuration: HADashboardValue,
+        context: DashboardContext
+    ) -> HADashboardValue? {
+        resolver(context).expandedConfiguration(configuration)
+    }
+
     private func resolver(_ context: DashboardContext) -> HADashboardStrategyResolver {
         HADashboardStrategyResolver(hass: context.hass, strings: strings)
     }

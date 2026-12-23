@@ -10,13 +10,15 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
     @Environment(\.dashboardsStrings) private var allStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
-    @State private var startsEmpty = false
+    @State private var startsEmpty: Bool
     @State private var isSaving = false
     @State private var error: String?
 
     private let urlPath: String?
     private let mode: DashboardConfigMode
-    private let generated: HADashboardValue
+    private let generated: HADashboardValue?
+    private let onlyEmptyNote: String?
+    private let dismissesOnSave: Bool
     private let onSaved: () -> Void
 
     /// - Parameters:
@@ -24,19 +26,26 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
     ///   - mode: how the dashboard is kept.
     ///   - generated: the dashboard as it is drawn now, its strategies worked out
     ///     (`expandLovelaceConfigStrategies`), which is what is stored unless an empty one is asked
-    ///     for.
+    ///     for. `nil` when the app cannot work it out: only an empty one is offered then.
+    ///   - onlyEmptyNote: why only an empty dashboard is offered, for when `generated` is `nil`.
+    ///   - dismissesOnSave: whether the sheet closes itself once the dashboard is stored.
     ///   - onSaved: the dashboard is the user's from now on.
     public init(
         host: Host,
         urlPath: String?,
         mode: DashboardConfigMode = .storage,
-        generated: HADashboardValue,
+        generated: HADashboardValue?,
+        onlyEmptyNote: String? = nil,
+        dismissesOnSave: Bool = true,
         onSaved: @escaping () -> Void = {}
     ) {
         self.host = host
         self.urlPath = urlPath
         self.mode = mode
         self.generated = generated
+        self.onlyEmptyNote = onlyEmptyNote
+        self.dismissesOnSave = dismissesOnSave
+        _startsEmpty = State(initialValue: generated == nil)
         self.onSaved = onSaved
     }
 
@@ -57,7 +66,14 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
                         Text(strings.takeControlYAMLControl)
                     } else {
                         Text(strings.takeControlSure)
-                        HASwitchField(label: strings.takeControlEmpty, isOn: $startsEmpty, isDisabled: isSaving)
+                        if generated == nil, let onlyEmptyNote {
+                            HAAlertView(onlyEmptyNote)
+                        }
+                        HASwitchField(
+                            label: strings.takeControlEmpty,
+                            isOn: $startsEmpty,
+                            isDisabled: isSaving || generated == nil
+                        )
                     }
                 }
                 .padding(DesignSystem.Spaces.two)
@@ -81,7 +97,7 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
             }
             .navigationTitle(strings.takeControlHeader)
             .navigationBarTitleDisplayMode(.inline)
-            .interactiveDismissDisabled(startsEmpty)
+            .interactiveDismissDisabled(startsEmpty && generated != nil)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if mode == .yaml {
@@ -99,11 +115,16 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
     private func save() async {
         isSaving = true
         defer { isSaving = false }
-        let config = DashboardTakeControl.config(startsEmpty: startsEmpty, generated: generated)
+        let config = DashboardTakeControl.config(
+            startsEmpty: startsEmpty || generated == nil,
+            generated: generated ?? DashboardTakeControl.emptyConfig
+        )
         switch await host.dashboards(.saveDashboardConfig(urlPath: urlPath, config: config)) {
         case .success:
             onSaved()
-            dismiss()
+            if dismissesOnSave {
+                dismiss()
+            }
         case let .failure(failure):
             error = failure.message ?? allStrings.common.unknownError
         }

@@ -37,6 +37,11 @@ public enum HADashboardParser {
         HADashboardCard(value: value, index: 0)
     }
 
+    /// Parses one badge.
+    public static func badge(from value: HADashboardValue) -> HADashboardBadge {
+        HADashboardBadge(value: value, index: 0)
+    }
+
     /// Parses one card written in YAML.
     public static func card(yaml: String) throws -> HADashboardCard {
         try card(from: HADashboardValue(yaml: yaml))

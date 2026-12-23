@@ -103,6 +103,18 @@ public struct DashboardConfigPath: Hashable, Sendable {
         }
         return nil
     }
+
+    /// The thing of a kind the address leads to or into, such as the section a card is in.
+    public func closest(_ kind: DashboardItemKind) -> DashboardConfigPath? {
+        var path = self
+        while !path.segments.isEmpty {
+            if path.index != nil, path.itemKind == kind {
+                return path
+            }
+            path = path.parent
+        }
+        return nil
+    }
 }
 
 extension DashboardConfigPath: ExpressibleByArrayLiteral {

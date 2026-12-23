@@ -99,7 +99,7 @@ extension HAThemePalette {
     }
 }
 
-extension View {
+public extension View {
     /// Draws what is under it in the theme it names, when it names one.
     func dashboardTheme(_ name: String?) -> some View {
         modifier(DashboardThemeModifier(name: name))

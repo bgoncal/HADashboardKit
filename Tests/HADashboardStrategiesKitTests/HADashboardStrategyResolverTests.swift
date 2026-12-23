@@ -103,4 +103,37 @@ struct HADashboardStrategyResolverTests {
         #expect(HomeSummary.alerts.filters.isEmpty)
         #expect(HomeSummary.energy.filters.isEmpty)
     }
+
+    // MARK: Taking control
+
+    @Test func takingControlOfTheHomeDashboardLeavesNoStrategyBehind() throws {
+        let expanded = try #require(resolver.expandedConfiguration(["strategy": ["type": "home"]]))
+        let views = try #require(expanded["views"]?.arrayValue)
+        #expect(views.count == resolver.homeDashboard().views.count)
+        #expect(expanded["strategy"] == nil)
+        #expect(views.allSatisfy { $0["strategy"] == nil })
+        // A view with nothing in it is a panel with one card that says so.
+        #expect(views.allSatisfy { $0["sections"] != nil || $0["type"] == "panel" && $0["cards"] != nil })
+    }
+
+    @Test func whatAStrategyLeavesUndefinedIsNotStored() throws {
+        let expanded = try #require(resolver.expandedConfiguration(["strategy": ["type": "home"]]))
+        #expect(!Self.holdsNull(expanded))
+    }
+
+    private static func holdsNull(_ value: HADashboardValue) -> Bool {
+        value.isNull || (value.objectValue?.values).map { $0.contains(where: holdsNull) } ?? false
+            || (value.arrayValue ?? []).contains(where: holdsNull)
+    }
+
+    @Test func aConfigurationWithoutStrategiesIsTakenAsItIs() {
+        let stored: HADashboardValue = ["title": "Mine", "views": [["cards": [["type": "custom:x", "y": .null]]]]]
+        #expect(resolver.expandedConfiguration(stored) == stored)
+    }
+
+    @Test func nothingIsTakenWhenAStrategyHasNoPortHere() {
+        #expect(resolver.expandedConfiguration(["strategy": ["type": "original-states"]]) == nil)
+        #expect(resolver.expandedConfiguration(["views": [["strategy": ["type": "custom:mine"]]]]) == nil)
+        #expect(resolver.expandedConfiguration(["views": [["sections": [["strategy": ["type": "x"]]]]]]) == nil)
+    }
 }
