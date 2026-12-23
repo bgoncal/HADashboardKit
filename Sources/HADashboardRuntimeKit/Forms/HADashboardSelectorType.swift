@@ -59,8 +59,12 @@ public enum HADashboardSelectorType: String, CaseIterable, Sendable {
     case tts
     case ttsVoice = "tts_voice"
     case uiAction = "ui_action"
+    case uiCardFeatures = "ui_card_features"
     case uiClockDateFormat = "ui_clock_date_format"
+    case uiClockTimeFormat = "ui_clock_time_format"
     case uiColor = "ui_color"
+    case uiCondition = "ui_condition"
+    case uiEntityContent = "ui_entity_content"
     case uiStateContent = "ui_state_content"
     case uiTimeFormat = "ui_time_format"
     case unitOfMeasurement = "unit_of_measurement"

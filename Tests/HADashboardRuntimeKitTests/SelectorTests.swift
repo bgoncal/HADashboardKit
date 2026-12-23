@@ -6,7 +6,7 @@ import Testing
 struct SelectorTests {
     @Test func everySelectorOfTheFrontendHasAType() {
         let keys = HADashboardSelectorType.allCases.filter { $0 != .unknown }.map(\.rawValue)
-        #expect(keys.count == 61)
+        #expect(keys.count == 65)
         #expect(keys.contains("color_rgb"))
         #expect(keys.contains("ui_state_content"))
         #expect(HADashboardSelectorType(rawValue: "something_new") == nil)

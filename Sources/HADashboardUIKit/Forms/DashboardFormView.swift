@@ -13,6 +13,7 @@ public struct DashboardFormView: View {
     private let errors: [String: String]
     private let section: String?
     private let isDisabled: Bool
+    private let formContext: [String: HADashboardValue]
     private let label: (HADashboardFormField, String?) -> String
     private let helper: (HADashboardFormField, String?) -> String?
     private let error: (String) -> String
@@ -20,6 +21,8 @@ public struct DashboardFormView: View {
 
     /// - Parameters:
     ///   - errors: What the server said was wrong, by field, as its error codes.
+    ///   - formContext: What the caller knows that the fields read, beside the form's own values: a
+    ///     card's feature reads the card's entity as `filter_entity`.
     ///   - label: What a field is called, given the section it is in.
     ///   - helper: What a field is for, given the section it is in.
     ///   - error: What an error code says.
@@ -29,6 +32,7 @@ public struct DashboardFormView: View {
         data: Binding<[String: HADashboardValue]>,
         errors: [String: String] = [:],
         isDisabled: Bool = false,
+        formContext: [String: HADashboardValue] = [:],
         label: @escaping (HADashboardFormField, String?) -> String = { field, _ in field.name },
         helper: @escaping (HADashboardFormField, String?) -> String? = { _, _ in nil },
         error: @escaping (String) -> String = { $0 },
@@ -40,6 +44,7 @@ public struct DashboardFormView: View {
             errors: errors,
             section: nil,
             isDisabled: isDisabled,
+            formContext: formContext,
             label: label,
             helper: helper,
             error: error,
@@ -53,6 +58,7 @@ public struct DashboardFormView: View {
         errors: [String: String],
         section: String?,
         isDisabled: Bool,
+        formContext: [String: HADashboardValue],
         label: @escaping (HADashboardFormField, String?) -> String,
         helper: @escaping (HADashboardFormField, String?) -> String?,
         error: @escaping (String) -> String,
@@ -63,6 +69,7 @@ public struct DashboardFormView: View {
         self.errors = errors
         self.section = section
         self.isDisabled = isDisabled
+        self.formContext = formContext
         self.label = label
         self.helper = helper
         self.error = error
@@ -71,10 +78,11 @@ public struct DashboardFormView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+            // Sections often have no name, and one may be there twice: the place tells them apart.
             ForEach(
-                fields.filter { HADashboardFormVisibility.isVisible($0.visible, data: data) },
-                id: \.name
-            ) { field in
+                fields.enumerated().filter { HADashboardFormVisibility.isVisible($0.element.visible, data: data) },
+                id: \.offset
+            ) { _, field in
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     if let code = errors[field.name] {
                         HAAlertView(error(code), alertType: .error)
@@ -92,10 +100,19 @@ public struct DashboardFormView: View {
         )
     }
 
+    /// What the field reads of the form around it: the values its `context` names, and what the
+    /// caller knows.
+    private func fieldContext(_ field: HADashboardFormField) -> [String: HADashboardValue] {
+        formContext.merging(field.context.compactMapValues { data[$0] }) { _, new in new }
+    }
+
     /// The fields of a section, bound to its own values or, flattened, to the form's.
-    private func sectionForm(_ field: HADashboardFormField) -> DashboardFormView {
+    private func sectionForm(
+        _ field: HADashboardFormField,
+        fields: [HADashboardFormField]? = nil
+    ) -> DashboardFormView {
         DashboardFormView(
-            fields: field.children,
+            fields: fields ?? field.children,
             data: field.isFlattened ? $data : Binding(
                 get: { data[field.name]?.objectValue ?? [:] },
                 set: { data[field.name] = .object($0) }
@@ -103,6 +120,7 @@ public struct DashboardFormView: View {
             errors: errors,
             section: field.isFlattened ? section : field.name,
             isDisabled: isDisabled,
+            formContext: formContext,
             label: label,
             helper: helper,
             error: error,
@@ -126,6 +144,7 @@ public struct DashboardFormView: View {
                 helper: helper,
                 isRequired: field.isRequired,
                 isDisabled: isDisabled,
+                fieldContext: fieldContext(field),
                 localize: localize
             )
         case let .string(format, _):
@@ -208,8 +227,16 @@ public struct DashboardFormView: View {
             HAListItemText(headline: label, supportingText: value)
         case .divider:
             Divider()
-        case .grid, .optionalActions:
+        case .grid:
             sectionForm(field)
+        case .optionalActions:
+            DashboardOptionalActionsView(
+                fields: field.children,
+                data: field.isFlattened ? data : data[field.name]?.objectValue ?? [:],
+                isDisabled: isDisabled,
+                label: { self.label($0, section) },
+                content: { sectionForm(field, fields: $0) }
+            )
         case let .expandable(_, title, icon, isExpanded, _):
             HAFormExpandable(
                 title: title ?? label,

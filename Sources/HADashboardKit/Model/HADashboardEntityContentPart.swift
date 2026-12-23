@@ -11,7 +11,8 @@ public enum HADashboardEntityContentPart: Equatable, Sendable {
     case entityId
     case unknown(String)
 
-    init(value: HADashboardValue) {
+    /// Reads a piece as `primary` and `secondary` write it: `{type: attribute, attribute: …}`.
+    public init(value: HADashboardValue) {
         switch value["type"]?.stringValue {
         case "name":
             self = .name(HADashboardEntityNameType(rawValue: value["name"]?.stringValue ?? "") ?? .unknown)
@@ -28,8 +29,26 @@ public enum HADashboardEntityContentPart: Equatable, Sendable {
         }
     }
 
+    /// The piece as `primary` and `secondary` write it; `nil` for one that is not known.
+    public var value: HADashboardValue? {
+        switch self {
+        case let .name(type):
+            type == .unknown ? nil : ["type": "name", "name": .string(type.rawValue)]
+        case let .state(variant):
+            variant.map { ["type": "state", "state": .string($0)] } ?? ["type": "state"]
+        case let .attribute(attribute):
+            ["type": "attribute", "attribute": .string(attribute)]
+        case let .text(text):
+            ["type": "text", "text": .string(text)]
+        case .entityId:
+            ["type": "entity_id"]
+        case .unknown:
+            nil
+        }
+    }
+
     /// Reads an entry of the deprecated `name` option: `{type: entity}` or `{type: text, text: …}`.
-    init(nameItem value: HADashboardValue) {
+    public init(nameItem value: HADashboardValue) {
         if value["type"]?.stringValue == "text" {
             self = .text(value["text"]?.stringValue ?? "")
         } else {

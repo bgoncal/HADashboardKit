@@ -445,6 +445,23 @@ public struct DashboardEntityPresenter {
         )
     }
 
+    /// The names a card gives an entity when it does not say otherwise: its device's and its own,
+    /// each only where it has something to say. The frontend's `computeDefaultEntityNameItems`.
+    public func defaultNameParts(entityId: String?) -> [HADashboardEntityContentPart] {
+        guard let entityId, let entry = hass.context(of: entityId).entry, entry.hasEntityName else {
+            return entityId == nil ? [.name(.device), .name(.entity)] : [.name(.entity)]
+        }
+        guard entry.name?.isEmpty == false else {
+            return [.name(.device)]
+        }
+        return hass.context(of: entityId).device == nil ? [.name(.entity)] : [.name(.device), .name(.entity)]
+    }
+
+    /// What one of an entity's names is, `nil` for one it does not have.
+    public func name(of type: HADashboardEntityNameType, entityId: String, entity: HAEntity?) -> String? {
+        name(type, entityId: entityId, entity: entity)
+    }
+
     /// The pieces of a line about an entity's state, in order.
     private func stateContent(
         _ parts: [HADashboardEntityContentPart],
@@ -508,6 +525,8 @@ public struct DashboardEntityPresenter {
             return fullName
         case .device:
             return context.device?.displayName
+        case .parentDevice:
+            return context.device?.parentDeviceId.flatMap { hass.devices[$0]?.displayName }
         case .area:
             return context.area?.name
         case .floor:

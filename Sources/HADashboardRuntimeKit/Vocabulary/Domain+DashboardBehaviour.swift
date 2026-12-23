@@ -65,6 +65,17 @@ public extension Domain {
         }
     }
 
+    /// `canToggleDomain`: whether there is something to toggle an entity of the domain with.
+    var canBeToggled: Bool {
+        switch self {
+        case .automation, .climate, .cover, .fan, .group, .humidifier, .inputBoolean, .light, .lock, .mediaPlayer,
+             .remote, .scene, .script, .siren, .switch, .waterHeater:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// Whether a tile's icon still acts though there is nothing to toggle: a tap on it is a press.
     var tileIconPresses: Bool {
         switch self {

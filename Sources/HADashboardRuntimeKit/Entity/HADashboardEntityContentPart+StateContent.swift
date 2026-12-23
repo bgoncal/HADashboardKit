@@ -13,6 +13,7 @@ public extension HADashboardEntityContentPart {
             switch type {
             case .entity: StateContentKey.name.rawValue
             case .device: StateContentKey.deviceName.rawValue
+            case .parentDevice: StateContentKey.parentDeviceName.rawValue
             case .area: StateContentKey.areaName.rawValue
             case .floor: StateContentKey.floorName.rawValue
             case .unknown: nil
@@ -41,6 +42,8 @@ public extension HADashboardEntityContentPart {
             self = .name(.entity)
         case .deviceName:
             self = .name(.device)
+        case .parentDeviceName:
+            self = .name(.parentDevice)
         case .areaName:
             self = .name(.area)
         case .floorName:
@@ -49,7 +52,7 @@ public extension HADashboardEntityContentPart {
             self = .entityId
         case .lastChanged, .lastUpdated, .lastChangedLegacy, .lastUpdatedLegacy, .remainingTime, .installStatus:
             self = .state(variant: word)
-        case .parentDeviceName, .lastTriggered, .timestamp, nil:
+        case .lastTriggered, .timestamp, nil:
             self = .attribute(word)
         }
     }

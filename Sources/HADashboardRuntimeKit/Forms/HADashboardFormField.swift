@@ -113,10 +113,10 @@ public struct HADashboardFormField: Equatable, Sendable {
     }
 
     /// Whether the section's fields keep their values in the form's own data rather than under the
-    /// section's name. A grid always does; an expandable section only when flattened.
+    /// section's name. A grid does unless it is named; a section or a named grid only when flattened.
     public var isFlattened: Bool {
         switch kind {
-        case .grid: true
+        case let .grid(_, flatten): flatten || name.isEmpty
         case let .expandable(_, _, _, _, flatten), let .optionalActions(_, flatten): flatten
         default: false
         }

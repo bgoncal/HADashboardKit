@@ -52,7 +52,7 @@ public enum HADashboardSelector: Equatable, Sendable {
     case select(HADashboardSelectSelector)
     case selector
     case serialPort
-    case state(entityIds: [String], attribute: String?, isMultiple: Bool)
+    case state(HADashboardStateSelector)
     case stateClass(isMultiple: Bool)
     case statistic(deviceClass: String?, isMultiple: Bool)
     case stt(language: String?)
@@ -66,10 +66,14 @@ public enum HADashboardSelector: Equatable, Sendable {
     case tts(language: String?)
     case ttsVoice(engineId: String?, language: String?)
     case uiAction(options: HADashboardValue)
+    case uiCardFeatures(options: HADashboardValue)
     case uiClockDateFormat
+    case uiClockTimeFormat
     case uiColor(options: HADashboardValue)
+    case uiCondition(options: HADashboardValue)
+    case uiEntityContent(HADashboardEntityContentSelector)
     case uiStateContent(entityId: String?, allowsName: Bool, allowsContext: Bool)
-    case uiTimeFormat
+    case uiTimeFormat(dateOnly: Bool)
     case unitOfMeasurement(options: HADashboardValue)
     case unknown(type: String, options: HADashboardValue)
 
@@ -133,7 +137,10 @@ public enum HADashboardSelector: Equatable, Sendable {
         case .duration: self = .duration(HADashboardDurationSelector(options))
         case .entity: self = .entity(HADashboardEntitySelector(options))
         case .entityName:
-            self = .entityName(entityId: options["entity_id"]?.stringValue, allowsCustom: options.flag("allow_custom"))
+            self = .entityName(
+                entityId: options["entity_id"]?.stringValue,
+                allowsCustom: options["allow_custom"]?.boolValue ?? true
+            )
         case .file: self = .file(accept: options["accept"]?.stringValue)
         case .floor: self = .floor(HADashboardPlaceSelector(options))
         case .icon: self = .icon(placeholder: options["placeholder"]?.stringValue)
@@ -161,11 +168,7 @@ public enum HADashboardSelector: Equatable, Sendable {
         case .selector: self = .selector
         case .serialPort: self = .serialPort
         case .state:
-            self = .state(
-                entityIds: options.oneOrMany("entity_id").compactMap(\.stringValue),
-                attribute: options["attribute"]?.stringValue,
-                isMultiple: options.flag("multiple")
-            )
+            self = .state(HADashboardStateSelector(options))
         case .stateClass: self = .stateClass(isMultiple: options.flag("multiple"))
         case .statistic:
             self = .statistic(deviceClass: options["device_class"]?.stringValue, isMultiple: options.flag("multiple"))
@@ -181,15 +184,19 @@ public enum HADashboardSelector: Equatable, Sendable {
         case .ttsVoice:
             self = .ttsVoice(engineId: options["engineId"]?.stringValue, language: options["language"]?.stringValue)
         case .uiAction: self = .uiAction(options: options)
+        case .uiCardFeatures: self = .uiCardFeatures(options: options)
         case .uiClockDateFormat: self = .uiClockDateFormat
+        case .uiClockTimeFormat: self = .uiClockTimeFormat
         case .uiColor: self = .uiColor(options: options)
+        case .uiCondition: self = .uiCondition(options: options)
+        case .uiEntityContent: self = .uiEntityContent(HADashboardEntityContentSelector(options))
         case .uiStateContent:
             self = .uiStateContent(
                 entityId: options["entity_id"]?.stringValue,
                 allowsName: options.flag("allow_name"),
                 allowsContext: options.flag("allow_context")
             )
-        case .uiTimeFormat: self = .uiTimeFormat
+        case .uiTimeFormat: self = .uiTimeFormat(dateOnly: options.flag("date_only"))
         case .unitOfMeasurement: self = .unitOfMeasurement(options: options)
         case .unknown: self = .unknown(type: key, options: options)
         }
@@ -213,8 +220,8 @@ public enum HADashboardSelector: Equatable, Sendable {
             return entity.isMultiple ? [] : ""
         case let .label(isMultiple):
             return isMultiple ? [] : ""
-        case let .state(_, _, isMultiple):
-            return isMultiple ? [] : ""
+        case let .state(state):
+            return state.isMultiple ? [] : ""
         case let .deviceClass(_, isMultiple), let .stateClass(isMultiple):
             return isMultiple ? [] : nil
         case let .text(text):

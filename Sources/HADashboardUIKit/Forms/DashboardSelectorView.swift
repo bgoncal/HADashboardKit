@@ -6,22 +6,34 @@ import SwiftUI
 /// for it; the entities, devices, areas and floors it offers are the dashboard's context's, the
 /// labels and entries those of `\.dashboardSelectorSources`.
 ///
-/// The value is the one the server is sent, as the frontend writes it. Selectors only the
-/// frontend's editors draw (actions, conditions, triggers, objects…) are edited as their JSON.
+/// The value is the one the server is sent, as the frontend writes it. What `\.dashboardSelectorViews`
+/// draws comes first, for the selectors whose editor is a page of the host's own; those nobody draws
+/// (actions, conditions, triggers…) are edited as their JSON.
 public struct DashboardSelectorView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardSelectorSources) private var sources
-    @Binding private var value: HADashboardValue?
-    private let selector: HADashboardSelector
-    private let label: String
-    private let helper: String?
-    private let isRequired: Bool
-    private let isDisabled: Bool
-    private let localize: (String) -> String?
+    @Environment(\.dashboardSelectorViews) private var views
+    private let request: DashboardSelectorRequest
+
+    private var selector: HADashboardSelector { request.selector }
+    private var label: String { request.label }
+    private var helper: String? { request.helper }
+    private var isRequired: Bool { request.isRequired }
+    private var isDisabled: Bool { request.isDisabled }
+    private var localize: (String) -> String? { request.localize }
+    private var value: HADashboardValue? {
+        get { request.value }
+        nonmutating set { request.$value.wrappedValue = newValue }
+    }
+
+    public init(request: DashboardSelectorRequest) {
+        self.request = request
+    }
 
     /// - Parameters:
     ///   - localize: The words of a selector's translation key (`<key>.options.<value>`), the
     ///     server's for the form's integration; `nil` when it has none.
+    ///   - fieldContext: What the form around the field knows that the field reads.
     public init(
         selector: HADashboardSelector,
         value: Binding<HADashboardValue?>,
@@ -29,18 +41,33 @@ public struct DashboardSelectorView: View {
         helper: String? = nil,
         isRequired: Bool = false,
         isDisabled: Bool = false,
+        fieldContext: [String: HADashboardValue] = [:],
         localize: @escaping (String) -> String? = { _ in nil }
     ) {
-        self.selector = selector
-        _value = value
-        self.label = label
-        self.helper = helper
-        self.isRequired = isRequired
-        self.isDisabled = isDisabled
-        self.localize = localize
+        self.init(request: DashboardSelectorRequest(
+            selector: selector,
+            value: value,
+            label: label,
+            helper: helper,
+            isRequired: isRequired,
+            isDisabled: isDisabled,
+            fieldContext: fieldContext,
+            localize: localize
+        ))
     }
 
     public var body: some View {
+        if let view = views.view(request) {
+            view
+        } else {
+            field
+        }
+    }
+
+    // The one switch from a selector to its field.
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
+    @ViewBuilder
+    private var field: some View {
         switch selector {
         case let .text(text):
             textField(text)
@@ -55,7 +82,7 @@ public struct DashboardSelectorView: View {
             )
         case let .select(select), let .buttonToggle(select):
             selectField(select)
-        case .time:
+        case let .time(noSecond):
             HATimeInput(
                 value: Binding(
                     get: { DashboardSelectorValues.time(value) },
@@ -65,7 +92,7 @@ public struct DashboardSelectorView: View {
                 helper: helper,
                 required: isRequired,
                 disabled: isDisabled,
-                enableSecond: true,
+                enableSecond: !noSecond,
                 format: .twentyFour
             )
         case .date:
@@ -121,7 +148,7 @@ public struct DashboardSelectorView: View {
                 label: label,
                 value: value?.stringValue,
                 helper: helper,
-                placeholder: placeholder,
+                placeholder: placeholder ?? entityIcon,
                 isRequired: isRequired,
                 isDisabled: isDisabled,
                 onChange: { value = $0.map(HADashboardValue.string) }
@@ -155,9 +182,18 @@ public struct DashboardSelectorView: View {
                 onChange: { value = DashboardSelectorValues.targetValue($0) }
             )
         case let .attribute(entityIds, hideAttributes):
-            pickerField(items: attributeItems(entityIds, hidden: hideAttributes), isMultiple: false, custom: true)
-        case let .state(entityIds, attribute, isMultiple):
-            pickerField(items: stateItems(entityIds, attribute: attribute), isMultiple: isMultiple, custom: true)
+            pickerField(
+                items: attributeItems(entityIds.isEmpty ? contextEntityIds : entityIds, hidden: hideAttributes),
+                isMultiple: false,
+                custom: true
+            )
+        case let .state(state):
+            pickerField(
+                items: stateItems(state),
+                isMultiple: state.isMultiple,
+                custom: true,
+                reorders: state.reorder
+            )
         case let .language(languages, nativeName, _):
             pickerField(items: languageItems(languages, nativeName: nativeName), isMultiple: false)
         case let .country(countries, _):
@@ -181,12 +217,37 @@ public struct DashboardSelectorView: View {
                 isRequired: isRequired,
                 isDisabled: isDisabled
             )
-        case .action, .condition, .trigger, .object, .navigation, .uiAction, .uiColor, .media, .location,
-             .numericThreshold, .automationBehavior, .unitOfMeasurement, .selector, .areasDisplay:
+        case let .uiAction(options):
+            DashboardActionField(request: request, options: options)
+        case let .uiColor(options):
+            DashboardColorField(request: request, options: options)
+        case let .theme(includeDefault):
+            DashboardThemeField(request: request, includesDefault: includeDefault)
+        case .navigation:
+            DashboardNavigationField(request: request)
+        case let .uiTimeFormat(dateOnly):
+            DashboardTimeFormatField(request: request, isDateOnly: dateOnly)
+        case .uiClockTimeFormat:
+            DashboardClockTimeFormatField(request: request)
+        case .uiClockDateFormat:
+            DashboardClockDateFormatField(request: request)
+        case let .period(options):
+            DashboardPeriodField(request: request, options: options)
+        case .media:
+            DashboardMediaField(request: request)
+        case let .object(options):
+            DashboardObjectField(request: request, options: options)
+        case .uiEntityContent, .entityName, .uiStateContent:
+            contentField
+        case let .statistic(_, isMultiple):
+            pickerField(items: statisticItems, isMultiple: isMultiple, custom: true)
+        case let .assistPipeline(includeLastUsed):
+            pickerField(items: pipelineItems(includeLastUsed: includeLastUsed), isMultiple: false, custom: true)
+        case .action, .condition, .trigger, .location, .numericThreshold, .automationBehavior,
+             .unitOfMeasurement, .selector, .areasDisplay, .uiCardFeatures, .uiCondition:
             jsonField
-        case .addon, .app, .assistPipeline, .backupLocation, .conversationAgent, .deviceClass, .entityName,
-             .period, .serialPort, .stateClass, .statistic, .stt, .theme, .tts, .ttsVoice, .uiClockDateFormat,
-             .uiStateContent, .uiTimeFormat:
+        case .addon, .app, .backupLocation, .conversationAgent, .deviceClass, .serialPort, .stateClass, .stt, .tts,
+             .ttsVoice:
             // What these offer is read from the server by the frontend's own pickers; the value is
             // typed as the server takes it.
             pickerField(
@@ -194,6 +255,8 @@ public struct DashboardSelectorView: View {
                 isMultiple: false,
                 custom: true
             )
+        case let .unknown(type, _) where type == DashboardActionField.performAction:
+            performActionField
         case .file, .unknown:
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 HAAlertView(String(format: context.strings.form.fieldUnavailable, label), alertType: .info)
@@ -201,6 +264,155 @@ public struct DashboardSelectorView: View {
                     HAInputHelperText(helper)
                 }
             }
+        }
+    }
+
+    // MARK: What the form around the field knows
+
+    /// The entities the form around the field is about: `filter_entity`.
+    private var contextEntityIds: [String] {
+        request.fieldContext["filter_entity"]?.stringArrayValue
+            ?? request.fieldContext["filter_entity"]?.stringValue.map { [$0] } ?? []
+    }
+
+    /// The icon the field's entity has while none is picked: `icon_entity`.
+    private var entityIcon: String? {
+        guard let entityId = request.fieldContext["icon_entity"]?.stringValue,
+              let entity = context.states.entity(entityId) else {
+            return nil
+        }
+        return entity.attributes.dictionary["icon"] as? String
+            ?? "mdi:\(context.presenter.icon(entityId: entityId, entity: entity).name.replacingOccurrences(of: "_", with: "-"))"
+    }
+
+    // MARK: What a line about an entity says
+
+    @ViewBuilder
+    private var contentField: some View {
+        switch selector {
+        case let .uiEntityContent(content):
+            let entityId = request.contextEntityId ?? content.entityId
+            DashboardContentField(
+                request: request(about: entityId),
+                notation: .content,
+                kinds: content.kinds,
+                defaultParts: defaultParts(content.defaultContent, entityId: entityId)
+            )
+        case let .entityName(entityId, allowsCustom):
+            let entityId = request.contextEntityId ?? entityId
+            DashboardContentField(
+                request: request(about: entityId),
+                notation: .name,
+                kinds: allowsCustom ? [.name, .text] : [.name],
+                defaultParts: defaultParts(.name, entityId: entityId)
+            )
+        case let .uiStateContent(entityId, allowsName, _):
+            DashboardContentField(
+                request: request(about: request.contextEntityId ?? entityId),
+                notation: .words,
+                kinds: allowsName ? [.name, .state, .attribute] : [.state, .attribute]
+            )
+        default:
+            EmptyView()
+        }
+    }
+
+    private func request(about entityId: String?) -> DashboardSelectorRequest {
+        DashboardSelectorRequest(
+            selector: selector,
+            value: request.$value,
+            label: label,
+            helper: helper,
+            isRequired: isRequired,
+            isDisabled: isDisabled,
+            fieldContext: entityId.map { ["entity_id": .string($0)] } ?? [:],
+            localize: localize
+        )
+    }
+
+    private func defaultParts(
+        _ content: HADashboardEntityContentDefault?,
+        entityId: String?
+    ) -> [HADashboardEntityContentPart] {
+        switch content {
+        case .name:
+            context.presenter.defaultNameParts(entityId: entityId)
+        case .state:
+            entityId.map { id in
+                DashboardEntityPresenter.defaultStateParts(forDomain: DashboardEntityState.domain(of: id))
+            } ?? [.state(variant: nil)]
+        case .unknown, nil:
+            []
+        }
+    }
+
+    /// An action to perform without the form of the automations' editor: its name, and what is
+    /// handed to it as it is stored.
+    private var performActionField: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            DashboardSelectorView(
+                selector: .text(HADashboardTextSelector(autocomplete: "off")),
+                value: Binding(
+                    get: { value?["perform_action"] ?? value?["service"] },
+                    set: { newValue in
+                        var action = value?.objectValue ?? [:]
+                        action["service"] = nil
+                        action["perform_action"] = newValue
+                        value = .object(action)
+                    }
+                ),
+                label: label,
+                isDisabled: isDisabled
+            )
+            ForEach(["target", "data"], id: \.self) { key in
+                DashboardJSONField(
+                    label: key.capitalized,
+                    helper: nil,
+                    value: Binding(
+                        get: { value?[key] },
+                        set: { newValue in
+                            var action = value?.objectValue ?? [:]
+                            action[key] = newValue
+                            value = .object(action)
+                        }
+                    ),
+                    isRequired: false,
+                    isDisabled: isDisabled
+                )
+            }
+        }
+    }
+
+    private var statisticItems: [HAPickerItem] {
+        guard case let .statistic(deviceClass, _) = selector else {
+            return []
+        }
+        return sources.statistics.compactMap { statistic in
+            let entity = context.states.entity(statistic.id)
+            if let deviceClass, entity?.attributes.dictionary["device_class"] as? String != deviceClass {
+                return nil
+            }
+            return HAPickerItem(
+                id: statistic.id,
+                primary: entity.map { context.presenter.name(entityId: statistic.id, entity: $0) }
+                    ?? statistic.name ?? statistic.id,
+                secondary: statistic.id,
+                icon: entity.map { context.presenter.icon(entityId: statistic.id, entity: $0) } ?? .chartLineIcon
+            )
+        }
+    }
+
+    private func pipelineItems(includeLastUsed: Bool) -> [HAPickerItem] {
+        let words = context.strings.form.words
+        let base = "ui.components.pipeline-picker"
+        var items = [HAPickerItem(id: "preferred", primary: words.text("\(base).preferred", [
+            "preferred": sources.pipelines.first { $0.id == sources.preferredPipelineId }?.name ?? "",
+        ]))]
+        if includeLastUsed {
+            items.insert(HAPickerItem(id: "last_used", primary: words.text("\(base).last_used")), at: 0)
+        }
+        return items + sources.pipelines.map { pipeline in
+            HAPickerItem(id: pipeline.id, primary: pipeline.name, secondary: pipeline.language)
         }
     }
 
@@ -395,11 +607,14 @@ public struct DashboardSelectorView: View {
                         items: options.map { HAPickerItem(id: $0.value, primary: $0.label, secondary: $0.description) },
                         isMultiple: select.isMultiple,
                         custom: select.allowsCustomValue,
-                        showsHelper: false
+                        showsHelper: false,
+                        reorders: select.reorder
                     )
                 } else {
+                    // `ha-selector-select` can be cleared unless a value is required, which only a
+                    // card's own form is known to mean: a flow's fields always say so.
                     HASelect(
-                        label: isRequired ? "\(label)*" : label,
+                        label: request.markedLabel,
                         options: options.map { HASelectOption(id: $0.value, title: $0.label) },
                         selection: Binding(get: { value?.stringValue ?? "" }, set: { value = .string($0) })
                     )
@@ -458,7 +673,8 @@ public struct DashboardSelectorView: View {
         items: [HAPickerItem],
         isMultiple: Bool,
         custom: Bool = false,
-        showsHelper: Bool = true
+        showsHelper: Bool = true,
+        reorders: Bool = false
     ) -> some View {
         Group {
             if isMultiple {
@@ -468,6 +684,7 @@ public struct DashboardSelectorView: View {
                     items: items,
                     helper: showsHelper ? helper : nil,
                     allowsCustomValue: custom,
+                    allowsReordering: reorders,
                     isDisabled: isDisabled,
                     onChange: { value = .array($0.map(HADashboardValue.string)) }
                 )
@@ -610,17 +827,31 @@ public struct DashboardSelectorView: View {
             .map { HAPickerItem(id: $0, primary: context.presenter.attributeName($0, of: entity), secondary: $0) }
     }
 
-    /// The states the selector's entity can be in that the frontend knows of: its current one, and
-    /// the options of an entity that lists them.
-    private func stateItems(_ entityIds: [String], attribute: String?) -> [HAPickerItem] {
-        guard let entity = entityIds.first.flatMap(context.states.entity) else {
-            return []
+    /// The states the selector's entities can be in, or the values of one of their attributes:
+    /// those all of them share.
+    private func stateItems(_ selector: HADashboardStateSelector) -> [HAPickerItem] {
+        let entityIds = selector.entityIds.isEmpty ? contextEntityIds : selector.entityIds
+        let attribute = selector.attribute ?? request.fieldContext["filter_attribute"]?.stringValue
+        let entities = entityIds.compactMap(context.states.entity)
+        let extra = selector.extraOptions.map { HAPickerItem(id: $0.value, primary: $0.label) }
+        guard let first = entities.first else {
+            return extra
         }
-        if attribute != nil {
-            return []
+        let zones = context.states.snapshot.all
+            .filter { $0.domain == "zone" && $0.entityId != "zone.home" }
+            .map { context.presenter.name(entityId: $0.entityId, entity: $0) }
+        var states = DashboardEntityStates.states(of: first, attribute: attribute, zones: zones)
+        for entity in entities.dropFirst() {
+            let others = Set(DashboardEntityStates.states(of: entity, attribute: attribute, zones: zones))
+            states.removeAll { !others.contains($0) }
         }
-        let options = (entity.attributes.dictionary["options"] as? [String]) ?? [entity.state]
-        return options.map { HAPickerItem(id: $0, primary: context.presenter.stateName($0, of: entity)) }
+        return extra + states.filter { !selector.hiddenStates.contains($0) }.map { state in
+            HAPickerItem(
+                id: state,
+                primary: attribute.map { context.presenter.attributeText($0, of: first, value: state) }
+                    ?? context.presenter.stateName(state, of: first)
+            )
+        }
     }
 
     private func languageItems(_ languages: [String], nativeName: Bool) -> [HAPickerItem] {
@@ -647,7 +878,7 @@ public struct DashboardSelectorView: View {
     // MARK: JSON
 
     private var jsonField: some View {
-        DashboardJSONField(label: label, helper: helper, value: $value, isRequired: isRequired, isDisabled: isDisabled)
+        DashboardJSONField(label: label, helper: helper, value: request.$value, isRequired: isRequired, isDisabled: isDisabled)
     }
 }
 
