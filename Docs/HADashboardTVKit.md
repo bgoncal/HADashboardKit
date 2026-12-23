@@ -20,8 +20,9 @@ television's, in the user's language.
 ## How it differs from the iOS renderer
 
 - **Everything is made for focus.** A card about one entity is a tile, whichever type of card it is.
-  The rest of what it offers is in the entity's details, where every control is a button or a value
-  moved in steps (`TVEntityControls`): a slider is no use to a remote.
+  The rest of what it offers is in the entity's details, where every control is a button, a value
+  moved in steps or a menu (`TVEntityControls`): a slider is no use to a remote. The modes an entity
+  can be in come from the runtime's `ModeSelectFeature`, as for the card features.
 - **Selecting a tile is the tap on its icon**, holding Select opens the entity's details. A light or a
   scene acts at once (`Domain.actsWhenSelected`); a lock, a cover or a thermostat, whose icon does
   nothing by itself, opens its details either way. Nothing on a tile says it can be held:

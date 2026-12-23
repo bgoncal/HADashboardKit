@@ -22,6 +22,11 @@ public struct TVDashboardStrings {
     public var decrease = "Decrease"
     public var mute = "Mute"
     public var unmute = "Unmute"
+    /// What one of the frontend's named colours is called.
+    public var colorName: (_ color: DashboardColorName) -> String = {
+        DashboardFrontendWords.english.text("ui.components.color-picker.colors.\($0.rawValue)")
+    }
+
     public var mediaControl: (_ control: MediaPlayerControl) -> String = { control in
         switch control {
         case .turnOn: "Turn on"
