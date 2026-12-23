@@ -16,13 +16,18 @@ public struct ThemeColor: Equatable, Hashable, Sendable {
     }
 
     /// Reads a CSS colour: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)`,
-    /// `transparent` or a basic colour name. `nil` for anything else, a `var()` among them.
+    /// `color-mix(…)`, `transparent` or a basic colour name. `nil` for anything else, a `var()` among them.
     public init?(css: String) {
         let value = css.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if value.hasPrefix("#") {
             self.init(hex: value)
         } else if value.hasPrefix("rgb") {
             self.init(function: value)
+        } else if value.hasPrefix("color-mix(") {
+            guard let mixed = ThemeColorMix.color(css: value) else {
+                return nil
+            }
+            self = mixed
         } else if value == "transparent" {
             self.init(red: 0, green: 0, blue: 0, alpha: 0)
         } else if let named = Self.named[value] {
