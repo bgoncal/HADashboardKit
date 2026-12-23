@@ -108,7 +108,7 @@ public struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
         return IntegrationPageScroll {
             if device.userGivenName?.isEmpty == false {
                 Text(device.name)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
             HAGroupedList(header: strings.devicePageInformation) {
@@ -153,7 +153,7 @@ public struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                 ZHADeviceBindingsView(host: host, device: device)
             case .signature:
                 Text(strings.devicePageTabDescriptionsSignature)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
                 HACodeText(signature(device))
             case .neighbors:

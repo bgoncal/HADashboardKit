@@ -46,13 +46,14 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                 .haTextTint()
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.actionsData)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                     TextEditor(text: $yaml)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .frame(minHeight: 120)
+                        .haCodeEditorSurface()
                 }
                 Button {
                     Task {
@@ -81,7 +82,7 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
             if let response {
                 Section(strings.actionsResponse) {
                     Text(response.displayText)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .textSelection(.enabled)
                 }
             }
@@ -90,15 +91,15 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                     ForEach(selected.fields) { field in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(field.isRequired ? "\(field.key) *" : field.key)
-                                .font(.subheadline.monospaced())
+                                .haFont(.subheadline.monospaced())
                             if let description = field.description {
                                 Text(description)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                             if let example = field.example {
                                 Text(example)
-                                    .font(.footnote.monospaced())
+                                    .haFont(.footnote.monospaced())
                                     .haTextStyle(.tertiary)
                             }
                         }

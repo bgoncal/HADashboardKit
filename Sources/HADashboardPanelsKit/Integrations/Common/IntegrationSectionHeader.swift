@@ -12,7 +12,7 @@ struct IntegrationSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 14, weight: .medium))
+            .haFont(.system(size: 14, weight: .medium))
             .foregroundStyle(.secondary)
             .padding(.leading, DesignSystem.Spaces.oneAndHalf + 1)
             .padding(.top, DesignSystem.Spaces.one)

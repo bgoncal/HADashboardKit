@@ -76,7 +76,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
         if model.hasLoadedPreferences {
             Section {
                 Text(strings.profileUserPreferencesDetail)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 DashboardProfileChoiceRow(
                     title: strings.profileLanguage,
@@ -159,7 +159,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
                         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                             Text(strings.profileEntityIdPicker)
                             Text(strings.profileEntityIdPickerDescription)
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                         }
                     }
@@ -170,7 +170,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
 
             Section {
                 Text(strings.profileLocalizationDetail)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 DashboardProfileChoiceRow(
                     title: strings.profileTimeZone,

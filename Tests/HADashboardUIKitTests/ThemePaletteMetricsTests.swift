@@ -73,7 +73,7 @@ struct ThemePaletteMetricsTests {
     }
 
     /// What the design system cannot draw is left out, and it keeps its own: a gradient is not a
-    /// colour, a `calc()` or a reference to nothing is not a length, and `none` only means "no
+    /// colour, a unit of the window or a reference to nothing is not a length, and `none` only means "no
     /// shadow" for a shadow.
     @Test func whatCannotBeDrawnIsLeftOut() {
         let palette = Self.palette([
@@ -115,6 +115,30 @@ struct ThemePaletteMetricsTests {
         }
     }
 
+    /// The fonts and the scale of a theme, through the frontend's own type scale.
+    @Test func theFontsAndTheScaleAreResolved() {
+        let palette = Self.palette([
+            "text-family": "'Segoe UI', serif",
+            "ha-font-family-body": "var(--text-family)",
+            "ha-font-weight-normal": "calc(var(--ha-font-weight-light) + 50)",
+            "ha-font-weight-bold": "bold",
+            "ha-font-size-scale": "1.5",
+            "ha-card-header-font-size": "var(--ha-font-size-l)",
+            "ha-line-height-normal": "1.4",
+        ])
+
+        for metrics in [palette.lightMetrics, palette.darkMetrics] {
+            #expect(metrics.fontFamilies == ["ha-font-family-body": ["Segoe UI", "serif"]])
+            #expect(metrics.numbers == [
+                "ha-font-weight-normal": 350,
+                "ha-font-weight-bold": 700,
+                "ha-font-size-scale": 1.5,
+                "ha-line-height-normal": 1.4,
+            ])
+            #expect(metrics.lengths == ["ha-card-header-font-size": 24])
+        }
+    }
+
     /// A theme may count in the frontend's own radii.
     @Test func aRadiusOfTheFrontendsIsResolved() {
         let palette = Self.palette(["ha-card-border-radius": "var(--ha-border-radius-xl)"])
@@ -135,5 +159,7 @@ struct ThemePaletteMetricsTests {
             #expect(palette.shadows("ha-card-box-shadow", isDark: isDark) == nil)
             #expect(palette.filter("ha-card-backdrop-filter", isDark: isDark) == nil)
         }
+        #expect(palette.lightMetrics == .none)
+        #expect(palette.darkMetrics == .none)
     }
 }

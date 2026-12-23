@@ -50,10 +50,10 @@ struct BluetoothStatusCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if !isLoading {
                         Text(status)
-                            .font(.system(size: 16))
+                            .haFont(.system(size: 16))
                     }
                     Text(strings.bluetooth.connectionsSummary(summary.usedSlots, summary.totalSlots))
-                        .font(.system(size: 12))
+                        .haFont(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: .zero)

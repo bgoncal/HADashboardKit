@@ -33,7 +33,7 @@ public struct ZWaveJSControllerStatisticsPage<Host: DashboardIntegrationsHost>: 
                                 Text((statistics[figure] ?? 0).formatted(.number.locale(locale)))
                                     .monospacedDigit()
                             }
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .padding(DesignSystem.Spaces.oneAndHalf)
                             .haThemedText()
                             .background(Color.haCardBackground)

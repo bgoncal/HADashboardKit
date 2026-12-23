@@ -26,7 +26,7 @@ struct DashboardProfileChoiceList: View {
                                 .haTextStyle(.primary)
                             if let detail = option.detail {
                                 Text(detail)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

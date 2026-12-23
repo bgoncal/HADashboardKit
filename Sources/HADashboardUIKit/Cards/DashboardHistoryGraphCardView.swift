@@ -64,7 +64,7 @@ struct DashboardHistoryGraphCardView: View {
     /// `.info`: a line of text where the charts go, 60 points tall.
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .haTextStyle(.primary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 60)

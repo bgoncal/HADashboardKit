@@ -100,9 +100,9 @@ public struct DashboardYAMLToolPage<Host: DashboardPanelsHost>: View {
     private func problems(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .haFont(.subheadline.weight(.semibold))
             Text(text)
-                .font(.footnote.monospaced())
+                .haFont(.footnote.monospaced())
                 .textSelection(.enabled)
         }
     }

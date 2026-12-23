@@ -43,7 +43,7 @@ struct BluetoothMonitorRow: View {
             VStack(alignment: .trailing, spacing: .zero) {
                 ForEach(trailing, id: \.self) { text in
                     Text(text)
-                        .font(.system(size: 12))
+                        .haFont(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
             }

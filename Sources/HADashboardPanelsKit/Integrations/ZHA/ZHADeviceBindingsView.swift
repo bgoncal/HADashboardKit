@@ -60,7 +60,7 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
     private var deviceBinding: some View {
         IntegrationSectionHeader(strings.deviceBindingHeader)
         Text(strings.deviceBindingIntroduction)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
             label: strings.deviceBindingPickerLabel,
@@ -88,7 +88,7 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
         let canBind = groupId >= 0 && !chosen.isEmpty && !isWorking
         IntegrationSectionHeader(strings.groupBindingHeader)
         Text(strings.groupBindingIntroduction)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
             label: strings.groupBindingGroupPickerLabel,

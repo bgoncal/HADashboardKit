@@ -8,6 +8,7 @@ import SwiftUI
 /// entity is) and Set state. The sheet stays open so a state can be set again; leaving it with a
 /// state not yet set asks first, as the frontend does.
 struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
@@ -72,19 +73,16 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 }
                 HAInput(label: strings.statesState, text: $draft.state, isRequired: true, keepsCase: true)
                 Text(strings.statesStateAttributes)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 TextEditor(text: $draft.attributesYAML)
-                    .font(.footnote.monospaced())
+                    .haFont(.footnote.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .frame(minHeight: 160)
-                    .scrollContentBackground(.hidden)
                     .padding(DesignSystem.Spaces.one)
-                    .background(
-                        Color(uiColor: .secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one)
-                    )
+                    .haCodeEditorSurface(otherwise: Color(uiColor: .secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one)))
                     .overlay(alignment: .bottomLeading) {
                         if !draft.isValid {
                             Rectangle()
@@ -137,9 +135,9 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
                     Text(strings.statesSetState)
-                        .font(.headline)
+                        .haFont(.headline)
                     Text(entityId)
-                        .font(.caption)
+                        .haFont(.caption)
                         .haTextStyle(.secondary)
                 }
             }
@@ -171,7 +169,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
             Spacer(minLength: DesignSystem.Spaces.one)
             value()
         }
-        .font(.subheadline)
+        .haFont(.subheadline)
     }
 
     private func format(_ date: Date) -> String {

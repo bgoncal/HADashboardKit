@@ -16,7 +16,7 @@ struct AppRemovableRow: View {
         HAListItemBase {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
                 Text(headline)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .haTextStyle(.primary)
                 ForEach(details.filter { !$0.isEmpty }, id: \.self) { detail in
                     Text(detail)
@@ -26,7 +26,7 @@ struct AppRemovableRow: View {
                         .italic()
                 }
             }
-            .font(.system(size: 12))
+            .haFont(.system(size: 12))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -50,7 +50,7 @@ struct DashboardProfileSessionRow: View {
                         Text(strings.profileSessionsNeverExpires)
                     }
                 }
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)

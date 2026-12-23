@@ -81,7 +81,7 @@ struct DashboardSystemRawLogView<Host: DashboardSystemPagesHost>: View {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(shown.enumerated()), id: \.offset) { index, line in
                             Text(line)
-                                .font(.caption.monospaced())
+                                .haFont(.caption.monospaced())
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .id(index)
                         }
@@ -102,7 +102,7 @@ struct DashboardSystemRawLogView<Host: DashboardSystemPagesHost>: View {
             .overlay(alignment: .topTrailing) {
                 if isLive {
                     Label(strings.logsLive, systemSymbol: .dotRadiowavesLeftAndRight)
-                        .font(.caption.weight(.medium))
+                        .haFont(.caption.weight(.medium))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(.thinMaterial, in: Capsule())

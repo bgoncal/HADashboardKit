@@ -69,7 +69,7 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
                             ZHACluster.hex(cluster.clusterId),
                             cluster.type
                         ))
-                        .font(.system(size: 14))
+                        .haFont(.system(size: 14))
                         .foregroundStyle(.secondary)
                         HATabGroup(
                             tabs: [
@@ -99,7 +99,7 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
     @ViewBuilder
     private func attributesPane(_ cluster: ZHACluster) -> some View {
         Text(strings.clusterAttributesIntroduction)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
             label: strings.clusterAttributesAttributesOfCluster,
@@ -132,7 +132,7 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
     @ViewBuilder
     private func commandsPane(_ cluster: ZHACluster) -> some View {
         Text(strings.clusterCommandsIntroduction)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
             label: strings.clusterCommandsCommandsOfCluster,

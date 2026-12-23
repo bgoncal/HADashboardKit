@@ -50,7 +50,7 @@ struct DashboardBackupDataSection: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
             Text(description)
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

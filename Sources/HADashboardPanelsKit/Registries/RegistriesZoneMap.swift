@@ -4,6 +4,7 @@ import SwiftUI
 /// Where a zone being edited is, and how wide: the map of the frontend's location selector, drawn
 /// from the form's numbers as they are typed.
 struct RegistriesZoneMap: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.registriesShowsZoneMap) private var showsMap
     let name: String
     let icon: String?
@@ -33,7 +34,7 @@ struct RegistriesZoneMap: View {
             ),
         ])
         .frame(height: 240)
-        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two))
+        .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.two)))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

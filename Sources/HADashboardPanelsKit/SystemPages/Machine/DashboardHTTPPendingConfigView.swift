@@ -63,14 +63,14 @@ public struct DashboardHTTPPendingConfigView<Host: DashboardSystemPagesHost>: Vi
                     Text(strings.httpPendingDescription)
                     if let remaining {
                         Text(strings.httpPendingAutoRevert(String(format: "%d:%02d", remaining / 60, remaining % 60)))
-                            .font(.body.weight(.semibold))
+                            .haFont(.body.weight(.semibold))
                             .monospacedDigit()
                     }
                 }
                 let changes = state.changedFields
                 if !changes.isEmpty {
                     Text(strings.httpPendingChangesLabel)
-                        .font(.headline)
+                        .haFont(.headline)
                     HAGroupedList {
                         ForEach(changes, id: \.self) { field in
                             HAListItemValue(label: strings.httpFieldLabel(field.rawValue)) {

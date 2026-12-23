@@ -25,7 +25,7 @@ struct DashboardActionPicker: View {
                         Text(action.name ?? action.id)
                             .haTextStyle(.primary)
                         Text(action.id)
-                            .font(.footnote.monospaced())
+                            .haFont(.footnote.monospaced())
                             .haTextStyle(.secondary)
                     }
                 }

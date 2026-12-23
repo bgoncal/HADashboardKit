@@ -84,14 +84,14 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
                 ForEach(strings.entityIdExamples, id: \.name) { example in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(example.name)
-                            .font(.headline)
+                            .haFont(.headline)
                         switch previews[example.name] {
                         case let .some(.some(entityId)):
                             Text(entityId)
-                                .font(.subheadline.monospaced())
+                                .haFont(.subheadline.monospaced())
                         case .some(.none):
                             Text(strings.entityIdFormatPreviewError)
-                                .font(.subheadline)
+                                .haFont(.subheadline)
                                 .foregroundStyle(Color.haErrorColor)
                         case nil:
                             ProgressView()
@@ -100,7 +100,7 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
                             let value = "\(name(part)): \(example.parts[part] ?? "")"
                             let isUsed = format.contains(part)
                             Text(isUsed ? value : strings.entityIdFormatUnusedPart(value))
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(isUsed ? .secondary : .tertiary)
                         }
                     }

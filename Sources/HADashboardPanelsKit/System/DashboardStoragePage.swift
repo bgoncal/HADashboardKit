@@ -128,7 +128,7 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
                 if let entityId = entity.entityId {
                     Text(context.entityName(entityId))
                     Text(entityId)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 } else {
                     Text(strings.databaseUnknown)

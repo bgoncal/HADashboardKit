@@ -82,12 +82,12 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                 Section {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                         Text(strings.labsIntroTitle)
-                            .font(.headline)
+                            .haFont(.headline)
                         Text(strings.labsIntroSubtitle)
-                            .font(.subheadline)
+                            .haFont(.subheadline)
                             .haTextStyle(.secondary)
                         Text(strings.labsIntroDescription)
-                            .font(.subheadline)
+                            .haFont(.subheadline)
                     }
                     HAAlertView(strings.labsIntroWarning, alertType: .info)
                         .listRowInsets(EdgeInsets())
@@ -96,9 +96,9 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                     Section {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(strings.labsEmptyTitle)
-                                .font(.headline)
+                                .haFont(.headline)
                             Text(strings.labsEmptyDescription)
-                                .font(.subheadline)
+                                .haFont(.subheadline)
                                 .haTextStyle(.secondary)
                         }
                     }
@@ -124,14 +124,14 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(word("name", of: feature) ?? feature.previewFeature)
-                        .font(.headline)
+                        .haFont(.headline)
                     Text(
                         feature.isBuiltIn
                             ? host.context.presenter.integrationName(feature.domain)
                             : "\(host.context.presenter.integrationName(feature.domain)) · "
                             + strings.labsCustomIntegration
                     )
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 }
             } icon: {

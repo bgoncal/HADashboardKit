@@ -161,7 +161,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                             Text(backup.databaseIncluded ? strings.pickerSettingsAndHistory : strings.pickerSettings)
                             if let version = backup.homeAssistantVersion {
                                 Text(version)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }
@@ -180,7 +180,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                             Text(addon.name ?? addon.slug)
                             if let version = addon.version {
                                 Text(version)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }
@@ -212,7 +212,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                         !agent.succeeded ? strings.locationFailed
                             : agent.isProtected ? strings.encrypted : strings.unencrypted
                     )
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .foregroundStyle(
                         !agent.succeeded ? Color.haErrorColor
                             : agent.isProtected ? Color.haSuccessColor : Color.haWarningColor

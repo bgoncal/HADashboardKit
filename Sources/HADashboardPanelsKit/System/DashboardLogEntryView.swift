@@ -48,7 +48,7 @@ public struct DashboardLogEntryView: View {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(timeFormat.string(entry.firstOccurred))
                             Text(strings.logsOccurrences(entry.count))
-                                .font(.footnote)
+                                .haFont(.footnote)
                         }
                     }
                 }
@@ -63,7 +63,7 @@ public struct DashboardLogEntryView: View {
             if !entry.exception.isEmpty {
                 Section {
                     Text(entry.exception)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .textSelection(.enabled)
                 }
             }

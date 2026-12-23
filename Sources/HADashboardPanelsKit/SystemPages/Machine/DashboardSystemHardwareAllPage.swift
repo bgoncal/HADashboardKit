@@ -30,7 +30,7 @@ public struct DashboardSystemHardwareAllPage<Host: DashboardSystemPagesHost>: Vi
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(device.name)
                                 Text(device.devicePath)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

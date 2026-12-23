@@ -68,7 +68,7 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(title(of: part))
                             Text(preferences.canSet(part) ? description(of: part) : strings.analyticsNeedBase)
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                         }
                     }

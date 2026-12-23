@@ -231,7 +231,7 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             .buttonStyle(.haCompact(appearance: .plain))
             if let strategy = flow.inclusionStrategy {
                 Text(strings.addNodeSelectStrategyInclusionStrategy(strings.strategyName(strategy)))
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
         }

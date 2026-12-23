@@ -34,7 +34,7 @@ struct DashboardProfileCreateTokenSheet: View {
                 if let token {
                     Section {
                         Text(token)
-                            .font(.callout.monospaced())
+                            .haFont(.callout.monospaced())
                             .textSelection(.enabled)
                         Button {
                             UIPasteboard.general.string = token

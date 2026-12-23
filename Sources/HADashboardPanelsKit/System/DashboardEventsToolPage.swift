@@ -42,13 +42,14 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
                     .textInputAutocapitalization(.never)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.eventsData)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                     TextEditor(text: $eventData)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .frame(minHeight: 80)
+                        .haCodeEditorSurface()
                 }
                 Button(strings.eventsFire) {
                     Task {
@@ -84,7 +85,7 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
             ForEach(events.reversed()) { event in
                 Section {
                     Text(event.value.displayText)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .textSelection(.enabled)
                 } header: {
                     Text(header(of: event))

@@ -182,10 +182,10 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
     private func header(_ title: String, _ description: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.headline)
+                .haFont(.headline)
                 .haTextStyle(.primary)
             Text(description)
-                .font(.footnote)
+                .haFont(.footnote)
         }
         .textCase(nil)
     }

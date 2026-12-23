@@ -32,7 +32,7 @@ struct ThemeBackdropFilterTests {
     }
 
     @Test(arguments: [
-        "", "8px", "blur(8)", "blur(-2px)", "blur(calc(4px + 2px))", "blur(calc(4px * 2px))", "blur(calc(2 * 3))",
+        "", "8px", "blur(8)", "blur(-2px)", "blur(calc(4px + 2))", "blur(calc(4px * 2px))", "blur(calc(2 * 3))",
         "saturate(-1)", "saturate(lots)", "blur(8px) hue-rotate(90deg)", "blur(8px) url(#glass)", "blur(var(--nowhere))",
     ])
     func whatCannotBeReadIsNotAFilter(css: String) {

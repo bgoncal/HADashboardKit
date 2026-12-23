@@ -16,7 +16,7 @@ struct AppUninstallSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                     Text(strings.dashboardUninstallDialogText(name))
-                        .font(.system(size: 16))
+                        .haFont(.system(size: 16))
                         .fixedSize(horizontal: false, vertical: true)
                     HASwitchField(label: strings.dashboardUninstallDialogRemoveConfig, isOn: $removesConfiguration)
                     Button(strings.dashboardUninstallDialogUninstall, role: .destructive) {

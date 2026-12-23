@@ -39,7 +39,7 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
                             Text(service.name)
                                 .haTextStyle(.primary)
                             Text(service.type)
-                                .font(.footnote.monospaced())
+                                .haFont(.footnote.monospaced())
                                 .haTextStyle(.secondary)
                             HStack(alignment: .firstTextBaseline) {
                                 Text(service.ipAddresses.joined(separator: ", "))
@@ -48,7 +48,7 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
                                     Text(String(port))
                                 }
                             }
-                            .font(.footnote)
+                            .haFont(.footnote)
                             .haTextStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

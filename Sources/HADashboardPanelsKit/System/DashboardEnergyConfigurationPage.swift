@@ -103,7 +103,7 @@ public struct DashboardEnergyConfigurationPage<Host: DashboardPanelsHost>: View 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name ?? self.name(of: statistic))
                 Text(detail ?? statistic)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
             }
         } icon: {

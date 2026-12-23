@@ -24,7 +24,7 @@ struct DashboardEntityRow: View {
         } trailing: {
             if let status {
                 Text(status)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
         }

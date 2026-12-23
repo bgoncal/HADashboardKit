@@ -60,13 +60,13 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
             .haTextStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(context.entityName(row.entityId))
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .haTextStyle(.primary)
                 Text(verbatim: row.entityId)
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
                 Text(details)
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

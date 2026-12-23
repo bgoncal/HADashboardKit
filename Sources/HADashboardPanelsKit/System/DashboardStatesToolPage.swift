@@ -49,14 +49,14 @@ public struct DashboardStatesToolPage<Host: DashboardPanelsHost>: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entity.entityId)
-                    .font(.subheadline.monospaced())
+                    .haFont(.subheadline.monospaced())
                 Text(host.context.entityName(entity.entityId))
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
             Text(entity.state)
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .haTextStyle(.secondary)
                 .lineLimit(1)
         }

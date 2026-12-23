@@ -38,7 +38,7 @@ public struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost
                 HAQRCode(data: parameters.setupQRCode)
                     .frame(maxWidth: .infinity)
                 Text(parameters.formattedManualCode)
-                    .font(.system(size: 24, weight: .medium, design: .monospaced))
+                    .haFont(.system(size: 24, weight: .medium, design: .monospaced))
                     .frame(maxWidth: .infinity)
                     .textSelection(.enabled)
             } else {

@@ -46,7 +46,7 @@ struct DashboardMoreInfoToggleView: View {
             if let onMoreControls {
                 // `ha-button appearance="plain" size="s"`, as a scene's Activate is drawn.
                 Button(context.strings.sirenMoreControls, action: onMoreControls)
-                    .font(.system(size: 14, weight: .medium))
+                    .haFont(.system(size: 14, weight: .medium))
                     .foregroundStyle(Color.haPrimary)
                     .frame(minHeight: 32)
             }

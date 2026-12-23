@@ -42,7 +42,7 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
                 HAInsetList {
                     Section {
                         Text(strings.setupStep(step + 1, Self.steps.count))
-                            .font(.footnote)
+                            .haFont(.footnote)
                             .haTextStyle(.secondary)
                     }
                     .listRowBackground(Color.clear)

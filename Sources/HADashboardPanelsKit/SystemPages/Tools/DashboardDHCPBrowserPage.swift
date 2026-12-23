@@ -33,13 +33,13 @@ public struct DashboardDHCPBrowserPage<Host: DashboardSystemPagesHost>: View {
                 ForEach(devices) { device in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(device.macAddress)
-                            .font(.subheadline.monospaced())
+                            .haFont(.subheadline.monospaced())
                         HStack {
                             Text(device.hostname)
                             Spacer(minLength: 8)
                             Text(device.ipAddress)
                         }
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                     }
                     .textSelection(.enabled)

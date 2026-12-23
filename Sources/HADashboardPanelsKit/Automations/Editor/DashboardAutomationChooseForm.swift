@@ -27,7 +27,7 @@ struct DashboardAutomationChooseForm<Host: DashboardAutomationsHost>: View {
                                 options.wrappedValue.remove(at: index)
                             }
                         }
-                        .font(.footnote)
+                        .haFont(.footnote)
                     }
                 }
                 DashboardAutomationElementList(

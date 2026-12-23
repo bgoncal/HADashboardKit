@@ -19,7 +19,7 @@ struct DashboardLogEntryRow: View {
                 .haTextStyle(.primary)
                 .lineLimit(2)
             supporting
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .haTextStyle(.secondary)
                 .lineLimit(3)
         }

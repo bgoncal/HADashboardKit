@@ -191,14 +191,14 @@ public struct DashboardCalendarPage<
                 locale: context.presenter.language,
                 calendar: calendar
             )))
-            .font(.headline)
+            .haFont(.headline)
             .haTextStyle(.primary)
             Spacer(minLength: .zero)
             if !calendar.isDate(day, inSameDayAs: today) {
                 Button(strings.calendarToday) {
                     selection = calendar.dateComponents([.year, .month, .day], from: today)
                 }
-                .font(.subheadline.weight(.semibold))
+                .haFont(.subheadline.weight(.semibold))
                 .buttonStyle(.haBorderless)
             }
         }

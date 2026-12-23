@@ -67,7 +67,7 @@ struct RegistriesApplicationCredentialAddPage<Host: DashboardRegistriesHost>: Vi
                         }
                     }
                 }
-                .font(.subheadline)
+                .haFont(.subheadline)
             },
             footer: { data in
                 if let domain = data.wrappedValue["domain"]?.stringValue,

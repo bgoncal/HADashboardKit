@@ -37,7 +37,7 @@ public struct DashboardNewOverviewSheet: View {
                         onOpenDashboardSettings()
                     } label: {
                         Text(existingDashboards)
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .multilineTextAlignment(.leading)
                     }
                     .buttonStyle(.plain)
@@ -89,13 +89,13 @@ public struct DashboardNewOverviewSheet: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .haTextStyle(.secondary)
     }
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 16, weight: .medium))
+            .haFont(.system(size: 16, weight: .medium))
             .padding(.top, DesignSystem.Spaces.one)
             .accessibilityAddTraits(.isHeader)
     }
@@ -105,7 +105,7 @@ public struct DashboardNewOverviewSheet: View {
             Text("•")
                 .haTextStyle(.secondary)
             DashboardNamedDescription(name: title, description: description, weight: .bold, separator: " - ")
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .haTextStyle(.secondary)
         }
         .padding(.leading, DesignSystem.Spaces.one)

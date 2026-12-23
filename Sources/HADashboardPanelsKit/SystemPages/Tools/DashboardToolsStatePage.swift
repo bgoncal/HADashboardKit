@@ -98,7 +98,7 @@ struct DashboardToolsStatePage<Host: DashboardSystemPagesHost>: View {
                 Section {
                     if isYAML {
                         Text(attributes.displayText)
-                            .font(.footnote.monospaced())
+                            .haFont(.footnote.monospaced())
                             .textSelection(.enabled)
                     } else {
                         ForEach(object.keys.sorted(), id: \.self) { name in

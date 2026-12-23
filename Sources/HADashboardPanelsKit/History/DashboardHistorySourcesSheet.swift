@@ -5,6 +5,7 @@ import SwiftUI
 /// what it stands for and a way to take it out, and the picker that adds more. The frontend's
 /// filter pane as a bottom sheet, with its "Show N results" button.
 struct DashboardHistorySourcesSheet: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardPanelStrings) private var strings
     @Environment(\.dismiss) private var dismiss
     @Binding var target: HistoryTarget
@@ -26,13 +27,13 @@ struct DashboardHistorySourcesSheet: View {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                     if target.isEmpty {
                         Text(noTargetsText)
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .haTextStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, DesignSystem.Spaces.three)
                             .frame(maxWidth: .infinity, minHeight: 92)
                             .background(
-                                RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two)
+                                RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.two))
                                     .fill(Color.haNeutralQuietFill)
                             )
                     }
@@ -82,14 +83,14 @@ struct DashboardHistorySourcesSheet: View {
     private func group(_ kind: DashboardTargetChoice.Kind, items: [HistoryTarget.Item]) -> some View {
         VStack(alignment: .leading, spacing: .zero) {
             Text(kind.title(strings))
-                .font(.system(size: 14, weight: .medium))
+                .haFont(.system(size: 14, weight: .medium))
                 .haTextStyle(.secondary)
                 .padding(.bottom, DesignSystem.Spaces.one)
             ForEach(items, id: \.self) { item in
                 DashboardTargetRow(choice: DashboardTargetChoice(item: item, context: context)) {
                     if case .entity = item {} else {
                         Text(strings.historyTargetEntitiesCount(entityCount(of: item)))
-                            .font(.system(size: 12, weight: .medium))
+                            .haFont(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color.haPrimary)
                             .padding(.horizontal, DesignSystem.Spaces.one)
                             .frame(height: 24)

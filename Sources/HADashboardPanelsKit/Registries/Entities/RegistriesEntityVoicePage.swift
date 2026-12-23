@@ -67,10 +67,10 @@ public struct RegistriesEntityVoicePage<Host: DashboardRegistriesHost>: View {
                 }
             }
             Text(words.aliasesHeader)
-                .font(.headline)
+                .haFont(.headline)
                 .padding(.top, DesignSystem.Spaces.one)
             Text(settings.aliasesDescription(words))
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .foregroundStyle(.secondary)
             if settings.aliases == nil {
                 HAAlertView(words.aliasesNoUniqueId(words.faq), alertType: .warning)

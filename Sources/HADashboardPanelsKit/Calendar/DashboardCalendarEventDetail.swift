@@ -30,17 +30,17 @@ struct DashboardCalendarEventDetail: View {
                 Section {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         Text(event.summary)
-                            .font(.title3.bold())
+                            .haFont(.title3.bold())
                         Text(time)
                             .haTextStyle(.secondary)
                         if let repeatText = DashboardCalendarRepeatText.text(event.rrule, strings: strings) {
                             Label(repeatText, systemSymbol: .repeat)
-                                .font(.subheadline)
+                                .haFont(.subheadline)
                                 .haTextStyle(.secondary)
                         }
                         if event.status == .tentative {
                             Text(strings.calendarTentative)
-                                .font(.subheadline)
+                                .haFont(.subheadline)
                                 .haTextStyle(.secondary)
                         }
                     }

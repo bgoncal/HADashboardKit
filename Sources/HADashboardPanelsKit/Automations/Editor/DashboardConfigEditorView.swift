@@ -201,7 +201,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 alerts
                 if let description = model.config.description {
                     Text(description)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                 }
                 if showsYAML {

@@ -6,6 +6,7 @@ import SwiftUI
 /// the conversation agent, speech-to-text, text-to-speech with its voice and a way to try it, and
 /// the streaming wake word, added from the menu as in the frontend.
 struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardVoiceStrings) private var strings
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
@@ -302,9 +303,9 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.oneAndHalf) {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 Text(title)
-                    .font(.system(size: 18, weight: .medium))
+                    .haFont(.system(size: 18, weight: .medium))
                 Text(description)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
             content()
@@ -312,7 +313,7 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
         .padding(DesignSystem.Spaces.two)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay {
-            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+            RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
                 .strokeBorder(Color.haDivider, lineWidth: 1)
         }
     }

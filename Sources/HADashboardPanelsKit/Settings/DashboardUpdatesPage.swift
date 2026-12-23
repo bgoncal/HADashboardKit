@@ -140,7 +140,7 @@ public struct DashboardUpdatesPage<Host: DashboardPanelsHost>: View {
                 Button(group.rows.count > 1 ? strings.updatesUpdateAll : strings.updatesUpdate) {
                     install(group)
                 }
-                .font(.subheadline.weight(.semibold))
+                .haFont(.subheadline.weight(.semibold))
                 .textCase(nil)
                 .disabled(group.isInstallingAll)
             }

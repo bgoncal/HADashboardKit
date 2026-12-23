@@ -123,7 +123,7 @@ struct DashboardNetworkInterfacePage<Host: DashboardSystemPagesHost>: View {
                             Text(accessPoint.ssid)
                                 .haTextStyle(.primary)
                             Text("\(accessPoint.mac) - \(strings.interfaceSignalStrength): \(accessPoint.signal)")
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                         }
                         Spacer(minLength: 8)

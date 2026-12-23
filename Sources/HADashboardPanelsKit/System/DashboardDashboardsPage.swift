@@ -79,7 +79,7 @@ public struct DashboardDashboardsPage<Host: DashboardPanelsHost>: View {
                         Text(title(of: item))
                             .haTextStyle(.primary)
                         Text(details(of: item))
-                            .font(.footnote)
+                            .haFont(.footnote)
                             .haTextStyle(.secondary)
                     }
                 } icon: {

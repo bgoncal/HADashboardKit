@@ -375,7 +375,7 @@ public struct DashboardSelectorView: View {
                 )
             case .box:
                 Text(label)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                 HASelectBox(
                     options: options.map {
                         HASelectBoxOption(

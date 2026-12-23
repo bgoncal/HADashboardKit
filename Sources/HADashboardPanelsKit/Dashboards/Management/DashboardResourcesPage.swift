@@ -115,7 +115,7 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
                                 .haTextStyle(.primary)
                                 .environment(\.layoutDirection, .leftToRight)
                             Text(strings.resourceTypeName(resource.type))
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                         }
                     }

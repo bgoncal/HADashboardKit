@@ -41,7 +41,7 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
                     }
                     ForEach(info.entities) { entity in
                         Text(entity.entityId)
-                            .font(.system(size: 16, weight: .medium))
+                            .haFont(.system(size: 16, weight: .medium))
                         if let discovery = entity.discovery {
                             self.discovery(discovery)
                         }
@@ -91,7 +91,7 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
     @ViewBuilder
     private func messages(_ topic: MQTTDeviceDebugInfo.Topic, title: String) -> some View {
         Text("\(topic.topic) · \(title)")
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         ForEach(Array(topic.messages.enumerated()), id: \.offset) { _, message in
             HACodeText(

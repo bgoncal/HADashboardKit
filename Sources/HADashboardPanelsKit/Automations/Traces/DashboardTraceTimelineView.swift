@@ -65,7 +65,7 @@ struct DashboardTraceTimelineView: View {
                 ForEach(Array(entry.lines.enumerated()), id: \.offset) { index, text in
                     Text(index == entry.lines.count - 1 && entry
                         .isDisabled ? "\(text) \(strings.traces.disabled)" : text)
-                        .font(entry.kind == .timePassed ? .footnote : .body)
+                        .haFont(entry.kind == .timePassed ? .footnote : .body)
                         .foregroundStyle(lineColor(entry))
                         .fontWeight(entry.path != nil && entry.path == selectedPath ? .semibold : .regular)
                 }
@@ -78,7 +78,7 @@ struct DashboardTraceTimelineView: View {
                         Button(strings.traces.showMoreItems(entry.moreLines.count)) {
                             unfolded.insert(entry.id)
                         }
-                        .font(.footnote)
+                        .haFont(.footnote)
                     }
                 }
                 if let detail = entry.detail, !detail.isEmpty {

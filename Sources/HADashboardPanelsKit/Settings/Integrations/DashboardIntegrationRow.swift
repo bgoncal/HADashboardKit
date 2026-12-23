@@ -51,7 +51,7 @@ struct DashboardIntegrationRow: View {
                     Text(supporting)
                         .haTextStyle(.secondary, unless: statusColor)
                 }
-                .font(.subheadline)
+                .haFont(.subheadline)
             }
             .lineLimit(2)
         }

@@ -112,9 +112,9 @@ public struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                         .background((isOnline ? Color.haSuccessColor : Color.haErrorColor).opacity(0.2), in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(isOnline ? strings.statusOnline : strings.statusOffline)
-                            .font(.system(size: 20, weight: .medium))
+                            .haFont(.system(size: 20, weight: .medium))
                         Text(strings.devices(deviceIds.count))
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: DesignSystem.Spaces.one)
@@ -226,10 +226,10 @@ public struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                     heard.message.topic,
                     heard.time.formatted(Date.FormatStyle(date: .omitted, time: .standard).locale(locale))
                 ))
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 HACodeText(formatsJSON ? heard.message.formattedPayload : heard.message.payload)
                 Text("QoS: \(heard.message.qos) - Retain: \(heard.message.retain ? "true" : "false")")
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .textSelection(.enabled)

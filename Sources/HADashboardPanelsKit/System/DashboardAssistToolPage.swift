@@ -69,7 +69,7 @@ public struct DashboardAssistToolPage<Host: DashboardPanelsHost>: View {
                         }
                         if let template = result.template {
                             Text(template)
-                                .font(.footnote.monospaced())
+                                .haFont(.footnote.monospaced())
                                 .haTextStyle(.secondary)
                         }
                     } else {

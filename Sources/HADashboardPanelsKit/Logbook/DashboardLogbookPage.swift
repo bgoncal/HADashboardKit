@@ -143,7 +143,7 @@ public struct DashboardLogbookPage<
             if events.isEmpty {
                 if target.isEmpty {
                     Text(context.strings.logbookEmpty)
-                        .font(.system(size: 14))
+                        .haFont(.system(size: 14))
                         .haTextStyle(.secondary)
                         .padding(DesignSystem.Spaces.two)
                         .frame(maxHeight: .infinity, alignment: .top)

@@ -45,7 +45,7 @@ struct AppStateLabel: View {
                 Text(name)
             }
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .foregroundStyle(.secondary)
         .accessibilityElement(children: .combine)
     }

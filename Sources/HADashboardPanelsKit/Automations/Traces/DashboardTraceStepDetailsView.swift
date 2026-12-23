@@ -60,11 +60,11 @@ struct DashboardTraceStepDetailsView: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                 if let heading = part.heading {
                     Text(heading)
-                        .font(part.isMainHeading ? .title3.weight(.semibold) : .headline)
+                        .haFont(part.isMainHeading ? .title3.weight(.semibold) : .headline)
                 }
                 if let iteration = part.iteration {
                     Text(traces.pathIteration(iteration))
-                        .font(.subheadline.weight(.semibold))
+                        .haFont(.subheadline.weight(.semibold))
                 }
                 if let condition = part.nestedCondition {
                     Text(condition)

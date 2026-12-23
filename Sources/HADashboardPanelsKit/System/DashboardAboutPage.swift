@@ -42,7 +42,7 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
                     MaterialDesignIconsImage(icon: .homeAssistantIcon, size: Constants.logoSize)
                         .foregroundStyle(Color(red: 0.094, green: 0.737, blue: 0.949))
                     Text(verbatim: "Home Assistant")
-                        .font(.title2.weight(.semibold))
+                        .haFont(.title2.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)

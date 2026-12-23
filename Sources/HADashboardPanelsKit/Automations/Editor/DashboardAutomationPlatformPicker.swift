@@ -40,7 +40,7 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
                                 Text(name(description))
                                     .haTextStyle(.primary)
                                 Text(description.key)
-                                    .font(.footnote.monospaced())
+                                    .haFont(.footnote.monospaced())
                                     .haTextStyle(.secondary)
                             }
                         }

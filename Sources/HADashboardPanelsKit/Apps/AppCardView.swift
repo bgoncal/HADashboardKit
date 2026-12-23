@@ -4,6 +4,7 @@ import SwiftUI
 /// An installed app in the list: its icon, name and description, and under them what it is doing
 /// and what there is to know of it (`supervisor-apps-card-content`).
 struct AppCardView<Host: DashboardAppsHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardAppsStrings) private var strings
     @ObservedObject var host: Host
     let app: SupervisorApp
@@ -24,10 +25,10 @@ struct AppCardView<Host: DashboardAppsHost>: View {
                     AppIconView(host: host, app: app)
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         Text(app.displayName)
-                            .font(.system(size: 16, weight: .medium))
+                            .haFont(.system(size: 16, weight: .medium))
                             .haTextStyle(.primary)
                         Text(app.summary + (app.isAvailable ? "" : " (\(strings.stateNotAvailable))"))
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                     }
@@ -41,7 +42,7 @@ struct AppCardView<Host: DashboardAppsHost>: View {
                             MaterialDesignIconsImage(icon: .checkCircleIcon, size: 16)
                                 .foregroundStyle(Color.haSuccessColor)
                             Text(strings.stateInstalled)
-                                .font(.system(size: 14))
+                                .haFont(.system(size: 14))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -73,10 +74,10 @@ struct AppCardView<Host: DashboardAppsHost>: View {
             .opacity(app.isAvailable ? 1 : 0.6)
             .background(
                 Color.haCardBackground,
-                in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+                in: RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+                RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
                     .strokeBorder(Color(uiColor: .separator), lineWidth: 1)
             }
         }

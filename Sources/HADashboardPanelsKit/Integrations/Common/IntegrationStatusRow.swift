@@ -41,9 +41,9 @@ struct IntegrationStatusRow: View {
                 .background(color.opacity(0.2), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(status)
-                    .font(.system(size: 20, weight: .medium))
+                    .haFont(.system(size: 20, weight: .medium))
                 Text(detail)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)

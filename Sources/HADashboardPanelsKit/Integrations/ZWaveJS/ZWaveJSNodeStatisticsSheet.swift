@@ -98,7 +98,7 @@ public struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View 
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .padding(DesignSystem.Spaces.oneAndHalf)
         .haThemedText()
         .background(Color.haCardBackground)

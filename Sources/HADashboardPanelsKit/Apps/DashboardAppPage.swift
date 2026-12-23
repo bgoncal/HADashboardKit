@@ -217,7 +217,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
                     }
                 }
                 Text(app.summary)
-                    .font(.system(size: 16))
+                    .haFont(.system(size: 16))
                     .fixedSize(horizontal: false, vertical: true)
                 visit(app)
                 infoActions(app)
@@ -253,7 +253,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
                 .foregroundStyle(Color.haPrimary)
             }
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .foregroundStyle(.secondary)
     }
 
@@ -265,11 +265,11 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
            scheme == "http" || scheme == "https",
            let text = try? AttributedString(markdown: strings.dashboardVisitAppPage("[\(name)](\(url))")) {
             Text(text)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .tint(Color.haPrimary)
         } else {
             Text(strings.dashboardVisitAppPage(name))
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
         }
     }
 
@@ -455,7 +455,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
     private func usage(_ app: SupervisorApp) -> some View {
         HAListItemValue(label: strings.dashboardHostname) {
             Text(app.hostname ?? "")
-                .font(.system(size: 14, design: .monospaced))
+                .haFont(.system(size: 14, design: .monospaced))
                 .textSelection(.enabled)
         }
         VStack(spacing: DesignSystem.Spaces.one) {

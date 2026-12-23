@@ -206,7 +206,7 @@ public struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                 label: "\(strings.dashboardNvmBackupCreating) \(backupProgress)%"
             )
             Text("\(strings.dashboardNvmBackupCreating) \(backupProgress)%")
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
         } else {
             HAGroupedList {
                 ZWaveJSActionRow(

@@ -15,7 +15,7 @@ struct DashboardVoiceRowLabel: View {
             HAListItemIcon(icon: .chevronRightIcon)
                 .foregroundStyle(textColors.primary.opacity(0.75))
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .haTextStyle(.primary)
         .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
         .padding(.horizontal, DesignSystem.Spaces.two)

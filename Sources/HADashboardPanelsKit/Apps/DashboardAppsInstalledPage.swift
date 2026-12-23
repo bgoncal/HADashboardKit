@@ -113,7 +113,7 @@ public struct DashboardAppsInstalledPage<Host: DashboardAppsHost>: View {
             LazyVStack(spacing: DesignSystem.Spaces.two) {
                 if shown.isEmpty {
                     Text(strings.installedNoResults)
-                        .font(.system(size: 14))
+                        .haFont(.system(size: 14))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DesignSystem.Spaces.four)

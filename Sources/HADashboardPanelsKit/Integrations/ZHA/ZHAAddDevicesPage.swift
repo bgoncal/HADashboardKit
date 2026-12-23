@@ -34,7 +34,7 @@ public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
             VStack(spacing: DesignSystem.Spaces.two) {
                 if isActive {
                     Text(strings.addDevicePageSpinner)
-                        .font(.system(size: 20, weight: .medium))
+                        .haFont(.system(size: 20, weight: .medium))
                         .multilineTextAlignment(.center)
                     HAProgressBar(label: strings.addDevicePageSpinner)
                 } else {
@@ -50,7 +50,7 @@ public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
                     Text(strings.addDevicePagePairingMode(strings.addDevicePagePairingModeLink))
                     Text(isActive ? strings.addDevicePageDiscoveredText : strings.addDevicePageNoDevicesFound)
                 }
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             }

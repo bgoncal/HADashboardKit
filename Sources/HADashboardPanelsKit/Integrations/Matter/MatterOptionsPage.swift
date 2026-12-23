@@ -87,7 +87,7 @@ public struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
             VStack(alignment: .leading, spacing: .zero) {
                 Text(headline)
                 Text(description)
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ public struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
                 .buttonStyle(.haCompact(appearance: .plain))
                 .disabled(isWorking)
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .padding(DesignSystem.Spaces.oneAndHalf)
         .haThemedText()
         .background(Color.haCardBackground)

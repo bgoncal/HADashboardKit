@@ -44,7 +44,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                         Text(hardware.boardName ?? strings.hardwareGeneric)
                         if let boardId = hardware.boardId {
                             Text(boardId)
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                         }
                     }
@@ -58,7 +58,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                                 Text(strings.hardwareDocumentation)
                                     .haTextStyle(.primary)
                                 Text(strings.hardwareDocumentationDescription)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                             Spacer(minLength: 8)
@@ -77,7 +77,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                             let detail = [dongle.manufacturer, dongle.description].compactMap { $0 }
                             if !detail.isEmpty {
                                 Text(detail.joined(separator: " "))
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }
@@ -93,7 +93,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(device.name)
                                 Text(device.devicePath)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

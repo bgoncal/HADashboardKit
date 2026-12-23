@@ -84,7 +84,7 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
                 HAAlertView(strings.lockErrorsNoCredentialTypesSupported, alertType: .warning)
             }
             Text(strings.lockUsersType)
-                .font(.system(size: 14, weight: .medium))
+                .haFont(.system(size: 14, weight: .medium))
             HASelectBox(
                 options: MatterLockUserType.simple.map {
                     HASelectBoxOption(

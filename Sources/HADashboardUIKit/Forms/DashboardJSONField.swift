@@ -42,7 +42,7 @@ struct DashboardJSONField: View {
                 isRequired: isRequired,
                 isDisabled: isDisabled
             )
-            .font(.system(.body, design: .monospaced))
+            .haFont(.system(.body, design: .monospaced))
             if !isValid {
                 HAInputHelperText(context.strings.form.invalidJSON, isError: true)
             } else if let helper {

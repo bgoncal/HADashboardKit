@@ -28,7 +28,7 @@ struct DashboardUpdateRow: View {
                 Text(row.name)
                     .haTextStyle(.primary)
                 Text(supporting)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
             .lineLimit(2)

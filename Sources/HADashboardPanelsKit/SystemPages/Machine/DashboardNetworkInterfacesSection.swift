@@ -31,7 +31,7 @@ struct DashboardNetworkInterfacesSection<Host: DashboardSystemPagesHost>: View {
                             Text(interface.name)
                             if let summary = summary(of: interface) {
                                 Text(summary)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

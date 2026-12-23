@@ -26,7 +26,7 @@ struct DashboardHardwareDeviceView: View {
                 Section(strings.hardwareAttributes) {
                     ForEach(device.attributes.keys.sorted(), id: \.self) { key in
                         LabeledContent(key, value: device.attributes[key] ?? "")
-                            .font(.footnote.monospaced())
+                            .haFont(.footnote.monospaced())
                     }
                 }
             }

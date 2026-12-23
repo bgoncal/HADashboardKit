@@ -24,7 +24,7 @@ struct DashboardVoiceExposeEntitiesPage<Host: DashboardVoiceHost>: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 Text(strings.exposeTo(exposure.actionAssistants.map(strings.assistantName).joined(separator: ", ")))
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
                 if offered.isEmpty {
                     HAEmptyStateView(icon: .devicesIcon, description: strings.noEntities)

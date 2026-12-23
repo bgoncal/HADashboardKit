@@ -37,7 +37,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                         )
                         if let reason = entry.reason {
                             Text(reason)
-                                .font(.subheadline)
+                                .haFont(.subheadline)
                                 .haTextStyle(.secondary)
                         }
                     }
@@ -71,7 +71,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
             }
             if entry.source == "yaml" {
                 Text(strings.config.integrationYAMLEntry)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
             ForEach(devices) { device in

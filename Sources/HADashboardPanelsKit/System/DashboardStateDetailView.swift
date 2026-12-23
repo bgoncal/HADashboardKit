@@ -29,7 +29,7 @@ struct DashboardStateDetailView: View {
             if let entity, !entity.attributes.dictionary.isEmpty {
                 Section(strings.statesAttributes) {
                     Text(HADashboardValue(any: entity.attributes.dictionary).displayText)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .textSelection(.enabled)
                 }
             }

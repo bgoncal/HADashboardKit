@@ -66,16 +66,16 @@ public struct DashboardStatisticsToolPage<Host: DashboardPanelsHost>: View {
                 Spacer(minLength: 8)
                 if let unit = statistic.unit {
                     Text(unit)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                 }
             }
             Text([statistic.id, statistic.source].compactMap { $0 }.joined(separator: " · "))
-                .font(.footnote.monospaced())
+                .haFont(.footnote.monospaced())
                 .haTextStyle(.secondary)
             ForEach(statistic.issues, id: \.self) { issue in
                 Text(strings.statisticsIssues[issue] ?? issue)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .foregroundStyle(Color.haWarningColor)
             }
         }

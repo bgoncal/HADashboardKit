@@ -38,7 +38,7 @@ struct MatterLockEventsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(strings.lockEvent(event.type))
                         Text(event.date.formatted(Date.FormatStyle(date: .numeric, time: .shortened).locale(locale)))
-                            .font(.subheadline)
+                            .haFont(.subheadline)
                             .haTextStyle(.secondary)
                     }
                 } icon: {

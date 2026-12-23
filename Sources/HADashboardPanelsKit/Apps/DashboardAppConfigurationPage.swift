@@ -86,7 +86,7 @@ public struct DashboardAppConfigurationPage<Host: DashboardAppsHost>: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 HStack {
                     Text(strings.configurationOptionsHeader)
-                        .font(.system(size: 20, weight: .medium))
+                        .haFont(.system(size: 20, weight: .medium))
                     Spacer(minLength: DesignSystem.Spaces.one)
                     optionsMenu
                 }
@@ -96,7 +96,7 @@ public struct DashboardAppConfigurationPage<Host: DashboardAppsHost>: View {
                         text: $model.optionsText,
                         isDisabled: model.isLocked
                     )
-                    .font(.system(.body, design: .monospaced))
+                    .haFont(.system(.body, design: .monospaced))
                     if model.editedOptions == nil {
                         HAAlertView(strings.configurationOptionsInvalidYaml, alertType: .error)
                     }
@@ -176,9 +176,9 @@ public struct DashboardAppConfigurationPage<Host: DashboardAppsHost>: View {
         return HACard {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 Text(strings.configurationNetworkHeader)
-                    .font(.system(size: 20, weight: .medium))
+                    .haFont(.system(size: 20, weight: .medium))
                 Text(strings.configurationNetworkIntroduction)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
                 if let error = model.networkError {
                     HAAlertView(error, alertType: .error)
@@ -227,7 +227,7 @@ public struct DashboardAppConfigurationPage<Host: DashboardAppsHost>: View {
         HACard {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 Text(strings.configurationAudioHeader)
-                    .font(.system(size: 20, weight: .medium))
+                    .haFont(.system(size: 20, weight: .medium))
                 if let error = model.audioError {
                     HAAlertView(error, alertType: .error)
                 }

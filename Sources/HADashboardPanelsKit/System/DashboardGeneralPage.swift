@@ -98,7 +98,7 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
                                 .generalUnitSystemUSCustomary
                         )
                         Text(configuration.isMetric ? strings.generalMetricExample : strings.generalUSCustomaryExample)
-                            .font(.footnote)
+                            .haFont(.footnote)
                     }
                 } label: {
                     Text(strings.generalUnitSystem)

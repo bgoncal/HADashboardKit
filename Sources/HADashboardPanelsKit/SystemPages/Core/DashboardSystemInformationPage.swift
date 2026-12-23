@@ -149,7 +149,7 @@ public struct DashboardSystemInformationPage<Host: DashboardSystemPagesHost>: Vi
                         .foregroundStyle(Color.haErrorColor)
                     if let url = moreInfo.flatMap(URL.init(string:)) {
                         Link(strings.healthMoreInfo, destination: url)
-                            .font(.footnote)
+                            .haFont(.footnote)
                     }
                 }
             }

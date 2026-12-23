@@ -112,7 +112,7 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
     @ViewBuilder private func notShown(_ folder: MediaBrowseItem) -> some View {
         if folder.notShown > 0 {
             Text(strings.mediaBrowserNotShown(folder.notShown))
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
         }
     }

@@ -107,7 +107,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
         HACard {
             HStack {
                 Text(verbatim: strings.assistantName(.assist))
-                    .font(DesignSystem.Font.title2)
+                    .haFont(.title2)
                 Spacer(minLength: DesignSystem.Spaces.one)
                 Button {
                     if let url = URL(string: "https://www.home-assistant.io/docs/assist/") {
@@ -227,7 +227,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                 feature(.commentProcessingOutlineIcon, strings.discoverSpeechTitle, strings.discoverSpeechText)
                 feature(.webIcon, strings.discoverRemoteTitle, strings.discoverRemoteText)
                 Text(strings.discoverAndMore)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, DesignSystem.Spaces.two)
@@ -248,9 +248,9 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                 .foregroundStyle(Color.haPrimary)
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 Text(title)
-                    .font(.system(size: 16, weight: .medium))
+                    .haFont(.system(size: 16, weight: .medium))
                 Text(text)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
         }

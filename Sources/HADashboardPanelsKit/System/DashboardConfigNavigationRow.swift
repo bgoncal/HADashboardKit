@@ -63,7 +63,7 @@ public struct DashboardConfigNavigationRow: View {
                     .haTextStyle(.primary)
                 if let description, !description.isEmpty {
                     Text(description)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }

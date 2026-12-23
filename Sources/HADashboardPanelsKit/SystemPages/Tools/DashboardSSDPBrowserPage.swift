@@ -39,11 +39,11 @@ public struct DashboardSSDPBrowserPage<Host: DashboardSystemPagesHost>: View {
                             Text(device.name)
                                 .haTextStyle(.primary)
                             Text(device.searchTarget)
-                                .font(.footnote.monospaced())
+                                .haFont(.footnote.monospaced())
                                 .haTextStyle(.secondary)
                             if let location = device.location {
                                 Text(location)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

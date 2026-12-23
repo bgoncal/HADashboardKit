@@ -32,12 +32,12 @@ struct DashboardDeviceRow: View {
                     DashboardConfigIcon(icon: context.presenter.icon(entityId: batteryId, entity: battery))
                         .scaleEffect(0.7)
                 }
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .haTextStyle(.secondary)
                 .lineLimit(1)
             } else if row.device.disabledBy != nil {
                 Text(strings.config.statusDisabled)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
         }

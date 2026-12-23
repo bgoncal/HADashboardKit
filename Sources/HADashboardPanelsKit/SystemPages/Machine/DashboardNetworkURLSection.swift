@@ -69,7 +69,7 @@ struct DashboardNetworkURLSection<Host: DashboardSystemPagesHost>: View {
     @ViewBuilder
     private func external(placeholder: String) -> some View {
         Text(system.networkExternalURL)
-            .font(.headline)
+            .haFont(.headline)
         if form.hasCloud {
             Toggle(system.networkUseCloud, isOn: Binding(get: { form.usesCloud }, set: { form.setUsesCloud($0) }))
                 .disabled(isDisabled)
@@ -112,12 +112,12 @@ struct DashboardNetworkURLSection<Host: DashboardSystemPagesHost>: View {
     @ViewBuilder
     private func `internal`(placeholder: String) -> some View {
         Text(system.networkInternalURL)
-            .font(.headline)
+            .haFont(.headline)
         Toggle(isOn: Binding(get: { !form.showsCustomInternalURL }, set: { form.setInternalAutomatic($0) })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(system.networkAutomatic)
                 Text(strings.urlAutomaticDescription)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
             }
         }

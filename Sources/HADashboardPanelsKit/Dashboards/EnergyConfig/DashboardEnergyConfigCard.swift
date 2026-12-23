@@ -32,7 +32,7 @@ struct DashboardEnergyConfigCard<Host: DashboardDashboardsHost>: View {
                             Text(model.name(of: item))
                             if let detail = detail(of: item) {
                                 Text(detail)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }

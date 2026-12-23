@@ -26,7 +26,7 @@ struct DashboardRawLogView<Host: DashboardPanelsHost>: View {
                         LazyVStack(alignment: .leading, spacing: 2) {
                             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                                 Text(line)
-                                    .font(.caption.monospaced())
+                                    .haFont(.caption.monospaced())
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .id(index)
                             }

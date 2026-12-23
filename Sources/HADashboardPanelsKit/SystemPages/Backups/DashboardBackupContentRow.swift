@@ -18,7 +18,7 @@ struct DashboardBackupContentRow: View {
                     "\(backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))"
                         + " · \(pagesStrings.backup.name(of: backup.type(hasSupervisor: hasSupervisor)))"
                 )
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
@@ -27,7 +27,7 @@ struct DashboardBackupContentRow: View {
                     .foregroundStyle(Color.haErrorColor)
             }
             Text(DashboardBackupSupport.size(backup.size, locale: locale))
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .haTextStyle(.secondary)
         }
     }

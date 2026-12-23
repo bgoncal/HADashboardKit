@@ -19,7 +19,7 @@ struct RegistriesScheduleEditor: View {
         let words = strings.helpers
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
             Text(words.schedule)
-                .font(.system(size: 16, weight: .medium))
+                .haFont(.system(size: 16, weight: .medium))
                 .haTextStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(RegistriesScheduleWords.weekdays(locale)) { day in
@@ -57,7 +57,7 @@ struct RegistriesScheduleEditor: View {
         return VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
             HStack(spacing: DesignSystem.Spaces.one) {
                 Text(name)
-                    .font(.system(size: 14, weight: .medium))
+                    .haFont(.system(size: 14, weight: .medium))
                     .haTextStyle(.secondary)
                 Spacer(minLength: .zero)
                 Menu {

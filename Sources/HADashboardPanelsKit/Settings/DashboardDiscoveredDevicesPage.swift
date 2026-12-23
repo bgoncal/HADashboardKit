@@ -69,7 +69,7 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
                 Text(row.integration)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
             .lineLimit(2)

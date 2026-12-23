@@ -16,7 +16,7 @@ struct DashboardRepairsIssueRow: View {
                 Text(title)
                     .haTextStyle(issue.isIgnored ? .secondary : .primary)
                 supporting
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
         } icon: {

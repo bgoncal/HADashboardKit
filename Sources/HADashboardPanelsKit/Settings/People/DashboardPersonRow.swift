@@ -21,7 +21,7 @@ struct DashboardPersonRow: View {
                         .scaledToFill()
                 } else {
                     Text(initials)
-                        .font(.footnote.weight(.semibold))
+                        .haFont(.footnote.weight(.semibold))
                         .haTextStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color(uiColor: .tertiarySystemFill))

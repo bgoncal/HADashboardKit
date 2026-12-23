@@ -9,6 +9,7 @@ import SwiftUI
 /// The frontend's card lets the device be renamed and given an area right there
 /// (`zha-device-card`); here that is done on the device's own page, which the card leads to.
 struct ZHAPairingStatusCard: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     let device: ZHADevice
     /// What a tap on the row that leads to the device's page does when nothing draws it.
@@ -24,9 +25,9 @@ struct ZHAPairingStatusCard: View {
         VStack(spacing: .zero) {
             VStack(spacing: 2) {
                 Text(strings.pairingTitle(status))
-                    .font(.system(size: 20, weight: .medium))
+                    .haFont(.system(size: 20, weight: .medium))
                 Text(strings.pairingStatusText(status))
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
             }
             .foregroundStyle(.white)
             .padding(DesignSystem.Spaces.one)
@@ -35,9 +36,9 @@ struct ZHAPairingStatusCard: View {
             VStack(spacing: DesignSystem.Spaces.half) {
                 if status == .interviewComplete || status == .configured {
                     Text(device.model ?? "")
-                        .font(.system(size: 16, weight: .medium))
+                        .haFont(.system(size: 16, weight: .medium))
                     Text(strings.deviceInfoManuf(device.manufacturer ?? ""))
-                        .font(.system(size: 14))
+                        .haFont(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
                 if status.isIncomplete {
@@ -46,7 +47,7 @@ struct ZHAPairingStatusCard: View {
                 }
                 if status == .initialized {
                     Text(device.displayName)
-                        .font(.system(size: 16, weight: .medium))
+                        .haFont(.system(size: 16, weight: .medium))
                     Text([device.model, device.manufacturer.map { strings.deviceInfoManuf($0) }].compactMap { $0 }
                         .joined(separator: " "))
                         .foregroundStyle(.secondary)
@@ -55,7 +56,7 @@ struct ZHAPairingStatusCard: View {
                     }
                 }
             }
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .multilineTextAlignment(.center)
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity)
@@ -70,9 +71,9 @@ struct ZHAPairingStatusCard: View {
                 )
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf))
+        .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf)))
         .overlay {
-            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+            RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
                 .strokeBorder(tint, lineWidth: 1)
         }
         .accessibilityElement(children: .contain)

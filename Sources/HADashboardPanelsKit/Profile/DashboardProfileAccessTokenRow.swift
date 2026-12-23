@@ -19,7 +19,7 @@ struct DashboardProfileAccessTokenRow: View {
                 Text(name)
                 if let createdAt = token.createdAt {
                     Text(strings.profileAccessTokensCreated(RelativeTimeFormatting.relativeTime(createdAt, locale)))
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }

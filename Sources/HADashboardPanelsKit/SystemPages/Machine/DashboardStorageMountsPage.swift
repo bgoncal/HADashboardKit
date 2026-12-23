@@ -53,7 +53,7 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mount.name)
                     Text(mount.summary)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                     Text(
                         [
@@ -63,7 +63,7 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
                         .compactMap { $0 }
                         .joined(separator: " · ")
                     )
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 }
             } icon: {

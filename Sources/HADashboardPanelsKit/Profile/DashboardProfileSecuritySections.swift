@@ -57,7 +57,7 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
 
         Section {
             Text(strings.profileSessionsDescription)
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
             if model.tokens == nil {
                 ProgressView()
@@ -102,7 +102,7 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
 
         Section {
             Text(strings.profileAccessTokensDescription)
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
             Link(strings.profileAccessTokensLearnMore, destination: Self.authenticatedRequestsURL)
             if model.tokens != nil, accessTokens.isEmpty {

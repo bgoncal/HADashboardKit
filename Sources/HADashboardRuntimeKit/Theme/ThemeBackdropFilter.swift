@@ -37,7 +37,7 @@ public struct ThemeBackdropFilter: Equatable, Hashable, Sendable {
     private static func step(_ text: String) -> Step? {
         if let argument = ThemeCSSList.arguments(of: "blur", in: text) {
             // `blur()` is no blur, and one cannot be negative.
-            return argument.isEmpty ? .blur(0) : radius(argument).flatMap { $0 >= 0 ? .blur($0) : nil }
+            return argument.isEmpty ? .blur(0) : ThemeLength.points(css: argument).flatMap { $0 >= 0 ? .blur($0) : nil }
         }
         let functions: [(String, (Double) -> Step)] = [
             ("brightness", Step.brightness), ("contrast", Step.contrast), ("saturate", Step.saturate),
@@ -48,26 +48,6 @@ public struct ThemeBackdropFilter: Equatable, Hashable, Sendable {
             }
         }
         return nil
-    }
-
-    /// A length, or the product of one with numbers: `calc(2 * 4px)`, which is how a theme counts
-    /// in the frontend's spacing.
-    private static func radius(_ text: String) -> Double? {
-        guard let product = ThemeCSSList.arguments(of: "calc", in: text) else {
-            return ThemeLength.points(css: text)
-        }
-        var length: Double?
-        var factor = 1.0
-        for part in ThemeCSSList.split(product, at: "*") {
-            if let number = ThemeLength.number(part) {
-                factor *= number
-            } else if length == nil, let points = ThemeLength.points(css: part) {
-                length = points
-            } else {
-                return nil
-            }
-        }
-        return length.map { $0 * factor }
     }
 
     /// `1.25` or `125%`. It cannot be negative.

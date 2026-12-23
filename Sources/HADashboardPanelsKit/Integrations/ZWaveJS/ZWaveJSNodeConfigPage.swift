@@ -16,6 +16,7 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         var error: String?
     }
 
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
@@ -68,9 +69,9 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         let endpoints = Dictionary(grouping: parameters) { $0.endpoint ?? 0 }.sorted { $0.key < $1.key }
         return IntegrationPageScroll {
             Text(strings.nodeConfigIntroduction)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
             Text(strings.nodeConfigAttribution(strings.nodeConfigZwaveJsDeviceDatabase))
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             ForEach(endpoints, id: \.key) { endpoint, list in
                 IntegrationSectionHeader(strings.nodeConfigEndpoint(String(endpoint)))
@@ -91,7 +92,7 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
             }
             IntegrationSectionHeader(strings.nodeConfigCustomConfig)
             Text(strings.nodeConfigCustomConfigDescription)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             custom
         }
@@ -108,19 +109,19 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
                 "\(strings.nodeConfigParameter) \(parameter.property)",
                 parameter.bitmaskText.map { "\(strings.nodeConfigBitmask) \($0)" },
             ].compactMap { $0 }.joined(separator: " · "))
-                .font(.system(size: 12))
+                .haFont(.system(size: 12))
                 .foregroundStyle(.secondary)
             if let label = parameter.label, !label.isEmpty {
                 Text(label)
-                    .font(.system(size: 16, weight: .medium))
+                    .haFont(.system(size: 16, weight: .medium))
             }
             if let description = parameter.description, !description.isEmpty {
                 Text(description)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
             }
             if let defaultText = parameter.defaultText(yes: integrationsStrings.yes, no: integrationsStrings.no) {
                 Text("\(strings.nodeConfigDefault): \(defaultText)")
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             if parameter.isWriteable {
@@ -128,7 +129,7 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
             } else {
                 Text(parameter.value.map { parameter.label(of: $0) ?? String($0) } ?? "")
                 Text(strings.nodeConfigParameterIsReadOnly)
-                    .font(.system(size: 12))
+                    .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             if let status = result?.status {
@@ -140,9 +141,12 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         }
         .padding(DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.haCardBackground, in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf))
+        .background(
+            Color.haCardBackground,
+            in: RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
+        )
         .overlay {
-            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+            RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
                 .strokeBorder(Color.haDivider, lineWidth: 1)
         }
     }

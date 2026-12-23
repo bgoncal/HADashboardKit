@@ -39,7 +39,7 @@ public struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             HStack {
                 Text(strings.myNetwork)
-                    .font(DesignSystem.Font.title2)
+                    .haFont(.title2)
                 Spacer(minLength: DesignSystem.Spaces.one)
                 Button {
                     if destination(BluetoothRoute.visualization.address) != nil {

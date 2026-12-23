@@ -106,7 +106,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(strings.locations)
                     Text(strings.locationsDescription)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }

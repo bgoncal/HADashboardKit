@@ -10,6 +10,7 @@ import SwiftUI
 /// Changing the unit system offers to update the sensors' units and asks before it does. When the
 /// settings are written in `configuration.yaml` the page says so and nothing can be changed.
 public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @Environment(\.locale) private var locale
@@ -122,7 +123,7 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
             if drawsMaps, #available(iOS 17.0, *), let home = homeZone {
                 HAMap(places: [home])
                     .frame(height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: radii(12), style: .continuous))
                     .allowsHitTesting(false)
             }
             editLocation
@@ -227,7 +228,7 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
                     Button(core.generalFindCurrencyValue) {
                         openURL(url)
                     }
-                    .font(.footnote)
+                    .haFont(.footnote)
                 }
             }
             HAPickerField(

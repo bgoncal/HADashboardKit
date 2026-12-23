@@ -13,7 +13,7 @@ struct RegistriesScheduleWeekdayPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Text(label)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .haTextStyle(.primary)
             FlowLayout(spacing: DesignSystem.Spaces.one) {
                 ForEach(RegistriesScheduleWords.weekdays(locale)) { day in

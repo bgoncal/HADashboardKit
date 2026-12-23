@@ -22,7 +22,7 @@ struct ZHADeviceNeighborsView<Host: DashboardIntegrationsHost>: View {
 
     var body: some View {
         Text(strings.devicePageTabDescriptionsNeighbors)
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         if hasFailed {
             HAAlertView(strings.neighborsLoadFailed, alertType: .error)

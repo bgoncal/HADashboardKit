@@ -180,11 +180,11 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                             Text(DashboardBackupSupport.name(of: agent.id, among: agents, host: host, strings: strings))
                             if draft.unprotectedAgentIds.contains(agent.id) {
                                 Text(strings.encryptionTurnedOff)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .foregroundStyle(Color.haWarningColor)
                             } else if BackupAgent.isNetworkMount(agent.id) {
                                 Text(strings.networkStorage)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         }
@@ -226,7 +226,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         Section {
             if isShowingKey {
                 Text(key)
-                    .font(.body.monospaced())
+                    .haFont(.body.monospaced())
                     .textSelection(.enabled)
                 Button(strings.copy) {
                     UIPasteboard.general.string = key
@@ -253,7 +253,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
             Text(description)
-                .font(.footnote)
+                .haFont(.footnote)
                 .haTextStyle(.secondary)
         }
     }

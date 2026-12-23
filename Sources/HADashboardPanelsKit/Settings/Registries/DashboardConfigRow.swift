@@ -21,7 +21,7 @@ struct DashboardConfigRow<Icon: View, Trailing: View>: View {
                     .haTextStyle(isDimmed ? .secondary : .primary)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(line)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                 }
             }

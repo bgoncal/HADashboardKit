@@ -178,7 +178,7 @@ public struct DashboardRestartPage<Host: DashboardSystemPagesHost>: View {
                     Text(title)
                         .haTextStyle(.primary)
                     Text(description)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
                 Spacer(minLength: 8)

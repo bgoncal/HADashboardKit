@@ -23,7 +23,7 @@ struct DashboardProfileChoiceRow: View {
                     Text(title)
                     if let description {
                         Text(description)
-                            .font(.footnote)
+                            .haFont(.footnote)
                             .haTextStyle(.secondary)
                     }
                 }

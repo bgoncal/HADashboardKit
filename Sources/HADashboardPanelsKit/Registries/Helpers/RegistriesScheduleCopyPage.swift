@@ -18,7 +18,7 @@ struct RegistriesScheduleCopyPage: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                 RegistriesScheduleWeekdayPicker(label: words.scheduleCopyDayTo, selection: $targets, excluded: day)
                 Text(words.scheduleCopyDayReplace)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .haTextStyle(.secondary)
             }
             .padding(DesignSystem.Spaces.two)

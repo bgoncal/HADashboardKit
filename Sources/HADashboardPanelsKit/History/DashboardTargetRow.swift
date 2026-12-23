@@ -18,12 +18,12 @@ struct DashboardTargetRow<Trailing: View>: View {
                 .haTextStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(choice.name)
-                    .font(.system(size: 16))
+                    .haFont(.system(size: 16))
                     .haTextStyle(.primary)
                     .lineLimit(1)
                 if let context = choice.context {
                     Text(context)
-                        .font(.system(size: 14))
+                        .haFont(.system(size: 14))
                         .haTextStyle(.secondary)
                         .lineLimit(1)
                 }

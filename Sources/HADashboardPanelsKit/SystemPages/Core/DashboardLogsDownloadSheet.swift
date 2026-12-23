@@ -25,7 +25,7 @@ struct DashboardLogsDownloadSheet<Host: DashboardSystemPagesHost>: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                     Text(providerName)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                     Text("\(strings.logsSelectNumberOfLines):")
                     HASelect(

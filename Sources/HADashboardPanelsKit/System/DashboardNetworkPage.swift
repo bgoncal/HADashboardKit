@@ -78,13 +78,13 @@ public struct DashboardNetworkPage<Host: DashboardPanelsHost>: View {
                     Text(adapter.name)
                     if adapter.isDefault {
                         Text(strings.networkDetected)
-                            .font(.caption)
+                            .haFont(.caption)
                             .haTextStyle(.secondary)
                     }
                 }
                 ForEach(adapter.addresses, id: \.self) { address in
                     Text(address)
-                        .font(.footnote.monospacedDigit())
+                        .haFont(.footnote.monospacedDigit())
                         .haTextStyle(.secondary)
                         .textSelection(.enabled)
                 }

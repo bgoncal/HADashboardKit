@@ -117,7 +117,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                 if overview.state != .idle {
                     Label {
                         Text(progressHeading(overview.state))
-                            .font(.headline)
+                            .haFont(.headline)
                     } icon: {
                         ProgressView()
                     }
@@ -204,9 +204,9 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(heading)
-                        .font(.headline)
+                        .haFont(.headline)
                     Text(description)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -216,7 +216,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
             }
             Label {
                 Text(nextBackup(overview))
-                    .font(.subheadline)
+                    .haFont(.subheadline)
             } icon: {
                 MaterialDesignIconsImage(icon: .calendarSyncIcon, size: 24)
                     .haTextStyle(.secondary)
@@ -247,7 +247,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(description)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
             }
         } icon: {

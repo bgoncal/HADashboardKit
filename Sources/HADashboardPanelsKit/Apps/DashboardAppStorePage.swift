@@ -74,7 +74,7 @@ public struct DashboardAppStorePage<Host: DashboardAppsHost>: View {
                 ForEach(store.sections(filter: filter, locale: locale)) { section in
                     if section.apps.isEmpty {
                         Text(strings.storeNoResultsFound(section.repository.name))
-                            .font(.system(size: 14))
+                            .haFont(.system(size: 14))
                             .foregroundStyle(.secondary)
                     } else {
                         IntegrationSectionHeader(section.repository.name)

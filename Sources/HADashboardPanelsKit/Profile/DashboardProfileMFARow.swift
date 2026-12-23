@@ -17,7 +17,7 @@ struct DashboardProfileMFARow: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 Text(module.name)
                 Text(module.id)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)

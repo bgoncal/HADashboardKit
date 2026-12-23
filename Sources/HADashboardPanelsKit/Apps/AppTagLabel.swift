@@ -26,7 +26,7 @@ struct AppTagLabel: View {
         HStack(spacing: DesignSystem.Spaces.half) {
             MaterialDesignIconsImage(icon: icon, size: 14)
             Text(label)
-                .font(.system(size: 12, weight: .medium))
+                .haFont(.system(size: 12, weight: .medium))
                 .lineLimit(1)
         }
         .foregroundStyle(color)

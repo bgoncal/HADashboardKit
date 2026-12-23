@@ -83,7 +83,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
                 Text(pipeline.name)
                 if let language = pipeline.language {
                     Text(locale.localizedString(forIdentifier: language) ?? language)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }

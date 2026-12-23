@@ -51,7 +51,7 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
                     }
                     if let manufacturer = device.manufacturer {
                         Text(strings.config.deviceManufacturer(manufacturer))
-                            .font(.subheadline)
+                            .haFont(.subheadline)
                             .haTextStyle(.secondary)
                     }
                 }
@@ -64,7 +64,7 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
             }
             ForEach(details, id: \.self) { detail in
                 Text(detail)
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
                     .textSelection(.enabled)
             }

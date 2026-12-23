@@ -37,14 +37,14 @@ public struct DashboardNewOverviewBanner<Host: DashboardHomeEditingHost>: View {
                 HStack(spacing: DesignSystem.Spaces.one) {
                     MaterialDesignIconsImage(icon: .homeAssistantIcon, size: 24)
                     Text(strings.bannerMessage)
-                        .font(.system(size: 14, weight: .medium))
+                        .haFont(.system(size: 14, weight: .medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button {
                         isShowingNotice = true
                     } label: {
                         // The frontend's small filled button, on the banner's colour.
                         Text(strings.bannerLearnMore)
-                            .font(.system(size: 14, weight: .medium))
+                            .haFont(.system(size: 14, weight: .medium))
                             .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
                             .frame(minHeight: 32)
                             .background(Color.white.opacity(0.24), in: Capsule())

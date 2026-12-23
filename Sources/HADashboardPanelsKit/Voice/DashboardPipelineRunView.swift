@@ -6,6 +6,7 @@ import SwiftUI
 /// was said, then for each stage it went through how long it took and what it worked with, the
 /// error under the stage it stopped at, the spoken answer to play, and the events as they came.
 struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.haTextColors) private var textColors
     @Environment(\.dashboardVoiceStrings) private var strings
     @ObservedObject var host: Host
@@ -27,12 +28,12 @@ struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
             }
             ForEach(Array(run.messages.enumerated()), id: \.offset) { _, message in
                 Text(message.text)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .padding(DesignSystem.Spaces.one)
                     .foregroundStyle(message.isFromUser ? Color.white : textColors.primary)
                     .background(
                         message.isFromUser ? Color.haPrimary : Color(uiColor: .secondarySystemFill),
-                        in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
+                        in: RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
                     )
                     .frame(maxWidth: .infinity, alignment: message.isFromUser ? .trailing : .leading)
             }
@@ -62,7 +63,7 @@ struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
                     HACodeText(raw)
                 }
             }
-            .font(.system(size: 14))
+            .haFont(.system(size: 14))
         }
         .onDisappear {
             player?.pause()

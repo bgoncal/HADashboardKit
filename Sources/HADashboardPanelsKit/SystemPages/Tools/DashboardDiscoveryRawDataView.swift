@@ -10,7 +10,7 @@ struct DashboardDiscoveryRawDataView: View {
     var body: some View {
         ScrollView {
             Text(value.displayText)
-                .font(.footnote.monospaced())
+                .haFont(.footnote.monospaced())
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(DesignSystem.Spaces.two)

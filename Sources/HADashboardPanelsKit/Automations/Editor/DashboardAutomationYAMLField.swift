@@ -33,7 +33,7 @@ struct DashboardAutomationYAMLField: View {
                 ),
                 isDisabled: isDisabled
             )
-            .font(.system(.body, design: .monospaced))
+            .haFont(.system(.body, design: .monospaced))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             if AutomationYAML.value(from: text) == nil {

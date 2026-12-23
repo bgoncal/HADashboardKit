@@ -32,7 +32,7 @@ struct DashboardExposedEntitiesPage: View {
                                 Text(entity.name)
                                     .haTextStyle(.primary)
                                 Text(entity.entityId)
-                                    .font(.footnote)
+                                    .haFont(.footnote)
                                     .haTextStyle(.secondary)
                             }
                         } icon: {

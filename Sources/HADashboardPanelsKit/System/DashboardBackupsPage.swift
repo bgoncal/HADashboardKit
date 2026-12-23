@@ -137,9 +137,9 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(heading)
-                        .font(.headline)
+                        .haFont(.headline)
                     Text(description)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                 }
             } icon: {
@@ -148,7 +148,7 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
             }
             Label {
                 Text(nextBackup(info))
-                    .font(.subheadline)
+                    .haFont(.subheadline)
             } icon: {
                 MaterialDesignIconsImage(icon: .calendarSyncIcon, size: 24)
                     .haTextStyle(.secondary)

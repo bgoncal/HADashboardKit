@@ -19,7 +19,7 @@ struct ZWaveJSActionRow: View {
                     .haTextStyle(.primary)
                 if let supportingText, !supportingText.isEmpty {
                     Text(supportingText)
-                        .font(.system(size: 12))
+                        .haFont(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -30,7 +30,7 @@ struct ZWaveJSActionRow: View {
                 .buttonStyle(.haCompact(isDestructive ? .danger : .brand, appearance: .plain))
                 .disabled(isDisabled)
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .padding(DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, minHeight: 48)
         .haThemedText()

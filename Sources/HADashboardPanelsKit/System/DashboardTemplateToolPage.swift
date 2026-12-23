@@ -56,10 +56,11 @@ public struct DashboardTemplateToolPage<Host: DashboardPanelsHost>: View {
         HAInsetList {
             Section {
                 TextEditor(text: $template)
-                    .font(.footnote.monospaced())
+                    .haFont(.footnote.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .frame(minHeight: 220)
+                    .haCodeEditorSurface()
                 Button(strings.templateReset) {
                     template = Self.demoTemplate
                 }
@@ -71,13 +72,13 @@ public struct DashboardTemplateToolPage<Host: DashboardPanelsHost>: View {
             Section(strings.templateResult) {
                 if let error = result.error {
                     Text(error.message)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .foregroundStyle(error.level.isWarning ? Color.haWarningColor : Color.haErrorColor)
                         .textSelection(.enabled)
                 }
                 if let rendered = result.rendered {
                     Text(rendered)
-                        .font(.footnote.monospaced())
+                        .haFont(.footnote.monospaced())
                         .textSelection(.enabled)
                 } else if result.error == nil {
                     Text(strings.templateResultPlaceholder)

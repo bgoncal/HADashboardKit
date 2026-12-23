@@ -52,7 +52,7 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                         }
                     }
                 }
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
             }
             if showsDetails {
                 ForEach(run.clusters) { cluster in

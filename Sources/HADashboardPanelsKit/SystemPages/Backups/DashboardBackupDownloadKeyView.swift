@@ -36,14 +36,14 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
                     HAAlertView(error, alertType: .error)
                 }
                 Text(strings.downloadEncryptedNote)
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 Button(strings.downloadEncrypted) {
                     Task {
                         await open(password: nil)
                     }
                 }
-                .font(.footnote)
+                .haFont(.footnote)
             }
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)

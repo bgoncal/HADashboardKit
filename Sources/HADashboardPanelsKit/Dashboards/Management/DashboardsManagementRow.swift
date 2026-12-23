@@ -24,7 +24,7 @@ struct DashboardsManagementRow: View {
                         Text(title)
                             .haTextStyle(.primary)
                         Text(details)
-                            .font(.footnote)
+                            .haFont(.footnote)
                             .haTextStyle(.secondary)
                     }
                 } icon: {

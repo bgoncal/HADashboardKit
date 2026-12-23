@@ -25,11 +25,11 @@ public struct DashboardAppsInfoPage<Host: DashboardAppsHost>: View {
                             .foregroundStyle(Color.haPrimary)
                             .accessibilityHidden(true)
                         Text(strings.infoWhatIsAnApp)
-                            .font(.title3.weight(.medium))
+                            .haFont(.title3.weight(.medium))
                             .accessibilityAddTraits(.isHeader)
                     }
                     Text(strings.infoWhatIsAnAppDescription)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,10 +38,10 @@ public struct DashboardAppsInfoPage<Host: DashboardAppsHost>: View {
             HACard {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                     Text(strings.infoWhyNotAvailable)
-                        .font(.headline)
+                        .haFont(.headline)
                         .accessibilityAddTraits(.isHeader)
                     Text(strings.infoInstallationHint)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                     HStack {
                         if let url = Self.documentationURL {
                             Button(strings.infoLearnMore) {

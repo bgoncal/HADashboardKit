@@ -67,14 +67,14 @@ public struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
                         Text(strings.signalBand(band, counts[band] ?? 0))
                         Spacer(minLength: .zero)
                     }
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .padding(DesignSystem.Spaces.oneAndHalf)
                     .haThemedText()
                     .background(Color.haCardBackground)
                 }
             }
             Text(strings.networkHealthSnapshot)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             if attention > 0 {
                 HAGroupedList(header: strings.networkHealthAttentionTitle(attention)) {
@@ -92,7 +92,7 @@ public struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
                     }
                 }
                 Text(finding == .weakSignal ? strings.networkHealthWeakSignalTip : strings.networkHealthLowBatteryTip)
-                    .font(.system(size: 14))
+                    .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
         }

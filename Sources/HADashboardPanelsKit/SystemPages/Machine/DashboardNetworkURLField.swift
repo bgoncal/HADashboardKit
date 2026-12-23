@@ -42,10 +42,10 @@ struct DashboardNetworkURLField: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(label)
-                            .font(.caption)
+                            .haFont(.caption)
                             .haTextStyle(.secondary)
                         Text(shown)
-                            .font(.body.monospaced())
+                            .haFont(.body.monospaced())
                             .haTextStyle(value.isEmpty ? .tertiary : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)

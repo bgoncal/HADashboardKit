@@ -22,7 +22,7 @@ struct ZHAActionRow<Control: View>: View {
                     .haTextStyle(.primary)
                 if let supportingText, !supportingText.isEmpty {
                     Text(supportingText)
-                        .font(.system(size: 12))
+                        .haFont(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -31,7 +31,7 @@ struct ZHAActionRow<Control: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             control
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
         .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
         .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, minHeight: 48)

@@ -80,7 +80,7 @@ struct DashboardNewDashboardSheet: View {
                     Text(name(of: option))
                         .haTextStyle(.primary)
                     Text(description(of: option))
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             } icon: {

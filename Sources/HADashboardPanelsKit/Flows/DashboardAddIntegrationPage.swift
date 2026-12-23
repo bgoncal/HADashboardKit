@@ -108,7 +108,7 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
                 Text(integration.name)
                 if integration.isCustom {
                     Text(strings.flow.custom)
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                 }
             }

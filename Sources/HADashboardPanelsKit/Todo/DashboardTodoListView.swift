@@ -156,7 +156,7 @@ struct DashboardTodoListView: View {
             Spacer(minLength: DesignSystem.Spaces.two)
             trailing()
         }
-        .font(.subheadline)
+        .haFont(.subheadline)
         .textCase(nil)
         .listRowInsets(Self.headerInsets)
     }

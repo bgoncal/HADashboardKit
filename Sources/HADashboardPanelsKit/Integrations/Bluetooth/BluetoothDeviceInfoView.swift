@@ -26,7 +26,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                 HAListItemValue(label: strings.source, value: advertisement.source)
             }
             Text(strings.advertisementData)
-                .font(DesignSystem.Font.title3)
+                .haFont(.title3)
             if !advertisement.manufacturerData.isEmpty {
                 HAGroupedList(header: strings.manufacturerData) {
                     ForEach(advertisement.manufacturerData.sorted { $0.key < $1.key }, id: \.key) { key, value in

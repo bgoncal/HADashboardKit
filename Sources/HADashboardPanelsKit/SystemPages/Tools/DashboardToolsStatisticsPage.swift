@@ -175,21 +175,21 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
                     Spacer(minLength: 8)
                     if let unit = statistic.unit, !unit.isEmpty {
                         Text(unit)
-                            .font(.subheadline)
+                            .haFont(.subheadline)
                             .haTextStyle(.secondary)
                     }
                 }
                 Text([statistic.id, statistic.source].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.footnote.monospaced())
+                    .haFont(.footnote.monospaced())
                     .haTextStyle(.secondary)
                 if statistic.issues.isEmpty {
                     Text(strings.statisticsNoIssue)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.tertiary)
                 }
                 ForEach(Array(statistic.issues.enumerated()), id: \.offset) { _, issue in
                     Text(strings.issue(issue))
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .foregroundStyle(Color.haWarningColor)
                 }
             }

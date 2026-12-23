@@ -32,7 +32,7 @@ struct DashboardRepairsIssueView: View {
                 HAMarkdownText(page.description(of: issue))
                 if let version = issue.dismissedVersion {
                     Text(strings.repairsIgnoredInVersion(version))
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }
@@ -88,9 +88,9 @@ struct DashboardRepairsIssueView: View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             DashboardIntegrationIcon(domain: issue.issueDomain ?? issue.domain, size: 44)
             Text(page.title(of: issue))
-                .font(.title3.bold())
+                .haFont(.title3.bold())
             Text(strings.repairsReportedBy(context.presenter.integrationName(issue.domain)))
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .haTextStyle(.secondary)
         }
         .padding(.vertical, DesignSystem.Spaces.half)

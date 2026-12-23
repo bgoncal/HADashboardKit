@@ -7,6 +7,7 @@ import SwiftUI
 /// the server and kept by its address. A JPEG, a PNG or a GIF stays what it is; any other picture,
 /// as the photos' own format, is sent as a JPEG.
 struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.registriesStrings) private var strings
     @ObservedObject var host: Host
     /// The picture's address, `nil` for none.
@@ -42,7 +43,9 @@ struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
                         }
                     }
                     .frame(width: side, height: side)
-                    .clipShape(RoundedRectangle(cornerRadius: crop.isRound ? side / 2 : DesignSystem.CornerRadius.one))
+                    .clipShape(RoundedRectangle(
+                        cornerRadius: crop.isRound ? side / 2 : radii(DesignSystem.CornerRadius.one)
+                    ))
                     .accessibilityLabel(strings.pictureCurrent)
                     Button(strings.pictureClear) {
                         value = nil
@@ -61,7 +64,7 @@ struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: side)
                     .overlay {
-                        RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one)
+                        RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one))
                             .strokeBorder(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, dash: [4]))
                     }
                 }

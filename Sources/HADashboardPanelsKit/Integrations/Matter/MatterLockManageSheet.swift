@@ -118,7 +118,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                 openURL(url)
             }
         }
-        .font(.system(size: 14))
+        .haFont(.system(size: 14))
     }
 
     /// A user: a tap edits it, the bin deletes it after asking.

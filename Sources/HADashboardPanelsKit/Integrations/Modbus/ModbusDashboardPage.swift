@@ -73,7 +73,7 @@ public struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             IntegrationSectionHeader(strings.connections)
             Text(strings.connectionsDescription)
-                .font(.system(size: 14))
+                .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             ForEach(connections) { connection in
                 HAGroupedList {

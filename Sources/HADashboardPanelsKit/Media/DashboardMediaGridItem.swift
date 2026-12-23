@@ -5,6 +5,7 @@ import SwiftUI
 /// An item as a tile of a folder laid out as a grid: its picture, square or as tall as a poster,
 /// its title under it, and a button to play it when it also opens.
 struct DashboardMediaGridItem: View {
+    @Environment(\.haRadii) private var radii
     @Environment(\.dashboardPanelStrings) private var strings
     let item: MediaBrowseItem
     let isPortrait: Bool
@@ -18,7 +19,7 @@ struct DashboardMediaGridItem: View {
                 isCentered: item.mediaClass == .app || item.mediaClass == .directory
             )
             .aspectRatio(isPortrait ? 2.0 / 3.0 : 1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf))
+            .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf)))
             .overlay(alignment: .bottomTrailing) {
                 if item.canPlay, item.canExpand {
                     Button(action: onPlay) {
@@ -33,7 +34,7 @@ struct DashboardMediaGridItem: View {
                 }
             }
             Text(item.title)
-                .font(.subheadline)
+                .haFont(.subheadline)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .haTextStyle(.primary)

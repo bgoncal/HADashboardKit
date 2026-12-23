@@ -16,7 +16,7 @@ struct DashboardBackupRow: View {
                     backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
                     DashboardBackupSupport.size(backup.size, locale: locale),
                 ].joined(separator: " · "))
-                    .font(.subheadline)
+                    .haFont(.subheadline)
                     .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)

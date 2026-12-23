@@ -105,7 +105,7 @@ struct DashboardMoveDataDiskView<Host: DashboardSystemPagesHost>: View {
                                         .formatted(.byteCount(style: .file).locale(locale)),
                                     disk.serial
                                 ))
-                                .font(.footnote)
+                                .haFont(.footnote)
                                 .haTextStyle(.secondary)
                             }
                             Spacer(minLength: 8)

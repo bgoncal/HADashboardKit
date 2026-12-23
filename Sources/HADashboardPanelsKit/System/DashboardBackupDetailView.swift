@@ -63,7 +63,7 @@ struct DashboardBackupDetailView: View {
                                 )
                             }
                         }
-                        .font(.subheadline)
+                        .haFont(.subheadline)
                         .haTextStyle(.secondary)
                     }
                 }

@@ -64,7 +64,7 @@ struct DashboardPictureElementView: View {
                 .padding(DesignSystem.Spaces.one)
         case .serviceButton:
             Text(element.title ?? "")
-                .font(.system(size: 14, weight: .medium))
+                .haFont(.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.haPrimary)
                 .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
                 .frame(height: 32)

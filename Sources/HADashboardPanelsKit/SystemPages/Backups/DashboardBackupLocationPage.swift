@@ -78,7 +78,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                 }
                 if isCloud {
                     Text(strings.locationCloudDescription)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .haTextStyle(.secondary)
                 }
             }
@@ -90,7 +90,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                             : isCloud ? strings.locationEncryptedCloudDescription
                             : strings.locationEncryptedDescription
                     )
-                    .font(.footnote)
+                    .haFont(.footnote)
                     .haTextStyle(.secondary)
                 }
                 if !isProtected {
