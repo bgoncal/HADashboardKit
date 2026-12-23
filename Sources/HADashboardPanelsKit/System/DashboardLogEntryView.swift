@@ -20,7 +20,7 @@ public struct DashboardLogEntryView: View {
     }
 
     private var timeFormat: DashboardLogTimeFormat {
-        DashboardLogTimeFormat(locale: locale, now: now ?? Date())
+        DashboardLogTimeFormat(locale: locale, now: now ?? Date(), timeZone: context.presenter.timeZone)
     }
 
     public var body: some View {

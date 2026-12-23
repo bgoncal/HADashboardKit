@@ -221,7 +221,11 @@ public struct DashboardSystemLogsPage<Host: DashboardSystemPagesHost>: View {
 
     private func list(_ entries: [SystemLogEntry]) -> some View {
         let shown = entries.filter { link.shows($0) && $0.matches(search: link.search) }
-        let timeFormat = DashboardLogTimeFormat(locale: locale, now: now ?? Date())
+        let timeFormat = DashboardLogTimeFormat(
+            locale: locale,
+            now: now ?? Date(),
+            timeZone: host.context.presenter.timeZone
+        )
         return HAInsetList {
             if !link.integrations.isEmpty {
                 Section(strings.logsIntegration) {

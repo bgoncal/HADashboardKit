@@ -58,7 +58,7 @@ struct DashboardLogEntryRow: View {
                 count: 3,
                 timestamp: Date()
             ),
-            timeFormat: DashboardLogTimeFormat(locale: .current, now: Date())
+            timeFormat: DashboardLogTimeFormat(locale: .current, now: Date(), timeZone: .current)
         )
     }
     .environmentObject(DashboardPreviewFixtures.context)

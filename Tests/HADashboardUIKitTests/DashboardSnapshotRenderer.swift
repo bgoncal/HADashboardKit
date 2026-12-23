@@ -45,8 +45,8 @@ enum DashboardSnapshotRenderer {
             window.layoutIfNeeded()
         } while isLoading(window) && Date() < deadline
         if height == nil {
-            let fitting = controller.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
-            window.frame = CGRect(x: 0, y: 0, width: width, height: max(1, ceil(fitting.height)))
+            let fitting = await settledHeight(of: controller, in: window, width: width, until: deadline)
+            window.frame = CGRect(x: 0, y: 0, width: width, height: max(1, ceil(fitting)))
             controller.view.frame = window.bounds
         }
         // What the last answer changed, drawn and settled.
@@ -59,6 +59,27 @@ enum DashboardSnapshotRenderer {
         return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
             window.layer.render(in: context.cgContext)
         }
+    }
+
+    /// The view's height once it has kept it for half a second: a card that shows no spinner while it reads
+    /// its rows is only as tall as its title until they arrive, which takes a while on a busy machine.
+    private static func settledHeight(
+        of controller: UIHostingController<some View>,
+        in window: UIWindow,
+        width: CGFloat,
+        until deadline: Date
+    ) async -> CGFloat {
+        let proposal = CGSize(width: width, height: .greatestFiniteMagnitude)
+        var height = controller.sizeThatFits(in: proposal).height
+        var unchanged = 0
+        while unchanged < 5, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+            window.layoutIfNeeded()
+            let latest = controller.sizeThatFits(in: proposal).height
+            unchanged = latest == height && !isLoading(window) ? unchanged + 1 : 0
+            height = latest
+        }
+        return height
     }
 
     /// Whether a spinner is still turning somewhere in the window.

@@ -85,7 +85,11 @@ public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
         let shown = entries.filter { entry in
             (levels.isEmpty || levels.contains(entry.level)) && entry.matches(search: search)
         }
-        let timeFormat = DashboardLogTimeFormat(locale: locale, now: now ?? Date())
+        let timeFormat = DashboardLogTimeFormat(
+            locale: locale,
+            now: now ?? Date(),
+            timeZone: host.context.presenter.timeZone
+        )
         return HAInsetList {
             Section {
                 NavigationLink(strings.logsShowRaw) {
