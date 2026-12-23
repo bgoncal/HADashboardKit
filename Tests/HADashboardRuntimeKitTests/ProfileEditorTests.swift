@@ -1,3 +1,5 @@
+import Foundation
+import HAKit
 @testable import HADashboardRuntimeKit
 import Testing
 
@@ -5,32 +7,39 @@ import Testing
 struct ProfileEditorTests {
     private let user = ProfileUser(id: "u1", name: "Alex")
 
-    private func person(_ attributes: [String: HADashboardValue]) -> DashboardEntityState {
-        DashboardEntityState(entityId: "person.alex", state: "home", attributes: attributes)
+    private func entity(_ entityId: String, _ attributes: [String: Any]) throws -> HAEntity {
+        try HAEntity(
+            entityId: entityId,
+            state: "home",
+            lastChanged: Date(timeIntervalSince1970: 0),
+            lastUpdated: Date(timeIntervalSince1970: 0),
+            attributes: attributes,
+            context: .init(id: entityId, userId: nil, parentId: nil)
+        )
     }
 
-    @Test func thePersonIsTheOneLinkedToTheUser() {
-        let other = DashboardEntityState(entityId: "person.sam", state: "home", attributes: [
-            "user_id": "u2", "editable": true,
-        ])
-        #expect(ProfilePerson(userId: "u1", states: [other]) == .unlinked)
-        #expect(ProfilePerson(userId: "u1", states: [other, person([
+    private func person(_ attributes: [String: Any]) throws -> HAEntity {
+        try entity("person.alex", attributes)
+    }
+
+    @Test func thePersonIsTheOneLinkedToTheUser() throws {
+        let other = try entity("person.sam", ["user_id": "u2", "editable": true])
+        #expect(try ProfilePerson(userId: "u1", states: [other]) == .unlinked)
+        #expect(try ProfilePerson(userId: "u1", states: [other, person([
             "user_id": "u1", "editable": true, "entity_picture": "/api/image/serve/a/512x512",
         ])]) == .editable(picture: "/api/image/serve/a/512x512"))
-        #expect(ProfilePerson(userId: "u1", states: [
+        #expect(try ProfilePerson(userId: "u1", states: [
             person(["user_id": "u1", "editable": true, "entity_picture": ""]),
         ]) == .editable(picture: nil))
-        #expect(ProfilePerson(userId: "u1", states: [
+        #expect(try ProfilePerson(userId: "u1", states: [
             person(["user_id": "u1", "editable": false, "entity_picture": "/local/a.png"]),
         ]) == .readOnly(picture: "/local/a.png"))
-        #expect(ProfilePerson(userId: "u1", states: [person(["user_id": "u1"])]) == .readOnly(picture: nil))
+        #expect(try ProfilePerson(userId: "u1", states: [person(["user_id": "u1"])]) == .readOnly(picture: nil))
     }
 
-    @Test func onlyAnEntityOfThePersonDomainIsAPerson() {
-        let tracker = DashboardEntityState(entityId: "device_tracker.alex", state: "home", attributes: [
-            "user_id": "u1", "editable": true,
-        ])
-        #expect(ProfilePerson(userId: "u1", states: [tracker]) == .unlinked)
+    @Test func onlyAnEntityOfThePersonDomainIsAPerson() throws {
+        let tracker = try entity("device_tracker.alex", ["user_id": "u1", "editable": true])
+        #expect(try ProfilePerson(userId: "u1", states: [tracker]) == .unlinked)
     }
 
     @Test func onlyWhatChangedIsSent() {

@@ -2,6 +2,7 @@
 import Foundation
 @testable import HADashboardPanelsKit
 import HADashboardUIKit
+import HAKit
 import SwiftUI
 import Testing
 
@@ -33,17 +34,15 @@ struct ProfilePictureSnapshotTests {
         await assertCrop(.area, named: "crop-area")
     }
 
-    private func assertEditor(person attributes: [String: HADashboardValue], named name: String) async {
-        var hass = DashboardConfigPreviewFixtures.context.hass
-        hass.states["person.bruno"] = DashboardEntityState(
-            entityId: "person.bruno",
-            state: "home",
-            attributes: attributes
-        )
-        let host = DashboardRegistriesPreviewHost(context: DashboardContext(
-            hass: hass,
+    private func assertEditor(person attributes: [String: Any], named name: String) async {
+        let context = DashboardContext(
+            hass: DashboardConfigPreviewFixtures.context.hass,
             describer: DashboardPreviewFixtures.describer
-        ))
+        )
+        if let person = DashboardPreviewFixtures.entity("person.bruno", "home", attributes) {
+            context.states.update(HACachedStates(entitiesDictionary: [person.entityId: person]))
+        }
+        let host = DashboardRegistriesPreviewHost(context: context)
         await RegistriesSnapshot.assert(
             DashboardEditProfileSheet(
                 host: host,

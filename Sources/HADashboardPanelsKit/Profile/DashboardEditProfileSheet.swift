@@ -22,7 +22,7 @@ struct DashboardEditProfileSheet<Host: DashboardRegistriesHost>: View {
         self.onSave = onSave
         _editor = State(initialValue: ProfileEditor(
             user: user,
-            person: ProfilePerson(userId: user.id, states: Array(host.context.hass.states.values))
+            person: ProfilePerson(userId: user.id, states: host.context.states.all)
         ))
     }
 
