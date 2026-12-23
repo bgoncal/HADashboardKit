@@ -7,7 +7,7 @@ extension HADashboardCard {
     }
 
     /// What the card's type asks for when the configuration says nothing.
-    private var defaultGridOptions: HADashboardGridOptions {
+    public var defaultGridOptions: HADashboardGridOptions {
         switch content {
         case .heading:
             return HADashboardGridOptions(columns: .full, rows: .auto, minColumns: 3)

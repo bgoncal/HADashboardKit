@@ -2477,6 +2477,14 @@ enum DashboardFrontendWordsTable {
     ui.components.entity.entity-state-content-picker.add=Add
     ui.components.entity.entity-state-content-picker.custom_attribute=Custom attribute
     ui.components.form-optional-actions.add=Add interaction
+    ui.components.grid-size-picker.columns=Width
+    ui.components.grid-size-picker.columns_value={count, plural, one {# column} other {# columns}}
+    ui.components.grid-size-picker.enter_precise_mode=Enter precise mode
+    ui.components.grid-size-picker.exit_precise_mode=Exit precise mode
+    ui.components.grid-size-picker.fit_content=Fit content
+    ui.components.grid-size-picker.full_width=Full width
+    ui.components.grid-size-picker.rows=Height
+    ui.components.grid-size-picker.rows_value={count, plural, one {# row} other {# rows}}
     ui.components.navigation-picker.add_custom_path=Add custom path
     ui.components.navigation-picker.apps=Apps
     ui.components.navigation-picker.area_settings={area} - Settings
