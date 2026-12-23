@@ -4,7 +4,8 @@ import SwiftUI
 /// A list of triggers, conditions or actions as the editors show one (`ha-automation-trigger`,
 /// `ha-automation-condition`, `ha-automation-action`): a row for each, saying what it is, that
 /// opens its editor; a long press offers what the frontend's row menu does (duplicate, move,
-/// disable, delete); and a last row that adds one, of a type picked from a menu.
+/// disable, delete); and a last row that adds one, of a type picked from a menu. A list opened for
+/// an entity, a device or an area starts by asking what to add, as the frontend's opens its dialog.
 struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -16,6 +17,9 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     /// The entity, device or area a new element starts with.
     var target: AutomationsAddElement?
     @State private var picksPlatform = false
+    @State private var picksAction = false
+    /// Whether the list asked by itself already, which it does once.
+    @State private var hasAsked = false
 
     private var describer: AutomationElementDescriber {
         context.automationDescriber(strings.elements)
@@ -29,6 +33,19 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             if !isReadOnly {
                 addMenu
             }
+        }
+        .onAppear(perform: askWhatToAdd)
+    }
+
+    private func askWhatToAdd() {
+        guard !hasAsked, !isReadOnly, elements.isEmpty, target?.target != nil else {
+            return
+        }
+        hasAsked = true
+        if kind == .action {
+            picksAction = true
+        } else {
+            picksPlatform = true
         }
     }
 
@@ -150,13 +167,17 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
         }
     }
 
+    private var choiceButtons: some View {
+        ForEach(Array(choices.enumerated()), id: \.offset) { _, choice in
+            Button(choice.name) {
+                elements.append(AutomationElement(kind: kind, value: choice.value).targeting(target).value)
+            }
+        }
+    }
+
     private var addMenu: some View {
         Menu {
-            ForEach(Array(choices.enumerated()), id: \.offset) { _, choice in
-                Button(choice.name) {
-                    elements.append(AutomationElement(kind: kind, value: choice.value).targeting(target).value)
-                }
-            }
+            choiceButtons
             if kind == .trigger || kind == .condition {
                 Divider()
                 Button(strings.elements.fromIntegrations) {
@@ -174,6 +195,9 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             .haThemedText()
             .background(Color.haCardBackground)
             .contentShape(Rectangle())
+        }
+        .confirmationDialog(addTitle, isPresented: $picksAction, titleVisibility: .visible) {
+            choiceButtons
         }
         .sheet(isPresented: $picksPlatform) {
             DashboardAutomationPlatformPicker(host: host, kind: kind) { picked in
