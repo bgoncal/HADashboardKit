@@ -6,6 +6,7 @@ import SwiftUI
 struct TVEntityTileView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
+    @Environment(\.tvTileMenuWasUsed) private var menuWasUsed
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var picture: UIImage?
 
@@ -20,6 +21,7 @@ struct TVEntityTileView: View {
         let presenter = context.presenter
         let state = entity.entity
         let domain = DashboardEntityState.domain(of: tile.entity)
+        let action = tile.selectAction(domain: Domain(rawValue: domain))
         TVTile(
             icon: presenter.icon(entityId: tile.entity, entity: state, override: tile.icon),
             color: theme.color(presenter.themedColor(entity: state, override: tile.color)),
@@ -33,21 +35,24 @@ struct TVEntityTileView: View {
             ),
             picture: picture,
             action: {
-                context.run(tile.selectAction(domain: Domain(rawValue: domain)), entityId: tile.entity)
+                context.run(action, entityId: tile.entity)
             }
         )
         // The remote has one button to act with: held, it brings up what else there is, as a menu of
         // the system's.
         .contextMenu {
             Button(context.strings.details) {
+                menuWasUsed()
                 context.run(.moreInfo(entityId: tile.entity))
             }
-            if let action = tile.menuAction {
+            if let menuAction = tile.menuAction {
                 Button(context.strings.run) {
-                    context.run(action, entityId: tile.entity)
+                    menuWasUsed()
+                    context.run(menuAction, entityId: tile.entity)
                 }
             }
         }
+        .focusedValue(\.tvTileActsWhenSelected, action.opensDetails ? nil : true)
         .serverPicture(pictureSource, into: $picture)
     }
 
