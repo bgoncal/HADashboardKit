@@ -10,6 +10,11 @@ public struct DashboardConfigFormTab: Equatable, Identifiable, Sendable {
         self.fields = schema.compactMap(HADashboardFormField.init)
     }
 
+    init(_ kind: DashboardConfigFormTabKind, fields: [HADashboardFormField]) {
+        self.kind = kind
+        self.fields = fields
+    }
+
     public var id: DashboardConfigFormTabKind {
         kind
     }

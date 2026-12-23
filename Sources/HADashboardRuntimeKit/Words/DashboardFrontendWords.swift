@@ -64,7 +64,9 @@ public final class DashboardFrontendWords: Sendable {
             let form = arguments[name] == "1" ? "one" : "other"
             let branch = source.range(of: "\(form) \\{[^}]*\\}", options: .regularExpression)
                 .map { String(source[$0].dropFirst(form.count + 2).dropLast()) }
-            result.replaceSubrange(plural, with: branch ?? "")
+            // `#` is the number the branch was picked by.
+            let filled = (branch ?? "").replacingOccurrences(of: "#", with: arguments[name] ?? "")
+            result.replaceSubrange(plural, with: filled)
         }
         for (name, value) in arguments {
             result = result.replacingOccurrences(of: "{\(name)}", with: value)

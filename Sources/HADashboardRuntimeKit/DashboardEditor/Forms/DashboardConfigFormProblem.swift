@@ -11,6 +11,8 @@ public struct DashboardConfigFormProblem: Error, Equatable {
         case missing(key: String)
         case wrongType(key: String, expected: DashboardConfigValueKind, value: HADashboardValue)
         case unknownMediaQuery
+        /// A location condition that names its zones in the old way and in the new one.
+        case locationsCombined
     }
 
     public let reason: Reason
@@ -36,6 +38,8 @@ public struct DashboardConfigFormProblem: Error, Equatable {
             ])
         case .unknownMediaQuery:
             return words.text("ui.errors.config.media_query_not_supported")
+        case .locationsCombined:
+            return words.text("ui.errors.config.location_locations_combined")
         }
     }
 }

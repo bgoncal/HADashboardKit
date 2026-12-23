@@ -6,6 +6,9 @@ extension DashboardConfigForms {
     /// The visual editor of a configuration, or why it only has the YAML one.
     static func make(_ kind: DashboardConfigFormKind, _ source: DashboardConfigFormSource)
         -> Result<DashboardConfigForm, DashboardConfigFormProblem> {
+        if kind == .condition {
+            return condition(source)
+        }
         let type = source.string("type")
         if kind.requiresType, type?.isEmpty != false {
             return .failure(DashboardConfigFormProblem(.missingType))
@@ -23,7 +26,7 @@ extension DashboardConfigForms {
     ) -> DashboardConfigForm? {
         switch kind {
         case .card: return card(DashboardCardType(type: type), source)
-        case .badge: return nil
+        case .badge, .condition: return nil
         case .feature:
             return DashboardCardFeatureType(rawValue: type ?? "").flatMap { feature($0, source) }
         case .row:

@@ -24,7 +24,8 @@ public indirect enum HADashboardCondition: Equatable, Sendable {
     /// rather than showing it when it should not be.
     case unknown(String, configuration: HADashboardValue)
 
-    init(value: HADashboardValue) {
+    /// Reads a condition as a configuration has it.
+    public init(value: HADashboardValue) {
         // A condition without `condition` is the conditional card's original state condition.
         switch value["condition"]?.stringValue ?? "state" {
         case "state":

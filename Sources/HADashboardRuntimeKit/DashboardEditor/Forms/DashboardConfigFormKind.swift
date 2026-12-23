@@ -20,11 +20,13 @@ public enum DashboardConfigFormKind: String, CaseIterable, Sendable {
     case glanceEntity = "glance_entity"
     case pictureGlanceEntity = "picture_glance_entity"
     case mapEntity = "map_entity"
+    /// A condition that shows or hides something, or that picks a map's entities.
+    case condition
 
     /// Whether an item may be written as just its entity's id.
     public var allowsBareEntity: Bool {
         switch self {
-        case .card, .feature, .headerFooter, .element: false
+        case .card, .feature, .headerFooter, .element, .condition: false
         default: true
         }
     }

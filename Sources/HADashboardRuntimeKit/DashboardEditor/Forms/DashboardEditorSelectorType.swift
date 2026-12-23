@@ -13,13 +13,15 @@ public enum DashboardEditorSelectorType: String, CaseIterable, Sendable {
     case headerFooter = "dashboard_header_footer"
     /// The buttons of an area's controls.
     case areaControls = "dashboard_area_controls"
+    /// The people a condition is about, picked from the server's users.
+    case users = "dashboard_users"
     /// Words between the fields, which ask for nothing.
     case info = "dashboard_info"
     case unknown
 
     func mismatch(of value: HADashboardValue) -> DashboardConfigValueKind? {
         switch self {
-        case .rows, .cards, .areaControls: value.arrayValue == nil ? .array : nil
+        case .rows, .cards, .areaControls, .users: value.arrayValue == nil ? .array : nil
         case .card, .headerFooter: value.objectValue == nil ? .object : nil
         case .info, .unknown: nil
         }

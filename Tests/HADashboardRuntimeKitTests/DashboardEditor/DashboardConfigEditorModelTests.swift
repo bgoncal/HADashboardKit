@@ -79,7 +79,7 @@ struct DashboardConfigEditorModelTests {
     }
 }
 
-private extension Result where Failure == DashboardConfigFormProblem {
+extension Result where Failure == DashboardConfigFormProblem {
     var problem: Failure? {
         guard case let .failure(problem) = self else {
             return nil

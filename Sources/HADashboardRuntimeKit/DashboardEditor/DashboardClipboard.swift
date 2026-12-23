@@ -12,6 +12,8 @@ public final class DashboardClipboard: ObservableObject {
     @Published public private(set) var card: HADashboardValue?
     @Published public private(set) var badge: HADashboardValue?
     @Published public private(set) var section: HADashboardValue?
+    /// A condition, which is no item of a dashboard but a part of one (`dashboardConditionClipboard`).
+    @Published public private(set) var condition: HADashboardValue?
 
     public init() {}
 
@@ -22,6 +24,10 @@ public final class DashboardClipboard: ObservableObject {
         case .section: section
         case .view: nil
         }
+    }
+
+    public func copy(condition value: HADashboardValue) {
+        condition = value
     }
 
     /// Views are not copied, as in the frontend.

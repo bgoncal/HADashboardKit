@@ -46,7 +46,7 @@ extension DashboardConfigForms {
                     "options": .array(sources.sorted().map(HADashboardValue.string)),
                 ]], label: "card.map.geo_location_sources"),
                 field(
-                    "conditions", ["ui_condition": [:]], label: "card.map.conditions",
+                    "conditions", ["ui_condition": ["filter": true]], label: "card.map.conditions",
                     helper: "card.map.conditions_helper"
                 ),
             ])],
