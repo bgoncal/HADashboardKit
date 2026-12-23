@@ -1,0 +1,45 @@
+#if os(tvOS)
+import SwiftUI
+
+/// The words only the television's dashboards say. Whoever shows them hands these over in the
+/// user's language; the defaults are English, for previews and tests.
+public struct TVDashboardStrings {
+    public var unsupportedCard: (_ type: String) -> String = { "The “\($0)” card is not available on Apple TV yet" }
+    public var turnOn = "Turn on"
+    public var turnOff = "Turn off"
+    public var open = "Open"
+    public var close = "Close"
+    public var stop = "Stop"
+    public var lock = "Lock"
+    public var unlock = "Unlock"
+    public var brightness = "Brightness"
+    public var position = "Position"
+    public var speed = "Speed"
+    public var temperature = "Temperature"
+    public var volume = "Volume"
+    public var value = "Value"
+    public var increase = "Increase"
+    public var decrease = "Decrease"
+    public var mute = "Mute"
+    public var unmute = "Unmute"
+    public var mediaControl: (_ control: MediaPlayerControl) -> String = { control in
+        switch control {
+        case .turnOn: "Turn on"
+        case .turnOff: "Turn off"
+        case .shuffle: "Shuffle"
+        case .previousTrack: "Previous"
+        case .play: "Play"
+        case .pause: "Pause"
+        case .stop: "Stop"
+        case .nextTrack: "Next"
+        case .repeat: "Repeat"
+        }
+    }
+
+    public init() {}
+}
+
+public extension EnvironmentValues {
+    @Entry var tvDashboardStrings = TVDashboardStrings()
+}
+#endif

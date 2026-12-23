@@ -12,6 +12,7 @@ only when it is used.
 | `HADashboardRuntimeKit` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
 | `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
 | `HADashboardPanelsKit` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
+| `HADashboardTVKit` | Draws a dashboard on an Apple TV: tiles for the remote's focus, and an entity's details. | tvOS |
 
 Every layer is developed here and used by the
 [Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS); none of them knows
@@ -30,7 +31,7 @@ The rest of this page is about the parser:
 
 ## Requirements
 
-iOS 16.4, macOS 13, tvOS 16, watchOS 9, visionOS 1. Swift 5.9 or newer. The parser's only
+iOS 16.4, macOS 13, tvOS 17, watchOS 9, visionOS 1. Swift 5.9 or newer. The parser's only
 dependencies are Foundation and [Yams](https://github.com/jpsim/Yams) (for YAML).
 
 ## Adding it to a project

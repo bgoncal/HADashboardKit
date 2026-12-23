@@ -1,0 +1,31 @@
+#if os(tvOS)
+import SwiftUI
+
+/// A line of text on a card, dark while the card has focus and is light.
+struct TVCardText: View {
+    @Environment(\.isCardFocused) private var isFocused
+    @Environment(\.dashboardTheme) private var theme
+
+    let text: String
+    var isSecondary = false
+
+    var body: some View {
+        Text(text)
+            .foregroundStyle(color)
+    }
+
+    private var color: Color {
+        if isFocused {
+            return isSecondary ? .black.opacity(0.6) : .black
+        }
+        return theme.color(isSecondary ? .secondaryText : .primaryText)
+    }
+}
+
+#Preview {
+    VStack {
+        TVCardText(text: "Ceiling light")
+        TVCardText(text: "60%", isSecondary: true)
+    }
+}
+#endif
