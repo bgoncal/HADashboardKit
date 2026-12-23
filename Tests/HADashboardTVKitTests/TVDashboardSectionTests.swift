@@ -7,7 +7,7 @@ struct TVDashboardSectionTests {
     private let condition: HADashboardValue = [["condition": "state", "entity": "light.a", "state": "on"]]
 
     private func conditions(_ cards: [HADashboardValue]) -> [[HADashboardCondition]]? {
-        TVDashboardSectionView.cardConditions(cards.map(HADashboardParser.card(from:)))
+        TVDashboardSectionView.cardConditions(cards.map(HADashboardParser.card(from:)), showsCustomCards: false)
     }
 
     @Test func aSectionWithACardThatAlwaysShowsAlwaysDoes() {
@@ -34,9 +34,9 @@ struct TVDashboardSectionTests {
         #expect(conditions([]) == nil)
     }
 
-    private func isShown(_ cards: [HADashboardValue]) -> Bool {
+    private func isShown(_ cards: [HADashboardValue], showsCustomCards: Bool = false) -> Bool {
         HADashboardParser.view(from: ["type": "sections", "sections": [["cards": .array(cards)]]])
-            .sections[0].hasCardsOnTV
+            .sections[0].hasCardsOnTV(showsCustomCards: showsCustomCards)
     }
 
     @Test func aSectionOfWhatIsNotOnTheTVIsLeftOut() {
@@ -44,6 +44,27 @@ struct TVDashboardSectionTests {
         #expect(isShown([["type": "updates"], ["type": "tile", "entity": "light.a"]]))
         #expect(isShown([["type": "heading", "heading": "Only a title"]]))
         #expect(!isShown([]))
+    }
+
+    @Test func aCustomCardOnlyHasAPlaceWhenAskedFor() {
+        let custom: HADashboardValue = ["type": "custom:mini-graph-card"]
+        let hidden: [[HADashboardValue]] = [
+            [custom],
+            [["type": "heading", "heading": "Graphs"], custom],
+            [["type": "vertical-stack", "cards": [custom, custom]]],
+            [["type": "conditional", "conditions": [], "card": custom]],
+        ]
+        for cards in hidden {
+            #expect(!isShown(cards))
+            #expect(isShown(cards, showsCustomCards: true))
+        }
+        #expect(isShown([["type": "vertical-stack", "cards": [custom, ["type": "tile", "entity": "light.a"]]]]))
+    }
+
+    /// The frontend has cards of its own that the television does not draw yet: those still say so.
+    @Test func aCardOfTheFrontendsAlwaysKeepsItsPlace() {
+        #expect(isShown([["type": "map", "entities": []]]))
+        #expect(isShown([["type": "a-card-from-the-future"]]))
     }
 
     private func order(sections: [HADashboardValue], sidebar: HADashboardValue) -> [String?] {
@@ -54,7 +75,8 @@ struct TVDashboardSectionTests {
         let context = TVDashboardPreviewFixtures.context
         return view.sectionsOnTV(
             wide: context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns),
-            oneColumn: context.conditionContext(viewColumns: 1)
+            oneColumn: context.conditionContext(viewColumns: 1),
+            showsCustomCards: false
         ).map { section in
             section.cards.lazy.compactMap { card in
                 if case let .heading(heading) = card.content {

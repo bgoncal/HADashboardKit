@@ -33,7 +33,7 @@ struct DashboardServerDataTests {
         ],
         Key.panels: [
             "lovelace": ["component_name": "lovelace", "title": "Rooms", "config": ["mode": "yaml"]],
-            "garden": ["component_name": "lovelace", "title": "Garden"],
+            "garden": ["component_name": "lovelace", "title": "Garden", "icon": "mdi:flower"],
             "light": ["component_name": "light"],
             "energy": ["component_name": "energy"],
         ],
@@ -132,6 +132,7 @@ struct DashboardServerDataTests {
 
         #expect(data.panels == ["lovelace", "garden", "light", "energy"])
         #expect(data.dashboardTitles == ["lovelace": "Rooms", "garden": "Garden"])
+        #expect(data.dashboardIcons == ["garden": "mdi:flower"])
         // One with no mode named is kept on the server.
         #expect(data.dashboardModes == ["lovelace": "yaml", "garden": "storage"])
     }

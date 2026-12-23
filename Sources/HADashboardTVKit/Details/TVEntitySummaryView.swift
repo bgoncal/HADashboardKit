@@ -1,11 +1,13 @@
 #if os(tvOS)
 import SwiftUI
 
-/// What an entity is and what it is doing, large: its picture or icon, its name and its state.
+/// What an entity is and what it is doing, large: its picture or icon, its name, its state and since when.
 struct TVEntitySummaryView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
     @ObservedObject var entity: DashboardEntityObservable
+    /// How far along the entity's main value is, as a ring around its icon.
+    var fraction: Double?
     @State private var picture: UIImage?
 
     private static let cameraInterval: Duration = .seconds(2)
@@ -22,14 +24,28 @@ struct TVEntitySummaryView: View {
                     .frame(maxHeight: 560)
                     .clipShape(RoundedRectangle(cornerRadius: TVDashboardMetrics.cornerRadius, style: .continuous))
             } else {
-                MaterialIcon(icon: presenter.icon(entityId: entity.entityId, entity: state), size: 150)
+                MaterialIcon(icon: presenter.icon(entityId: entity.entityId, entity: state), size: 160)
                     .foregroundStyle(color)
-                    .frame(width: 260, height: 260)
+                    .frame(width: 290, height: 290)
                     .background(color.opacity(0.2), in: Circle())
+                    .overlay {
+                        if let fraction {
+                            Circle()
+                                .inset(by: -22)
+                                .stroke(color.opacity(0.18), lineWidth: 12)
+                            Circle()
+                                .inset(by: -22)
+                                .trim(from: 0, to: fraction)
+                                .stroke(color, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                        }
+                    }
+                    .padding(28)
+                    .animation(.easeOut(duration: 0.25), value: fraction)
             }
             VStack(spacing: 10) {
                 TVCardText(text: presenter.name(entityId: entity.entityId, entity: state))
-                    .font(.system(size: 48, weight: .bold))
+                    .font(.system(size: 54, weight: .bold))
                     .multilineTextAlignment(.center)
                 TVCardText(
                     text: presenter.text(
@@ -43,6 +59,13 @@ struct TVEntitySummaryView: View {
                     isSecondary: true
                 )
                 .font(.system(size: 36))
+                if let state, playing == nil {
+                    TimelineView(.everyMinute) { timeline in
+                        TVCardText(text: sinceText(state.lastChanged, now: timeline.date), isSecondary: true)
+                            .font(.system(size: 27))
+                            .opacity(0.7)
+                    }
+                }
                 if let playing {
                     TVCardText(text: playing)
                         .font(.system(size: 31))
@@ -51,6 +74,13 @@ struct TVEntitySummaryView: View {
             }
         }
         .serverPicture(source, refreshedEvery: isCamera ? Self.cameraInterval : nil, into: $picture)
+    }
+
+    /// How long ago the state changed, in the user's words.
+    private func sinceText(_ date: Date, now: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = context.presenter.language
+        return formatter.localizedString(for: min(date, now), relativeTo: now)
     }
 
     private var isCamera: Bool {

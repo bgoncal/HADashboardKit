@@ -5,6 +5,7 @@ import SwiftUI
 /// user's language; the defaults are English, for previews and tests.
 public struct TVDashboardStrings {
     public var unsupportedCard: (_ type: String) -> String = { "The “\($0)” card is not available on Apple TV yet" }
+    public var onlyCustomCards = "This page only has custom cards, which cannot be shown on Apple TV"
     public var turnOn = "Turn on"
     public var turnOff = "Turn off"
     public var open = "Open"

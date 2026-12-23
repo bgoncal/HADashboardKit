@@ -23,10 +23,10 @@ struct TVEntityControlsTests {
         in controls: [TVEntityControl]
     ) throws -> (value: String, down: TVEntityControl.Call?, up: TVEntityControl.Call?) {
         let control = try #require(controls.first { $0.id == id })
-        guard case let .stepper(value, decrease, increase) = control.kind else {
+        guard case let .stepper(stepper) = control.kind else {
             throw NotAStepper()
         }
-        return (value, decrease, increase)
+        return (stepper.value, stepper.decrease, stepper.increase)
     }
 
     private struct NotAStepper: Error {}
@@ -98,12 +98,20 @@ struct TVEntityControlsTests {
 
     @Test func aSelectMarksItsChoice() {
         let controls = controls(entity("select.a", "eco", ["options": ["eco", "boost"]]))
-        #expect(controls.map(\.id) == ["eco", "boost"])
-        guard case let .button(_, _, isOn) = controls[0].kind else {
-            Issue.record("not a button")
-            return
-        }
-        #expect(isOn)
+        #expect(options("option", in: controls).map(\.isOn) == [true, false])
+    }
+
+    @Test func buttonsThatFollowOneAnotherMakeARow() {
+        let controls = controls(entity("cover.a", "open", ["current_position": 60]))
+        let groups = TVEntityControlGroup.groups(of: controls)
+        #expect(groups.map { $0.controls.map(\.id) } == [["open", "stop", "close"], ["position"]])
+        #expect(TVEntityDetailsView.level(of: controls) == 0.6)
+    }
+
+    @Test func aValueWithoutEndsHasNoPlaceBetweenThem() {
+        let number = controls(entity("number.a", "5"))
+        #expect(TVEntityDetailsView.level(of: number) == nil)
+        #expect(TVEntityDetailsView.level(of: controls(entity("number.a", "5", ["min": 0, "max": 10]))) == 0.5)
     }
 
     @Test(arguments: ["light.a", "lock.a", "cover.a", "media_player.a", "climate.a"])

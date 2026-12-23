@@ -10,11 +10,15 @@ extension HADashboardView {
     /// - Parameters:
     ///   - wide: What conditions are checked against on the television.
     ///   - oneColumn: The same on a screen with room for one column.
+    ///   - showsCustomCards: Whether custom cards get their placeholder.
     func sectionsOnTV(
         wide: HADashboardConditionContext,
-        oneColumn: HADashboardConditionContext
+        oneColumn: HADashboardConditionContext,
+        showsCustomCards: Bool
     ) -> [HADashboardSection] {
-        let shown = { (section: HADashboardSection) in !section.isDisabled && section.hasCardsOnTV }
+        let shown = { (section: HADashboardSection) in
+            !section.isDisabled && section.hasCardsOnTV(showsCustomCards: showsCustomCards)
+        }
         let isWide = { (section: HADashboardSection) in section.visibility.areMet(in: wide) }
         let isOneColumn = { (section: HADashboardSection) in section.visibility.areMet(in: oneColumn) }
         let sections = sections.filter(shown)

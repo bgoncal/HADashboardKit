@@ -74,15 +74,7 @@ struct TVEntityControls {
         case .number, .inputNumber:
             return number(entity, attributes, domain)
         case .select, .inputSelect:
-            return (entity.attributes.dictionary["options"] as? [String] ?? []).map { option in
-                button(
-                    option,
-                    presenter.stateName(option, of: entity),
-                    .formatListBulletedIcon,
-                    .init(domain: domain, service: .selectOption, data: ["option": .string(option)]),
-                    isOn: option == entity.state
-                )
-            }
+            return choice(.selectOptions, entity)
         default:
             return []
         }
@@ -429,11 +421,13 @@ struct TVEntityControls {
         range: ClosedRange<Double>,
         call: (Double) -> TVEntityControl.Call
     ) -> TVEntityControl {
-        TVEntityControl(id: id, label: label, kind: .stepper(
+        let length = range.upperBound - range.lowerBound
+        return TVEntityControl(id: id, label: label, kind: .stepper(.init(
             value: text,
+            fraction: length.isFinite && length > 0 ? min(max((value - range.lowerBound) / length, 0), 1) : nil,
             decrease: value > range.lowerBound ? call(max(value - step, range.lowerBound)) : nil,
             increase: value < range.upperBound ? call(min(value + step, range.upperBound)) : nil
-        ))
+        )))
     }
 }
 #endif
