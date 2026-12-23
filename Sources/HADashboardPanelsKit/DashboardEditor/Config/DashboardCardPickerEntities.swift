@@ -63,10 +63,8 @@ struct DashboardCardPickerEntities: View {
             HAGroupedList {
                 LazyVStack(spacing: 1) {
                     ForEach(entries) { entry in
-                        HAListItemButton(
-                            headline: entry.name,
-                            supportingText: (entry.place + [entry.domain]).joined(separator: " ▸ ")
-                        ) {
+                        DashboardCardPickerEntityRow(entry: entry) {
+                            hideKeyboard()
                             model.entityId = entry.id
                         }
                     }
@@ -117,6 +115,11 @@ struct DashboardCardPickerEntities: View {
             .buttonStyle(.haCompact(appearance: .plain))
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The search keeps its text, for the way back, but its keyboard would cover the suggestions.
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
 
