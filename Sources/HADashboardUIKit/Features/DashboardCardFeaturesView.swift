@@ -5,6 +5,7 @@ import SwiftUI
 /// A feature the app has no native control for yet is drawn as a note that names it, in the
 /// room the control would take.
 struct DashboardCardFeaturesView: View {
+    @Environment(\.haRadii) private var radii
     let features: [HADashboardCardFeature]
     let entity: DashboardEntityObservable
     /// How many features share a row: one, or two under a tile whose first feature is beside its
@@ -17,7 +18,8 @@ struct DashboardCardFeaturesView: View {
 
     /// `--feature-height`: how tall one feature is on a card.
     static let height: CGFloat = 42
-    /// `--feature-border-radius`, which every control of a feature takes.
+    /// `--feature-border-radius`, which every control of a feature takes: the theme's
+    /// `--ha-border-radius-lg`, this without one.
     static let cornerRadius: CGFloat = 12
 
     var body: some View {
@@ -131,7 +133,7 @@ struct DashboardCardFeaturesView: View {
                     }
                 }
             }
-            .environment(\.haControlCornerRadius, Self.cornerRadius)
+            .environment(\.haControlCornerRadius, radii(Self.cornerRadius))
         }
     }
 }

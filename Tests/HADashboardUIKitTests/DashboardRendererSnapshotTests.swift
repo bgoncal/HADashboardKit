@@ -48,6 +48,24 @@ struct DashboardRendererSnapshotTests {
         }
     }
 
+    /// The buttons and the slider of features under a theme that rounds corners more, as Frosted
+    /// Glass does: they follow `--ha-border-radius-lg`.
+    @Test(arguments: [DashboardSnapshotFeature.lightBrightness, .numericInput, .coverOpenClose])
+    func tileFeatureWithRoundTheme(_ feature: DashboardSnapshotFeature) async {
+        let themes = DashboardThemes(
+            themes: ["round": .init(variables: ["ha-border-radius-lg": "21px"], light: [:], dark: nil)]
+        )
+        let palette = HAThemePalette(
+            id: "round",
+            light: ThemeEngine.resolve(themes: themes, themeName: "round", isDark: false),
+            dark: ThemeEngine.resolve(themes: themes, themeName: "round", isDark: true)
+        )
+        await assertLightAndDark(named: feature.rawValue) {
+            DashboardCardView(card: DashboardPreviewFixtures.card(yaml: feature.yaml))
+                .environment(\.haThemePalette, palette)
+        }
+    }
+
     @Test(arguments: DashboardSnapshotMoreInfo.allCases)
     func moreInfo(_ target: DashboardSnapshotMoreInfo) async {
         for style in [UIUserInterfaceStyle.light, .dark] {
