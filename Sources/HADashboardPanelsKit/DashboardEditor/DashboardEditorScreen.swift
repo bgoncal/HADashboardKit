@@ -65,10 +65,12 @@ public struct DashboardEditorScreen<Host: DashboardEditorHost>: View {
             }
     }
 
+    /// What the phases show is in one stack, which stays as the dashboard is read: its bar changes with
+    /// what it holds. Taking control brings a stack of its own.
+    ///
     /// Each arm is erased: one type made of all of them is large.
     private var content: AnyView {
-        switch model.session.phase {
-        case let .madeByStrategy(configuration):
+        if case let .madeByStrategy(configuration) = model.session.phase {
             AnyView(DashboardEditorTakeControl(
                 host: host,
                 urlPath: urlPath,
@@ -80,24 +82,25 @@ public struct DashboardEditorScreen<Host: DashboardEditorHost>: View {
                     await load()
                 }
             })
+        } else {
+            AnyView(NavigationStack { page })
+        }
+    }
+
+    private var page: AnyView {
+        switch model.session.phase {
         case .ready:
-            AnyView(NavigationStack { editor })
-        case .loading:
-            AnyView(NavigationStack {
-                closable(ProgressView())
-            })
+            AnyView(editor)
+        case .loading, .madeByStrategy:
+            AnyView(closable(ProgressView()))
         case let .failed(message):
-            AnyView(NavigationStack {
-                closable(failure(message))
-            })
+            AnyView(closable(failure(message)))
         case .yaml:
-            AnyView(NavigationStack {
-                closable(
-                    HAAlertView(model.strings.yamlUnsupported, alertType: .warning)
-                        .padding(DesignSystem.Spaces.two)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                )
-            })
+            AnyView(closable(
+                HAAlertView(model.strings.yamlUnsupported, alertType: .warning)
+                    .padding(DesignSystem.Spaces.two)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            ))
         }
     }
 
