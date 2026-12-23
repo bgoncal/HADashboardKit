@@ -217,7 +217,13 @@ extension DashboardConfigForms {
     private static func areaControlsFeature(_ source: DashboardConfigFormSource, words: String)
         -> DashboardConfigForm {
         let areaId = source.surroundings["area_id"]?.stringValue
-        let controls = areaId.map { areaControls(inArea: $0, source: source) } ?? []
+        let controls = areaId.map {
+            DashboardAreaControlChoices(
+                areaId: $0,
+                excluding: source.surroundings["exclude_entities"]?.stringArrayValue,
+                context: source.context
+            ).domains
+        } ?? []
         guard !controls.isEmpty else {
             return simple(source, words, [info("\(words).no_compatible_controls")])
         }
@@ -227,21 +233,6 @@ extension DashboardConfigForms {
             defaults: Array(controls.map(\.rawValue).prefix(AreaControls.maxDefaultControls)),
             context: ["area_id": "area_id"]
         )
-    }
-
-    /// The kinds of entities an area has something to control of.
-    private static func areaControls(inArea areaId: String, source: DashboardConfigFormSource)
-        -> [AreaControlDomain] {
-        let entityIds = AreaControls.entityIds(
-            inArea: areaId,
-            hass: source.context.hass,
-            excluding: source.surroundings["exclude_entities"]?.stringArrayValue
-        )
-        return AreaControlDomain.allCases.filter {
-            !AreaControls.entityIds(
-                entityIds, for: $0, hass: source.context.hass, state: source.context.states.entity
-            ).isEmpty
-        }
     }
 
     private static func barGaugeFeature(_ source: DashboardConfigFormSource, words: String)

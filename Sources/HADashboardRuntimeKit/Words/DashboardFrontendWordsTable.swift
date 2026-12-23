@@ -2298,6 +2298,7 @@ enum DashboardFrontendWordsTable {
     suggest_card.add=Add to dashboard
     suggest_card.create_own=Pick different card
     suggest_card.header=We created a suggestion for you
+    ui.card.common.turn_on=Turn on
     ui.common.add=Add
     ui.common.and=and
     ui.common.append=Append

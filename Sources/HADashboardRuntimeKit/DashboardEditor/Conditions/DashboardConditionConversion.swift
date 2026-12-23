@@ -4,7 +4,10 @@ import HAKit
 
 /// The forms of a condition: a dashboard's own words for one and the automations' words, which its
 /// editor asks for. A configuration keeps the words it has until it is edited.
-enum DashboardConditionConversion {
+public enum DashboardConditionConversion {
+    /// What the editor of a condition is told by one that picks entities, whose conditions name none.
+    public static let filterKey = "condition_filter"
+
     /// What is kept of a row whatever its condition says (`CONDITION_ROW_CONFIG_KEYS`).
     private static let rowKeys = ["alias", "enabled", "note"]
 
@@ -106,7 +109,7 @@ enum DashboardConditionConversion {
 
     /// Whether a condition can pick entities (`isFilterCompatibleCondition`): one the dashboard checks
     /// itself, and that names no entity.
-    static func canFilter(_ condition: HADashboardValue) -> Bool {
+    public static func canFilter(_ condition: HADashboardValue) -> Bool {
         let type = DashboardConditionType(condition)
         if type.isContainer {
             guard let conditions = condition["conditions"] else {

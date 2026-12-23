@@ -1,0 +1,133 @@
+import HADashboardRuntimeKit
+import HADashboardUIKit
+import SwiftUI
+
+/// The entities of the home by floor, area and device (`hui-suggestion-picker`), and the cards for the
+/// one that is picked.
+struct DashboardCardPickerEntities: View {
+    @EnvironmentObject private var context: DashboardContext
+    @ObservedObject var model: DashboardCardPickerModel
+    let onPick: (HADashboardValue) -> Void
+
+    private var words: DashboardFrontendWords {
+        context.strings.form.words
+    }
+
+    var body: some View {
+        if let entityId = model.entityId {
+            picked(entityId)
+        } else if !model.entitySearch.isEmpty {
+            found
+        } else {
+            branch(words.text("cardpicker.home"), model.tree.home)
+            branch(words.text("cardpicker.unassigned"), model.tree.unassigned)
+        }
+    }
+
+    @ViewBuilder
+    private func branch(_ title: String, _ nodes: [DashboardEntityTree.Node]) -> some View {
+        if !nodes.isEmpty {
+            Text(title)
+                .haFont(.subheadline)
+                .haTextStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            HAGroupedList {
+                LazyVStack(spacing: .zero) {
+                    ForEach(model.rows(nodes)) { row in
+                        DashboardCardPickerTreeRow(
+                            row: row,
+                            isExpanded: row.node.children.isEmpty ? nil : model.isExpanded(row.node.id)
+                        ) {
+                            if let entityId = row.node.entityId {
+                                model.entityId = entityId
+                            } else {
+                                model.toggle(row.node.id)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var found: some View {
+        let entries = model.tree.matching(model.entitySearch)
+        if entries.isEmpty {
+            HAEmptyStateView(
+                heading: words.text("cardpicker.no_search_results_title"),
+                description: words.text("cardpicker.no_search_results_description")
+            )
+            .frame(maxWidth: .infinity)
+        } else {
+            HAGroupedList {
+                LazyVStack(spacing: .zero) {
+                    ForEach(entries) { entry in
+                        HAListItemButton(
+                            headline: entry.name,
+                            supportingText: (entry.place + [entry.domain]).joined(separator: " ▸ ")
+                        ) {
+                            model.entityId = entry.id
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func picked(_ entityId: String) -> some View {
+        Text(words.text("cardpicker.selected_entity"))
+            .haFont(.subheadline)
+            .haTextStyle(.secondary)
+        HAGroupedList {
+            HAListItemBase {
+                HAListItemText(headline: context.entityName(entityId), supportingText: entityId)
+            } start: {
+                HAListItemIcon(icon: context.presenter.icon(
+                    entityId: entityId,
+                    entity: context.states.entity(entityId)
+                ))
+            } end: {
+                HAIconButton(icon: .closeIcon, label: words.text("ui.common.clear")) {
+                    model.entityId = nil
+                }
+            }
+        }
+        Text(words.text("cardpicker.suggestions_title"))
+            .haFont(.subheadline)
+            .haTextStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+        DashboardCardPickerGrid {
+            ForEach(model.suggestions) { suggestion in
+                let title = suggestion.title(words: words)
+                DashboardCardPickerTile(title: title, card: .object(suggestion.config)) {
+                    onPick(.object(suggestion.config))
+                }
+            }
+        }
+        VStack(spacing: DesignSystem.Spaces.one) {
+            Text(words.text("cardpicker.not_found"))
+                .haFont(.subheadline)
+                .haTextStyle(.secondary)
+            Button(words.text("cardpicker.browse_cards")) {
+                model.tab = DashboardCardPickerTab.card.rawValue
+            }
+            .buttonStyle(.haCompact(appearance: .plain))
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+#Preview {
+    ScrollView {
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            DashboardCardPickerEntities(model: DashboardCardPickerModel(
+                context: DashboardPanelsPreviewFixtures.context,
+                dashboard: .null
+            )) { _ in }
+        }
+        .padding()
+    }
+    .dashboardConfigPreview([:])
+}

@@ -5,12 +5,14 @@ import SwiftUI
 /// what it acts on when it takes a target, its data with a control for each field the action
 /// describes, and the variable its answer is kept in when it answers. Data the action does not
 /// describe, and an action the server does not know (a template, for one), are edited as YAML.
-struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
+struct DashboardAutomationServiceForm<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
+    /// Whether what the action answers can be kept, which only a script does.
+    var keepsResponse = true
     @State private var actions: [ServerAction] = []
     @State private var descriptions: [String: AutomationServiceDescription] = [:]
     @State private var picksAction = false
@@ -50,7 +52,7 @@ struct DashboardAutomationServiceForm<Host: DashboardAutomationsHost>: View {
                 )
             }
             data(description)
-            if description?.returnsResponse == true || value["response_variable"] != nil {
+            if keepsResponse, description?.returnsResponse == true || value["response_variable"] != nil {
                 DashboardSelectorView(
                     selector: AutomationElementForm.identifierSelector,
                     value: DashboardAutomationBindings.field($value, "response_variable"),

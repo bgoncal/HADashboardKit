@@ -18,8 +18,8 @@ extension DashboardConfigForms {
                 theme(),
                 color(default: "state", state: true, none: true),
                 flag("show_header_toggle"),
-                field("header", own(.headerFooter), label: "header-footer.header"),
-                field("footer", own(.headerFooter), label: "header-footer.footer"),
+                field("header", own(.headerFooter, ["place": "header"]), label: "header-footer.header"),
+                field("footer", own(.headerFooter, ["place": "footer"]), label: "header-footer.footer"),
                 rows("entities", .row, label: "card.generic.entities"),
             ])]
         )

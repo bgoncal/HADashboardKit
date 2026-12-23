@@ -4,7 +4,7 @@ import HADashboardKit
 @MainActor
 extension DashboardConfigForms {
     /// What the editor around a condition says of it: that it picks entities, and names none itself.
-    nonisolated static let filterKey = "condition_filter"
+    nonisolated static let filterKey = DashboardConditionConversion.filterKey
 
     static func condition(
         _ source: DashboardConfigFormSource

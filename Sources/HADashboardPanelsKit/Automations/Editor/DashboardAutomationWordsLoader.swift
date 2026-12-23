@@ -9,7 +9,7 @@ import HADashboardUIKit
 enum DashboardAutomationWordsLoader {
     /// - Parameter config: the configuration whose integrations' triggers and conditions are to
     ///   be named, when there is one.
-    static func load(from host: some DashboardAutomationsHost, config: HADashboardValue? = nil) async {
+    static func load(from host: some DashboardPanelsHost, config: HADashboardValue? = nil) async {
         let context = host.context
         if !context.automationWords.hasActions, case let .success(services) = await host.system(.actions) {
             let domains = AutomationServerWords.actionDomains(in: services)

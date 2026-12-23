@@ -182,6 +182,24 @@ public struct DashboardCardStubs {
         }
     }
 
+    /// What an element of a picture starts as.
+    public func pictureElement(_ type: DashboardPictureElementType) -> [String: HADashboardValue] {
+        switch type {
+        case .icon:
+            ["type": "icon", "icon": "mdi:alert-circle"]
+        case .actionButton, .serviceButton:
+            [
+                "type": "action-button",
+                "action": "homeassistant.turn_on",
+                "title": .string(context.strings.form.words.text("ui.card.common.turn_on")),
+            ]
+        case .stateBadge, .stateIcon, .stateLabel:
+            ["type": .string(type.rawValue), "entity": first(["light", "switch", "sensor"])]
+        case .conditional, .image, .unknown:
+            ["type": .string(type.rawValue)]
+        }
+    }
+
     // MARK: Entities
 
     /// `ALERT_DOMAINS`.
