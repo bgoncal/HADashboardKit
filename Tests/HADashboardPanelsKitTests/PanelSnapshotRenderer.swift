@@ -38,6 +38,7 @@ enum PanelSnapshotRenderer {
         // What the last answer changed, drawn and settled.
         try? await Task.sleep(for: .milliseconds(500))
         window.layoutIfNeeded()
+        hideTintedGlass(in: window.layer)
 
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
@@ -45,6 +46,15 @@ enum PanelSnapshotRenderer {
         return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
             window.layer.render(in: context.cgContext)
         }
+    }
+
+    /// Leaves out the tinted glass behind a prominent bar button (`ConfirmButton`): one such layer makes
+    /// `render(in:)` give back an empty picture of the whole window. The button's symbol is still drawn.
+    private static func hideTintedGlass(in layer: CALayer) {
+        if NSStringFromClass(type(of: layer)) == "CASDFLayer" {
+            layer.isHidden = true
+        }
+        layer.sublayers?.forEach(hideTintedGlass)
     }
 
     /// Whether a spinner is still turning somewhere in the window.

@@ -144,7 +144,7 @@ public struct DashboardEditorScreen<Host: DashboardEditorHost>: View {
             .disabled(!model.session.history.canRedo)
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button(model.strings.done) {
+            ConfirmButton(model.strings.done) {
                 Task {
                     if await model.canLeave() {
                         leave()
