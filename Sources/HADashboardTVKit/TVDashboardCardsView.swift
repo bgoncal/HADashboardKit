@@ -4,12 +4,13 @@ import SwiftUI
 /// A list of cards on the grid.
 struct TVDashboardCardsView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.tvShowsCustomCards) private var showsCustomCards
 
     let cards: [HADashboardCard]
 
     var body: some View {
         TVDashboardGrid {
-            ForEach(cards.filter { !$0.isDisabled && $0.isOnTV }) { card in
+            ForEach(cards.filter { !$0.isDisabled && $0.isOnTV(showsCustomCards: showsCustomCards) }) { card in
                 if card.visibility.isEmpty {
                     cell(card)
                 } else {

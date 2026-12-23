@@ -8,6 +8,7 @@ struct DemoRootView: View {
     var body: some View {
         TVDashboardView(view: host.view, title: "Preview home", theme: .dark)
             .environmentObject(host.context)
+            .environment(\.tvShowsCustomCards, true)
             .preferredColorScheme(.dark)
             .fullScreenCover(isPresented: Binding(
                 get: { host.details != nil },

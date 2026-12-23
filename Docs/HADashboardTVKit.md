@@ -20,8 +20,9 @@ television's, in the user's language.
 ## How it differs from the iOS renderer
 
 - **Everything is made for focus.** A card about one entity is a tile, whichever type of card it is.
-  The rest of what it offers is in the entity's details, where every control is a button or a value
-  moved in steps (`TVEntityControls`): a slider is no use to a remote.
+  The rest of what it offers is in the entity's details, where every control is a round button, a value
+  moved in steps or a menu (`TVEntityControls`): a slider is no use to a remote. The modes an entity
+  can be in come from the runtime's `ModeSelectFeature`, as for the card features.
 - **Selecting a tile is the tap on its icon**, holding Select opens the entity's details. A light or a
   scene acts at once (`Domain.actsWhenSelected`); a lock, a cover or a thermostat, whose icon does
   nothing by itself, opens its details either way. Nothing on a tile says it can be held:
@@ -30,6 +31,11 @@ television's, in the user's language.
   never reports a long press.
 - **Sections are the whole width of the screen**, one under the other, on a grid of 24 columns, twice
   the browser's: a tile is a quarter of the screen.
+- **Custom cards are left out**, since only a browser runs their code. `tvShowsCustomCards`, in the
+  environment, puts a placeholder in their place. A card of the frontend's own that has no view here yet
+  always has one.
+- **A sidebar has no side to be on.** A view that has its sidebar's content among its sections for a
+  narrow screen, as the home has its summaries, shows it there. Any other sidebar comes last.
 - **A card that only shows something takes focus too.** A page scrolls to whatever has it, so what
   could not take it might never come on screen.
 - **Pages are not lazy.** A lazy stack guesses the height of what it has not drawn, and the page then

@@ -5,6 +5,7 @@ import SwiftUI
 /// user's language; the defaults are English, for previews and tests.
 public struct TVDashboardStrings {
     public var unsupportedCard: (_ type: String) -> String = { "The “\($0)” card is not available on Apple TV yet" }
+    public var onlyCustomCards = "This page only has custom cards, which cannot be shown on Apple TV"
     public var turnOn = "Turn on"
     public var turnOff = "Turn off"
     public var open = "Open"
@@ -22,6 +23,11 @@ public struct TVDashboardStrings {
     public var decrease = "Decrease"
     public var mute = "Mute"
     public var unmute = "Unmute"
+    /// What one of the frontend's named colours is called.
+    public var colorName: (_ color: DashboardColorName) -> String = {
+        DashboardFrontendWords.english.text("ui.components.color-picker.colors.\($0.rawValue)")
+    }
+
     public var mediaControl: (_ control: MediaPlayerControl) -> String = { control in
         switch control {
         case .turnOn: "Turn on"

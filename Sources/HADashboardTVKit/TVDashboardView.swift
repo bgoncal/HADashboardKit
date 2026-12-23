@@ -8,6 +8,8 @@ import SwiftUI
 /// what the cards ask of it.
 public struct TVDashboardView<Header: View>: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.tvDashboardStrings) private var strings
+    @Environment(\.tvShowsCustomCards) private var showsCustomCards
 
     private let view: HADashboardView
     private let title: String?
@@ -52,6 +54,9 @@ public struct TVDashboardView<Header: View>: View {
                 if !view.cards.isEmpty {
                     TVDashboardCardsView(cards: view.cards)
                 }
+                if hasOnlyCustomCards {
+                    TVMessageCardView(title: nil, message: strings.onlyCustomCards)
+                }
             }
             .padding(.horizontal, TVDashboardMetrics.horizontalMargin)
             .padding(.vertical, TVDashboardMetrics.verticalMargin)
@@ -63,18 +68,26 @@ public struct TVDashboardView<Header: View>: View {
         .environment(\.dashboardTheme, theme)
     }
 
+    /// Whether the page would be empty for want of the custom cards that were left out.
+    private var hasOnlyCustomCards: Bool {
+        let cards = (view.sections.flatMap(\.cards) + view.cards).filter { !$0.isDisabled && !$0.isHeading }
+        return !cards.isEmpty
+            && !cards.contains { $0.isOnTV(showsCustomCards: showsCustomCards) }
+            && cards.contains { $0.isOnTV(showsCustomCards: true) }
+    }
+
     private var badges: [HADashboardBadge] {
         view.badges.filter { !$0.isDisabled }
     }
 
-    /// The sections, with those of the sidebar after them. One hidden by a condition is settled when
-    /// the view is laid out, as in the iOS renderer.
+    /// The sections. One hidden by a condition is settled when the view is laid out, as in the iOS
+    /// renderer.
     private var sections: [HADashboardSection] {
-        let conditions = context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns)
-        let sidebar = view.sidebar.flatMap { $0.visibility.areMet(in: conditions) ? $0.sections : nil } ?? []
-        return (view.sections + sidebar).filter { section in
-            !section.isDisabled && section.visibility.areMet(in: conditions) && section.hasCardsOnTV
-        }
+        view.sectionsOnTV(
+            wide: context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns),
+            oneColumn: context.conditionContext(viewColumns: 1),
+            showsCustomCards: showsCustomCards
+        )
     }
 }
 

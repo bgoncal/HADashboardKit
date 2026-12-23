@@ -70,6 +70,9 @@ public struct DashboardServerData {
     /// The name the server gives each of the user's dashboards, by the first component of its
     /// address.
     public private(set) var dashboardTitles: [String: String] = [:]
+    /// The icon the user gave each of their dashboards (`mdi:sofa`), by the first component of its
+    /// address. One without has none here.
+    public private(set) var dashboardIcons: [String: String] = [:]
     /// How each of the user's dashboards is kept on the server: "storage" or "yaml".
     public private(set) var dashboardModes: [String: String] = [:]
     /// The panels that are a web page and stay one (a site the user put in the sidebar, the
@@ -107,6 +110,7 @@ public struct DashboardServerData {
         panels = Set(panelsByPath.keys)
         let lovelacePanels = panelsByPath.filter { $0.value["component_name"]?.stringValue == "lovelace" }
         dashboardTitles = lovelacePanels.compactMapValues { $0["title"]?.stringValue }
+        dashboardIcons = lovelacePanels.compactMapValues { $0["icon"]?.stringValue }
         dashboardModes = lovelacePanels.mapValues { $0["config"]?["mode"]?.stringValue ?? "storage" }
         webPanels = panelsByPath.compactMapValues(DashboardWebPanel.init(panel:))
         energyPreferences = responses[Key.energy].map(DashboardEnergyPreferences.init(value:))

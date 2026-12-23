@@ -94,7 +94,7 @@ struct TVDashboardCardView: View {
             // The remote goes through one grid more easily than through one inside another.
             TVDashboardCardsView(cards: stack.cards)
         case .repairs, .updates, .discoveredDevices:
-            // Left out: see ``HADashboardCard/isOnTV``.
+            // Left out: see ``HADashboardCard/isOnTV(showsCustomCards:)``.
             EmptyView()
         default:
             TVUnsupportedCardView(type: card.type)
