@@ -6,6 +6,7 @@ import SwiftUI
 /// keeps everything no field shows.
 struct DashboardConfigFormContent: View {
     @Environment(\.dashboardAutomationsStrings) private var automations
+    @EnvironmentObject private var editing: DashboardConfigEditing
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var model: DashboardConfigEditorModel
     @Binding var value: HADashboardValue
@@ -18,13 +19,23 @@ struct DashboardConfigFormContent: View {
             fields: form.tab(tab)?.fields ?? [],
             data: Binding(
                 get: { (try? model.form(for: value).get())?.data ?? [:] },
-                set: { value = model.applying($0, to: value) }
+                set: { data in
+                    let changed = model.applying(data, to: value)
+                    value = isRoot ? editing.adjust(changed, value) : changed
+                }
             ),
+            errors: isRoot ? editing.errors : [:],
             formContext: model.surroundings,
             label: { field, _ in automationLabel(field) ?? words.label(field) },
             helper: { field, _ in words.helper(field) },
             localize: { automationOption($0) ?? words.localize($0) }
         )
+    }
+
+    /// Whether these are the fields of what the dialog is about. A part of it may be of the same kind,
+    /// as a card in a stack is, and has neither its problems nor its adjustments.
+    private var isRoot: Bool {
+        model.kind == editing.kind && model.kind == .view
     }
 
     /// The type of a condition the automations have a form for too, whose words are theirs.

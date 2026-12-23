@@ -7,6 +7,13 @@ public extension DashboardDocument {
         try appending(section, to: view.appending("sections"))
     }
 
+    /// `moveSection` to the end of another view.
+    func movingSection(_ section: DashboardConfigPath, toView index: Int) throws -> DashboardDocument {
+        let sections = DashboardConfigPath.view(index).appending("sections")
+        let end = (try? count(at: sections)) ?? 0
+        return try moving(section, to: sections.appending(.index(section.parent == sections ? end - 1 : end)))
+    }
+
     /// `duplicateSection`: a copy right after the section.
     func duplicatingSection(_ section: DashboardConfigPath) throws -> DashboardDocument {
         try duplicating(section)

@@ -168,17 +168,80 @@ struct DashboardEditorModelTests {
         #expect(!model.session.history.canUndo)
     }
 
+    @Test
+    func aSectionOnlyMovesToAViewOfSections() async throws {
+        await model.moveSection(path("views/0/sections/0"), toView: 1)
+        #expect(model.question == .cannotMoveSection)
+        #expect(!model.session.history.canUndo)
+        let view: HADashboardValue = ["type": "sections", "title": "New", "sections": [["cards": []]]]
+        #expect(model.save(view: view, viewIndex: nil) == nil)
+        await model.moveSection(path("views/0/sections/0"), toView: 3)
+        #expect(try model.document.count(at: path("views/0/sections")) == 1)
+        #expect(try model.document.value(at: path("views/3/sections/1"))?["title"] == "Old")
+        #expect(model.toast?.message == model.strings.moveSectionSuccess)
+    }
+
+    @Test
+    func aSectionIsMovedToAnotherDashboardWithoutBeingLost() async throws {
+        other.configuration = ["views": [["type": "sections", "sections": []]]]
+        await model.moveSection(
+            path("views/0/sections/0"),
+            toView: 0,
+            of: (urlPath: "other", document: DashboardDocument(raw: other.configuration))
+        )
+        #expect(try model.document.count(at: path("views/0/sections")) == 1)
+        #expect(other.configuration["views"]?.arrayValue?.first?["sections"]?.arrayValue?.first?["title"] == "Old")
+        #expect(model.toast?.message == model.strings.moveSectionSuccess)
+    }
+
+    @Test
+    func aViewIsMovedToAnotherDashboardWithoutBeingLost() async throws {
+        let view = model.document.views[1]
+        await model.moveView(
+            at: 1,
+            to: (urlPath: "other", document: DashboardDocument(raw: ["strategy": ["type": "home"]]))
+        )
+        #expect(model.question == .cannotMoveViewToStrategy)
+        await model.moveView(at: 1, to: (urlPath: "other", document: DashboardDocument(raw: other.configuration)))
+        #expect(model.document.views.map { $0["title"]?.stringValue } == ["Rooms", "Made"])
+        #expect(other.configuration["views"]?.arrayValue?.last == view)
+        #expect(model.toast?.message == model.strings.moveViewSuccess)
+        #expect(model.toast?.offersUndo == false)
+    }
+
+    // MARK: Sections and what is over and under them
+
+    @Test
+    func anAutomaticSectionIsWrittenOutOnceItsCardsAreKnown() throws {
+        let place = path("views/0/sections/1")
+        model.perform(.convertToManual, at: place)
+        #expect(model.question == .convertToManual(place))
+        model.convertToManual(place, as: nil)
+        #expect(model.toast?.message == model.strings.convertToManualError)
+        #expect(!model.session.history.canUndo)
+        model.convertToManual(place, as: ["cards": [["type": "map"]]])
+        #expect(try model.document.value(at: place) == ["cards": [["type": "map"]]])
+    }
+
+    @Test
+    func theHeaderOfAViewKeepsTheRestOfTheView() throws {
+        model.save(["layout": "start"], as: .header, ofView: 0)
+        model.save(["max_width": 300], as: .footer, ofView: 0)
+        let view = model.document.views[0]
+        #expect(view["header"] == ["layout": "start"])
+        #expect(view["footer"] == ["max_width": 300])
+        #expect(view["title"] == "Rooms" && view["sections"]?.arrayValue?.count == 2)
+    }
+
     // MARK: Views
 
     @Test
     func aViewIsAddedOpenedAndRefusedWhenItsAddressIsTaken() {
-        var draft = DashboardViewDraft(view: nil)
-        draft.title = "Garden"
-        draft.path = "garden"
-        #expect(model.save(draft, viewIndex: nil) == nil)
+        let view: HADashboardValue = ["type": "sections", "title": "Garden", "path": "garden"]
+        #expect(model.save(view: view, viewIndex: nil) == nil)
         #expect(model.session.viewIndex == 3)
         #expect(model.document.views.last?["path"] == "garden")
-        #expect(model.save(draft, viewIndex: nil) == model.strings.sameURL)
+        #expect(model.save(view: view, viewIndex: nil) == model.strings.sameURL)
         #expect(model.document.views.count == 4)
     }
 

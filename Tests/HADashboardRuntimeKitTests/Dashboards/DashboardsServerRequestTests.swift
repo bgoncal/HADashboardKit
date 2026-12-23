@@ -64,6 +64,9 @@ struct DashboardsServerRequestTests {
         #expect(DashboardsServerRequest.saveDashboardConfig(urlPath: "rooms", config: ["views": []]).message == [
             "type": "lovelace/config/save", "url_path": "rooms", "config": ["views": []],
         ])
+        #expect(DashboardsServerRequest.deleteDashboardConfig(urlPath: nil).message == .object([
+            "type": "lovelace/config/delete", "url_path": .null,
+        ]))
     }
 
     @Test func aPanelIsChangedByItsAddress() {
@@ -177,12 +180,14 @@ struct DashboardsServerRequestTests {
         [
             .dashboards, .panels, .createDashboard(draft), .updateDashboard(id: "a", draft), .deleteDashboard(id: "a"),
             .dashboardConfig(urlPath: nil, force: false), .saveDashboardConfig(urlPath: nil, config: [:]),
+            .deleteDashboardConfig(urlPath: nil),
             .updatePanel(urlPath: "light", .reset), .systemData(.core), .saveSystemData(.core, [:]), .lovelaceInfo,
             .resources, .createResource(type: .css, url: "a"), .updateResource(id: "a", type: .css, url: "a"),
             .deleteResource(id: "a"), .userData(.sidebar), .saveUserData(.sidebar, [:]),
             .startMFASetup(moduleId: "totp"), .submitMFASetup(flowId: "a", userInput: [:]),
             .disableMFA(moduleId: "totp"), .energyPreferences, .saveEnergyPreferences([:]), .energyInfo,
-            .validateEnergy, .statisticIds(type: nil), .statisticsMetadata(ids: []), .configEntries(domain: "a", types: []),
+            .validateEnergy, .statisticIds(type: nil), .statisticsMetadata(ids: []),
+            .configEntries(domain: "a", types: []),
             .updateEntityOptions(entityId: "a", domain: "light", options: [:]), .entityRegistryEntry(entityId: "a"),
             .vacuumSegments(entityId: "a"),
         ]
@@ -197,7 +202,8 @@ struct DashboardsServerRequestTests {
         ])
         #expect(all.filter(\.changesServer).map(\.command) == [
             "lovelace/dashboards/create", "lovelace/dashboards/update", "lovelace/dashboards/delete",
-            "lovelace/config/save", "frontend/update_panel", "frontend/set_system_data", "lovelace/resources/create",
+            "lovelace/config/save", "lovelace/config/delete",
+            "frontend/update_panel", "frontend/set_system_data", "lovelace/resources/create",
             "lovelace/resources/update", "lovelace/resources/delete", "frontend/set_user_data", "auth/setup_mfa",
             "auth/setup_mfa", "auth/depose_mfa", "energy/save_prefs", "config/entity_registry/update",
         ])
@@ -214,7 +220,8 @@ struct DashboardsServerRequestTests {
     @Test func whatOnlyAnAdministratorMayAskIsMarked() {
         #expect(all.filter(\.requiresAdmin).map(\.command) == [
             "lovelace/dashboards/create", "lovelace/dashboards/update", "lovelace/dashboards/delete",
-            "lovelace/config/save", "frontend/update_panel", "frontend/set_system_data", "lovelace/resources/create",
+            "lovelace/config/save", "lovelace/config/delete",
+            "frontend/update_panel", "frontend/set_system_data", "lovelace/resources/create",
             "lovelace/resources/update", "lovelace/resources/delete", "energy/save_prefs", "energy/validate",
             "config_entries/get", "config/entity_registry/update", "config/entity_registry/get",
         ])

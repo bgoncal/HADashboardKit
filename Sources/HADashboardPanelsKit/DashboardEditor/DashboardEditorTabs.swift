@@ -89,6 +89,11 @@ struct DashboardEditorTabs: View {
                 Label(model.strings.moveViewRight, systemSymbol: .arrowRight)
             }
         }
+        Button {
+            model.sheet = .move(.view(index))
+        } label: {
+            Label(model.strings.moveToDashboard, systemSymbol: .folder)
+        }
         Divider()
         Button(role: .destructive) {
             model.question = .deleteView(index)

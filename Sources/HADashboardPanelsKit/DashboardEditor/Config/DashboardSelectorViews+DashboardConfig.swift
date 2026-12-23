@@ -42,6 +42,8 @@ extension DashboardSelectorViews {
         case .areaControls: AnyView(DashboardConfigAreaControlsField(request: request))
         case .users: AnyView(DashboardConfigUsersField(request: request))
         case .info: AnyView(DashboardConfigInfoField(request: request, options: options))
+        case .entityTypes: AnyView(DashboardConfigEntityTypesField(request: request))
+        case .maxColumns: AnyView(DashboardConfigMaxColumnsField(request: request))
         case .unknown: nil
         }
     }

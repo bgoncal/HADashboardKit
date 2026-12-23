@@ -47,6 +47,7 @@ struct DashboardEditorMenuItems: View {
         case .copy: strings.copy
         case .cut: strings.cut
         case .paste: strings.paste
+        case .convertToManual: strings.convertToManual
         case .delete: strings.delete
         }
     }
@@ -63,6 +64,7 @@ struct DashboardEditorMenuItems: View {
         case .copy: .docOnDoc
         case .cut: .scissors
         case .paste: .docOnClipboard
+        case .convertToManual: .squareAndPencil
         case .delete: .trash
         }
     }

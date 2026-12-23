@@ -17,12 +17,17 @@ public enum DashboardEditorSelectorType: String, CaseIterable, Sendable {
     case users = "dashboard_users"
     /// Words between the fields, which ask for nothing.
     case info = "dashboard_info"
+    /// The kinds of entities an automatic section shows.
+    case entityTypes = "dashboard_entity_types"
+    /// How many sections a view puts beside each other.
+    case maxColumns = "dashboard_max_columns"
     case unknown
 
     func mismatch(of value: HADashboardValue) -> DashboardConfigValueKind? {
         switch self {
-        case .rows, .cards, .areaControls, .users: value.arrayValue == nil ? .array : nil
+        case .rows, .cards, .areaControls, .users, .entityTypes: value.arrayValue == nil ? .array : nil
         case .card, .headerFooter: value.objectValue == nil ? .object : nil
+        case .maxColumns: value.doubleValue == nil ? .number : nil
         case .info, .unknown: nil
         }
     }

@@ -26,11 +26,6 @@ enum DashboardEditorSnapshotPage: String, CaseIterable {
     case unreadable
     case saveFailed = "save-failed"
     case changedElsewhere = "changed-elsewhere"
-    case card
-    case cardInvalid = "card-invalid"
-    case badge
-    case newView = "new-view"
-    case editView = "edit-view"
     case moveCard = "move-card"
 
     @MainActor var size: CGSize {
@@ -38,7 +33,6 @@ enum DashboardEditorSnapshotPage: String, CaseIterable {
         case .sectionsPad, .masonryPad, .sidebarPad: CGSize(width: 1024, height: 1000)
         case .sections: CGSize(width: 402, height: 1300)
         case .sectionsLargeText, .sectionsAccessibilityText: CGSize(width: 402, height: 1500)
-        case .editView: CGSize(width: 402, height: 1300)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -64,44 +58,14 @@ enum DashboardEditorSnapshotPage: String, CaseIterable {
         case .unreadable: AnyView(screen(Self.refusingHost()))
         case .saveFailed: AnyView(banner(.failed("Unauthorized")))
         case .changedElsewhere: AnyView(banner(.changedElsewhere))
-        case .card: await sheet(DashboardEditorYAMLSheet(item: Self.cardItem))
-        case .cardInvalid:
-            await sheet(DashboardEditorYAMLSheet(item: DashboardEditorItem(
-                kind: .card,
-                path: Self.cardItem.path,
-                isNew: false,
-                value: ["entity": "light.ceiling"]
-            )))
-        case .badge:
-            await sheet(DashboardEditorYAMLSheet(item: DashboardEditorItem(
-                kind: .badge,
-                path: DashboardConfigPath(string: "views/0/badges/0"),
-                isNew: false,
-                value: ["type": "entity", "entity": "light.ceiling"]
-            )))
-        case .newView:
-            await sheet(DashboardEditorViewSheet(host: DashboardPanelsPreviewHost(), index: nil, view: nil))
-        case .editView:
-            await sheet(DashboardEditorViewSheet(
-                host: DashboardPanelsPreviewHost(),
-                index: 0,
-                view: DashboardEditorDemoFixtures.sectionsView
-            ))
         case .moveCard:
             await sheet(DashboardEditorViewPickerSheet(
                 host: DashboardEditorDemoFixtures.host(),
                 urlPath: DashboardEditorDemoFixtures.urlPath,
-                card: Self.cardItem.path
+                path: DashboardConfigPath(string: "views/0/sections/0/cards/1")
             ))
         }
     }
-
-    private static let cardItem = DashboardEditorItem(
-        kind: .card,
-        path: DashboardConfigPath(string: "views/0/sections/0/cards/1"),
-        isNew: false,
-        value: ["type": "tile", "entity": "light.ceiling"]
-    )
 
     @MainActor
     private func screen(

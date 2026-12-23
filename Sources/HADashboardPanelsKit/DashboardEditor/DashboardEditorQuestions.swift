@@ -5,6 +5,7 @@ import SwiftUI
 /// Asks what the dashboard editor asks before it does something (`showConfirmationDialog`,
 /// `showPromptDialog` and `hui-dialog-edit-lovelace` in the frontend).
 struct DashboardEditorQuestions: ViewModifier {
+    @EnvironmentObject private var context: DashboardContext
     @ObservedObject var model: DashboardEditorModel
     /// What is typed as the answer, where something is.
     @State private var answer = ""
@@ -65,7 +66,13 @@ struct DashboardEditorQuestions: ViewModifier {
                 model.changePosition(ofCard: path, to: answer)
             }
             Button(strings.cancel, role: .cancel) {}
-        case .cannotMoveToStrategy:
+        case let .convertToManual(path):
+            Button(strings.convertToManualConfirm) {
+                let section = (try? model.document.value(at: path)).flatMap { $0 }
+                model.convertToManual(path, as: section.flatMap(DashboardSectionGenerator(context: context).written))
+            }
+            Button(strings.cancel, role: .cancel) {}
+        case .cannotMoveToStrategy, .cannotMoveSection, .cannotMoveViewToStrategy:
             Button(strings.ok, role: .cancel) {}
         case .leave:
             Button(strings.leave, role: .destructive, action: onLeave)
@@ -80,7 +87,9 @@ struct DashboardEditorQuestions: ViewModifier {
         case .deleteView: strings.deleteView
         case .title: strings.titleHeader
         case .changePosition: strings.changePosition
-        case .cannotMoveToStrategy: strings.moveCardStrategyTitle
+        case .convertToManual: strings.convertToManual
+        case .cannotMoveToStrategy, .cannotMoveViewToStrategy: strings.moveCardStrategyTitle
+        case .cannotMoveSection: strings.moveSectionErrorTitle
         case .leave: strings.unsavedChanges
         case nil: ""
         }
@@ -93,7 +102,10 @@ struct DashboardEditorQuestions: ViewModifier {
         case let .deleteView(index): model.deleteViewText(index)
         case .title: strings.titleExplanation
         case .changePosition: strings.changePositionText
+        case .convertToManual: strings.convertToManualText
         case .cannotMoveToStrategy: strings.moveCardStrategyText
+        case .cannotMoveSection: strings.moveSectionErrorText
+        case .cannotMoveViewToStrategy: strings.moveViewToStrategy
         case .leave: strings.leaveExplanation
         }
     }

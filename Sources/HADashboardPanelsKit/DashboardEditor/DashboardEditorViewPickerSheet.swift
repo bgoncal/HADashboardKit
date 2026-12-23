@@ -2,8 +2,9 @@ import HADashboardRuntimeKit
 import HADashboardUIKit
 import SwiftUI
 
-/// Which view a card is to be moved to (`hui-dialog-select-view`): the views of this dashboard, or of
-/// another the server keeps.
+/// Where a card, a section or a whole view is to be moved (`hui-dialog-select-view`,
+/// `hui-dialog-select-dashboard`): to a view of this dashboard or of another the server keeps, or, for a
+/// view, to another dashboard.
 struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
     @EnvironmentObject private var model: DashboardEditorModel
     @Environment(\.dismiss) private var dismiss
@@ -17,20 +18,23 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
     private let host: Host
     /// The dashboard being edited.
     private let current: String
-    private let card: DashboardConfigPath
+    /// What is moved.
+    private let path: DashboardConfigPath
 
-    init(host: Host, urlPath: String?, card: DashboardConfigPath) {
+    init(host: Host, urlPath: String?, path: DashboardConfigPath) {
         let current = DashboardEditorAddress.name(of: urlPath)
         self.host = host
         self.current = current
-        self.card = card
+        self.path = path
         _selection = State(initialValue: current)
     }
 
     var body: some View {
         NavigationStack {
             HAInsetList {
-                if dashboards.count > 1 {
+                if path.itemKind == .view {
+                    targets
+                } else if dashboards.count > 1 {
                     Section {
                         HAPickerField(
                             label: model.strings.dashboard,
@@ -42,14 +46,16 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
                         }
                     }
                 }
-                Section {
-                    views
-                } header: {
-                    Text(model.strings.viewsHeading(name))
+                if path.itemKind != .view {
+                    Section {
+                        views
+                    } header: {
+                        Text(model.strings.viewsHeading(name))
+                    }
                 }
             }
             .disabled(isMoving)
-            .navigationTitle(model.strings.moveCardHeader)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -62,6 +68,36 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
         }
         .task(id: selection) {
             await loadViews()
+        }
+    }
+
+    private var title: String {
+        switch path.itemKind {
+        case .view: model.strings.chooseDashboard
+        case .section: model.strings.moveSectionHeader
+        default: model.strings.moveCardHeader
+        }
+    }
+
+    /// The dashboards a view can go to.
+    private var targets: some View {
+        Section {
+            ForEach(dashboards.filter { $0.id != current }) { dashboard in
+                Button {
+                    Task {
+                        await move(toDashboard: dashboard.id)
+                    }
+                } label: {
+                    Text(dashboard.primary)
+                        .haTextStyle(.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+            }
+        } footer: {
+            if let problem {
+                HAAlertView(problem, alertType: .error)
+            }
         }
     }
 
@@ -125,10 +161,31 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
             (urlPath: DashboardEditorAddress.urlPath(of: selection), document: $0)
         }
         dismiss()
-        await model.moveCard(card, toView: index, of: target)
+        if path.itemKind == .section {
+            await model.moveSection(path, toView: index, of: target)
+        } else {
+            await model.moveCard(path, toView: index, of: target)
+        }
     }
 
-    /// The dashboards the server keeps, which are the ones a card can be put on.
+    private func move(toDashboard id: String) async {
+        guard let index = path.index else {
+            return
+        }
+        isMoving = true
+        defer { isMoving = false }
+        problem = nil
+        let urlPath = DashboardEditorAddress.urlPath(of: id)
+        do {
+            let configuration = try await DashboardEditorServerStore(host: host, urlPath: urlPath).read()
+            dismiss()
+            await model.moveView(at: index, to: (urlPath: urlPath, document: DashboardDocument(raw: configuration)))
+        } catch {
+            problem = model.strings.dashboardConfigFailed
+        }
+    }
+
+    /// The dashboards the server keeps, which are the ones something can be put on.
     private func loadDashboards() async {
         async let listAnswer = host.dashboards(.dashboards)
         async let panelsAnswer = host.dashboards(.panels)
@@ -165,7 +222,7 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
     DashboardEditorViewPickerSheet(
         host: DashboardEditorDemoFixtures.host(),
         urlPath: DashboardEditorDemoFixtures.urlPath,
-        card: DashboardConfigPath(string: "views/0/sections/0/cards/1")
+        path: DashboardConfigPath(string: "views/0/sections/0/cards/1")
     )
     .dashboardEditorPreview()
 }

@@ -10,6 +10,12 @@ public enum DashboardEditorQuestion: Equatable, Sendable {
     case changePosition(DashboardConfigPath)
     /// A view a strategy writes takes no cards.
     case cannotMoveToStrategy
+    /// Only a view of sections takes a section.
+    case cannotMoveSection
+    /// A dashboard a strategy writes takes no views.
+    case cannotMoveViewToStrategy
+    /// Whether an automatic section is to become one of cards.
+    case convertToManual(DashboardConfigPath)
     /// Whether to leave with edits the server does not have.
     case leave
 }

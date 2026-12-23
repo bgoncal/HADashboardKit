@@ -34,4 +34,10 @@ final class DashboardEditorServerStore<Host: DashboardEditorHost>: DashboardEdit
             throw DashboardEditStoreError.failed(error.message)
         }
     }
+
+    func delete() async throws {
+        if case let .failure(error) = await host.dashboards(.deleteDashboardConfig(urlPath: urlPath)) {
+            throw DashboardEditStoreError.failed(error.message)
+        }
+    }
 }

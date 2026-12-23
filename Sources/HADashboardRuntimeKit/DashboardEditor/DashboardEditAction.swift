@@ -7,6 +7,8 @@ public enum DashboardEditAction: String, CaseIterable, Sendable {
     case changePosition
     /// From the main column of a sidebar view to its sidebar, or back.
     case changeColumn
+    /// An automatic section becomes the cards it shows.
+    case convertToManual
     case duplicate
     case copy
     case cut

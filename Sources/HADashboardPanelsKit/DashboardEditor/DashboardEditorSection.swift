@@ -3,9 +3,11 @@ import HADashboardUIKit
 import SwiftUI
 
 /// A section of a view being edited (`hui-section-edit-mode` around `hui-grid-section`): its cards on
-/// its grid, the button that adds one, and its own menu. It is dragged by its handle.
+/// its grid, the button that adds one, and its own menu. It is dragged by its handle. One that a strategy
+/// fills is shown as the strategy fills it.
 struct DashboardEditorSection: View {
     @EnvironmentObject private var model: DashboardEditorModel
+    @EnvironmentObject private var context: DashboardContext
     @State private var isTargeted = false
 
     let section: DashboardDocumentItem
@@ -28,7 +30,7 @@ struct DashboardEditorSection: View {
     }
 
     private var isAutomatic: Bool {
-        section.value["strategy"] != nil
+        DashboardSectionGenerator.isAutomatic(section.value)
     }
 
     private var cardsPath: DashboardConfigPath {
@@ -38,7 +40,7 @@ struct DashboardEditorSection: View {
     private var frame: some View {
         HASectionEditFrame(isAutomatic: isAutomatic) {
             if isAutomatic {
-                HAAlertView(model.strings.automaticSection, icon: .autoFixIcon)
+                automatic
             } else {
                 grid
             }
@@ -53,7 +55,8 @@ struct DashboardEditorSection: View {
                     actions: DashboardEditMenu.section(
                         index: section.path.index ?? 0,
                         count: count,
-                        canPaste: model.clipboard.section != nil
+                        canPaste: model.clipboard.section != nil,
+                        isAutomatic: isAutomatic
                     ),
                     path: section.path
                 )
@@ -63,6 +66,16 @@ struct DashboardEditorSection: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(model.strings.moreOptions)
+        }
+    }
+
+    @ViewBuilder
+    private var automatic: some View {
+        if let drawn = DashboardSectionGenerator(context: context).drawn(section.value) {
+            DashboardSectionPreview(section: drawn, columnSpan: columnSpan)
+                .allowsHitTesting(false)
+        } else {
+            HAAlertView(model.strings.automaticSection, icon: .autoFixIcon)
         }
     }
 

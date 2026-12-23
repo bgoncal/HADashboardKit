@@ -76,6 +76,24 @@ public final class DashboardEditSession: ObservableObject {
         save()
     }
 
+    /// Puts another configuration in the place of the whole dashboard, and waits until the server has it
+    /// or says that it does not take it.
+    ///
+    /// One that names a strategy is no longer edited here once it is saved.
+    public func replace(with configuration: HADashboardValue) async {
+        guard phase == .ready else {
+            return
+        }
+        try? apply { _ in DashboardDocument(raw: configuration) }
+        // The same again, after it could not be saved.
+        if hasUnsavedEdits {
+            retry()
+        }
+        if await settle(), document.isMadeByStrategy {
+            phase = .madeByStrategy(document.raw)
+        }
+    }
+
     public func undo() {
         guard let entry = history.undo(current: current) else {
             return
@@ -150,6 +168,29 @@ public final class DashboardEditSession: ObservableObject {
         } catch {
             saveState = .failed(DashboardEditStoreError.message(of: error))
         }
+    }
+
+    /// Forgets the whole configuration (`lovelace/config/delete`), and with it what was edited. As with
+    /// a save, not when somebody else changed it meanwhile.
+    public func reset() async {
+        _ = await settle()
+        guard phase == .ready, saveState != .changedElsewhere else {
+            return
+        }
+        do {
+            let current = try await store.read()
+            guard current == stored || current == sent else {
+                saveState = .changedElsewhere
+                return
+            }
+            try await store.delete()
+        } catch {
+            saveState = .failed(DashboardEditStoreError.message(of: error))
+            return
+        }
+        history.reset()
+        saveState = .saved
+        await load()
     }
 
     // MARK: Steps

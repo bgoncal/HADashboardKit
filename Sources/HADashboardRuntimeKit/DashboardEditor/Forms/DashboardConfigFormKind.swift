@@ -22,11 +22,19 @@ public enum DashboardConfigFormKind: String, CaseIterable, Sendable {
     case mapEntity = "map_entity"
     /// A condition that shows or hides something, or that picks a map's entities.
     case condition
+    /// A section of a view, and the strategy that fills one.
+    case section
+    case sectionStrategy = "section_strategy"
+    /// A view, and how what is over and under its sections is laid out.
+    case view
+    case viewHeader = "view_header"
+    case viewFooter = "view_footer"
 
     /// Whether an item may be written as just its entity's id.
     public var allowsBareEntity: Bool {
         switch self {
-        case .card, .badge, .feature, .headerFooter, .element, .condition: false
+        case .card, .badge, .feature, .headerFooter, .element, .condition, .section, .sectionStrategy, .view,
+             .viewHeader, .viewFooter: false
         default: true
         }
     }
@@ -39,7 +47,7 @@ public enum DashboardConfigFormKind: String, CaseIterable, Sendable {
     /// Whether an item says what it is in its `type`, and is nothing without one.
     public var requiresType: Bool {
         switch self {
-        case .card, .feature, .headerFooter, .element: true
+        case .card, .feature, .headerFooter, .element, .sectionStrategy: true
         default: false
         }
     }

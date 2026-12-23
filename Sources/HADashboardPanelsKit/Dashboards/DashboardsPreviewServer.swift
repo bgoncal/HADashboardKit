@@ -65,6 +65,9 @@ public final class DashboardsPreviewServer {
         case let .saveDashboardConfig(urlPath, config):
             configs[urlPath ?? ""] = config
             return .success(.null)
+        case let .deleteDashboardConfig(urlPath):
+            configs[urlPath ?? ""] = nil
+            return .success(.null)
         case let .updatePanel(urlPath, updates):
             var panel = panels[urlPath]?.objectValue ?? [:]
             let defaults = DashboardsPreviewFixtures.panels[urlPath]?.objectValue ?? [:]

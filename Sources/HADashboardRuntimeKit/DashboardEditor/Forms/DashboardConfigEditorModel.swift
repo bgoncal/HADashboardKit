@@ -165,6 +165,11 @@ public final class DashboardConfigEditorModel: ObservableObject {
         if value["type"]?.stringValue?.isEmpty ?? kind.requiresType {
             return .failure(.missingType)
         }
+        // A section whose strategy says nothing cannot be written (`hui-dialog-edit-section`).
+        if kind == .section, let strategy = value.objectValue?["strategy"],
+           strategy["type"]?.stringValue?.isEmpty ?? true {
+            return .failure(.missingType)
+        }
         return .success(value)
     }
 

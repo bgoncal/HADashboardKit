@@ -17,7 +17,7 @@ public struct HADashboardSectionBackground: Equatable, Sendable {
     }
 
     /// - Parameter value: a section's `background`. `false` and nothing are no background.
-    init?(value: HADashboardValue?) {
+    public init?(value: HADashboardValue?) {
         if let isOn = value?.boolValue {
             guard isOn else {
                 return nil

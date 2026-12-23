@@ -8,4 +8,6 @@ public protocol DashboardEditStore: AnyObject {
     func read() async throws -> HADashboardValue
     /// Writes the whole configuration in the place of the one the server keeps.
     func save(_ configuration: HADashboardValue) async throws
+    /// Forgets the configuration, so that the dashboard is as one nobody edited.
+    func delete() async throws
 }

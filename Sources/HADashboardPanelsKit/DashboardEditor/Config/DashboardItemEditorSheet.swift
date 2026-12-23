@@ -13,8 +13,6 @@ struct DashboardItemEditorSheet: View {
     @State private var isPicking: Bool
     /// What the user started from: the card as it is saved, or as it was picked.
     @State private var original: HADashboardValue
-    @State private var asksToLeave = false
-    @State private var sources = DashboardSelectorSources()
 
     private let item: DashboardEditorItem
 
@@ -35,45 +33,17 @@ struct DashboardItemEditorSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if isPicking {
-                    DashboardConfigCardPicker(
-                        context: context,
-                        dashboard: editing.dashboard,
-                        kind: editing.kind,
-                        onPick: pick
-                    )
-                } else {
-                    editor
-                }
+        DashboardEditorDialog(editing: editing, isChanged: isChanged) {
+            if isPicking {
+                DashboardConfigCardPicker(
+                    context: context,
+                    dashboard: editing.dashboard,
+                    kind: editing.kind,
+                    onPick: pick
+                )
+            } else {
+                editor
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton {
-                        if isChanged {
-                            asksToLeave = true
-                        } else {
-                            dismiss()
-                        }
-                    }
-                }
-            }
-        }
-        .environment(\.dashboardSelectorViews, .dashboardConfig)
-        .environment(\.dashboardSelectorSources, sources)
-        .task {
-            sources = await editing.services.selectorSources()
-        }
-        .environmentObject(editing)
-        .interactiveDismissDisabled(isChanged)
-        .alert(model.strings.unsavedChanges, isPresented: $asksToLeave) {
-            Button(model.strings.leave, role: .destructive) {
-                dismiss()
-            }
-            Button(model.strings.stay, role: .cancel) {}
-        } message: {
-            Text(model.strings.confirmCancel)
         }
     }
 

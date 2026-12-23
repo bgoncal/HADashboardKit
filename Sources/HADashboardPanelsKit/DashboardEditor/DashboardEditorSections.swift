@@ -7,6 +7,7 @@ import SwiftUI
 /// its footer.
 struct DashboardEditorSections: View {
     @EnvironmentObject private var model: DashboardEditorModel
+    @EnvironmentObject private var context: DashboardContext
 
     let viewIndex: Int
     let view: HADashboardView
@@ -30,6 +31,7 @@ struct DashboardEditorSections: View {
             ) {
                 model.addTitle(toView: viewIndex)
             }
+            settings(of: .header, icon: .pageLayoutHeaderIcon)
             DashboardEditorBadges(viewIndex: viewIndex, isCentered: (view.header?.layout ?? .center) == .center)
             HADashboardGrid(
                 columns: columnCount,
@@ -52,12 +54,29 @@ struct DashboardEditorSections: View {
             ) {
                 model.addCard(to: path.appending(["footer", "card"]))
             }
+            if view.footer?.card != nil {
+                settings(of: .footer, icon: .pageLayoutFooterIcon)
+            }
         }
         .environment(\.dashboardViewColumns, columns.available)
         .padding(.horizontal, columns.spacing)
         .padding(.vertical, HADashboardColumns.rowSpacing)
         .frame(maxWidth: columns.maximumContentWidth(count: columnCount) + columns.spacing * 2)
         .frame(maxWidth: .infinity)
+    }
+
+    /// The button that changes how the header or the footer is laid out.
+    private func settings(of part: DashboardViewPart, icon: MaterialDesignIcons) -> some View {
+        Button {
+            model.sheet = .viewPart(part, viewIndex: viewIndex)
+        } label: {
+            Label {
+                Text(context.strings.form.words.text("edit_view_\(part.rawValue).header"))
+            } icon: {
+                MaterialDesignIconsImage(icon: icon, size: 20)
+            }
+        }
+        .buttonStyle(.haCompact(appearance: .plain))
     }
 
     private static func columnSpan(_ section: DashboardDocumentItem) -> Int {

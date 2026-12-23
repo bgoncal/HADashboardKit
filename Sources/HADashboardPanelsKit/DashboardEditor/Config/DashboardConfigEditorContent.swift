@@ -50,7 +50,7 @@ struct DashboardConfigEditorContent: View {
         return DashboardConfigEditorTabs.kinds(
             form: form.tabs.map(\.kind),
             isInGrid: isRoot && editing.grid != nil,
-            hasVisibility: isRoot && !isConditional
+            hasVisibility: isRoot && !isConditional && ![.viewHeader, .viewFooter].contains(model.kind)
         )
     }
 
@@ -70,8 +70,17 @@ struct DashboardConfigEditorContent: View {
         switch kind {
         case .layout:
             AnyView(DashboardConfigLayoutEditor(value: $value, grid: editing.grid))
+        case .visibility where model.kind == .view:
+            AnyView(DashboardConfigViewVisibilityEditor(value: $value))
         case .visibility:
             AnyView(DashboardConfigVisibilityEditor(value: $value))
+        case .strategy:
+            AnyView(DashboardConfigStrategyEditor(value: $value, context: context))
+        case .background:
+            AnyView(VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+                DashboardConfigBackgroundPreview(view: value)
+                fields(form, kind)
+            })
         case .extras:
             AnyView(VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                 fields(form, .extras)

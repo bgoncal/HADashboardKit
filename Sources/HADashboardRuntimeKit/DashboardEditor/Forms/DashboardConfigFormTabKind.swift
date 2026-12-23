@@ -11,4 +11,9 @@ public enum DashboardConfigFormTabKind: String, CaseIterable, Sendable {
     case layout
     case extras
     case visibility
+    /// What an automatic section is filled with.
+    case strategy
+    /// The tabs of a view.
+    case settings
+    case background
 }

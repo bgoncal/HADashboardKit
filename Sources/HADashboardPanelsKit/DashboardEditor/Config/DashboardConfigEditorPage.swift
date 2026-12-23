@@ -12,17 +12,20 @@ struct DashboardConfigEditorPage: View {
 
     private let title: String
     private let isRoot: Bool
+    private let notice: AnyView?
 
     /// - Parameters:
     ///   - surroundings: what the editor this page belongs to knows that the form reads.
     ///   - isRoot: whether this is the dialog's own card, which has a visibility and a size.
+    ///   - notice: what there is to say about the whole of it, over everything else.
     init(
         kind: DashboardConfigFormKind,
         value: Binding<HADashboardValue>,
         title: String,
         context: DashboardContext,
         surroundings: [String: HADashboardValue] = [:],
-        isRoot: Bool = false
+        isRoot: Bool = false,
+        notice: AnyView? = nil
     ) {
         _value = value
         _model = StateObject(wrappedValue: DashboardConfigEditorModel(
@@ -33,12 +36,14 @@ struct DashboardConfigEditorPage: View {
         ))
         self.title = title
         self.isRoot = isRoot
+        self.notice = notice
     }
 
     var body: some View {
         let words = context.strings.form.words
         ScrollView {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+                notice
                 DashboardConfigPreview(value: shown, kind: isOwnCard ? .card : editing.kind, grid: grid)
                 DashboardConfigEditorContent(model: model, value: $value, isRoot: isRoot)
             }
@@ -53,7 +58,7 @@ struct DashboardConfigEditorPage: View {
                     model.toggle(value)
                 } label: {
                     Label(
-                        words.text("\(editing.wordBase).show_\(model.isYAML ? "visual" : "code")_editor"),
+                        words.text(editing.toggleKey(isYAML: model.isYAML)),
                         systemSymbol: model.isYAML ? .sliderHorizontal3 : .curlybraces
                     )
                 }

@@ -140,6 +140,19 @@ public final class DashboardEditorStrings: @unchecked Sendable {
     public var sectionPasteError = "Error while pasting section"
     public var deleteSection = "Delete section"
     public var deleteSectionText = "This section and all its content will be deleted."
+    /// `section.edit_automatic`.
+    public var editAutomaticSection = "Edit automatic section"
+    public var convertToManual = "Convert to manual section"
+    public var convertToManualText = "The section will no longer update on its own. In return, you get full control "
+        + "over it: you can edit each card, reorder them, remove the ones you don't need, and add your own."
+    public var convertToManualConfirm = "Convert"
+    public var convertToManualError = "Error while converting section"
+    /// `move_section.header`.
+    public var moveSectionHeader = "Choose a view to move the section to"
+    public var moveSectionErrorTitle = "Impossible to move the section"
+    public var moveSectionErrorText = "Moving a section to a non-sections view is not supported."
+    public var moveSectionSuccess = "Section moved successfully"
+    public var moveSectionError = "Error while moving section"
     public var importedCards = "Imported cards"
     public var importedCardsDescription = "These cards are imported from another view. They will only be displayed in "
         + "edit mode. Move them into sections to display them in your view."
@@ -189,6 +202,18 @@ public final class DashboardEditorStrings: @unchecked Sendable {
         + "of this view."
     public var numberURL = "URL may not be a number."
     public var unnamedView = "Unnamed view"
+    /// `edit_view.move_to_dashboard`.
+    public var moveToDashboard = "Move to dashboard"
+    /// `select_dashboard.header`.
+    public var chooseDashboard = "Choose a dashboard"
+    /// `select_dashboard.success`.
+    public var moveViewSuccess = "View moved successfully"
+    /// `select_dashboard.move_failed`.
+    public var moveViewError = "Failed to move the view to the new dashboard, please try again."
+    /// `select_dashboard.cannot_move_to_strategy`.
+    public var moveViewToStrategy = "The view cannot be moved because the selected dashboard is auto-generated."
+    /// `select_dashboard.get_config_failed`.
+    public var dashboardConfigFailed = "Failed to load selected dashboard config."
     /// `delete_named_view_only`, `_cards` and `_sections`, by what goes with the view.
     public var deleteNamedView: @Sendable (_ name: String, _ content: DashboardItemKind?) -> String = { name, content in
         switch content {

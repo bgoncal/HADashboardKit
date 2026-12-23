@@ -40,9 +40,15 @@ public enum DashboardEditMenu {
         ]
     }
 
-    public static func section(index: Int, count: Int, canPaste: Bool) -> [DashboardEditAction] {
-        [.edit] + steps(index: index, count: count).filter { $0 != .changePosition } + [.duplicate, .copy, .cut]
-            + paste(canPaste) + [.delete]
+    /// - Parameter isAutomatic: whether a strategy writes the section.
+    public static func section(
+        index: Int,
+        count: Int,
+        canPaste: Bool,
+        isAutomatic: Bool = false
+    ) -> [DashboardEditAction] {
+        [.edit, .moveToView] + steps(index: index, count: count).filter { $0 != .changePosition }
+            + (isAutomatic ? [.convertToManual] : []) + [.duplicate, .copy, .cut] + paste(canPaste) + [.delete]
     }
 
     private static func steps(index: Int?, count: Int) -> [DashboardEditAction] {

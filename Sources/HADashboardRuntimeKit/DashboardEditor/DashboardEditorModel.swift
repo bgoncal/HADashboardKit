@@ -74,11 +74,12 @@ public final class DashboardEditorModel: ObservableObject {
     ) {
         switch action {
         case .edit: edit(path)
-        case .moveToView: sheet = .moveCard(path)
+        case .moveToView: sheet = .move(path)
         case .moveBack: move(path, by: -1)
         case .moveForward: move(path, by: 1)
         case .changePosition: question = .changePosition(path)
         case .changeColumn: changeColumn(ofCard: path)
+        case .convertToManual: question = .convertToManual(path)
         case .duplicate: duplicate(path)
         case .copy: copy(path)
         case .cut: cut(path)
@@ -281,18 +282,24 @@ public final class DashboardEditorModel: ObservableObject {
         }
     }
 
+    /// Stores the settings of what is over or under the sections of a view.
+    public func save(_ value: HADashboardValue, as part: DashboardViewPart, ofView index: Int) {
+        attempt { try $0.setting(value, at: DashboardConfigPath.view(index).appending(.key(part.rawValue))) }
+    }
+
     // MARK: Views and the dashboard
 
-    /// Stores a view's settings.
+    /// Stores a view's configuration, or adds a view and opens it.
     ///
+    /// - Parameter index: which view, `nil` for a new one.
     /// - Returns: why not, when it cannot be.
-    public func save(_ draft: DashboardViewDraft, viewIndex index: Int?) -> String? {
+    public func save(view: HADashboardValue, viewIndex index: Int?) -> String? {
         do {
             toast = nil
             if let index {
-                try session.apply { try $0.replacingView(at: index, with: draft.value) }
+                try session.apply { try $0.replacingView(at: index, with: view) }
             } else {
-                try session.apply(viewIndex: document.views.count) { try $0.addingView(draft.value) }
+                try session.apply(viewIndex: document.views.count) { try $0.addingView(view) }
             }
             return nil
         } catch DashboardConfigEditError.sameViewPath {
@@ -335,7 +342,7 @@ public final class DashboardEditorModel: ObservableObject {
         attempt { try $0.settingTitle(title) }
     }
 
-    // MARK: Moving cards
+    // MARK: Moving to another view
 
     /// Gives a card the position the user typed, the first being 1.
     public func changePosition(ofCard path: DashboardConfigPath, to position: String) {
@@ -345,16 +352,17 @@ public final class DashboardEditorModel: ObservableObject {
         attempt { try $0.movingCard(path, toIndex: position - 1) }
     }
 
+    /// Another dashboard: its address, and what was read of it when the user chose in it.
+    public typealias OtherDashboard = (urlPath: String?, document: DashboardDocument)
+
     /// Moves a card to a view of a dashboard. One that goes to another dashboard is saved there first
     /// and only then deleted here, so it is never in neither.
     ///
-    /// - Parameters:
-    ///   - dashboard: the other dashboard's address and what was read of it when the view was chosen,
-    ///     `nil` for the dashboard being edited.
+    /// - Parameter dashboard: the other dashboard, `nil` for the one being edited.
     public func moveCard(
         _ path: DashboardConfigPath,
         toView index: Int,
-        of dashboard: (urlPath: String?, document: DashboardDocument)? = nil
+        of dashboard: OtherDashboard? = nil
     ) async {
         let target = dashboard?.document ?? document
         guard target.views.indices.contains(index), target.views[index]["strategy"] == nil else {
@@ -367,24 +375,83 @@ public final class DashboardEditorModel: ObservableObject {
             }
             return
         }
+        let isMoved = await move(path, to: dashboard) { try $0.addingCard($1, to: .view(index)) }
+        toast = DashboardEditorToast(message: isMoved ? strings.moveCardSuccess : strings.moveCardError)
+    }
+
+    /// Moves a section to the end of a view of sections (`_moveSection` of the section's dialog), in
+    /// the way of `moveCard`.
+    public func moveSection(
+        _ path: DashboardConfigPath,
+        toView index: Int,
+        of dashboard: OtherDashboard? = nil
+    ) async {
+        let target = dashboard?.document ?? document
+        guard target.viewType(at: index) == .sections, target.views[index]["strategy"] == nil else {
+            ask(.cannotMoveSection)
+            return
+        }
+        guard let dashboard else {
+            if attempt({ try $0.movingSection(path, toView: index) }) {
+                toast = DashboardEditorToast(message: strings.moveSectionSuccess, offersUndo: true)
+            }
+            return
+        }
+        let isMoved = await move(path, to: dashboard) { try $0.addingSection($1, to: .view(index)) }
+        toast = DashboardEditorToast(message: isMoved ? strings.moveSectionSuccess : strings.moveSectionError)
+    }
+
+    /// Moves a view to the end of another dashboard's (`moveViewToDashboard`), in the way of
+    /// `moveCard`; the first view of this one is opened.
+    public func moveView(at index: Int, to dashboard: OtherDashboard) async {
+        guard !dashboard.document.isMadeByStrategy else {
+            ask(.cannotMoveViewToStrategy)
+            return
+        }
+        let isMoved = await move(.view(index), to: dashboard) { try $0.addingView($1, tolerantPath: true) }
+        toast = DashboardEditorToast(message: isMoved ? strings.moveViewSuccess : strings.moveViewError)
+    }
+
+    /// Saves something in another dashboard and then deletes it here. Undoing that here would not take
+    /// it out of the other dashboard, so it is not offered.
+    private func move(
+        _ path: DashboardConfigPath,
+        to dashboard: OtherDashboard,
+        adding: (DashboardDocument, HADashboardValue) throws -> DashboardDocument
+    ) async -> Bool {
         do {
-            guard let card = try document.value(at: path) else {
+            guard let value = try document.value(at: path) else {
                 throw DashboardConfigEditError.nothingToMove(path)
             }
             let other = store(dashboard.urlPath)
             guard try await other.read() == dashboard.document.raw else {
                 throw DashboardEditStoreError.failed(nil)
             }
-            try await other.save(dashboard.document.addingCard(card, to: .view(index)).raw)
-            // Only the card that was moved goes, should the dashboard have changed meanwhile.
-            guard try document.value(at: path) == card, delete(path) else {
+            try await other.save(adding(dashboard.document, value).raw)
+            // Only what was moved goes, should the dashboard have changed meanwhile.
+            guard try document.value(at: path) == value else {
                 throw DashboardConfigEditError.missingItem(path)
             }
-            // Undoing here would not take the card out of the other dashboard, so it is not offered.
-            toast = DashboardEditorToast(message: strings.moveCardSuccess)
+            return path.itemKind == .view
+                ? attempt(viewIndex: 0) { try $0.deleting(path) }
+                : delete(path)
         } catch {
-            toast = DashboardEditorToast(message: strings.moveCardError)
+            return false
         }
+    }
+
+    // MARK: Automatic sections
+
+    /// Writes an automatic section as the cards its strategy makes of it now
+    /// (`_convertToManual` of `hui-section`).
+    ///
+    /// - Parameter section: the section with its cards written, `nil` when they are not known.
+    public func convertToManual(_ path: DashboardConfigPath, as section: HADashboardValue?) {
+        guard let section, section["strategy"] == nil else {
+            toast = DashboardEditorToast(message: strings.convertToManualError)
+            return
+        }
+        attempt(failure: strings.convertToManualError) { try $0.setting(section, at: path) }
     }
 
     // MARK: Dragging

@@ -168,25 +168,32 @@ public struct DashboardEditorScreen<Host: DashboardEditorHost>: View {
             } label: {
                 Label(model.strings.manageResources, systemSymbol: .doc)
             }
+            Button {
+                model.sheet = .rawConfiguration
+            } label: {
+                Label(host.context.strings.form.words.text("menu.raw_editor"), systemSymbol: .curlybraces)
+            }
         }
     }
 
     private func sheet(_ sheet: DashboardEditorSheet) -> some View {
-        Group {
+        let services = DashboardConfigServices(host: host)
+        return Group {
             switch sheet {
-            case let .item(item) where item.kind != .section:
-                DashboardItemEditorSheet(item: item, model: model, services: DashboardConfigServices(host: host))
+            case let .item(item) where item.kind == .section:
+                AnyView(DashboardSectionEditorSheet(item: item, model: model, services: services))
             case let .item(item):
-                DashboardEditorYAMLSheet(item: item)
+                AnyView(DashboardItemEditorSheet(item: item, model: model, services: services))
             case let .view(index):
-                let views = model.document.views
-                DashboardEditorViewSheet(
-                    host: host,
-                    index: index,
-                    view: index.flatMap { views.indices.contains($0) ? views[$0] : nil }
-                )
-            case let .moveCard(path):
-                DashboardEditorViewPickerSheet(host: host, urlPath: urlPath, card: path)
+                AnyView(DashboardViewEditorSheet(index: index, model: model, services: services))
+            case let .createSection(viewIndex):
+                AnyView(DashboardCreateSectionSheet(viewIndex: viewIndex, services: services))
+            case let .viewPart(part, viewIndex):
+                AnyView(DashboardViewPartSheet(part: part, viewIndex: viewIndex, model: model, services: services))
+            case let .move(path):
+                AnyView(DashboardEditorViewPickerSheet(host: host, urlPath: urlPath, path: path))
+            case .rawConfiguration:
+                AnyView(DashboardRawEditorSheet(model: model))
             }
         }
         .environmentObject(model)

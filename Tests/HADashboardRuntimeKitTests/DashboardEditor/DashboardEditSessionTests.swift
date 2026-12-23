@@ -194,6 +194,72 @@ struct DashboardEditSessionTests {
         #expect(store.saved.isEmpty)
     }
 
+    // MARK: The whole configuration
+
+    @Test func anotherConfigurationIsAnEditThatCanBeUndone() async {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        await session.replace(with: Self.theirs)
+        #expect(store.saved == [Self.theirs])
+        #expect(session.saveState == .saved)
+        #expect(session.document.raw == Self.theirs)
+        session.undo()
+        #expect(await session.settle())
+        #expect(store.configuration == Self.original)
+    }
+
+    @Test func aConfigurationThatIsNotTakenIsTriedAgain() async {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.saveError = DashboardEditStoreError.failed("disk full")
+        await session.replace(with: Self.theirs)
+        #expect(session.saveState == .failed("disk full"))
+        store.saveError = nil
+        await session.replace(with: Self.theirs)
+        #expect(session.saveState == .saved)
+        #expect(store.configuration == Self.theirs)
+    }
+
+    @Test func aConfigurationIsNotWrittenOverSomebodyElses() async {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.configuration = Self.theirs
+        await session.replace(with: ["views": [["title": "Mine"]]])
+        #expect(session.saveState == .changedElsewhere)
+        #expect(store.saved.isEmpty)
+    }
+
+    @Test func aStrategyWrittenByHandEndsTheEditing() async {
+        let strategy: HADashboardValue = ["strategy": ["type": "home"]]
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        await session.replace(with: strategy)
+        #expect(store.configuration == strategy)
+        #expect(session.phase == .madeByStrategy(strategy))
+    }
+
+    @Test func aDashboardIsForgottenOnlyWhenItIsStillTheOneThatWasRead() async {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.saveError = DashboardEditStoreError.failed("disk full")
+        await session.reset()
+        #expect(session.saveState == .failed("disk full"))
+        #expect(!store.isDeleted)
+
+        store.saveError = nil
+        store.configuration = Self.theirs
+        await session.reset()
+        #expect(session.saveState == .changedElsewhere)
+        #expect(!store.isDeleted)
+
+        store.configuration = Self.original
+        let other = await opened(store)
+        await other.reset()
+        #expect(store.isDeleted)
+        #expect(store.saved.isEmpty)
+        #expect(other.phase == .madeByStrategy(["strategy": ["type": "original-states"]]))
+    }
+
     @Test func theEventOfOnesOwnSaveIsNotAChange() async throws {
         let store = DashboardEditStoreFake(Self.original)
         let session = await opened(store)

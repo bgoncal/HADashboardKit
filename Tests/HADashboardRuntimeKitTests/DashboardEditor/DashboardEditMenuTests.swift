@@ -18,6 +18,15 @@ struct DashboardEditMenuTests {
         #expect(last.contains(.moveBack) && !last.contains(.moveForward))
     }
 
+    @Test func aSectionMadeByAStrategyCanBeWrittenOut() {
+        #expect(DashboardEditMenu.section(index: 0, count: 1, canPaste: false, isAutomatic: true) == [
+            .edit, .moveToView, .convertToManual, .duplicate, .copy, .cut, .delete,
+        ])
+        #expect(DashboardEditMenu.section(index: 0, count: 1, canPaste: true) == [
+            .edit, .moveToView, .duplicate, .copy, .cut, .paste, .delete,
+        ])
+    }
+
     /// `noDuplicate`, `noMove` and `noEdit` of `hui-card-edit-mode`.
     @Test func theCardsOfAHeaderAPanelAndTheImportedOnesOfferLess() {
         for place in [DashboardEditPlace.header, .footer] {

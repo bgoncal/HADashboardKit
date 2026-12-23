@@ -27,6 +27,11 @@
             await assertDrawn(page.rawValue, size: page.size) { await page.view() }
         }
 
+        @Test(arguments: DashboardViewDialogSnapshotPage.allCases)
+        func view(_ page: DashboardViewDialogSnapshotPage) async {
+            await assertDrawn(page.rawValue, size: page.size) { await page.view() }
+        }
+
         private func assertDrawn(
             _ name: String,
             size: CGSize,

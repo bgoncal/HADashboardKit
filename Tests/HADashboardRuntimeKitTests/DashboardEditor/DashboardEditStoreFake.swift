@@ -9,6 +9,7 @@ final class DashboardEditStoreFake: DashboardEditStore {
     var saveError: Error?
     /// The save is done, and its answer never comes.
     var losesAnswer = false
+    private(set) var isDeleted = false
     private(set) var saved: [HADashboardValue] = []
     /// Called while a save is under way.
     var whileSaving: (() -> Void)?
@@ -21,7 +22,17 @@ final class DashboardEditStoreFake: DashboardEditStore {
         if let readError {
             throw readError
         }
+        if isDeleted {
+            throw DashboardEditStoreError.notStored
+        }
         return configuration
+    }
+
+    func delete() async throws {
+        if let saveError {
+            throw saveError
+        }
+        isDeleted = true
     }
 
     func save(_ configuration: HADashboardValue) async throws {

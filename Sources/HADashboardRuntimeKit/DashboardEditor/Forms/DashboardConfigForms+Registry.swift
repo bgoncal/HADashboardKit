@@ -48,6 +48,11 @@ extension DashboardConfigForms {
         case .glanceEntity: return glanceEntity(source)
         case .pictureGlanceEntity: return pictureGlanceEntity(source)
         case .mapEntity: return mapEntity(source)
+        case .section: return section(source)
+        case .sectionStrategy: return sectionStrategy(DashboardSectionStrategyType(type: type), source)
+        case .view: return view(source)
+        case .viewHeader: return viewHeader(source)
+        case .viewFooter: return viewFooter(source)
         }
     }
 

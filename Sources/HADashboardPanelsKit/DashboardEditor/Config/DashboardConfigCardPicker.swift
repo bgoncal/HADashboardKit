@@ -60,9 +60,9 @@ struct DashboardConfigCardPicker: View {
         .scrollDismissesKeyboard(.interactively)
         .searchable(
             text: $model.search,
-            prompt: words.text(
-                model.shownTab == .entity ? "cardpicker.search_entities" : "edit_card.search_cards"
-            )
+            prompt: model.shownTab == .entity
+                ? words.text("cardpicker.search_entities")
+                : model.words(card: "edit_card.search_cards", badge: "ui.common.search")
         )
         .navigationTitle(model.words(card: "edit_card.pick_card", badge: "edit_badge.pick_badge"))
         .navigationBarTitleDisplayMode(.inline)

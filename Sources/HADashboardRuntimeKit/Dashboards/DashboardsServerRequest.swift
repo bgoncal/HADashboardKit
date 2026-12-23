@@ -24,6 +24,9 @@ public enum DashboardsServerRequest: Equatable, Sendable {
     /// Stores a whole configuration for a dashboard (`lovelace/config/save`), replacing the one it
     /// had or the one the server generated for it.
     case saveDashboardConfig(urlPath: String?, config: HADashboardValue)
+    /// Forgets the configuration stored for a dashboard (`lovelace/config/delete`), which is then as
+    /// one nobody edited.
+    case deleteDashboardConfig(urlPath: String?)
     /// Changes how a built-in panel is listed (`frontend/update_panel`); a field that is `null`
     /// goes back to what the server gives it.
     case updatePanel(urlPath: String, PanelUpdates)
@@ -99,6 +102,7 @@ public enum DashboardsServerRequest: Equatable, Sendable {
         case .deleteDashboard: "lovelace/dashboards/delete"
         case .dashboardConfig: "lovelace/config"
         case .saveDashboardConfig: "lovelace/config/save"
+        case .deleteDashboardConfig: "lovelace/config/delete"
         case .updatePanel: "frontend/update_panel"
         case .systemData: "frontend/get_system_data"
         case .saveSystemData: "frontend/set_system_data"
@@ -140,6 +144,8 @@ public enum DashboardsServerRequest: Equatable, Sendable {
             .object(["url_path": urlPath.map(HADashboardValue.string) ?? .null, "force": .bool(force)])
         case let .saveDashboardConfig(urlPath, config):
             .object(["url_path": urlPath.map(HADashboardValue.string) ?? .null, "config": config])
+        case let .deleteDashboardConfig(urlPath):
+            .object(["url_path": urlPath.map(HADashboardValue.string) ?? .null])
         case let .updatePanel(urlPath, updates):
             .object(updates.fields.merging(["url_path": .string(urlPath)]) { _, urlPath in urlPath })
         case let .systemData(key):
@@ -193,9 +199,10 @@ public enum DashboardsServerRequest: Equatable, Sendable {
              .energyPreferences, .energyInfo, .validateEnergy, .statisticIds, .statisticsMetadata, .configEntries,
              .entityRegistryEntry, .vacuumSegments:
             false
-        case .createDashboard, .updateDashboard, .deleteDashboard, .saveDashboardConfig, .updatePanel,
-             .saveSystemData, .createResource, .updateResource, .deleteResource, .saveUserData, .startMFASetup,
-             .submitMFASetup, .disableMFA, .saveEnergyPreferences, .updateEntityOptions:
+        case .createDashboard, .updateDashboard, .deleteDashboard, .saveDashboardConfig,
+             .deleteDashboardConfig, .updatePanel, .saveSystemData, .createResource, .updateResource,
+             .deleteResource, .saveUserData, .startMFASetup, .submitMFASetup, .disableMFA, .saveEnergyPreferences,
+             .updateEntityOptions:
             true
         }
     }
@@ -213,9 +220,10 @@ public enum DashboardsServerRequest: Equatable, Sendable {
     /// Whether the server only does it for an administrator.
     public var requiresAdmin: Bool {
         switch self {
-        case .createDashboard, .updateDashboard, .deleteDashboard, .saveDashboardConfig, .updatePanel,
-             .saveSystemData, .createResource, .updateResource, .deleteResource, .saveEnergyPreferences,
-             .validateEnergy, .updateEntityOptions, .entityRegistryEntry, .configEntries:
+        case .createDashboard, .updateDashboard, .deleteDashboard, .saveDashboardConfig,
+             .deleteDashboardConfig, .updatePanel, .saveSystemData, .createResource, .updateResource,
+             .deleteResource, .saveEnergyPreferences, .validateEnergy, .updateEntityOptions, .entityRegistryEntry,
+             .configEntries:
             true
         default:
             false
