@@ -31,6 +31,8 @@ television's, in the user's language.
   never reports a long press.
 - **Sections are the whole width of the screen**, one under the other, on a grid of 24 columns, twice
   the browser's: a tile is a quarter of the screen.
+- **A sidebar has no side to be on.** A view that has its sidebar's content among its sections for a
+  narrow screen, as the home has its summaries, shows it there. Any other sidebar comes last.
 - **A card that only shows something takes focus too.** A page scrolls to whatever has it, so what
   could not take it might never come on screen.
 - **Pages are not lazy.** A lazy stack guesses the height of what it has not drawn, and the page then

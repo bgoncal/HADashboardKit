@@ -67,14 +67,13 @@ public struct TVDashboardView<Header: View>: View {
         view.badges.filter { !$0.isDisabled }
     }
 
-    /// The sections, with those of the sidebar after them. One hidden by a condition is settled when
-    /// the view is laid out, as in the iOS renderer.
+    /// The sections. One hidden by a condition is settled when the view is laid out, as in the iOS
+    /// renderer.
     private var sections: [HADashboardSection] {
-        let conditions = context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns)
-        let sidebar = view.sidebar.flatMap { $0.visibility.areMet(in: conditions) ? $0.sections : nil } ?? []
-        return (view.sections + sidebar).filter { section in
-            !section.isDisabled && section.visibility.areMet(in: conditions) && section.hasCardsOnTV
-        }
+        view.sectionsOnTV(
+            wide: context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns),
+            oneColumn: context.conditionContext(viewColumns: 1)
+        )
     }
 }
 
