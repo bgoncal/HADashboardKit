@@ -74,6 +74,7 @@ public final class RegistriesStrings: @unchecked Sendable {
     public var areaCreate = "Create area"
     public var areaUpdate = "Update area"
     public var areaEdit = "Edit area"
+    public var areaAddPicture = "Add a picture"
     public var areaSettings = "Area settings"
     public var areaId = "Area ID"
     public var areaName = "Name"

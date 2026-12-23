@@ -3,7 +3,8 @@ import SwiftUI
 
 /// An area's page (`ha-config-area-page`) with what changes it: the page as it is drawn
 /// read-only, and in the bar the button that adds the area to something new and the one that opens
-/// its editor, which also deletes it after asking; the page leaves once the area is gone.
+/// its editor (its picture, or the button that adds one, opens it too), which also deletes it after
+/// asking; the page leaves once the area is gone.
 public struct RegistriesAreaPage<Host: DashboardRegistriesHost>: View {
     @Environment(\.registriesStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -19,7 +20,7 @@ public struct RegistriesAreaPage<Host: DashboardRegistriesHost>: View {
     }
 
     public var body: some View {
-        DashboardAreaPage(host: host, areaId: areaId)
+        DashboardAreaPage(host: host, areaId: areaId, onEdit: { isEditing = true })
             .id(version)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -44,15 +45,12 @@ public struct RegistriesAreaPage<Host: DashboardRegistriesHost>: View {
                 .modifier(host.surroundings())
             }
             .sheet(isPresented: $isEditing) {
-                NavigationStack {
-                    RegistriesAreaEditorPage(
-                        host: host,
-                        areaId: areaId,
-                        onDone: { version += 1 },
-                        onDeleted: { dismiss() }
-                    )
-                }
-                .modifier(host.surroundings())
+                RegistriesAreaEditorSheet(
+                    host: host,
+                    areaId: areaId,
+                    onDone: { version += 1 },
+                    onDeleted: { dismiss() }
+                )
             }
     }
 }

@@ -2,20 +2,23 @@ import HADashboardUIKit
 import SwiftUI
 
 /// An area's page of Home Assistant's settings (`ha-config-area-page`), drawn the way the app's
-/// settings are: its devices, the entities linked to it directly, and its automations, scenes
+/// settings are: its picture, its devices, the entities linked to it directly, and its automations, scenes
 /// and scripts, those assigned to it apart from those that only act on it.
 public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     private let areaId: String
+    /// Opens the area's editor from its picture, `nil` for a page that only shows the area.
+    private let onEdit: (() -> Void)?
     @State private var registries: ConfigRegistries?
     @State private var related = RelatedItems()
     @State private var hasFailed = false
 
-    public init(host: Host, areaId: String) {
+    public init(host: Host, areaId: String, onEdit: (() -> Void)? = nil) {
         self.host = host
         self.areaId = areaId
+        self.onEdit = onEdit
     }
 
     private var area: DashboardArea? {
@@ -51,6 +54,9 @@ public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
             name: { $0.displayName ?? strings.config.unnamedDevice }
         )
         return List {
+            if let area {
+                DashboardAreaPagePicture(area: area, onEdit: onEdit)
+            }
             Section(strings.config.devicesTitle) {
                 if members.devices.isEmpty {
                     DashboardConfigEmptyRow(text: strings.config.devicesNone)
