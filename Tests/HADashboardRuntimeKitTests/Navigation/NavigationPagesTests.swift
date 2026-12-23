@@ -93,6 +93,12 @@ struct NavigationPagesTests {
         #expect(NavigationPages(panels: nil).targets().count == NavigationConfigRoute.allCases.count)
     }
 
+    @Test func theMarketplaceHasANameOfItsOwn() {
+        let panels: HADashboardValue = ["marketplace": ["title": "marketplace", "icon": "mdi:storefront"]]
+        #expect(NavigationPages(panels: panels).info(for: "/marketplace").label == "Marketplace")
+        #expect(NavigationPages(panels: panels).targets().contains { $0.label == "Marketplace" })
+    }
+
     @Test func theServersTitlesAreTranslatedAndTheUsersAreNot() {
         let strings = NavigationPageStrings()
         #expect(strings.panelTitle(for: "states") == "Overview")

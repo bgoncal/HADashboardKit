@@ -137,6 +137,9 @@ public struct NavigationPages {
     private static let areaViewPrefix = "areas-"
     private static let appPanel = "app"
     private static let profilePanel = "profile"
+    private static let marketplacePanel = "marketplace"
+    /// A name of its own, which no language translates (`MARKETPLACE_NAME`).
+    private static let marketplaceName = "Marketplace"
     private static let appIcon = "mdi:puzzle"
     private static let linkIcon = "mdi:link"
     private static let dashboardIcon = "mdi:view-dashboard"
@@ -167,8 +170,11 @@ public struct NavigationPages {
             return NavigationPageInfo(label: panelPath, icon: Self.linkIcon)
         }
         let title = panelPath == Self.profilePanel ? panelPath : Self.nonempty(panel["title"])
+        let label = panelPath == Self.marketplacePanel
+            ? Self.marketplaceName
+            : title.map { strings.panelTitle(for: $0) ?? $0 }
         return NavigationPageInfo(
-            label: title.map { strings.panelTitle(for: $0) ?? $0 } ?? panelPath,
+            label: label ?? panelPath,
             icon: Self.panelIcon(panel) ?? (Self.isLovelace(panel) ? Self.dashboardIcon : Self.linkIcon)
         )
     }
