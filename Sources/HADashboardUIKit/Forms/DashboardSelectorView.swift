@@ -411,9 +411,12 @@ public struct DashboardSelectorView: View {
     private func pipelineItems(includeLastUsed: Bool) -> [HAPickerItem] {
         let words = context.strings.form.words
         let base = "ui.components.pipeline-picker"
-        var items = [HAPickerItem(id: "preferred", primary: words.text("\(base).preferred", [
-            "preferred": sources.pipelines.first { $0.id == sources.preferredPipelineId }?.name ?? "",
-        ]))]
+        let preferred = sources.pipelines.first { $0.id == sources.preferredPipelineId }?.name ?? ""
+        // Without its name the frontend's "Preferred assistant ({preferred})" ends in empty brackets.
+        var items = [HAPickerItem(
+            id: "preferred",
+            primary: words.text("\(base).preferred", ["preferred": preferred]).replacingOccurrences(of: " ()", with: "")
+        )]
         if includeLastUsed {
             items.insert(HAPickerItem(id: "last_used", primary: words.text("\(base).last_used")), at: 0)
         }

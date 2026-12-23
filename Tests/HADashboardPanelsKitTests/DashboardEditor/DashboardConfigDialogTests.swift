@@ -25,6 +25,14 @@ struct DashboardConfigDialogTests {
         ) == [.essentials, .appearance, .layout, .extras])
     }
 
+    // MARK: What the pickers offer
+
+    @Test func theStatisticsAreReadForTheirPicker() async {
+        let services = DashboardConfigServices(host: DashboardEditorDemoFixtures.host())
+        let sources = await services.selectorSources()
+        #expect(!sources.statistics.isEmpty)
+    }
+
     // MARK: Layout
 
     @Test func aWidthIsChosenInThirdsUntilItIsPrecise() {

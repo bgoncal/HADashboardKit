@@ -13,6 +13,7 @@ struct DashboardItemEditorSheet: View {
     /// What the user started from: the card as it is saved, or as it was picked.
     @State private var original: HADashboardValue
     @State private var asksToLeave = false
+    @State private var sources = DashboardSelectorSources()
 
     private let item: DashboardEditorItem
 
@@ -53,6 +54,10 @@ struct DashboardItemEditorSheet: View {
             }
         }
         .environment(\.dashboardSelectorViews, .dashboardConfig)
+        .environment(\.dashboardSelectorSources, sources)
+        .task {
+            sources = await editing.services.selectorSources()
+        }
         .environmentObject(editing)
         .interactiveDismissDisabled(isChanged)
         .alert(model.strings.unsavedChanges, isPresented: $asksToLeave) {
