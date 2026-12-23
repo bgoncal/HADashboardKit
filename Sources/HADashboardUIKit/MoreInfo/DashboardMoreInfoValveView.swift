@@ -8,9 +8,14 @@ struct DashboardMoreInfoValveView: View {
     @StateObject private var position = DashboardControlValue()
 
     let entity: HAEntity
+    /// The valve's registry entry, which has the favourites it saves. Without it the ones every valve
+    /// starts with are shown.
+    var settings: HADashboardValue?
     let now: Date
 
     var body: some View {
+        let positions = EntityFavorites.positionsFeature(.positions, domain: .valve)?
+            .positions(settings: settings) ?? []
         let valve = ValveRules(state: entity.state, attributes: entity.attributes.dictionary)
         let presenter = context.presenter
         let call: (Service) -> Void = { service in
@@ -56,13 +61,11 @@ struct DashboardMoreInfoValveView: View {
             toggle: valve.isOpenCloseOnly
                 ? Binding(get: { isActive }, set: { call($0 ? .openValve : .closeValve) })
                 : nil,
-            // The valve's saved favourites are in the entity's settings; without them these are
-            // the ones every valve starts with.
             favorites: valve.supports(.setPosition) && context.hass.entities[entity.entityId] != nil
-                ? ValveRules.defaultFavoritePositions.map { favorite in
-                    let title = "\(Int(favorite))%"
+                ? positions.map { favorite in
+                    let title = FavoritePositionsFeature.text(favorite)
                     return HAMoreInfoFavoritePosition(
-                        id: String(Int(favorite)),
+                        id: FavoritePositionsFeature.id(favorite),
                         title: title,
                         label: context.strings.coverSetPosition(title),
                         isActive: valve.position == favorite

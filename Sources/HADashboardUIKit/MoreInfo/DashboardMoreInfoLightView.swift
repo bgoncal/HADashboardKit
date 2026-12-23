@@ -11,6 +11,9 @@ struct DashboardMoreInfoLightView: View {
     @StateObject private var kelvin = DashboardControlValue()
 
     let entity: HAEntity
+    /// The light's registry entry, which has the favourites it saves. Without it the ones every light
+    /// starts with are shown.
+    var settings: HADashboardValue?
     let now: Date
 
     /// The colour modes a light draws its colour wheel for.
@@ -79,14 +82,10 @@ struct DashboardMoreInfoLightView: View {
             kelvinRange: minKelvin ... max(maxKelvin, minKelvin),
             onSetWhite: modes.contains(.white) ? { turnOn(["white": .bool(true)]) } : nil,
             isUnavailable: entity.state == "unavailable",
-            // The light's saved favourites are in the entity's settings, which the frontend's
-            // dialog edits; without them these are the ones every light starts with. A light
-            // with no settings, such as a group of lights standing in for one, has none.
-            favoriteColors: (hasSettings ? LightFavoriteColor.defaults(
-                supportsColorTemperature: modes.contains(.colorTemperature),
-                supportsColor: supportsColor,
-                kelvinRange: minKelvin ... max(maxKelvin, minKelvin)
-            ) : []).enumerated().map { index, favorite in
+            // The favourites the light saves, or the ones every light starts with. A light with no
+            // settings, such as a group of lights standing in for one, has none.
+            favoriteColors: (hasSettings ? LightFavoriteColor.favorites(entry: settings ?? [:], light: entity) : [])
+                .enumerated().map { index, favorite in
                 HAMoreInfoFavoriteColor(
                     id: favorite.id,
                     color: favorite.color,

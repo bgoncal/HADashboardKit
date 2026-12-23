@@ -14,6 +14,10 @@ struct DashboardMoreInfoMenu: View {
     @Environment(\.dashboardConfigDestination) private var configDestination
 
     let entity: HAEntity
+    /// Whether the entity saves favourites of its own, which can be reset.
+    var canResetFavorites = false
+    /// Asks to go back to the favourites the entity comes with.
+    var onResetFavorites: () -> Void = {}
     /// Opens a screen of the details.
     let onOpen: (DashboardMoreInfoRoute) -> Void
 
@@ -92,21 +96,27 @@ struct DashboardMoreInfoMenu: View {
         .accessibilityLabel(context.strings.moreInfoMenu)
     }
 
-    /// The entries about what the details keep at hand, none of which has a native version yet:
-    /// each says so.
+    /// The entries about what the details keep at hand: editing it, going back to what the entity
+    /// comes with (once it has favourites of its own), and giving it to others.
     @ViewBuilder private var favorites: some View {
+        let isLight = domain == .light
         Button {
-            context.perform(.unavailable(.favoritesEdit))
+            onOpen(.favorites)
         } label: {
-            Label(context.strings.moreInfoEditFavorites, systemSymbol: .pencil)
+            Label(
+                isLight ? context.strings.favoritesEditColors : context.strings.moreInfoEditFavorites,
+                systemSymbol: .pencil
+            )
         }
-        Button {
-            context.perform(.unavailable(.favoritesReset))
-        } label: {
-            Label(context.strings.moreInfoResetFavorites, systemSymbol: .arrowCounterclockwise)
+        Button(action: onResetFavorites) {
+            Label(
+                isLight ? context.strings.favoritesResetColors : context.strings.moreInfoResetFavorites,
+                systemSymbol: .arrowCounterclockwise
+            )
         }
+        .disabled(!canResetFavorites)
         Button {
-            context.perform(.unavailable(.favoritesCopy))
+            onOpen(.copyFavorites)
         } label: {
             Label(context.strings.moreInfoCopyFavorites, systemSymbol: .docOnDoc)
         }
@@ -116,19 +126,7 @@ struct DashboardMoreInfoMenu: View {
     /// positions of a cover or a valve that can be set to one. The frontend's
     /// `getFavoritesDialogHandler`.
     static func hasFavorites(_ entity: HAEntity) -> Bool {
-        let attributes = entity.attributes.dictionary
-        let features = (attributes["supported_features"] as? Int) ?? 0
-        switch Domain(entityId: entity.entityId) {
-        case .light:
-            let modes = LightColorMode.modes(from: attributes["supported_color_modes"])
-            return modes.supportColor || modes.contains(.colorTemperature)
-        case .cover:
-            return features & (CoverFeature.setPosition.rawValue | CoverFeature.setTiltPosition.rawValue) != 0
-        case .valve:
-            return features & ValveFeature.setPosition.rawValue != 0
-        default:
-            return false
-        }
+        !EntityFavorites.kinds(of: entity).isEmpty
     }
 }
 

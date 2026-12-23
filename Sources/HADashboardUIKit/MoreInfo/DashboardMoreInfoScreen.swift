@@ -10,6 +10,10 @@ struct DashboardMoreInfoScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardMoreInfoPush) private var push
     @ObservedObject private var entity: DashboardEntityObservable
+    /// The registry entry of an entity that keeps favourites, which has the ones it saves.
+    @State private var settings: HADashboardValue?
+    @State private var isConfirmingReset = false
+    @State private var failure: String?
 
     init(entity: DashboardEntityObservable) {
         self.entity = entity
@@ -70,12 +74,68 @@ struct DashboardMoreInfoScreen: View {
                     .accessibilityLabel(context.strings.moreInfoSettings)
                 }
                 if let state = entity.entity {
-                    DashboardMoreInfoMenu(entity: state, onOpen: open)
+                    DashboardMoreInfoMenu(
+                        entity: state,
+                        canResetFavorites: Domain(entityId: state.entityId).map {
+                            EntityFavorites.hasCustomFavorites(entry: settings, domain: $0)
+                        } ?? false,
+                        onResetFavorites: { isConfirmingReset = true },
+                        onOpen: open
+                    )
                 }
             }
         }
         .tint(.primary)
         .environment(\.dashboardOpenMoreInfoRoute, open)
+        // Read again when a screen that edits the favourites is left.
+        .task(id: entity.entityId) {
+            await loadFavorites()
+        }
+        .alert(
+            domain == .light ? context.strings.favoritesResetColors : context.strings.moreInfoResetFavorites,
+            isPresented: $isConfirmingReset
+        ) {
+            Button(context.strings.cancel, role: .cancel) {}
+            Button(context.strings.favoritesReset, role: .destructive) {
+                resetFavorites()
+            }
+        } message: {
+            Text(context.strings.favoritesResetText(domain))
+        }
+        .alert(
+            context.strings.settingsFailed,
+            isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }),
+            presenting: failure
+        ) { _ in
+            Button(context.strings.ok, role: .cancel) {}
+        } message: { message in
+            Text(message)
+        }
+    }
+
+    // MARK: - Favourites
+
+    private var domain: Domain {
+        Domain(entityId: entity.entityId) ?? .light
+    }
+
+    private func loadFavorites() async {
+        guard let state = entity.entity, DashboardMoreInfoMenu.hasFavorites(state),
+              context.hass.entities[state.entityId] != nil else {
+            return
+        }
+        settings = await context.loadEntitySettings(state.entityId) ?? settings
+    }
+
+    private func resetFavorites() {
+        context.feedback(.tap)
+        Task {
+            failure = await context.saveEntitySettings(
+                entity.entityId,
+                EntityFavorites.resetChanges(domain: domain)
+            )
+            await loadFavorites()
+        }
     }
 
     @ViewBuilder
@@ -100,14 +160,19 @@ struct DashboardMoreInfoScreen: View {
         }
     }
 
+    /// The registry entry read for this entity, not for a group's stand-in for its members.
+    private func settings(of state: HAEntity) -> HADashboardValue? {
+        state.entityId == entity.entityId ? settings : nil
+    }
+
     /// The part of the details that is the domain's own: its controls, or its row.
     @ViewBuilder
     private func controls(for state: HAEntity, now: Date) -> some View {
         switch Domain(rawValue: state.domain) {
         case .light:
-            DashboardMoreInfoLightView(entity: state, now: now)
+            DashboardMoreInfoLightView(entity: state, settings: settings(of: state), now: now)
         case .cover:
-            DashboardMoreInfoCoverView(entity: state, now: now)
+            DashboardMoreInfoCoverView(entity: state, settings: settings(of: state), now: now)
         case .climate:
             DashboardMoreInfoClimateView(entity: state, now: now)
         case .lock:
@@ -148,7 +213,7 @@ struct DashboardMoreInfoScreen: View {
         case .waterHeater:
             DashboardMoreInfoWaterHeaterView(entity: state)
         case .valve:
-            DashboardMoreInfoValveView(entity: state, now: now)
+            DashboardMoreInfoValveView(entity: state, settings: settings(of: state), now: now)
         case .lawnMower:
             DashboardMoreInfoLawnMowerView(entity: state, now: now)
         case .vacuum:

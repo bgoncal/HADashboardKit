@@ -9,12 +9,6 @@ public enum DashboardUnavailableFeature: String, CaseIterable, Sendable {
     case mediaBrowser = "media_browser"
     /// Joining a media player to others.
     case mediaJoin = "media_join"
-    /// Changing which colours or positions an entity's details keep at hand.
-    case favoritesEdit = "favorites_edit"
-    /// Taking an entity's favourites back to the ones it comes with.
-    case favoritesReset = "favorites_reset"
-    /// Giving an entity's favourites to other entities.
-    case favoritesCopy = "favorites_copy"
     /// What voice assistants know an entity by, and which of them it is exposed to.
     case voiceAssistants = "voice_assistants"
     /// The labels an entity carries.

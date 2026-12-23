@@ -82,6 +82,14 @@ public struct DashboardMoreInfoView: View {
             DashboardMoreInfoAddToScreen(entityId: destination.entityId)
         case .vacuumCleanAreas:
             DashboardMoreInfoVacuumCleanAreasScreen(entityId: destination.entityId)
+        case .favorites:
+            if let state = observable.entity {
+                DashboardMoreInfoFavoritesScreen(entity: state)
+            }
+        case .copyFavorites:
+            if let state = observable.entity {
+                DashboardMoreInfoCopyFavoritesScreen(entity: state)
+            }
         }
     }
 }

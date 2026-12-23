@@ -12,6 +12,9 @@ struct DashboardMoreInfoCoverView: View {
     @State private var drag: HACoverDrag?
 
     let entity: HAEntity
+    /// The cover's registry entry, which has the favourites it saves. Without it the ones every cover
+    /// starts with are shown.
+    var settings: HADashboardValue?
     let now: Date
 
     private var cover: CoverRules {
@@ -206,14 +209,14 @@ struct DashboardMoreInfoCoverView: View {
         }
     }
 
-    /// The cover's saved favourites are in the entity's settings, which the frontend's dialog
-    /// edits; without them these are the ones every cover starts with.
+    /// The favourites the cover saves, or the ones every cover starts with.
     private func favorites(cover: CoverRules, mode: CoverControlMode) -> [HAMoreInfoFavoritePosition] {
         let current = cover.currentValue(mode)
-        return CoverRules.defaultFavoritePositions.map { position in
-            let title = "\(Int(position))%"
+        let feature = EntityFavorites.positionsFeature(mode == .tilt ? .tiltPositions : .positions, domain: .cover)
+        return (feature?.positions(settings: settings) ?? []).map { position in
+            let title = FavoritePositionsFeature.text(position)
             return HAMoreInfoFavoritePosition(
-                id: String(Int(position)),
+                id: FavoritePositionsFeature.id(position),
                 title: title,
                 label: mode == .tilt
                     ? context.strings.coverSetTiltPosition(title)

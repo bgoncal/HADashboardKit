@@ -15,6 +15,8 @@ struct MoreInfoScreensTests {
             "details",
             "add_to",
             "vacuum_clean_areas",
+            "favorites",
+            "copy_favorites",
         ])
     }
 

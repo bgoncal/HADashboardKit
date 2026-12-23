@@ -41,6 +41,91 @@ public struct DashboardStrings {
     public var moreInfoEditFavorites = "Edit favorites"
     public var moreInfoResetFavorites = "Reset favorites"
     public var moreInfoCopyFavorites = "Copy favorites to..."
+    // The favourites of a light, a cover or a valve: `ui.dialogs.more_info_control.light`, `.cover`
+    // and `.valve`.
+    public var favoritesEditColors = "Edit favorite colors"
+    public var favoritesResetColors = "Reset favorite colors"
+    /// `reset_favorites_text`, by the entity's domain.
+    public var favoritesResetText: (_ domain: Domain) -> String = { domain in
+        switch domain {
+        case .light: "Do you want to reset all favorite colors for this light back to default?"
+        case .valve: "Do you want to reset all favorites for this valve back to default?"
+        default: "Do you want to reset all favorites for this cover back to default?"
+        }
+    }
+
+    public var favoritesReset = "Reset"
+    public var favoritesCopy = "Copy"
+    public var favoritesCopyEntities = "Entities"
+    /// `copy_favorites_helper`, by the entity's domain.
+    public var favoritesCopyHelper: (_ domain: Domain) -> String = { domain in
+        switch domain {
+        case .light:
+            "Select one or more lights to receive the copied favorites from this light "
+                + "(must support same color modes)."
+        case .valve:
+            "Select one or more valves to receive the copied favorites from this valve."
+        default:
+            "Select one or more covers to receive the copied favorites from this cover. "
+                + "Covers must support the same position controls."
+        }
+    }
+
+    /// `ui.panel.config.common.multiselect.failed`.
+    public var favoritesCopyFailed: (_ count: Int) -> String = { "Failed to update \($0) items." }
+    public var favoriteAdd: (_ kind: EntityFavoritesKind) -> String = { kind in
+        switch kind {
+        case .colors: "Add new favorite color"
+        case .positions: "Add new favorite position"
+        case .tiltPositions: "Add new favorite tilt position"
+        }
+    }
+
+    public var favoriteAddTitle: (_ kind: EntityFavoritesKind) -> String = { kind in
+        switch kind {
+        case .colors: "Add favorite color"
+        case .positions: "Add favorite position"
+        case .tiltPositions: "Add favorite tilt position"
+        }
+    }
+
+    public var favoriteEditTitle: (_ kind: EntityFavoritesKind) -> String = { kind in
+        switch kind {
+        case .colors: "Edit favorite color"
+        case .positions: "Edit favorite position"
+        case .tiltPositions: "Edit favorite tilt position"
+        }
+    }
+
+    public var favoriteDelete: (_ kind: EntityFavoritesKind, _ number: Int) -> String = { kind, number in
+        switch kind {
+        case .colors: "Delete favorite color \(number)"
+        case .positions: "Delete favorite position \(number)"
+        case .tiltPositions: "Delete favorite tilt position \(number)"
+        }
+    }
+
+    public var favoriteDeleteTitle: (_ kind: EntityFavoritesKind) -> String = { kind in
+        switch kind {
+        case .colors: "Delete favorite color?"
+        case .positions: "Delete favorite position?"
+        case .tiltPositions: "Delete favorite tilt position?"
+        }
+    }
+
+    public var favoriteDeleteText: (_ kind: EntityFavoritesKind) -> String = { kind in
+        switch kind {
+        case .colors: "This favorite color will be permanently deleted."
+        case .positions: "This favorite position will be permanently deleted."
+        case .tiltPositions: "This favorite tilt position will be permanently deleted."
+        }
+    }
+
+    public var favoriteEditColor: (_ number: Int) -> String = { "Edit favorite color \($0)" }
+    public var favoriteSave = "Save"
+    /// `ui.dialogs.more_info_control.light.color_picker.mode`.
+    public var favoriteColorMode = "Color"
+    public var favoriteTemperatureMode = "Temperature"
     public var addToAutomations = "Automations"
     public var addToScripts = "Scripts"
     public var addToAppActions = "App actions"
