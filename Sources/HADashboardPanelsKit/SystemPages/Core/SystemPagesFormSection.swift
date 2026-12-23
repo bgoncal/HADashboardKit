@@ -25,7 +25,7 @@ struct SystemPagesFormSection<Content: View>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                Color(uiColor: .secondarySystemGroupedBackground),
+                HAInsetListFill.card,
                 in: RoundedRectangle(cornerRadius: 16, style: .continuous)
             )
         }
@@ -39,5 +39,5 @@ struct SystemPagesFormSection<Content: View>: View {
         }
         .padding()
     }
-    .background(Color(uiColor: .systemGroupedBackground))
+    .haInsetListPage()
 }

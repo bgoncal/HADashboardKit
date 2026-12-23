@@ -25,11 +25,11 @@ public struct DashboardSSDPBrowserPage<Host: DashboardSystemPagesHost>: View {
         let devices = list.items
             .filter { DiscoverySearch.matches(search, in: $0.searchText) }
             .sorted { ($0.searchTarget, $0.name) < ($1.searchTarget, $1.name) }
-        List {
+        HAInsetList {
             Section {
                 if devices.isEmpty {
                     Text(strings.ssdpNoDevices)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(devices) { device in
                     Button {
@@ -37,14 +37,14 @@ public struct DashboardSSDPBrowserPage<Host: DashboardSystemPagesHost>: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(device.name)
-                                .foregroundStyle(Color(uiColor: .label))
+                                .haTextStyle(.primary)
                             Text(device.searchTarget)
                                 .font(.footnote.monospaced())
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                             if let location = device.location {
                                 Text(location)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,7 +54,6 @@ public struct DashboardSSDPBrowserPage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)

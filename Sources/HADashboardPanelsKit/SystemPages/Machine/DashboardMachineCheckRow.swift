@@ -20,16 +20,16 @@ struct DashboardMachineCheckRow: View {
                     .foregroundStyle(isOn ? Color.haPrimary : Color(uiColor: .secondaryLabel))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .foregroundStyle(Color(uiColor: .label))
+                        .haTextStyle(.primary)
                     if let description, !description.isEmpty {
                         Text(description)
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                     if let hint, !hint.isEmpty {
                         Text(hint)
                             .font(.caption)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 .multilineTextAlignment(.leading)

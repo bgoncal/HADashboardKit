@@ -12,7 +12,7 @@ struct DashboardHardwareDeviceView: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             Section {
                 LabeledContent(strings.hardwareName, value: device.name)
                 LabeledContent(strings.hardwareSubsystem, value: device.subsystem)
@@ -31,7 +31,6 @@ struct DashboardHardwareDeviceView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(device.name)
         .navigationBarTitleDisplayMode(.inline)
     }

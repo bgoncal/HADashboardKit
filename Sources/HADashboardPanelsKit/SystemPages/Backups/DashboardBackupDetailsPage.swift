@@ -139,7 +139,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
     }
 
     private func list(_ backup: BackupContent) -> some View {
-        List {
+        HAInsetList {
             Section(strings.backup) {
                 if backup.hasFailures {
                     HAAlertView(title: strings.summaryError, alertType: .error) {
@@ -162,7 +162,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                             if let version = backup.homeAssistantVersion {
                                 Text(version)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,7 +181,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                             if let version = addon.version {
                                 Text(version)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,7 +201,6 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func location(_ agent: BackupContentAgent, of backup: BackupContent) -> some View {

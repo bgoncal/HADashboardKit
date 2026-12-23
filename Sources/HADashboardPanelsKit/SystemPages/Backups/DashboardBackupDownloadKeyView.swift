@@ -37,7 +37,7 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
                 }
                 Text(strings.downloadEncryptedNote)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 Button(strings.downloadEncrypted) {
                     Task {
                         await open(password: nil)

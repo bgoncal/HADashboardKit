@@ -21,7 +21,7 @@ public struct DashboardEnergyConfigurationPage<Host: DashboardPanelsHost>: View 
 
     public var body: some View {
         let preferences = host.energyPreferences
-        List {
+        HAInsetList {
             if !preferences.gridImport.isEmpty || !preferences.gridExport.isEmpty {
                 Section(strings.energyGrid) {
                     statistics(
@@ -72,7 +72,6 @@ public struct DashboardEnergyConfigurationPage<Host: DashboardPanelsHost>: View 
                 Text(strings.energyNewDeviceInfo)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.energyTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {
@@ -105,11 +104,11 @@ public struct DashboardEnergyConfigurationPage<Host: DashboardPanelsHost>: View 
                 Text(name ?? self.name(of: statistic))
                 Text(detail ?? statistic)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         } icon: {
             MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
     }
 

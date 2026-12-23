@@ -88,7 +88,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
     }
 
     private func list(_ editor: SidebarEditor) -> some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(editor.visible) { panel in
                     row(panel, isHidden: false)
@@ -113,7 +113,6 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
     }
 
@@ -131,7 +130,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
                     ),
                     size: 24
                 )
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)
             if !panel.isDefault {

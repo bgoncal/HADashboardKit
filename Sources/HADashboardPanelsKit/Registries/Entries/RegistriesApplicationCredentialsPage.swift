@@ -76,7 +76,7 @@ public struct RegistriesApplicationCredentialsPage<Host: DashboardRegistriesHost
     }
 
     private func list(_ credentials: [RegistriesApplicationCredential]) -> some View {
-        List {
+        HAInsetList {
             Section {
                 if credentials.isEmpty {
                     DashboardConfigEmptyRow(text: strings.entries.credentialsNone)
@@ -111,7 +111,6 @@ public struct RegistriesApplicationCredentialsPage<Host: DashboardRegistriesHost
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

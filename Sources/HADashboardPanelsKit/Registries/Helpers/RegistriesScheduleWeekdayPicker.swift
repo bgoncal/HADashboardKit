@@ -14,7 +14,7 @@ struct RegistriesScheduleWeekdayPicker: View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Text(label)
                 .font(.system(size: 14))
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
             FlowLayout(spacing: DesignSystem.Spaces.one) {
                 ForEach(RegistriesScheduleWords.weekdays(locale)) { day in
                     HAFilterChip(

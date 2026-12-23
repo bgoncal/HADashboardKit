@@ -26,7 +26,7 @@ struct DashboardLogsDownloadSheet<Host: DashboardSystemPagesHost>: View {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                     Text(providerName)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     Text("\(strings.logsSelectNumberOfLines):")
                     HASelect(
                         label: strings.logsLines,

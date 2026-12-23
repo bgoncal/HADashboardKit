@@ -14,7 +14,7 @@ struct RegistriesHelperOptionsEditor: View {
         let words = strings.helpers
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Text("\(words.selectOptions):")
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
             ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                 RegistriesHelperOutlinedRow {
                     Text(option)

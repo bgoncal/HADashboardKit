@@ -52,7 +52,7 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
                     if let manufacturer = device.manufacturer {
                         Text(strings.config.deviceManufacturer(manufacturer))
                             .font(.subheadline)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
             }
@@ -65,7 +65,7 @@ struct DashboardDeviceInfoSection<Host: DashboardPanelsHost>: View {
             ForEach(details, id: \.self) { detail in
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                     .textSelection(.enabled)
             }
             if let area = context.hass.area(device.areaId) {

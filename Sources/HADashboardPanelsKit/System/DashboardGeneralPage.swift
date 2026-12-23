@@ -41,7 +41,7 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ configuration: CoreConfiguration) -> some View {
-        List {
+        HAInsetList {
             Section {
                 if configuration.isConfiguredInYAML {
                     row(strings.generalName, configuration.locationName)
@@ -118,7 +118,6 @@ public struct DashboardGeneralPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

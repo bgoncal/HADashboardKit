@@ -69,7 +69,7 @@ public struct DashboardNetworkSettingsPage<Host: DashboardSystemPagesHost>: View
     }
 
     private func list(_ settings: DashboardNetworkSettings) -> some View {
-        List {
+        HAInsetList {
             if settings.hasSupervisor {
                 if let hostname = settings.hostname {
                     DashboardNetworkHostnameSection(host: host, hostname: hostname)
@@ -99,7 +99,6 @@ public struct DashboardNetworkSettingsPage<Host: DashboardSystemPagesHost>: View
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .scrollDismissesKeyboard(.interactively)
         // What was read again replaces what the sections were editing.
         .id(generation)

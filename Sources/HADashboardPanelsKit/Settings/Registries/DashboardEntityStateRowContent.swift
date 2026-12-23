@@ -24,7 +24,7 @@ struct DashboardEntityStateRowContent: View {
             } trailing: {
                 if let state {
                     Text(context.presenter.stateText(state))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .lineLimit(1)
                 }
             }

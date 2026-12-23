@@ -26,7 +26,7 @@ struct DashboardProfileCreateTokenSheet: View {
             .lowercased() == trimmed.lowercased()
         }
         NavigationStack {
-            Form {
+            HAInsetList {
                 if let error {
                     Label(error, systemSymbol: .exclamationmarkCircleFill)
                         .foregroundStyle(Color.haErrorColor)

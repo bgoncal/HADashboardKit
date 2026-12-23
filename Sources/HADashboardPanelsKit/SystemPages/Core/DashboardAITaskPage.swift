@@ -41,7 +41,7 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
     }
 
     private func list(_ saved: AITaskPreferences) -> some View {
-        List {
+        HAInsetList {
             Section {
                 picker(.genData, strings.aiGenDataHeader, strings.aiGenDataDescription)
                 picker(.genImage, strings.aiGenImageHeader, strings.aiGenImageDescription)
@@ -52,7 +52,6 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
                 Text(strings.aiTaskDescription)
             }
         }
-        .listStyle(.insetGrouped)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(strings.save) {
@@ -77,7 +76,7 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
                 Text(title)
                 Text(description)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
     }

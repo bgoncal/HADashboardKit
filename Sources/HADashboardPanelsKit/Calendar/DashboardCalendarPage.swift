@@ -83,7 +83,7 @@ public struct DashboardCalendarPage<
                     HAEmptyStateView(icon: .calendarIcon, description: strings.calendarNoCalendars) {}
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List {
+                    HAInsetList {
                         Section {
                             HACalendarMonthGrid(
                                 selection: $selection,
@@ -107,7 +107,7 @@ public struct DashboardCalendarPage<
                             let dayEvents = events(of: allEvents, on: day)
                             if dayEvents.isEmpty {
                                 Text(strings.calendarNoEvents)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                             ForEach(dayEvents) { event in
                                 Button {
@@ -124,7 +124,6 @@ public struct DashboardCalendarPage<
                             dayHeader(day)
                         }
                     }
-                    .listStyle(.insetGrouped)
                     // The day's events read as the month's, not as a separate block further down.
                     .modify { view in
                         if #available(iOS 17.0, *) {
@@ -193,7 +192,7 @@ public struct DashboardCalendarPage<
                 calendar: calendar
             )))
             .font(.headline)
-            .foregroundStyle(Color(uiColor: .label))
+            .haTextStyle(.primary)
             Spacer(minLength: .zero)
             if !calendar.isDate(day, inSameDayAs: today) {
                 Button(strings.calendarToday) {

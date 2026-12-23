@@ -19,7 +19,7 @@ struct RegistriesScheduleCopyPage: View {
                 RegistriesScheduleWeekdayPicker(label: words.scheduleCopyDayTo, selection: $targets, excluded: day)
                 Text(words.scheduleCopyDayReplace)
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)

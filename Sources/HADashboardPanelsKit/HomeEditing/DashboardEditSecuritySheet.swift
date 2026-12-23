@@ -65,7 +65,7 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
 
     private func list(_ editor: SecurityEditor) -> some View {
         let hass = host.context.hass
-        return List {
+        return HAInsetList {
             if let error {
                 Section {
                     HAAlertView(error, alertType: .error)
@@ -150,7 +150,6 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
         .disabled(isSaving)
     }
@@ -163,7 +162,7 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
             Text(description)
                 .font(.footnote)
         }

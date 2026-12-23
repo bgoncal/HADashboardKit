@@ -144,7 +144,7 @@ public struct DashboardLogbookPage<
                 if target.isEmpty {
                     Text(context.strings.logbookEmpty)
                         .font(.system(size: 14))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .padding(DesignSystem.Spaces.two)
                         .frame(maxHeight: .infinity, alignment: .top)
                 } else {

@@ -23,7 +23,7 @@ struct DashboardNewDashboardSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            HAInsetList {
                 if filter.isEmpty {
                     Section {
                         row(.empty)
@@ -35,7 +35,6 @@ struct DashboardNewDashboardSheet: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
             .searchable(text: $filter, prompt: strings.searchDashboards)
             .navigationTitle(strings.newHeader)
             .navigationBarTitleDisplayMode(.inline)
@@ -79,10 +78,10 @@ struct DashboardNewDashboardSheet: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name(of: option))
-                        .foregroundStyle(Color(uiColor: .label))
+                        .haTextStyle(.primary)
                     Text(description(of: option))
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             } icon: {
                 MaterialDesignIconsImage(icon: icon(of: option), size: 24)

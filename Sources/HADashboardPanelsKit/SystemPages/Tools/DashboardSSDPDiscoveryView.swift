@@ -16,7 +16,7 @@ struct DashboardSSDPDiscoveryView: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             Section {
                 LabeledContent(strings.ssdpName, value: device.name)
                 LabeledContent(strings.ssdpSearchTarget, value: device.searchTarget)
@@ -41,7 +41,6 @@ struct DashboardSSDPDiscoveryView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .textSelection(.enabled)
         .navigationTitle(strings.ssdpDiscoveryInformation)
         .navigationBarTitleDisplayMode(.inline)

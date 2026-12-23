@@ -37,7 +37,7 @@ public struct DashboardNetworkPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ network: NetworkInfo) -> some View {
-        List {
+        HAInsetList {
             Section(strings.networkURLTitle) {
                 LabeledContent(strings.networkExternalURL, value: network.externalURL ?? network.cloudURL ?? "—")
                 LabeledContent(strings.networkInternalURL, value: network.internalURL ?? strings.networkAutomatic)
@@ -66,7 +66,6 @@ public struct DashboardNetworkPage<Host: DashboardPanelsHost>: View {
                 Text(strings.networkDiscoveryDescription)
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }
@@ -80,13 +79,13 @@ public struct DashboardNetworkPage<Host: DashboardPanelsHost>: View {
                     if adapter.isDefault {
                         Text(strings.networkDetected)
                             .font(.caption)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 ForEach(adapter.addresses, id: \.self) { address in
                     Text(address)
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .textSelection(.enabled)
                 }
             }

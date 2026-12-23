@@ -16,11 +16,11 @@ struct DashboardLogEntryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(entry.messages.first ?? entry.name)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
                 .lineLimit(2)
             supporting
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .lineLimit(3)
         }
     }

@@ -57,11 +57,11 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
                 icon: context.presenter.icon(entityId: row.entityId, entity: context.states.entity(row.entityId)),
                 size: 24
             )
-            .foregroundStyle(Color(uiColor: .secondaryLabel))
+            .haTextStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(context.entityName(row.entityId))
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 Text(verbatim: row.entityId)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
@@ -73,7 +73,7 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
             if isSelected == nil {
                 Button(action: onRemove) {
                     MaterialDesignIconsImage(icon: .closeCircleOutlineIcon, size: 24)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .frame(width: 40, height: 40)
                         .contentShape(Rectangle())
                 }

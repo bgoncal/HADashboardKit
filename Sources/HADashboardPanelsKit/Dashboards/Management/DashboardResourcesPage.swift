@@ -101,7 +101,7 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
         if resources.isEmpty {
             HAEmptyStateView(icon: .codeBracesIcon, description: strings.noResources) {}
         } else {
-            List {
+            HAInsetList {
                 ForEach(resources) { resource in
                     Button {
                         guard isAdmin, canChange() else {
@@ -112,11 +112,11 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
                         VStack(alignment: .leading, spacing: 2) {
                             // An address reads left to right in every language.
                             Text(resource.url)
-                                .foregroundStyle(Color(uiColor: .label))
+                                .haTextStyle(.primary)
                                 .environment(\.layoutDirection, .leftToRight)
                             Text(strings.resourceTypeName(resource.type))
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -130,7 +130,6 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
             .refreshable {
                 await load()
             }

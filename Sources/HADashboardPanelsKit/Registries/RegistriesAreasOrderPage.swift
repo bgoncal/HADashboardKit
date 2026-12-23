@@ -25,7 +25,7 @@ struct RegistriesAreasOrderPage<Host: DashboardRegistriesHost>: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             if let error {
                 Section {
                     HAAlertView(error.isEmpty ? strings.reorderFailed : error, alertType: .error)
@@ -47,7 +47,7 @@ struct RegistriesAreasOrderPage<Host: DashboardRegistriesHost>: View {
                 Section {
                     if floor.areas.isEmpty {
                         Text(strings.reorderEmptyFloor)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                     ForEach(floor.areas, id: \.self) { areaId in
                         areaRow(areaId)
@@ -70,7 +70,6 @@ struct RegistriesAreasOrderPage<Host: DashboardRegistriesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
         .disabled(isSaving)
         .navigationTitle(order.floors.isEmpty ? strings.reorder : strings.reorderTitle)

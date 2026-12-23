@@ -16,7 +16,7 @@ struct DashboardStateDetailView: View {
 
     var body: some View {
         let entity = context.states.entity(entityId)
-        List {
+        HAInsetList {
             Section {
                 LabeledContent(strings.statesEntity, value: entityId)
                 LabeledContent(strings.statesState, value: entity?.state ?? "—")
@@ -42,7 +42,6 @@ struct DashboardStateDetailView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(context.entityName(entityId))
         .navigationBarTitleDisplayMode(.inline)
     }

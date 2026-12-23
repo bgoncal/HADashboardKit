@@ -18,7 +18,7 @@ struct DashboardProfileMFARow: View {
                 Text(module.name)
                 Text(module.id)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)
             if module.isEnabled {

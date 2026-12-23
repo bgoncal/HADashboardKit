@@ -48,7 +48,7 @@ public struct DashboardDashboardsPage<Host: DashboardPanelsHost>: View {
     private func list(_ items: [DashboardListItem]) -> some View {
         let builtIn = items.filter(\.isBuiltIn)
         let users = items.filter { !$0.isBuiltIn }
-        return List {
+        return HAInsetList {
             if !builtIn.isEmpty {
                 Section(strings.dashboardsBuiltIn) {
                     ForEach(builtIn) { item in
@@ -64,7 +64,6 @@ public struct DashboardDashboardsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }
@@ -78,10 +77,10 @@ public struct DashboardDashboardsPage<Host: DashboardPanelsHost>: View {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title(of: item))
-                            .foregroundStyle(Color(uiColor: .label))
+                            .haTextStyle(.primary)
                         Text(details(of: item))
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 } icon: {
                     MaterialDesignIconsImage(
@@ -91,12 +90,12 @@ public struct DashboardDashboardsPage<Host: DashboardPanelsHost>: View {
                         ),
                         size: 24
                     )
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Image(systemSymbol: .chevronRight)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .haTextStyle(.tertiary)
             }
         }
     }

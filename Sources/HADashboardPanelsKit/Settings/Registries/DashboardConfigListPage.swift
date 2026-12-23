@@ -16,10 +16,9 @@ struct DashboardConfigListPage<Host: DashboardPanelsHost, Item, Content: View>: 
     var body: some View {
         Group {
             if let item {
-                List {
+                HAInsetList {
                     content(item)
                 }
-                .listStyle(.insetGrouped)
                 .refreshable {
                     await load()
                 }

@@ -89,7 +89,7 @@ public struct DashboardNewOverviewSheet: View {
     private func paragraph(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 14))
-            .foregroundStyle(Color(uiColor: .secondaryLabel))
+            .haTextStyle(.secondary)
     }
 
     private func heading(_ text: String) -> some View {
@@ -102,10 +102,10 @@ public struct DashboardNewOverviewSheet: View {
     private func bullet(_ title: String, _ description: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.one) {
             Text("•")
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             Text("\(Text(title).fontWeight(.bold).foregroundColor(Color(uiColor: .label))) - \(description)")
                 .font(.system(size: 14))
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
         .padding(.leading, DesignSystem.Spaces.one)
     }

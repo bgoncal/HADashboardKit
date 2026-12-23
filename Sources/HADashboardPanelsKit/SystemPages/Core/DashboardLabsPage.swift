@@ -78,14 +78,14 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
 
     private func list(_ features: [LabPreviewFeature]) -> some View {
         ScrollViewReader { proxy in
-            List {
+            HAInsetList {
                 Section {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                         Text(strings.labsIntroTitle)
                             .font(.headline)
                         Text(strings.labsIntroSubtitle)
                             .font(.subheadline)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                         Text(strings.labsIntroDescription)
                             .font(.subheadline)
                     }
@@ -99,7 +99,7 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                                 .font(.headline)
                             Text(strings.labsEmptyDescription)
                                 .font(.subheadline)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                 }
@@ -108,7 +108,6 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                         .id(feature.id)
                 }
             }
-            .listStyle(.insetGrouped)
             .refreshable {
                 await load()
             }
@@ -133,7 +132,7 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                             + strings.labsCustomIntegration
                     )
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
             } icon: {
                 DashboardIntegrationIcon(domain: feature.domain, size: 28)
@@ -172,7 +171,7 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                     Spacer(minLength: 8)
                     Image(systemSymbol: .arrowUpRight)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .haTextStyle(.tertiary)
                 }
             }
         }

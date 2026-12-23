@@ -24,11 +24,11 @@ public struct DashboardStatesToolPage<Host: DashboardPanelsHost>: View {
         let entities = states.all
             .filter { matches($0) }
             .sorted { $0.entityId < $1.entityId }
-        List {
+        HAInsetList {
             Section {
                 if entities.isEmpty {
                     Text(strings.statesNoEntities)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(entities, id: \.entityId) { entity in
                     NavigationLink {
@@ -40,7 +40,6 @@ public struct DashboardStatesToolPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $filter, prompt: Text(strings.statesFilter))
         .navigationTitle(strings.toolsStates)
         .navigationBarTitleDisplayMode(.large)
@@ -53,12 +52,12 @@ public struct DashboardStatesToolPage<Host: DashboardPanelsHost>: View {
                     .font(.subheadline.monospaced())
                 Text(host.context.entityName(entity.entityId))
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
             Text(entity.state)
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .lineLimit(1)
         }
     }

@@ -27,7 +27,7 @@ struct DashboardHistorySourcesSheet: View {
                     if target.isEmpty {
                         Text(noTargetsText)
                             .font(.system(size: 14))
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, DesignSystem.Spaces.three)
                             .frame(maxWidth: .infinity, minHeight: 92)
@@ -83,7 +83,7 @@ struct DashboardHistorySourcesSheet: View {
         VStack(alignment: .leading, spacing: .zero) {
             Text(kind.title(strings))
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .padding(.bottom, DesignSystem.Spaces.one)
             ForEach(items, id: \.self) { item in
                 DashboardTargetRow(choice: DashboardTargetChoice(item: item, context: context)) {
@@ -99,7 +99,7 @@ struct DashboardHistorySourcesSheet: View {
                         target.remove(item)
                     } label: {
                         MaterialDesignIconsImage(icon: .closeIcon, size: 20)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                             .frame(width: 40, height: 40)
                     }
                     .buttonStyle(.plain)

@@ -29,13 +29,13 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section(strings.storageUsedSpace) {
                 if let storage {
                     disk(storage)
                 } else if hasLoadedStorage {
                     Text(strings.storageNoSupervisor)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 } else {
                     ProgressView()
                 }
@@ -53,7 +53,6 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
             }
             databaseSection
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.storageTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {
@@ -88,7 +87,7 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
                 }
                 if let wal = database.walBytes {
                     Text(strings.databaseWAL(bytes(wal)))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(database.entities.prefix(Self.listedEntities)) { entity in
                     entityRow(entity)
@@ -130,7 +129,7 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
                     Text(context.entityName(entityId))
                     Text(entityId)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 } else {
                     Text(strings.databaseUnknown)
                 }

@@ -17,7 +17,7 @@ struct AppRemovableRow: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
                 Text(headline)
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 ForEach(details.filter { !$0.isEmpty }, id: \.self) { detail in
                     Text(detail)
                 }

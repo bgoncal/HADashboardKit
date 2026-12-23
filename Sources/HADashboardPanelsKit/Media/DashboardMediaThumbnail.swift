@@ -29,7 +29,7 @@ struct DashboardMediaThumbnail: View {
                 } else {
                     // As large as the frontend draws it: four tenths of the picture's side.
                     MaterialDesignIconsImage(icon: icon, size: min(proxy.size.width, proxy.size.height) * 0.4)
-                        .foregroundStyle(Color.secondary)
+                        .haTextStyle(.secondary)
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)

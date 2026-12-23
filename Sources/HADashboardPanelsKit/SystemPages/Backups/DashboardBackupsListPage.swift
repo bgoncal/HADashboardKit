@@ -86,15 +86,16 @@ public struct DashboardBackupsListPage<Host: DashboardSystemPagesHost>: View {
         if backups.isEmpty {
             HAEmptyStateView(icon: .backupRestoreIcon, description: strings.noBackups) {}
         } else {
-            List(backups) { backup in
-                NavigationLink {
-                    DashboardBackupDetailsPage(host: host, backupId: backup.id)
-                        .modifier(host.surroundings())
-                } label: {
-                    DashboardBackupContentRow(backup: backup, hasSupervisor: hasSupervisor)
+            HAInsetList {
+                ForEach(backups) { backup in
+                    NavigationLink {
+                        DashboardBackupDetailsPage(host: host, backupId: backup.id)
+                            .modifier(host.surroundings())
+                    } label: {
+                        DashboardBackupContentRow(backup: backup, hasSupervisor: hasSupervisor)
+                    }
                 }
             }
-            .listStyle(.insetGrouped)
             .refreshable {
                 await load()
             }

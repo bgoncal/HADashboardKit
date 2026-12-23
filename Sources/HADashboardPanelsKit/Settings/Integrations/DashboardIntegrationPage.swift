@@ -49,7 +49,7 @@ public struct DashboardIntegrationPage<Host: DashboardPanelsHost>: View {
                 }
                 return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
             }
-        return List {
+        return HAInsetList {
             Section {
                 HStack {
                     Spacer()
@@ -70,7 +70,6 @@ public struct DashboardIntegrationPage<Host: DashboardPanelsHost>: View {
                 DashboardConfigEntrySection(host: host, entry: entry, registries: registries)
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

@@ -68,7 +68,7 @@ struct DashboardTraceStepDetailsView: View {
                 }
                 if let condition = part.nestedCondition {
                     Text(condition)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 Text(traces.pathExecuted(context.presenter.dateTimeWithSecondsText(part.executed)))
                 if let child = part.child {

@@ -25,7 +25,7 @@ struct DashboardTargetPicker: View {
             })
         }.filter { !$0.1.isEmpty }
         NavigationStack {
-            List {
+            HAInsetList {
                 ForEach(sections, id: \.0) { kind, choices in
                     Section(kind.title(strings)) {
                         ForEach(choices) { choice in

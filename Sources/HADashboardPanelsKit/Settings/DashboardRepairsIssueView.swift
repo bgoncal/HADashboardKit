@@ -18,7 +18,7 @@ struct DashboardRepairsIssueView: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        HAInsetList {
             Section {
                 header
             }
@@ -33,7 +33,7 @@ struct DashboardRepairsIssueView: View {
                 if let version = issue.dismissedVersion {
                     Text(strings.repairsIgnoredInVersion(version))
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Section {
@@ -66,7 +66,6 @@ struct DashboardRepairsIssueView: View {
                 .disabled(isWorking)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(page.shortTitle(of: issue) ?? strings.repairsRepair)
         .navigationBarTitleDisplayMode(.inline)
         .alert(
@@ -92,7 +91,7 @@ struct DashboardRepairsIssueView: View {
                 .font(.title3.bold())
             Text(strings.repairsReportedBy(context.presenter.integrationName(issue.domain)))
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
         .padding(.vertical, DesignSystem.Spaces.half)
     }

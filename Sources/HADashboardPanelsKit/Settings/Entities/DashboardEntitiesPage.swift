@@ -81,7 +81,7 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ table: EntitiesTable) -> some View {
         let rows = table.rows(matching: query, status: status)
-        return List {
+        return HAInsetList {
             Section {
                 if rows.isEmpty {
                     DashboardConfigEmptyRow(
@@ -99,7 +99,6 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: strings.config.entitiesSearch(table.rows.count))
         .refreshable {
             await load()

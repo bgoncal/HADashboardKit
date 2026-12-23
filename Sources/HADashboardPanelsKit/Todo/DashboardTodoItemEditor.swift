@@ -48,7 +48,7 @@ struct DashboardTodoItemEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HAInsetList {
                 Section {
                     TextField(strings.todoSummary, text: $summary)
                     if TodoListFeature.setDescription.isSupported(by: features) {

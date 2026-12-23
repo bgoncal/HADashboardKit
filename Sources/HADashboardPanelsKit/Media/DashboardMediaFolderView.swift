@@ -91,7 +91,7 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ folder: MediaBrowseItem) -> some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(folder.children) { child in
                     Button {
@@ -113,7 +113,7 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
         if folder.notShown > 0 {
             Text(strings.mediaBrowserNotShown(folder.notShown))
                 .font(.footnote)
-                .foregroundStyle(Color.secondary)
+                .haTextStyle(.secondary)
         }
     }
 

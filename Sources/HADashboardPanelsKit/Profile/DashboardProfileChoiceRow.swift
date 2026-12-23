@@ -24,12 +24,12 @@ struct DashboardProfileChoiceRow: View {
                     if let description {
                         Text(description)
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 Spacer(minLength: DesignSystem.Spaces.one)
                 Text(options.first { $0.id == selection }?.title ?? selection ?? placeholder ?? "")
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
             }

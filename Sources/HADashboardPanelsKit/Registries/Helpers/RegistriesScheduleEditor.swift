@@ -20,7 +20,7 @@ struct RegistriesScheduleEditor: View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
             Text(words.schedule)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(RegistriesScheduleWords.weekdays(locale)) { day in
                 dayView(day)
@@ -58,7 +58,7 @@ struct RegistriesScheduleEditor: View {
             HStack(spacing: DesignSystem.Spaces.one) {
                 Text(name)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 Spacer(minLength: .zero)
                 Menu {
                     Button(words.scheduleCopyDay) {
@@ -70,7 +70,7 @@ struct RegistriesScheduleEditor: View {
                     .disabled(blocks.isEmpty)
                 } label: {
                     MaterialDesignIconsImage(icon: .dotsVerticalIcon, size: 24)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .frame(width: DesignSystem.Spaces.four, height: DesignSystem.Spaces.four)
                         .contentShape(Rectangle())
                 }
@@ -92,14 +92,14 @@ struct RegistriesScheduleEditor: View {
         return Button(action: action) {
             RegistriesHelperOutlinedRow {
                 Text("\(from) – \(to)")
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if hasData {
                     MaterialDesignIconsImage(icon: .codeBracesIcon, size: 20)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
         .buttonStyle(.plain)

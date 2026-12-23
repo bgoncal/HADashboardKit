@@ -90,7 +90,7 @@ struct DashboardMoveDataDiskView<Host: DashboardSystemPagesHost>: View {
     }
 
     private func list(_ disks: [DataDisk]) -> some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(disks) { disk in
                     Button {
@@ -99,14 +99,14 @@ struct DashboardMoveDataDiskView<Host: DashboardSystemPagesHost>: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(disk.vendor) \(disk.model)".trimmingCharacters(in: .whitespaces))
-                                    .foregroundStyle(Color(uiColor: .label))
+                                    .haTextStyle(.primary)
                                 Text(strings.dataDiskExtra(
                                     Measurement(value: disk.size, unit: UnitInformationStorage.bytes)
                                         .formatted(.byteCount(style: .file).locale(locale)),
                                     disk.serial
                                 ))
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                             }
                             Spacer(minLength: 8)
                             if selected == disk.id {
@@ -121,7 +121,6 @@ struct DashboardMoveDataDiskView<Host: DashboardSystemPagesHost>: View {
                 Text(strings.dataDiskDescription(currentPath, minutes))
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     /// `_loadDisks`, with the host's disk use and startup time for the estimate.

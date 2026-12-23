@@ -32,7 +32,7 @@ struct DashboardNetworkInterfacesSection<Host: DashboardSystemPagesHost>: View {
                             if let summary = summary(of: interface) {
                                 Text(summary)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     } icon: {

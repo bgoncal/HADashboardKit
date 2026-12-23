@@ -33,12 +33,12 @@ struct DashboardEnergyConfigCard<Host: DashboardDashboardsHost>: View {
                             if let detail = detail(of: item) {
                                 Text(detail)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     } icon: {
                         MaterialDesignIconsImage(icon: icon, size: 24)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {

@@ -24,7 +24,7 @@ struct DashboardProfileSessionRow: View {
         let name = DashboardProfileSessionRow.name(of: token, strings: strings)
         HStack(alignment: .top, spacing: DesignSystem.Spaces.two) {
             MaterialDesignIconsImage(icon: icon, size: Self.iconSize)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                 Text(name)
@@ -51,7 +51,7 @@ struct DashboardProfileSessionRow: View {
                     }
                 }
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)
             Menu {

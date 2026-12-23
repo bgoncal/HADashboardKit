@@ -60,7 +60,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
     }
 
     private var list: some View {
-        List {
+        HAInsetList {
             cycle
             DashboardBackupDataSection(
                 includeHomeAssistant: nil,
@@ -74,7 +74,6 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                 encryptionKey(key)
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     // MARK: Backup cycle (`ha-backup-config-schedule`, `ha-backup-config-retention`)
@@ -186,7 +185,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                             } else if BackupAgent.isNetworkMount(agent.id) {
                                 Text(strings.networkStorage)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     } icon: {
@@ -206,7 +205,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
             }
             if agents.isEmpty {
                 Text(strings.locationsNone)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             } else if draft.agentIds.isEmpty {
                 HAAlertView(title: strings.noLocation, alertType: .warning) {
                     Text(strings.noLocationDescription)
@@ -255,7 +254,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
             Text(title)
             Text(description)
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
     }
 

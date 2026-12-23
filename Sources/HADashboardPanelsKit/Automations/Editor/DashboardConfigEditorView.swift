@@ -202,7 +202,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 if let description = model.config.description {
                     Text(description)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 if showsYAML {
                     DashboardAutomationYAMLField(label: title, value: yaml, isDisabled: model.isReadOnly)

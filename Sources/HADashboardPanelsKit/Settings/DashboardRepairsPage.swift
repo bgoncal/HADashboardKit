@@ -59,11 +59,11 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ page: RepairsPage) -> some View {
         let issues = page.issues(showingIgnored: showsIgnored)
-        return List {
+        return HAInsetList {
             Section {
                 if issues.isEmpty {
                     Text(strings.repairsNoRepairs)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(issues) { issue in
                     NavigationLink {
@@ -89,7 +89,6 @@ public struct DashboardRepairsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

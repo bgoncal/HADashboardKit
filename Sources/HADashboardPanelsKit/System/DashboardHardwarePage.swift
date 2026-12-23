@@ -37,7 +37,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ hardware: HardwareInfo) -> some View {
-        List {
+        HAInsetList {
             Section {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
@@ -45,7 +45,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                         if let boardId = hardware.boardId {
                             Text(boardId)
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                 } icon: {
@@ -56,15 +56,15 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(strings.hardwareDocumentation)
-                                    .foregroundStyle(Color(uiColor: .label))
+                                    .haTextStyle(.primary)
                                 Text(strings.hardwareDocumentationDescription)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                             Spacer(minLength: 8)
                             Image(systemSymbol: .arrowUpRight)
                                 .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                                .haTextStyle(.tertiary)
                         }
                     }
                 }
@@ -78,7 +78,7 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                             if !detail.isEmpty {
                                 Text(detail.joined(separator: " "))
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     }
@@ -94,14 +94,13 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
                                 Text(device.name)
                                 Text(device.devicePath)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     }
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

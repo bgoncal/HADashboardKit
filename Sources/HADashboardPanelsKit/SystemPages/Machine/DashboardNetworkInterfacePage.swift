@@ -35,7 +35,7 @@ struct DashboardNetworkInterfacePage<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             if interface.type == .wireless {
                 wifiSection
             }
@@ -78,7 +78,6 @@ struct DashboardNetworkInterfacePage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(interface.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -122,10 +121,10 @@ struct DashboardNetworkInterfacePage<Host: DashboardSystemPagesHost>: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(accessPoint.ssid)
-                                .foregroundStyle(Color(uiColor: .label))
+                                .haTextStyle(.primary)
                             Text("\(accessPoint.mac) - \(strings.interfaceSignalStrength): \(accessPoint.signal)")
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                         Spacer(minLength: 8)
                         if accessPoint.ssid == interface.chosenWifi?.ssid {

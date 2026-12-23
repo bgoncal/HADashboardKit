@@ -14,7 +14,7 @@ struct RegistriesHelperOutlinedRow<Content: View>: View {
         .frame(minHeight: DesignSystem.Spaces.six)
         .background(
             RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one)
-                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                .fill(HAInsetListFill.card)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one)

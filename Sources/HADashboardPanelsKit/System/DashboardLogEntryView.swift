@@ -24,7 +24,7 @@ public struct DashboardLogEntryView: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             if entry.isFromCustomIntegration {
                 Section {
                     Label {
@@ -68,7 +68,6 @@ public struct DashboardLogEntryView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.logsDetails(entry.level.title(strings)))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

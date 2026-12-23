@@ -81,7 +81,7 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         case .scene: strings.config.scenesNoneFound
         case .script: strings.config.scriptsNoneFound
         }
-        return List {
+        return HAInsetList {
             if groups.isEmpty {
                 Section {
                     DashboardConfigEmptyRow(text: query.isEmpty ? none : strings.config.noResults)
@@ -117,7 +117,6 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: search)
         .refreshable {
             await load()

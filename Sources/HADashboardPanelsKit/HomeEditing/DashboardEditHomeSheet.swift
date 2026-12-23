@@ -81,7 +81,7 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
     }
 
     private func list(_ editor: HomeEditor) -> some View {
-        List {
+        HAInsetList {
             Section {
                 HAAlertView(alertType: .info) {
                     Button {
@@ -160,7 +160,6 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                 header(strings.summaries, strings.summariesDescription)
             }
         }
-        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
         .disabled(isSaving)
     }
@@ -184,7 +183,7 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
             Text(description)
                 .font(.footnote)
         }

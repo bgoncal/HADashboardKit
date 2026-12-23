@@ -30,7 +30,7 @@ struct DashboardMediaNowPlayingBar: View {
                         ? strings.mediaBrowserNothingPlaying
                         : attributes.string("media_artist") ?? name)
                         .font(.footnote)
-                        .foregroundStyle(Color.secondary)
+                        .haTextStyle(.secondary)
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)

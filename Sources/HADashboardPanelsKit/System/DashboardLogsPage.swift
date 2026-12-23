@@ -86,7 +86,7 @@ public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
             (levels.isEmpty || levels.contains(entry.level)) && entry.matches(search: search)
         }
         let timeFormat = DashboardLogTimeFormat(locale: locale, now: now ?? Date())
-        return List {
+        return HAInsetList {
             Section {
                 NavigationLink(strings.logsShowRaw) {
                     DashboardRawLogView(host: host)
@@ -96,7 +96,7 @@ public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
             Section {
                 if shown.isEmpty {
                     Text(strings.logsNoIssues)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(shown) { entry in
                     NavigationLink {
@@ -108,7 +108,6 @@ public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.logsSearch))
         .refreshable {
             await load()

@@ -51,7 +51,7 @@ struct DashboardBackupDataSection: View {
             Text(title)
             Text(description)
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

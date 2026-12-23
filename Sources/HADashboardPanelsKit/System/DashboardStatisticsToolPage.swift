@@ -42,18 +42,17 @@ public struct DashboardStatisticsToolPage<Host: DashboardPanelsHost>: View {
             search.isEmpty || statistic.id.localizedCaseInsensitiveContains(search)
                 || name(of: statistic).localizedCaseInsensitiveContains(search)
         }
-        return List {
+        return HAInsetList {
             Section {
                 if shown.isEmpty {
                     Text(strings.statisticsNone)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(shown) { statistic in
                     row(statistic)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .refreshable {
             await load()
@@ -68,12 +67,12 @@ public struct DashboardStatisticsToolPage<Host: DashboardPanelsHost>: View {
                 if let unit = statistic.unit {
                     Text(unit)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Text([statistic.id, statistic.source].compactMap { $0 }.joined(separator: " · "))
                 .font(.footnote.monospaced())
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             ForEach(statistic.issues, id: \.self) { issue in
                 Text(strings.statisticsIssues[issue] ?? issue)
                     .font(.footnote)

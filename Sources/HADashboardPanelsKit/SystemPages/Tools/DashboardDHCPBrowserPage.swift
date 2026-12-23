@@ -24,11 +24,11 @@ public struct DashboardDHCPBrowserPage<Host: DashboardSystemPagesHost>: View {
         let devices = list.items
             .filter { DiscoverySearch.matches(search, in: $0.searchText) }
             .sorted { $0.macAddress < $1.macAddress }
-        List {
+        HAInsetList {
             Section {
                 if devices.isEmpty {
                     Text(strings.dhcpNoDevices)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(devices) { device in
                     VStack(alignment: .leading, spacing: 2) {
@@ -40,14 +40,13 @@ public struct DashboardDHCPBrowserPage<Host: DashboardSystemPagesHost>: View {
                             Text(device.ipAddress)
                         }
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     }
                     .textSelection(.enabled)
                     .accessibilityElement(children: .combine)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)

@@ -42,12 +42,11 @@ struct DashboardMoreInfoFavoritesScreen: View {
                 // An entity without a unique id has no entry in the registry to save them in.
                 HAEmptyStateView(icon: .cogOffOutlineIcon, heading: context.strings.settingsUnavailable)
             } else {
-                List {
+                HAInsetList {
                     ForEach(kinds) { kind in
                         section(kind, isOnly: kinds.count == 1)
                     }
                 }
-                .listStyle(.insetGrouped)
                 .environment(\.editMode, .constant(.active))
             }
         }

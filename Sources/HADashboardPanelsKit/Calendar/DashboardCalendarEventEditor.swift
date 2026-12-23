@@ -47,7 +47,7 @@ struct DashboardCalendarEventEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HAInsetList {
                 if event == nil, calendars.count > 1 {
                     Picker(strings.calendarCalendar, selection: $entityId) {
                         ForEach(calendars) { source in

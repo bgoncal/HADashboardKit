@@ -22,7 +22,7 @@ struct DashboardPersonRow: View {
                 } else {
                     Text(initials)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color(uiColor: .tertiarySystemFill))
                 }

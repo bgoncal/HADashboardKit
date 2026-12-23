@@ -36,7 +36,7 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 VStack(spacing: 8) {
                     MaterialDesignIconsImage(icon: .homeAssistantIcon, size: Constants.logoSize)
@@ -77,7 +77,6 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.aboutTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {
@@ -94,7 +93,7 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
         HStack {
             Label {
                 Text(title)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
             } icon: {
                 if let icon {
                     MaterialDesignIconsImage(icon: icon, size: Constants.iconSize)
@@ -103,7 +102,7 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
             Spacer(minLength: 8)
             Image(systemSymbol: .arrowUpRight)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                .haTextStyle(.tertiary)
         }
     }
 

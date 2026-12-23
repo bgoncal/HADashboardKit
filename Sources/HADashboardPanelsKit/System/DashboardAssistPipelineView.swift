@@ -16,7 +16,7 @@ struct DashboardAssistPipelineView: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             Section {
                 LabeledContent(strings.voiceName, value: pipeline.name)
                 if let language = pipeline.language {
@@ -43,7 +43,6 @@ struct DashboardAssistPipelineView: View {
                 LabeledContent(strings.voiceWakeWord, value: engineName(pipeline.wakeWordEntity))
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(pipeline.name)
         .navigationBarTitleDisplayMode(.inline)
     }

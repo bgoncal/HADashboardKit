@@ -26,7 +26,7 @@ struct DashboardMoreInfoCopyFavoritesScreen: View {
     var body: some View {
         Group {
             if let favorites {
-                List {
+                HAInsetList {
                     DashboardSelectorView(
                         selector: .entity(HADashboardEntitySelector(
                             isMultiple: true,
@@ -38,7 +38,6 @@ struct DashboardMoreInfoCopyFavoritesScreen: View {
                         isRequired: true
                     )
                 }
-                .listStyle(.insetGrouped)
                 .disabled(isSaving)
             } else if !isLoading {
                 HAEmptyStateView(icon: .cogOffOutlineIcon, heading: context.strings.settingsUnavailable)

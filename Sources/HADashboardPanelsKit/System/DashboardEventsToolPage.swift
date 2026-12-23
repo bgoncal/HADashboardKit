@@ -35,7 +35,7 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 TextField(strings.eventsType, text: $eventType)
                     .autocorrectionDisabled()
@@ -43,7 +43,7 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.eventsData)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     TextEditor(text: $eventData)
                         .font(.footnote.monospaced())
                         .autocorrectionDisabled()
@@ -78,7 +78,7 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
             if events.isEmpty {
                 Section {
                     Text(strings.eventsSubscribePrompt)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             ForEach(events.reversed()) { event in
@@ -92,7 +92,6 @@ public struct DashboardEventsToolPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.toolsEvents)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: isListening) {

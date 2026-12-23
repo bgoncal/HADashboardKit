@@ -20,10 +20,11 @@ public struct DashboardIntegrationStartupPage<Host: DashboardSystemPagesHost>: V
         Group {
             switch state {
             case let .loaded(times):
-                List(times) { time in
-                    row(time)
+                HAInsetList {
+                    ForEach(times) { time in
+                        row(time)
+                    }
                 }
-                .listStyle(.insetGrouped)
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):

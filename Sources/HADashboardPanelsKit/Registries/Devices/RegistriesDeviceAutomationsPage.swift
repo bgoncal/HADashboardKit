@@ -23,7 +23,7 @@ struct RegistriesDeviceAutomationsPage<Host: DashboardRegistriesHost>: View {
     var body: some View {
         Group {
             if let automations, let kind = option.automationKind {
-                List {
+                HAInsetList {
                     Section {
                         if automations.isEmpty {
                             DashboardConfigEmptyRow(text: strings.devices.noAutomations(kind))
@@ -39,13 +39,12 @@ struct RegistriesDeviceAutomationsPage<Host: DashboardRegistriesHost>: View {
                                     DashboardConfigIcon(icon: option.icon)
                                 } trailing: {
                                     Image(systemSymbol: .plus)
-                                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                                        .haTextStyle(.tertiary)
                                 }
                             }
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.loadFailed) {}
             } else {

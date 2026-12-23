@@ -68,7 +68,7 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ table: HelpersTable) -> some View {
         let rows = table.rows.filter { $0.matches(query) }
-        return List {
+        return HAInsetList {
             Section {
                 if rows.isEmpty {
                     DashboardConfigEmptyRow(text: query.isEmpty ? strings.config.helpersNone : strings.config.noResults)
@@ -92,14 +92,13 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                         } trailing: {
                             if !row.isEditable {
                                 Image(systemSymbol: .pencilSlash)
-                                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                                    .haTextStyle(.tertiary)
                             }
                         }
                     }
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: strings.config.helpersSearch(table.rows.count))
         .refreshable {
             await load()

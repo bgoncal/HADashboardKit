@@ -25,10 +25,11 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
             case let .loaded(mounts) where mounts.isEmpty:
                 HAEmptyStateView(icon: .nasIcon, description: strings.mountsNone) {}
             case let .loaded(mounts):
-                List(mounts) { mount in
-                    row(mount)
+                HAInsetList {
+                    ForEach(mounts) { mount in
+                        row(mount)
+                    }
                 }
-                .listStyle(.insetGrouped)
                 .refreshable {
                     await load()
                 }
@@ -53,7 +54,7 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
                     Text(mount.name)
                     Text(mount.summary)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     Text(
                         [
                             mount.usage.flatMap { strings.mountUsages[$0.rawValue] },
@@ -63,7 +64,7 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
                         .joined(separator: " · ")
                     )
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
             } icon: {
                 MaterialDesignIconsImage(icon: icon(of: mount), size: 24)

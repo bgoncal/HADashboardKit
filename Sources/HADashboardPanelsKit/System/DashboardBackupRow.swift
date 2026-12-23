@@ -11,18 +11,18 @@ struct DashboardBackupRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(backup.name)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 Text([
                     backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
                     DashboardBackupSupport.size(backup.size, locale: locale),
                 ].joined(separator: " · "))
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
             if !backup.locations.isEmpty, backup.locations.allSatisfy(\.isProtected) {
                 MaterialDesignIconsImage(icon: .lockIcon, size: 18)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
     }

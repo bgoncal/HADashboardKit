@@ -53,7 +53,7 @@ public struct DashboardTemplateToolPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 TextEditor(text: $template)
                     .font(.footnote.monospaced())
@@ -81,11 +81,10 @@ public struct DashboardTemplateToolPage<Host: DashboardPanelsHost>: View {
                         .textSelection(.enabled)
                 } else if result.error == nil {
                     Text(strings.templateResultPlaceholder)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.toolsTemplate)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: template) {

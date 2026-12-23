@@ -34,7 +34,7 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 Button {
                     isPicking = true
@@ -47,7 +47,7 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.actionsData)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     TextEditor(text: $yaml)
                         .font(.footnote.monospaced())
                         .autocorrectionDisabled()
@@ -94,12 +94,12 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                             if let description = field.description {
                                 Text(description)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                             if let example = field.example {
                                 Text(example)
                                     .font(.footnote.monospaced())
-                                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                                    .haTextStyle(.tertiary)
                             }
                         }
                     }
@@ -110,7 +110,6 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.toolsActions)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isPicking) {

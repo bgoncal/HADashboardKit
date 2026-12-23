@@ -25,7 +25,7 @@ struct DashboardEntityRow: View {
             if let status {
                 Text(status)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
     }

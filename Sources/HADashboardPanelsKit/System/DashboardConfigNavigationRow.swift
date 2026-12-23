@@ -49,7 +49,7 @@ public struct DashboardConfigNavigationRow: View {
                     // Every row leads somewhere, as a link of the list does.
                     Image(systemSymbol: .chevronRight)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .haTextStyle(.tertiary)
                 }
             }
             .tint(Color(uiColor: .label))
@@ -60,11 +60,11 @@ public struct DashboardConfigNavigationRow: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 if let description, !description.isEmpty {
                     Text(description)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         } icon: {

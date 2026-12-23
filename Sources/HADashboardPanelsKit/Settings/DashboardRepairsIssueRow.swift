@@ -17,7 +17,7 @@ struct DashboardRepairsIssueRow: View {
                     .foregroundStyle(Color(uiColor: issue.isIgnored ? .secondaryLabel : .label))
                 supporting
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         } icon: {
             DashboardIntegrationIcon(domain: issue.issueDomain ?? issue.domain)

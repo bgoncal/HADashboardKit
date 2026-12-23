@@ -42,7 +42,7 @@ struct DashboardIntegrationRow: View {
                 .opacity(card.entries.allSatisfy { $0.isDisabled || $0.isIgnored } ? 0.5 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 HStack(spacing: 4) {
                     if let statusColor {
                         Image(systemSymbol: .exclamationmarkCircleFill)

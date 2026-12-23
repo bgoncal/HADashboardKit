@@ -38,10 +38,10 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(name(description))
-                                    .foregroundStyle(Color(uiColor: .label))
+                                    .haTextStyle(.primary)
                                 Text(description.key)
                                     .font(.footnote.monospaced())
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                     }

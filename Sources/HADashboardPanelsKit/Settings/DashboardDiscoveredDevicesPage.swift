@@ -47,18 +47,17 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ page: DiscoveredDevicesPage) -> some View {
-        List {
+        HAInsetList {
             Section {
                 if page.rows.isEmpty {
                     Text(strings.discoveredNone)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(page.rows) { row in
                     rowView(row)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .dashboardDataEntryFlow(host: host, start: $flow) { _ in
             Task { self.page = await host.discoveredDevices() }
         }
@@ -71,7 +70,7 @@ public struct DashboardDiscoveredDevicesPage<Host: DashboardPanelsHost>: View {
                 Text(row.title)
                 Text(row.integration)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             .lineLimit(2)
             Spacer(minLength: .zero)

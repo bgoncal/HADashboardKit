@@ -69,7 +69,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
     private func list(_ settings: BackupSettings) -> some View {
         let isProtected = !settings.unprotectedAgentIds.contains(agentId)
         let isCloud = agentId == BackupAgent.cloud
-        return List {
+        return HAInsetList {
             Section(strings.locationConfiguration) {
                 Label {
                     Text(name)
@@ -79,7 +79,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                 if isCloud {
                     Text(strings.locationCloudDescription)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Section {
@@ -91,7 +91,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                             : strings.locationEncryptedDescription
                     )
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
                 if !isProtected {
                     HAAlertView(strings.encryptionTurnedOff, alertType: .warning)
@@ -112,7 +112,6 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                 Text(strings.locationEncryptionDescription)
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func load() async {

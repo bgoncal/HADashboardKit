@@ -151,11 +151,10 @@ public struct DashboardsManagementPage<Host: DashboardDashboardsHost>: View {
     }
 
     private func list(_ items: [ManagedDashboard]) -> some View {
-        List {
+        HAInsetList {
             section(strings.builtIn, items.filter { $0.kind == .builtIn })
             section(strings.userCreated, items.filter { $0.kind == .userCreated })
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

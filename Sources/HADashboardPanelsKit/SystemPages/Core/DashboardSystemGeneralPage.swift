@@ -60,7 +60,7 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
                 DashboardSystemLoadingView(failure: .some(message))
             }
         }
-        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        .haInsetListPage()
         .navigationTitle(strings.generalTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {

@@ -29,7 +29,7 @@ public struct DashboardBlueprintInputsForm: View {
                 }
                 if blueprint.inputs.isEmpty {
                     Text(strings.blueprints.noInputs)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 } else {
                     DashboardFormView(
                         fields: blueprint.formFields,

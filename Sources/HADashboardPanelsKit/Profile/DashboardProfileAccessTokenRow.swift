@@ -20,7 +20,7 @@ struct DashboardProfileAccessTokenRow: View {
                 if let createdAt = token.createdAt {
                     Text(strings.profileAccessTokensCreated(RelativeTimeFormatting.relativeTime(createdAt, locale)))
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Spacer(minLength: DesignSystem.Spaces.one)

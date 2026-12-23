@@ -86,7 +86,7 @@ struct DashboardToolsStatePage<Host: DashboardSystemPagesHost>: View {
 
     private func details(_ entity: HAEntity) -> some View {
         let attributes = HADashboardValue(any: entity.attributes.dictionary)
-        return List {
+        return HAInsetList {
             Section {
                 LabeledContent(strings.statesEntity, value: entityId)
                 LabeledContent(strings.statesState, value: entity.state)
@@ -121,7 +121,6 @@ struct DashboardToolsStatePage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func format(_ date: Date) -> String {

@@ -28,14 +28,13 @@ public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(pages, id: \.self) { page in
                     row(page)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.connectivityTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {

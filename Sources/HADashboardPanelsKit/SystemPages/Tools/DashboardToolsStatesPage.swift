@@ -34,7 +34,7 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
 
     public var body: some View {
         let entities = matching
-        List {
+        HAInsetList {
             Section {
                 HAInput(label: strings.statesAttribute, text: $attribute, keepsCase: true)
                     .listRowInsets(EdgeInsets())
@@ -45,7 +45,7 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
             Section {
                 if entities.isEmpty {
                     Text(strings.statesNoMatches)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(entities, id: \.entityId) { entity in
                     NavigationLink {
@@ -57,7 +57,6 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.statesSearch))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
@@ -118,12 +117,12 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
                     .font(.subheadline.monospaced())
                 Text(host.context.entityName(entity.entityId))
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
             Text(entity.state)
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .lineLimit(1)
         }
     }

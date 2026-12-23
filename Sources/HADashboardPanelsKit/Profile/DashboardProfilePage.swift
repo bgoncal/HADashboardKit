@@ -35,7 +35,7 @@ public struct DashboardProfilePage<
         NavigationStack {
             Group {
                 if let user = model.user {
-                    List {
+                    HAInsetList {
                         Section {
                             Picker(title, selection: $tab) {
                                 Text(strings.profileGeneral).tag(ProfileTab.general)
@@ -53,7 +53,6 @@ public struct DashboardProfilePage<
                             DashboardProfileSecuritySections(model: model, user: user)
                         }
                     }
-                    .listStyle(.insetGrouped)
                     .refreshable {
                         await load(tab)
                     }

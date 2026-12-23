@@ -56,7 +56,7 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ table: DevicesTable) -> some View {
         let rows = table.rows(matching: query, showingDisabled: showsDisabled, integration: integration)
-        return List {
+        return HAInsetList {
             if rows.isEmpty {
                 Section {
                     DashboardConfigEmptyRow(text: query.isEmpty ? strings.config.devicesNone : strings.config.noResults)
@@ -81,7 +81,6 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: strings.config.devicesSearch(table.rows.count))
         .refreshable {
             await load()

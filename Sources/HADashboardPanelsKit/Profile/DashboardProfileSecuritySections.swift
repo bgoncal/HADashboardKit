@@ -58,7 +58,7 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
         Section {
             Text(strings.profileSessionsDescription)
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             if model.tokens == nil {
                 ProgressView()
                     .frame(maxWidth: .infinity)
@@ -103,11 +103,11 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
         Section {
             Text(strings.profileAccessTokensDescription)
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             Link(strings.profileAccessTokensLearnMore, destination: Self.authenticatedRequestsURL)
             if model.tokens != nil, accessTokens.isEmpty {
                 Text(strings.profileAccessTokensEmpty)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             ForEach(accessTokens) { token in
                 DashboardProfileAccessTokenRow(

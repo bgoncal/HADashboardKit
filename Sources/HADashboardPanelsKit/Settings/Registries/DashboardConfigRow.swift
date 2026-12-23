@@ -22,7 +22,7 @@ struct DashboardConfigRow<Icon: View, Trailing: View>: View {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(line)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             .lineLimit(2)

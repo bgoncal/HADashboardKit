@@ -26,10 +26,10 @@ struct DashboardUpdateRow: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.name)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 Text(supporting)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             .lineLimit(2)
         } icon: {
@@ -43,7 +43,7 @@ struct DashboardUpdateRow: View {
                         icon: context.presenter.icon(entityId: row.entityId, entity: entity),
                         size: Constants.iconSize * 0.8
                     )
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
             }
             .frame(width: Constants.iconSize, height: Constants.iconSize)

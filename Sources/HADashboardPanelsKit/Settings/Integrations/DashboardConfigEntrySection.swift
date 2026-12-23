@@ -38,7 +38,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                         if let reason = entry.reason {
                             Text(reason)
                                 .font(.subheadline)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                 } icon: {
@@ -72,7 +72,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
             if entry.source == "yaml" {
                 Text(strings.config.integrationYAMLEntry)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             ForEach(devices) { device in
                 DashboardDeviceLink(host: host, device: device, registries: registries)

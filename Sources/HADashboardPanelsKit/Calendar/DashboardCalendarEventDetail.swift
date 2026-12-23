@@ -26,22 +26,22 @@ struct DashboardCalendarEventDetail: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            HAInsetList {
                 Section {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         Text(event.summary)
                             .font(.title3.bold())
                         Text(time)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                         if let repeatText = DashboardCalendarRepeatText.text(event.rrule, strings: strings) {
                             Label(repeatText, systemSymbol: .repeat)
                                 .font(.subheadline)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                         if event.status == .tentative {
                             Text(strings.calendarTentative)
                                 .font(.subheadline)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                     .padding(.vertical, DesignSystem.Spaces.half)
@@ -95,7 +95,6 @@ struct DashboardCalendarEventDetail: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

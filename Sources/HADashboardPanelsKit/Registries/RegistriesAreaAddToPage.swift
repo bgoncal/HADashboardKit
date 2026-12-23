@@ -23,14 +23,13 @@ struct RegistriesAreaAddToPage<Host: DashboardRegistriesHost>: View {
 
     var body: some View {
         let options = options
-        List {
+        HAInsetList {
             section(strings.devices.automationsHeading, options: options.filter {
                 $0.automationKind != nil && $0 != .scriptAction
             })
             section(strings.devices.scriptsHeading, options: options.filter { $0 == .scriptAction })
             section(strings.devices.scenesHeading, options: options.filter { $0 == .scene })
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.devices.addToTitle(context.hass.area(areaId)?.name ?? areaId))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

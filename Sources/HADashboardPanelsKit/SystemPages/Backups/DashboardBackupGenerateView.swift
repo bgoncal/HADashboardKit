@@ -41,7 +41,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             if isChoosingLocations {
                 locations
             } else {
@@ -54,7 +54,6 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
                 )
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(isChoosingLocations ? strings.synchronization : strings.backupData)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -108,7 +107,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
                     Text(strings.locations)
                     Text(strings.locationsDescription)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             if !disabled.isEmpty {

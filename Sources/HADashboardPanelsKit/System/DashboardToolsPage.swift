@@ -16,7 +16,7 @@ public struct DashboardToolsPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(ToolsTab.listed(components: host.context.hass.components), id: \.self) { tab in
                     DashboardConfigNavigationRow(
@@ -28,7 +28,6 @@ public struct DashboardToolsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.toolsTitle)
         .navigationBarTitleDisplayMode(.large)
     }

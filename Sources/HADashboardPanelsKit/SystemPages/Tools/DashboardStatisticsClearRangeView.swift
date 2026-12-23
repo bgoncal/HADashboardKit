@@ -68,7 +68,7 @@ struct DashboardStatisticsClearRangeView<Host: DashboardSystemPagesHost>: View {
                 } else if let preview {
                     if preview.values.isEmpty {
                         Text(strings.statisticsClearRangeNone)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                             .frame(maxWidth: .infinity, minHeight: 120)
                     } else {
                         chart(preview)

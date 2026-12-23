@@ -52,7 +52,7 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
     }
 
     private func list(_ saved: [EntityIdPart]) -> some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(format, id: \.self) { part in
                     Text(name(part))
@@ -108,7 +108,6 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .environment(\.editMode, .constant(.active))
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

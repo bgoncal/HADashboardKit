@@ -115,7 +115,7 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                     }
                 } label: {
                     MaterialDesignIconsImage(icon: .helpCircleOutlineIcon, size: 24)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 .accessibilityLabel(strings.learnHowItWorks)
             }

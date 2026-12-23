@@ -108,7 +108,7 @@ public struct DashboardRestartPage<Host: DashboardSystemPagesHost>: View {
     // MARK: The list
 
     private var list: some View {
-        List {
+        HAInsetList {
             Section {
                 row(
                     title: strings.restartReloadTitle,
@@ -137,7 +137,6 @@ public struct DashboardRestartPage<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .disabled(isChecking || isReloading)
     }
 
@@ -177,15 +176,15 @@ public struct DashboardRestartPage<Host: DashboardSystemPagesHost>: View {
                     .background(Color(hex: background), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .foregroundStyle(Color(uiColor: .label))
+                        .haTextStyle(.primary)
                     Text(description)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Image(systemSymbol: .chevronRight)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .haTextStyle(.tertiary)
             }
             .padding(.vertical, 4)
         }
@@ -199,7 +198,7 @@ public struct DashboardRestartPage<Host: DashboardSystemPagesHost>: View {
             ProgressView()
             Text(progressText(running))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
         .padding(DesignSystem.Spaces.three)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

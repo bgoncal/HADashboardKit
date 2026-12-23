@@ -15,16 +15,16 @@ struct DashboardTargetRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: DesignSystem.Spaces.two) {
             MaterialDesignIconsImage(icon: choice.icon, size: 24)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(choice.name)
                     .font(.system(size: 16))
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                     .lineLimit(1)
                 if let context = choice.context {
                     Text(context)
                         .font(.system(size: 14))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .lineLimit(1)
                 }
             }

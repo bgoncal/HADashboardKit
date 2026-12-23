@@ -25,11 +25,11 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
         let services = list.items
             .filter { DiscoverySearch.matches(search, in: $0.searchText) }
             .sorted { $0.fullName < $1.fullName }
-        List {
+        HAInsetList {
             Section {
                 if services.isEmpty {
                     Text(strings.zeroconfNoDevices)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(services) { service in
                     Button {
@@ -37,10 +37,10 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(service.name)
-                                .foregroundStyle(Color(uiColor: .label))
+                                .haTextStyle(.primary)
                             Text(service.type)
                                 .font(.footnote.monospaced())
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                             HStack(alignment: .firstTextBaseline) {
                                 Text(service.ipAddresses.joined(separator: ", "))
                                 Spacer(minLength: 8)
@@ -49,7 +49,7 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
                                 }
                             }
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -58,7 +58,6 @@ public struct DashboardZeroconfBrowserPage<Host: DashboardSystemPagesHost>: View
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)

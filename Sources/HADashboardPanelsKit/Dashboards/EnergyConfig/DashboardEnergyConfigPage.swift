@@ -58,7 +58,7 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
     }
 
     private func list(_ document: EnergyConfigDocument) -> some View {
-        List {
+        HAInsetList {
             Section {
                 Picker(strings.text("caption"), selection: $tab) {
                     ForEach(EnergyConfigTab.offered, id: \.self) { tab in
@@ -83,7 +83,6 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
                 )
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await model.load()
         }

@@ -66,7 +66,7 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
 
     private func list(_ overview: IntegrationsOverview) -> some View {
         let configured = overview.configured.filter { $0.matches(query) }
-        return List {
+        return HAInsetList {
             if query.isEmpty, !host.discoveredFlowIds.isEmpty {
                 Section {
                     NavigationLink {
@@ -77,7 +77,7 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                             Label(strings.config.integrationsDiscovered, systemSymbol: .magnifyingglass)
                             Spacer()
                             Text(host.discoveredFlowIds.count, format: .number)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                 }
@@ -111,7 +111,6 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: strings.config.integrationsSearch)
         .refreshable {
             await load()

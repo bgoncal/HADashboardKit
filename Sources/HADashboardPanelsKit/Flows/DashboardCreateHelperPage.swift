@@ -33,7 +33,7 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
         Group {
             if let descriptions = model.descriptions {
                 let helpers = descriptions.helpers.filter { $0.matches(query) }
-                List {
+                HAInsetList {
                     if helpers.isEmpty {
                         DashboardConfigEmptyRow(text: flowStrings.noResults)
                     }
@@ -51,10 +51,9 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
                                 Spacer(minLength: .zero)
                             }
                         }
-                        .foregroundStyle(Color(uiColor: .label))
+                        .haTextStyle(.primary)
                     }
                 }
-                .listStyle(.insetGrouped)
                 .searchable(text: $query)
             } else if model.hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: flowStrings.failed) {}

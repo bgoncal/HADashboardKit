@@ -22,10 +22,10 @@ struct DashboardsManagementRow: View {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
-                            .foregroundStyle(Color(uiColor: .label))
+                            .haTextStyle(.primary)
                         Text(details)
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 } icon: {
                     MaterialDesignIconsImage(
@@ -35,7 +35,7 @@ struct DashboardsManagementRow: View {
                         ),
                         size: 24
                     )
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 }
             }
             .buttonStyle(.plain)

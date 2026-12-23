@@ -6,7 +6,7 @@ struct DashboardConfigEmptyRow: View {
 
     var body: some View {
         Text(text)
-            .foregroundStyle(Color(uiColor: .secondaryLabel))
+            .haTextStyle(.secondary)
     }
 }
 

@@ -81,7 +81,7 @@ struct DashboardTodoListView: View {
     }
 
     private func list(_ split: (active: [TodoItem], completed: [TodoItem])) -> some View {
-        List {
+        HAInsetList {
             if supports(.createItem) {
                 Section {
                     HStack(spacing: HATodoItemRow.spacing) {
@@ -102,7 +102,7 @@ struct DashboardTodoListView: View {
             Section {
                 if split.active.isEmpty {
                     Text(strings.todoNoItems)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
                         .listRowInsets(Self.rowInsets)
                 }
@@ -143,7 +143,6 @@ struct DashboardTodoListView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     /// A section's title (`.header h2`: the text's size, medium weight, the primary colour), with what
@@ -152,7 +151,7 @@ struct DashboardTodoListView: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .fontWeight(.medium)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: DesignSystem.Spaces.two)
             trailing()

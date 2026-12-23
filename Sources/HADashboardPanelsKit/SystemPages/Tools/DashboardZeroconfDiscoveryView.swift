@@ -15,7 +15,7 @@ struct DashboardZeroconfDiscoveryView: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             Section {
                 LabeledContent(strings.zeroconfName, value: service.name)
                 LabeledContent(strings.zeroconfType, value: service.type)
@@ -32,7 +32,6 @@ struct DashboardZeroconfDiscoveryView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .textSelection(.enabled)
         .navigationTitle(strings.zeroconfDiscoveryInformation)
         .navigationBarTitleDisplayMode(.inline)

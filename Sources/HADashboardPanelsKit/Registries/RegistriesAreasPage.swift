@@ -21,7 +21,7 @@ public struct RegistriesAreasPage<Host: DashboardRegistriesHost>: View {
 
     public var body: some View {
         let overview = AreasOverview(hass: context.hass)
-        List {
+        HAInsetList {
             if overview.isEmpty {
                 Section {
                     DashboardConfigEmptyRow(text: strings.areasNone)
@@ -44,7 +44,6 @@ public struct RegistriesAreasPage<Host: DashboardRegistriesHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.areasTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

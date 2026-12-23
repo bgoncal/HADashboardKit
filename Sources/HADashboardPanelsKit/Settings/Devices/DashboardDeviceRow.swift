@@ -33,12 +33,12 @@ struct DashboardDeviceRow: View {
                         .scaleEffect(0.7)
                 }
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
                 .lineLimit(1)
             } else if row.device.disabledBy != nil {
                 Text(strings.config.statusDisabled)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
     }

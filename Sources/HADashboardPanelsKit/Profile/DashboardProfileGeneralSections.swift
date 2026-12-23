@@ -77,7 +77,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
             Section {
                 Text(strings.profileUserPreferencesDetail)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 DashboardProfileChoiceRow(
                     title: strings.profileLanguage,
                     description: nil,
@@ -160,7 +160,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
                             Text(strings.profileEntityIdPicker)
                             Text(strings.profileEntityIdPickerDescription)
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                 }
@@ -171,7 +171,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
             Section {
                 Text(strings.profileLocalizationDetail)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 DashboardProfileChoiceRow(
                     title: strings.profileTimeZone,
                     description: strings.profileTimeZoneDescription,

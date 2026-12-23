@@ -105,7 +105,7 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
         if let values {
             if values.isEmpty {
                 Text(strings.statisticsAdjustNone)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             } else {
                 HAGroupedList {
                     ForEach(values) { value in

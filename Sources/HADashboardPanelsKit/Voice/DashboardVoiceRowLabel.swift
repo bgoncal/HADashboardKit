@@ -15,7 +15,7 @@ struct DashboardVoiceRowLabel: View {
                 .foregroundStyle(Color(uiColor: .label).opacity(0.75))
         }
         .font(.system(size: 14))
-        .foregroundStyle(Color(uiColor: .label))
+        .haTextStyle(.primary)
         .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
         .padding(.horizontal, DesignSystem.Spaces.two)
         .frame(maxWidth: .infinity, minHeight: 48)

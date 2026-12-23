@@ -16,7 +16,7 @@ struct RegistriesRowButton<Icon: View>: View {
                 icon
             } trailing: {
                 MaterialDesignIconsImage(icon: .pencilIcon, size: 18)
-                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .haTextStyle(.tertiary)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

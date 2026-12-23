@@ -25,7 +25,7 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         let pages = SystemSettingsPage.listed(components: components ?? host.context.hass.components)
-        List {
+        HAInsetList {
             Section {
                 ForEach(pages, id: \.self) { page in
                     DashboardConfigNavigationRow(
@@ -38,7 +38,6 @@ public struct DashboardSystemPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.systemTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

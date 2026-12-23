@@ -14,7 +14,7 @@ struct DashboardBackupDetailView: View {
     }
 
     var body: some View {
-        List {
+        HAInsetList {
             Section(strings.backupDetailsTitle) {
                 LabeledContent(
                     strings.backupType,
@@ -64,12 +64,11 @@ struct DashboardBackupDetailView: View {
                             }
                         }
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                     }
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(backup.name)
         .navigationBarTitleDisplayMode(.inline)
     }

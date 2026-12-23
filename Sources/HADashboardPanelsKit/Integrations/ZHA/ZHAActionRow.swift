@@ -19,7 +19,7 @@ struct ZHAActionRow<Control: View>: View {
             // The frontend's `wrap-headline` and `wrap-supporting-text`: neither is cut short.
             VStack(alignment: .leading, spacing: .zero) {
                 Text(headline)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 if let supportingText, !supportingText.isEmpty {
                     Text(supportingText)
                         .font(.system(size: 12))

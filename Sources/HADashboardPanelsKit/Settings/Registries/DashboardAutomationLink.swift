@@ -20,7 +20,7 @@ struct DashboardAutomationLink<Host: DashboardPanelsHost>: View {
                 // A scene's state is when it was last activated, which its own page says.
                 if let entity, Domain(entityId: entityId) != .scene {
                     Text(context.presenter.stateText(entity))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .lineLimit(1)
                 }
             }

@@ -53,7 +53,7 @@ public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
             related: related,
             name: { $0.displayName ?? strings.config.unnamedDevice }
         )
-        return List {
+        return HAInsetList {
             if let area {
                 DashboardAreaPagePicture(area: area, onEdit: onEdit)
             }
@@ -77,7 +77,6 @@ public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
                 automationSection(domain, members: members)
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

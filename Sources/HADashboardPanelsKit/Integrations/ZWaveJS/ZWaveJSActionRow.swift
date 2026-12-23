@@ -16,7 +16,7 @@ struct ZWaveJSActionRow: View {
         HStack(spacing: DesignSystem.Spaces.two) {
             VStack(alignment: .leading, spacing: .zero) {
                 Text(headline)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 if let supportingText, !supportingText.isEmpty {
                     Text(supportingText)
                         .font(.system(size: 12))

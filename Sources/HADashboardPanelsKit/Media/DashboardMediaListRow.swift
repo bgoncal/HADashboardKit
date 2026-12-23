@@ -18,12 +18,12 @@ struct DashboardMediaListRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one))
             } else {
                 MaterialDesignIconsImage(icon: item.mediaClass.icon, size: 24)
-                    .foregroundStyle(Color.secondary)
+                    .haTextStyle(.secondary)
                     .frame(width: 44, height: 44)
             }
             Text(item.title)
                 .lineLimit(2)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
             Spacer(minLength: .zero)
             if item.canPlay {
                 Image(systemSymbol: .playCircle)

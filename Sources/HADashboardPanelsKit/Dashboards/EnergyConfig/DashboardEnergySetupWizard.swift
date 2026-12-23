@@ -39,11 +39,11 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
         Group {
             if let document = model.document {
                 let group = Self.steps[min(step, Self.steps.count - 1)]
-                List {
+                HAInsetList {
                     Section {
                         Text(strings.setupStep(step + 1, Self.steps.count))
                             .font(.footnote)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                     .listRowBackground(Color.clear)
                     DashboardEnergyConfigCard(
@@ -53,7 +53,6 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
                         onRemove: { removing = $0 }
                     )
                 }
-                .listStyle(.insetGrouped)
                 .safeAreaInset(edge: .bottom) {
                     buttons(document)
                 }

@@ -43,7 +43,7 @@ struct DashboardNetworkURLField: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(label)
                             .font(.caption)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                         Text(shown)
                             .font(.body.monospaced())
                             .foregroundStyle(Color(uiColor: value.isEmpty ? .tertiaryLabel : .label))

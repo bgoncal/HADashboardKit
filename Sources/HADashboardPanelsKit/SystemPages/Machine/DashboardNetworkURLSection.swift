@@ -118,7 +118,7 @@ struct DashboardNetworkURLSection<Host: DashboardSystemPagesHost>: View {
                 Text(system.networkAutomatic)
                 Text(strings.urlAutomaticDescription)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
         .disabled(isDisabled)

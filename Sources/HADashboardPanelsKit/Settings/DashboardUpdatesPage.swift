@@ -43,11 +43,11 @@ public struct DashboardUpdatesPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         let page = UpdatesPage(entities: states.all, presenter: context.presenter, showsSkipped: showsSkipped)
-        List {
+        HAInsetList {
             if page.isEmpty {
                 Section {
                     Text(strings.updatesNoUpdates)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             ForEach(page.groups) { group in
@@ -68,7 +68,6 @@ public struct DashboardUpdatesPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.updatesTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

@@ -66,7 +66,7 @@ public struct DashboardSystemInformationPage<Host: DashboardSystemPagesHost>: Vi
     }
 
     private func list(_ info: SystemHealthInfo) -> some View {
-        List {
+        HAInsetList {
             if !resolution.unhealthy.isEmpty {
                 notice(strings.unhealthyTitle, reasons: resolution.unhealthy, isUnhealthy: true)
             }
@@ -99,7 +99,6 @@ public struct DashboardSystemInformationPage<Host: DashboardSystemPagesHost>: Vi
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func notice(_ title: String, reasons: [String], isUnhealthy: Bool) -> some View {

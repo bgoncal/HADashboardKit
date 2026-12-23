@@ -31,7 +31,7 @@ struct MatterLockEventsSection: View {
         Section(strings.lockEventsTitle) {
             if events.isEmpty {
                 Text(strings.lockEventsNoEvents)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
             ForEach(Array(events.enumerated()), id: \.offset) { _, event in
                 Label {
@@ -39,11 +39,11 @@ struct MatterLockEventsSection: View {
                         Text(strings.lockEvent(event.type))
                         Text(event.date.formatted(Date.FormatStyle(date: .numeric, time: .shortened).locale(locale)))
                             .font(.subheadline)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 } icon: {
                     Image(systemSymbol: event.type.symbol)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         }

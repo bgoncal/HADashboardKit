@@ -112,7 +112,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
     }
 
     private func list(_ overview: BackupOverview) -> some View {
-        List {
+        HAInsetList {
             Section {
                 if overview.state != .idle {
                     Label {
@@ -153,7 +153,6 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }
@@ -208,7 +207,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                         .font(.headline)
                     Text(description)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } icon: {
@@ -220,7 +219,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                     .font(.subheadline)
             } icon: {
                 MaterialDesignIconsImage(icon: .calendarSyncIcon, size: 24)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
@@ -249,11 +248,11 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                 Text(title)
                 Text(description)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         } icon: {
             MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
     }
 

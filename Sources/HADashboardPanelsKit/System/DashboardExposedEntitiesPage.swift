@@ -21,7 +21,7 @@ struct DashboardExposedEntitiesPage: View {
                 || $0.entityId.localizedCaseInsensitiveContains(search)
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        List {
+        HAInsetList {
             Section {
                 ForEach(shown, id: \.entityId) { entity in
                     Button {
@@ -30,10 +30,10 @@ struct DashboardExposedEntitiesPage: View {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entity.name)
-                                    .foregroundStyle(Color(uiColor: .label))
+                                    .haTextStyle(.primary)
                                 Text(entity.entityId)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         } icon: {
                             MaterialDesignIconsImage(
@@ -43,7 +43,7 @@ struct DashboardExposedEntitiesPage: View {
                                 ),
                                 size: 24
                             )
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                         }
                     }
                 }
@@ -51,7 +51,6 @@ struct DashboardExposedEntitiesPage: View {
                 Text(strings.voiceExposedEntities(entityIds.count))
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .navigationTitle(assistant.name)
         .navigationBarTitleDisplayMode(.inline)

@@ -73,7 +73,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 HAInput(label: strings.statesState, text: $draft.state, isRequired: true, keepsCase: true)
                 Text(strings.statesStateAttributes)
                     .font(.footnote)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 TextEditor(text: $draft.attributesYAML)
                     .font(.footnote.monospaced())
                     .autocorrectionDisabled()
@@ -140,7 +140,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                         .font(.headline)
                     Text(entityId)
                         .font(.caption)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         }
@@ -167,7 +167,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     private func current(_ label: String, @ViewBuilder value: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             Spacer(minLength: DesignSystem.Spaces.one)
             value()
         }

@@ -31,7 +31,7 @@ public struct DashboardAssistToolPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 TextEditor(text: $sentences)
                     .autocorrectionDisabled()
@@ -70,11 +70,11 @@ public struct DashboardAssistToolPage<Host: DashboardPanelsHost>: View {
                         if let template = result.template {
                             Text(template)
                                 .font(.footnote.monospaced())
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     } else {
                         Text(strings.assistNoMatch)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 } header: {
                     Label {
@@ -87,7 +87,6 @@ public struct DashboardAssistToolPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.assistTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {

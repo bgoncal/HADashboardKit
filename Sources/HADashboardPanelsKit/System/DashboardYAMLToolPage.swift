@@ -21,7 +21,7 @@ public struct DashboardYAMLToolPage<Host: DashboardPanelsHost>: View {
     }
 
     public var body: some View {
-        List {
+        HAInsetList {
             Section {
                 Button {
                     Task {
@@ -87,7 +87,6 @@ public struct DashboardYAMLToolPage<Host: DashboardPanelsHost>: View {
                 Text(strings.yamlReloadIntroduction)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.toolsYAML)
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -92,7 +92,7 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ info: BackupsInfo) -> some View {
-        List {
+        HAInsetList {
             Section {
                 summary(info)
             }
@@ -107,7 +107,6 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }
@@ -141,7 +140,7 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
                         .font(.headline)
                     Text(description)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             } icon: {
                 MaterialDesignIconsImage(icon: icon, size: 24)
@@ -152,7 +151,7 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
                     .font(.subheadline)
             } icon: {
                 MaterialDesignIconsImage(icon: .calendarSyncIcon, size: 24)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
             }
         }
         .padding(.vertical, 4)

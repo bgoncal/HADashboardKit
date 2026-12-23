@@ -15,11 +15,11 @@ public struct DashboardAreasPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         let overview = AreasOverview(hass: context.hass)
-        List {
+        HAInsetList {
             if overview.isEmpty {
                 Section {
                     Text(strings.config.areasNoAreas)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             ForEach(overview.floors) { floor in
@@ -49,7 +49,6 @@ public struct DashboardAreasPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(strings.config.areasTitle)
         .navigationBarTitleDisplayMode(.large)
     }

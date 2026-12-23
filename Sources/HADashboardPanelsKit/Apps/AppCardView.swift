@@ -25,7 +25,7 @@ struct AppCardView<Host: DashboardAppsHost>: View {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         Text(app.displayName)
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(Color(uiColor: .label))
+                            .haTextStyle(.primary)
                         Text(app.summary + (app.isAvailable ? "" : " (\(strings.stateNotAvailable))"))
                             .font(.system(size: 14))
                             .foregroundStyle(.secondary)

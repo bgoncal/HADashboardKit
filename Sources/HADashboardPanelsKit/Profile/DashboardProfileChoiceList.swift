@@ -12,7 +12,7 @@ struct DashboardProfileChoiceList: View {
     let onSelect: (String) -> Void
 
     var body: some View {
-        List {
+        HAInsetList {
             ForEach(options) { option in
                 Button {
                     if option.id != selection {
@@ -23,11 +23,11 @@ struct DashboardProfileChoiceList: View {
                     HStack {
                         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                             Text(option.title)
-                                .foregroundStyle(Color(uiColor: .label))
+                                .haTextStyle(.primary)
                             if let detail = option.detail {
                                 Text(detail)
                                     .font(.footnote)
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .haTextStyle(.secondary)
                             }
                         }
                         Spacer(minLength: DesignSystem.Spaces.one)
@@ -42,7 +42,6 @@ struct DashboardProfileChoiceList: View {
                 .accessibilityAddTraits(option.id == selection ? .isSelected : [])
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

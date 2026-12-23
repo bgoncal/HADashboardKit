@@ -36,7 +36,7 @@ struct DashboardMediaGridItem: View {
                 .font(.subheadline)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-                .foregroundStyle(Color(uiColor: .label))
+                .haTextStyle(.primary)
         }
     }
 }

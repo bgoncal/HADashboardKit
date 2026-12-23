@@ -54,7 +54,7 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ preferences: AnalyticsPreferences) -> some View {
-        List {
+        HAInsetList {
             Section {
                 ForEach(AnalyticsPreferences.Part.allCases, id: \.self) { part in
                     Toggle(isOn: Binding(
@@ -69,7 +69,7 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
                             Text(title(of: part))
                             Text(preferences.canSet(part) ? description(of: part) : strings.analyticsNeedBase)
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         }
                     }
                     .disabled(!preferences.canSet(part))
@@ -83,7 +83,6 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func title(of part: AnalyticsPreferences.Part) -> String {

@@ -13,13 +13,13 @@ struct DashboardBackupContentRow: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(backup.name)
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 Text(
                     "\(backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))"
                         + " · \(pagesStrings.backup.name(of: backup.type(hasSupervisor: hasSupervisor)))"
                 )
                 .font(.footnote)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
             }
             Spacer(minLength: 8)
             if backup.hasFailures {
@@ -28,7 +28,7 @@ struct DashboardBackupContentRow: View {
             }
             Text(DashboardBackupSupport.size(backup.size, locale: locale))
                 .font(.subheadline)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary)
         }
     }
 }

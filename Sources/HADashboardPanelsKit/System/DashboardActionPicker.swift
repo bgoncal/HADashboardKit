@@ -23,10 +23,10 @@ struct DashboardActionPicker: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(action.name ?? action.id)
-                            .foregroundStyle(Color(uiColor: .label))
+                            .haTextStyle(.primary)
                         Text(action.id)
                             .font(.footnote.monospaced())
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
             }

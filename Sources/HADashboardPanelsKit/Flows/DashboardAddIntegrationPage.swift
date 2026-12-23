@@ -77,7 +77,7 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ integrations: [IntegrationDescription]) -> some View {
-        List {
+        HAInsetList {
             if integrations.isEmpty {
                 DashboardConfigEmptyRow(text: strings.flow.noResults)
             }
@@ -95,11 +95,10 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
                     } label: {
                         row(integration)
                     }
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 }
             }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func row(_ integration: IntegrationDescription) -> some View {
@@ -110,7 +109,7 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
                 if integration.isCustom {
                     Text(strings.flow.custom)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Spacer(minLength: .zero)

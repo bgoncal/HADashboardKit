@@ -31,14 +31,14 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     public var body: some View {
         let entity = observed.entity
         let entry = registries?.entities.first { $0.entityId == entityId }
-        List {
+        HAInsetList {
             Section {
                 DashboardConfigRow(title: context.entityName(entityId)) {
                     DashboardConfigIcon(icon: context.presenter.icon(entityId: entityId, entity: entity))
                 }
                 if let description = configuration?["description"]?.stringValue, !description.isEmpty {
                     Text(description)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             if let entity {
@@ -46,7 +46,7 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
                     if kind == .automation {
                         if entity.state == "unavailable" {
                             Text(strings.config.automationUnavailable)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .haTextStyle(.secondary)
                         } else {
                             Toggle(strings.config.automationEnabled, isOn: Binding(
                                 get: { entity.state == "on" },
@@ -93,7 +93,6 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
                 DashboardAutomationEditorLinks(host: host, entity: entity)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle(context.entityName(entityId))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entityId) {

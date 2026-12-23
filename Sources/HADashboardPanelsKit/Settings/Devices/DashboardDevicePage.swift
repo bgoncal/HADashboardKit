@@ -54,7 +54,7 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
         let entities = registries.entities(ofDevice: device.id)
         let connected = registries.devices.filter { $0.viaDeviceId == device.id }
         let children = registries.devices.filter { $0.parentDeviceId == device.id }
-        return List {
+        return HAInsetList {
             if let disabledBy = device.disabledBy {
                 Section {
                     Label {
@@ -106,7 +106,6 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
             }
             DashboardRelatedAutomationsSections(host: host, related: related)
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }

@@ -39,7 +39,7 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
     }
 
     private func list(_ pipelines: AssistPipelineList) -> some View {
-        List {
+        HAInsetList {
             Section("Assist") {
                 ForEach(pipelines.pipelines) { pipeline in
                     NavigationLink {
@@ -72,7 +72,6 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await load()
         }
@@ -85,13 +84,13 @@ public struct DashboardVoiceAssistantsPage<Host: DashboardPanelsHost>: View {
                 if let language = pipeline.language {
                     Text(locale.localizedString(forIdentifier: language) ?? language)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
             Spacer(minLength: 8)
             if isPreferred {
                 MaterialDesignIconsImage(icon: .starIcon, size: 20)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                     .accessibilityLabel(strings.voicePreferred)
             }
         }

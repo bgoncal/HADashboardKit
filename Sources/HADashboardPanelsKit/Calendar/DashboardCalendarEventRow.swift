@@ -17,14 +17,14 @@ struct DashboardCalendarEventRow: View {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
                 Text(event.summary)
                     .font(.body.weight(.medium))
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                 Text(time)
                     .font(.subheadline)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 if let location = event.location {
                     Label(location, systemSymbol: .mappin)
                         .font(.subheadline)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                         .lineLimit(1)
                 }
             }

@@ -21,20 +21,21 @@ public struct DashboardSystemHardwareAllPage<Host: DashboardSystemPagesHost>: Vi
         Group {
             switch state {
             case let .loaded(devices):
-                List(filtered(devices)) { device in
-                    NavigationLink {
-                        DashboardHardwareDeviceView(device: device)
-                            .modifier(host.surroundings())
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(device.name)
-                            Text(device.devicePath)
-                                .font(.footnote)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                HAInsetList {
+                    ForEach(filtered(devices)) { device in
+                        NavigationLink {
+                            DashboardHardwareDeviceView(device: device)
+                                .modifier(host.surroundings())
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(device.name)
+                                Text(device.devicePath)
+                                    .font(.footnote)
+                                    .haTextStyle(.secondary)
+                            }
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):

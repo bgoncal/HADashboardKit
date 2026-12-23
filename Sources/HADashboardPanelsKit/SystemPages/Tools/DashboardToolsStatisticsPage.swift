@@ -147,11 +147,11 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
 
     private func list(_ statistics: [ToolsStatistic]) -> some View {
         let shown = shown(statistics)
-        return List(selection: $selection) {
+        return HAInsetList(selection: $selection) {
             Section {
                 if shown.isEmpty {
                     Text(strings.statisticsNone)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
                 ForEach(shown) { statistic in
                     row(statistic)
@@ -159,7 +159,6 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .searchable(text: $search, prompt: Text(strings.search))
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
@@ -177,16 +176,16 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
                     if let unit = statistic.unit, !unit.isEmpty {
                         Text(unit)
                             .font(.subheadline)
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 Text([statistic.id, statistic.source].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.footnote.monospaced())
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary)
                 if statistic.issues.isEmpty {
                     Text(strings.statisticsNoIssue)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .haTextStyle(.tertiary)
                 }
                 ForEach(Array(statistic.issues.enumerated()), id: \.offset) { _, issue in
                     Text(strings.issue(issue))
