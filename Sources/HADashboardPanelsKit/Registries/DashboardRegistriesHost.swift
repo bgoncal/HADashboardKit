@@ -24,4 +24,23 @@ extension DashboardRegistriesHost {
         case let .failure(error): error.message ?? ""
         }
     }
+
+    /// Sends the area editor's form and says what went wrong, as ``registriesError(_:)`` does. The
+    /// server names a new area itself, and `onCreated` is told that name.
+    func saveArea(
+        _ data: [String: HADashboardValue],
+        areaId: String?,
+        original: [String: HADashboardValue],
+        onCreated: (String) -> Void
+    ) async -> String? {
+        switch await registries(RegistriesAreaEditor.request(data, areaId: areaId, original: original)) {
+        case let .success(answer):
+            if areaId == nil, let created = answer["area_id"]?.stringValue {
+                onCreated(created)
+            }
+            return nil
+        case let .failure(error):
+            return error.message ?? ""
+        }
+    }
 }
