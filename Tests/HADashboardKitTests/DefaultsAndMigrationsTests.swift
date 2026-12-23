@@ -6,8 +6,12 @@ import Testing
 struct DefaultsAndMigrationsTests {
     // MARK: - Views
 
-    @Test func aViewWithNoTypeIsMasonryAndPanelTrueIsAPanel() {
-        #expect(HADashboardParser.view(from: [:]).type == .masonry)
+    @Test func aViewWithNoTypeTakesTheLayoutOfWhatItHas() {
+        #expect(HADashboardParser.view(from: [:]).type == .sections)
+        #expect(HADashboardParser.view(from: ["sections": []]).type == .sections)
+        #expect(HADashboardParser.view(from: ["cards": []]).type == .masonry)
+        #expect(HADashboardParser.view(from: ["cards": [], "sections": []]).type == .sections)
+        #expect(HADashboardParser.view(from: ["type": "custom:grid-layout"]).type == .unknown)
         #expect(HADashboardParser.view(from: ["panel": true]).type == .panel)
         #expect(HADashboardParser.view(from: ["type": "sections"]).type == .sections)
         #expect(HADashboardParser.view(from: ["type": "sidebar"]).type == .sidebar)

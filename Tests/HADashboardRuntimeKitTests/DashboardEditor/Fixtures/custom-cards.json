@@ -1,0 +1,77 @@
+{
+ "title": "Our house",
+ "background": "var(--background-image)",
+ "kiosk_mode": {"hide_sidebar": true, "non_admin_settings": null},
+ "button_card_templates": {
+  "standard": {"show_state": true, "styles": {"card": [{"border-radius": "12px"}]}, "tap_action": null}
+ },
+ "views": [
+  {
+   "title": "Home",
+   "path": "home",
+   "icon": "mdi:home",
+   "visible": [{"user": "0123456789abcdef"}],
+   "badges": ["person.anna", {"type": "custom:mushroom-template-badge", "content": "{{ states('sensor.t') }}", "color": null}],
+   "cards": [
+    {
+     "type": "custom:button-card",
+     "template": "standard",
+     "entity": "light.kitchen",
+     "double_tap_action": null,
+     "state": [{"value": "on", "styles": {"icon": [{"color": "[[[ return 'red'; ]]]"}]}}],
+     "card_mod": {"style": "ha-card { --x: 1px; }\n"}
+    },
+    {
+     "type": "vertical-stack",
+     "title": null,
+     "cards": [
+      {"type": "custom:mini-graph-card", "entities": [{"entity": "sensor.power", "aggregate_func": null}], "hours_to_show": 0.5},
+      {
+       "type": "horizontal-stack",
+       "cards": [
+        {"type": "tile", "entity": "light.hall", "future_option": {"deep": [1, 2.25, null, true, "5"]}},
+        {"type": "custom:gap-card"}
+       ]
+      }
+     ]
+    },
+    {
+     "type": "conditional",
+     "conditions": [{"condition": "state", "entity": "sun.sun", "state": "above_horizon"}],
+     "card": {"type": "grid", "columns": 2, "square": false, "cards": [{"type": "button", "entity": "switch.fan"}]}
+    }
+   ]
+  },
+  {
+   "title": "Rooms",
+   "path": "rooms",
+   "type": "sections",
+   "max_columns": 3,
+   "future_view_option": {"a": null},
+   "header": {"layout": "center", "card": {"type": "markdown", "text_only": true, "content": "# Hi {{ user }}"}},
+   "cards": [{"type": "entities", "entities": ["light.a", null, {"type": "divider"}]}],
+   "sections": [
+    {
+     "title": "Old title",
+     "cards": [
+      {"type": "tile", "entity": "light.a", "grid_options": {"columns": "full", "rows": "auto"}, "visibility": []},
+      {"type": "custom:apexcharts-card", "series": [{"entity": "sensor.x", "transform": "return x * 2;"}], "yaxis": null}
+     ],
+     "column_span": 2,
+     "future_section_option": null
+    },
+    {"type": "grid", "cards": []},
+    {"strategy": {"type": "custom:my-section", "options": {"a": null}}}
+   ]
+  },
+  {"title": "Sidebar", "type": "sidebar", "cards": [
+   {"type": "weather-forecast", "entity": "weather.home"},
+   {"type": "calendar", "view_layout": {"position": "sidebar", "extra": 1}}
+  ]},
+  {"title": "Map", "panel": true, "cards": [{"type": "custom:big-map", "layers": {"b": 1, "a": null}}]},
+  {"strategy": {"type": "original-states", "areas": {"hidden": null}}},
+  {"title": "Third-party", "type": "custom:grid-layout", "layout": {"grid-template-columns": "1fr 2fr"}, "cards": [
+   {"type": "button", "view_layout": {"grid-area": "main"}}
+  ]}
+ ]
+}

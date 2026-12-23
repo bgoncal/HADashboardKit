@@ -82,7 +82,8 @@ let package = Package(
         .testTarget(
             name: "HADashboardRuntimeKitTests",
             dependencies: ["HADashboardRuntimeKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
-            exclude: ["__Snapshots__"]
+            // The fixtures are read from where the tests are.
+            exclude: ["__Snapshots__", "DashboardEditor/Fixtures"]
         ),
 
         .target(

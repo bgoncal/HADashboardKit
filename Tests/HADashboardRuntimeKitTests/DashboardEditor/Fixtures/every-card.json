@@ -1,0 +1,2568 @@
+{
+ "title": "Every card",
+ "views": [
+  {
+   "title": "Basics",
+   "path": "basics",
+   "icon": "mdi:card-text",
+   "type": "sections",
+   "max_columns": 4,
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "person.alex",
+     "show_entity_picture": true,
+     "show_name": true
+    },
+    {
+     "type": "entity",
+     "entity": "sensor.outside_temperature",
+     "color": "orange",
+     "show_name": true,
+     "name": "Outside"
+    },
+    {
+     "type": "entity",
+     "entity": "light.kitchen_lights",
+     "state_content": [
+      "state",
+      "brightness"
+     ],
+     "tap_action": {
+      "action": "toggle"
+     }
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.front_door",
+     "show_state": true,
+     "show_icon": true
+    },
+    {
+     "type": "entity",
+     "entity": "alarm_control_panel.security",
+     "show_name": false,
+     "color": "red"
+    },
+    {
+     "type": "entity",
+     "entity": "sun.sun",
+     "state_content": "next_rising",
+     "show_name": true
+    },
+    {
+     "type": "entity",
+     "entity": "weather.native_home_demo",
+     "state_content": [
+      "state",
+      "temperature"
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "sensor.front_door_sensor_battery",
+     "show_state": true,
+     "show_icon": false,
+     "show_name": true
+    },
+    {
+     "type": "entity",
+     "entity": "update.demo_add_on",
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "update.demo_add_on",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "timer.laundry",
+     "icon": "mdi:washing-machine",
+     "color": "teal"
+    },
+    {
+     "type": "entity",
+     "entity": "sensor.sun_next_setting",
+     "time_format": "relative",
+     "name": "Sunset"
+    },
+    {
+     "type": "state-label",
+     "entity": "counter.coffee_cups",
+     "name": "Coffee"
+    },
+    {
+     "type": "shortcut",
+     "text": "Energy",
+     "icon": "mdi:lightning-bolt",
+     "color": "amber",
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/every-card/energy"
+     }
+    },
+    {
+     "type": "entity-filter",
+     "entities": [
+      "light.bed_light",
+      "light.ceiling_lights",
+      "light.kitchen_lights",
+      "light.office_rgbw_lights",
+      "light.living_room_rgbww_lights",
+      "light.entrance_color_white_lights"
+     ],
+     "state_filter": [
+      "on"
+     ]
+    }
+   ],
+   "header": {
+    "layout": "center",
+    "badges_position": "bottom",
+    "badges_wrap": "wrap",
+    "card": {
+     "type": "markdown",
+     "text_only": true,
+     "content": "# Every card\nGood {{ 'morning' if now().hour < 12 else 'afternoon' if now().hour < 18 else 'evening' }}, {{ user }}. {{ states.light | selectattr('state', 'eq', 'on') | list | count }} lights are on and it is {{ states('sensor.outside_temperature') }} °C outside."
+    }
+   },
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Entity cards"
+      },
+      {
+       "type": "entity",
+       "entity": "sensor.outside_temperature",
+       "name": "Outside",
+       "footer": {
+        "type": "graph",
+        "entity": "sensor.outside_temperature",
+        "hours_to_show": 24,
+        "detail": 1
+       }
+      },
+      {
+       "type": "entity",
+       "entity": "light.kitchen_lights",
+       "state_color": true,
+       "attribute": "brightness",
+       "unit": "/255",
+       "name": "Kitchen brightness"
+      },
+      {
+       "type": "entity",
+       "entity": "sensor.office_co2",
+       "icon": "mdi:molecule-co2",
+       "theme": "Forest green",
+       "tap_action": {
+        "action": "more-info"
+       }
+      },
+      {
+       "type": "entity",
+       "entity": "binary_sensor.kitchen_window",
+       "state_color": true
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "entities",
+       "title": "Entities card, every row type",
+       "show_header_toggle": true,
+       "state_color": true,
+       "header": {
+        "type": "picture",
+        "image": "/local/living-room.jpg",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/every-card/pictures"
+        }
+       },
+       "entities": [
+        {
+         "type": "section",
+         "label": "Entity rows"
+        },
+        "light.kitchen_lights",
+        {
+         "entity": "switch.decorative_lights",
+         "name": "Decorative (custom name)",
+         "icon": "mdi:string-lights",
+         "secondary_info": "last-changed"
+        },
+        {
+         "entity": "sensor.outside_temperature",
+         "secondary_info": "last-updated"
+        },
+        {
+         "entity": "climate.ecobee"
+        },
+        {
+         "entity": "cover.living_room_window",
+         "secondary_info": "position"
+        },
+        {
+         "entity": "lock.front_door"
+        },
+        {
+         "entity": "media_player.lounge_room"
+        },
+        {
+         "entity": "fan.living_room_fan"
+        },
+        {
+         "entity": "humidifier.hygrostat"
+        },
+        {
+         "entity": "valve.back_garden"
+        },
+        {
+         "entity": "scene.romantic_lights"
+        },
+        {
+         "entity": "script.movie_night"
+        },
+        {
+         "entity": "button.push"
+        },
+        {
+         "entity": "input_button.doorbell_test"
+        },
+        {
+         "entity": "input_boolean.guest_mode"
+        },
+        {
+         "entity": "input_number.target_brightness"
+        },
+        {
+         "entity": "input_number.pool_temperature"
+        },
+        {
+         "entity": "input_select.house_mode"
+        },
+        {
+         "entity": "input_text.welcome_message"
+        },
+        {
+         "entity": "input_datetime.next_service"
+        },
+        {
+         "entity": "input_datetime.bin_day"
+        },
+        {
+         "entity": "input_datetime.wake_up"
+        },
+        {
+         "entity": "number.volume"
+        },
+        {
+         "entity": "select.speed"
+        },
+        {
+         "entity": "text.text"
+        },
+        {
+         "entity": "date.date"
+        },
+        {
+         "entity": "time.time"
+        },
+        {
+         "entity": "datetime.date_and_time"
+        },
+        {
+         "entity": "timer.laundry"
+        },
+        {
+         "entity": "counter.coffee_cups"
+        },
+        {
+         "entity": "event.push_button_press"
+        },
+        {
+         "entity": "update.demo_update_with_progress"
+        },
+        {
+         "entity": "weather.native_home_demo",
+         "secondary_info": "last-changed"
+        },
+        {
+         "entity": "group.downstairs_lights"
+        },
+        {
+         "entity": "person.alex"
+        },
+        {
+         "entity": "sensor.sun_next_rising",
+         "format": "relative"
+        },
+        {
+         "entity": "sensor.sun_next_setting",
+         "format": "time"
+        },
+        {
+         "type": "simple-entity",
+         "entity": "light.bed_light",
+         "name": "Simple entity row (no toggle)"
+        },
+        {
+         "type": "divider"
+        },
+        {
+         "type": "section",
+         "label": "Special rows"
+        },
+        {
+         "type": "attribute",
+         "entity": "climate.ecobee",
+         "attribute": "current_temperature",
+         "name": "Attribute row",
+         "suffix": "°C",
+         "prefix": "~"
+        },
+        {
+         "type": "button",
+         "entity": "light.bed_light",
+         "name": "Button row",
+         "action_name": "Toggle",
+         "tap_action": {
+          "action": "toggle"
+         }
+        },
+        {
+         "type": "buttons",
+         "entities": [
+          {
+           "entity": "light.bed_light",
+           "show_name": true
+          },
+          {
+           "entity": "scene.bright_kitchen",
+           "show_name": true
+          },
+          {
+           "entity": "script.good_night",
+           "icon": "mdi:weather-night",
+           "name": "Night"
+          }
+         ]
+        },
+        {
+         "type": "call-service",
+         "name": "Perform action row",
+         "icon": "mdi:bell-ring",
+         "action_name": "Notify",
+         "action": "persistent_notification.create",
+         "data": {
+          "title": "Hello",
+          "message": "From the perform-action row"
+         }
+        },
+        {
+         "type": "cast",
+         "name": "Cast this dashboard",
+         "view": "basics",
+         "dashboard": "every-card"
+        },
+        {
+         "type": "conditional",
+         "conditions": [
+          {
+           "condition": "state",
+           "entity": "light.kitchen_lights",
+           "state": "on"
+          }
+         ],
+         "row": {
+          "entity": "sensor.fridge_power",
+          "name": "Conditional row (kitchen light on)"
+         }
+        },
+        {
+         "type": "text",
+         "name": "Text row",
+         "icon": "mdi:information",
+         "text": "Static text value"
+        },
+        {
+         "type": "weblink",
+         "name": "Weblink row",
+         "url": "https://www.home-assistant.io",
+         "icon": "mdi:web",
+         "new_tab": true
+        },
+        {
+         "type": "weblink",
+         "name": "Internal link (energy page)",
+         "url": "/energy"
+        },
+        {
+         "type": "divider",
+         "style": {
+          "height": "3px",
+          "background-color": "var(--primary-color)"
+         }
+        }
+       ],
+       "footer": {
+        "type": "buttons",
+        "entities": [
+         {
+          "entity": "light.kitchen_lights"
+         },
+         {
+          "entity": "light.bed_light"
+         },
+         {
+          "entity": "switch.ac"
+         },
+         {
+          "entity": "lock.front_door"
+         }
+        ]
+       }
+      }
+     ],
+     "column_span": 2
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Buttons & glance"
+      },
+      {
+       "type": "button",
+       "entity": "light.bed_light",
+       "show_state": true,
+       "tap_action": {
+        "action": "toggle"
+       },
+       "hold_action": {
+        "action": "more-info"
+       },
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      },
+      {
+       "type": "button",
+       "entity": "script.movie_night",
+       "name": "Movie",
+       "icon_height": "40px",
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      },
+      {
+       "type": "button",
+       "name": "Details",
+       "icon": "mdi:arrow-right-circle",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/every-card/details"
+       },
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      },
+      {
+       "type": "button",
+       "entity": "lock.front_door",
+       "show_name": false,
+       "tap_action": {
+        "action": "toggle",
+        "confirmation": {
+         "text": "Really toggle the front door lock?"
+        }
+       }
+      },
+      {
+       "type": "button",
+       "name": "URL",
+       "icon": "mdi:open-in-new",
+       "tap_action": {
+        "action": "url",
+        "url_path": "https://www.home-assistant.io"
+       }
+      },
+      {
+       "type": "button",
+       "name": "Assist",
+       "icon": "mdi:microphone-message",
+       "tap_action": {
+        "action": "assist",
+        "start_listening": false
+       }
+      },
+      {
+       "type": "glance",
+       "title": "Glance",
+       "columns": 4,
+       "state_color": true,
+       "entities": [
+        "binary_sensor.front_door",
+        "binary_sensor.hallway_motion",
+        "binary_sensor.kitchen_window",
+        "lock.front_door",
+        {
+         "entity": "sensor.outside_temperature",
+         "name": "Out"
+        },
+        {
+         "entity": "person.alex",
+         "show_state": true
+        },
+        {
+         "entity": "light.kitchen_lights",
+         "tap_action": {
+          "action": "toggle"
+         }
+        },
+        {
+         "entity": "sun.sun",
+         "show_last_changed": true
+        }
+       ]
+      },
+      {
+       "type": "glance",
+       "show_name": false,
+       "show_state": false,
+       "entities": [
+        "light.bed_light",
+        "light.ceiling_lights",
+        "light.kitchen_lights",
+        "switch.ac",
+        "fan.ceiling_fan"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Headings"
+      },
+      {
+       "type": "heading",
+       "heading": "Heading with badges",
+       "icon": "mdi:sofa",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/every-card/controls"
+       },
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.outside_temperature",
+         "color": "orange"
+        },
+        {
+         "type": "entity",
+         "entity": "sensor.bedroom_humidity",
+         "show_icon": false
+        },
+        {
+         "type": "entity",
+         "entity": "light.kitchen_lights",
+         "state_content": "brightness",
+         "tap_action": {
+          "action": "toggle"
+         }
+        },
+        {
+         "type": "button",
+         "icon": "mdi:power",
+         "text": "All off",
+         "color": "red",
+         "tap_action": {
+          "action": "perform-action",
+          "perform_action": "light.turn_off",
+          "target": {
+           "entity_id": "all"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Subtitle heading",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "heading",
+       "heading": "Only shown on wide screens",
+       "heading_style": "subtitle",
+       "visibility": [
+        {
+         "condition": "screen",
+         "media_query": "(min-width: 1024px)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Markdown & clocks"
+      },
+      {
+       "type": "markdown",
+       "title": "Markdown with templates",
+       "content": "**Today** is {{ now().strftime('%A %d %B') }}.\n\n| Room | Temperature |\n|---|---|\n| Kitchen | {{ states('sensor.kitchen_temperature') }} °C |\n| Outside | {{ states('sensor.outside_temperature') }} °C |\n\n<ha-alert alert-type=\"info\">Plant: {{ state_attr('plant.monstera', 'problem') }}</ha-alert>\n\n- [x] Done item\n- [ ] Open item\n\n> Quote with <ha-icon icon=\"mdi:home\"></ha-icon> icon"
+      },
+      {
+       "type": "markdown",
+       "content": "Plain text-only markdown card ({{ states | count }} entities).",
+       "text_only": true
+      },
+      {
+       "type": "clock",
+       "clock_style": "digital",
+       "clock_size": "large",
+       "show_seconds": true,
+       "time_format": "24",
+       "title": "Amsterdam"
+      },
+      {
+       "type": "clock",
+       "clock_style": "analog",
+       "clock_size": "medium",
+       "show_seconds": true,
+       "seconds_motion": "continuous",
+       "ticks": "minute",
+       "face_style": "numbers_upright",
+       "border": true,
+       "time_zone": "America/New_York",
+       "title": "New York"
+      },
+      {
+       "type": "clock",
+       "clock_style": "analog",
+       "clock_size": "small",
+       "ticks": "quarter",
+       "face_style": "roman",
+       "no_background": true,
+       "time_zone": "Asia/Tokyo"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Shortcuts & summaries"
+      },
+      {
+       "type": "shortcut",
+       "label": "Energy",
+       "description": "Open the energy view",
+       "icon": "mdi:lightning-bolt",
+       "color": "amber",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/every-card/energy"
+       }
+      },
+      {
+       "type": "shortcut",
+       "label": "Docs",
+       "icon": "mdi:book-open-variant",
+       "color": "blue",
+       "vertical": true,
+       "tap_action": {
+        "action": "url",
+        "url_path": "https://www.home-assistant.io/dashboards/"
+       },
+       "grid_options": {
+        "columns": 3,
+        "rows": 2
+       }
+      },
+      {
+       "type": "home-summary",
+       "summary": "light"
+      },
+      {
+       "type": "home-summary",
+       "summary": "climate"
+      },
+      {
+       "type": "home-summary",
+       "summary": "security"
+      },
+      {
+       "type": "home-summary",
+       "summary": "media_players"
+      },
+      {
+       "type": "home-summary",
+       "summary": "maintenance"
+      },
+      {
+       "type": "home-summary",
+       "summary": "energy"
+      },
+      {
+       "type": "home-summary",
+       "summary": "persons",
+       "vertical": true
+      },
+      {
+       "type": "distribution",
+       "title": "Power distribution",
+       "entities": [
+        {
+         "entity": "sensor.fridge_power",
+         "name": "Fridge"
+        },
+        {
+         "entity": "sensor.washing_machine_power",
+         "name": "Washer",
+         "color": "blue"
+        },
+        {
+         "entity": "sensor.ev_charger_power",
+         "name": "EV"
+        },
+        "sensor.power_strip_with_2_sockets_outlet_1_power",
+        "sensor.power_strip_with_2_sockets_outlet_2_power"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Areas"
+      },
+      {
+       "type": "area",
+       "area": "living_room",
+       "display_type": "picture",
+       "sensor_classes": [
+        "temperature",
+        "humidity",
+        "illuminance"
+       ],
+       "alert_classes": [
+        "occupancy",
+        "moisture"
+       ],
+       "features": [
+        {
+         "type": "area-controls"
+        }
+       ],
+       "features_position": "bottom"
+      },
+      {
+       "type": "area",
+       "area": "kitchen",
+       "display_type": "compact",
+       "sensor_classes": [
+        "temperature"
+       ],
+       "alert_classes": [
+        "window",
+        "smoke"
+       ],
+       "features": [
+        {
+         "type": "area-controls",
+         "controls": [
+          "light",
+          "switch"
+         ]
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "area",
+       "area": "garden",
+       "display_type": "camera",
+       "camera_view": "auto",
+       "navigation_path": "/every-card/pictures"
+      },
+      {
+       "type": "area",
+       "area": "bedroom",
+       "display_type": "icon",
+       "color": "purple",
+       "vertical": true,
+       "grid_options": {
+        "columns": 6,
+        "rows": 2
+       }
+      },
+      {
+       "type": "area",
+       "area": "office",
+       "display_type": "icon",
+       "grid_options": {
+        "columns": 6,
+        "rows": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Maintenance cards"
+      },
+      {
+       "type": "repairs"
+      },
+      {
+       "type": "updates"
+      },
+      {
+       "type": "discovered-devices"
+      },
+      {
+       "type": "repairs",
+       "vertical": true,
+       "hide_empty": true,
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      },
+      {
+       "type": "updates",
+       "vertical": true,
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      },
+      {
+       "type": "discovered-devices",
+       "vertical": true,
+       "grid_options": {
+        "columns": 4,
+        "rows": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Controls",
+   "path": "controls",
+   "icon": "mdi:gesture-tap-button",
+   "type": "sections",
+   "max_columns": 4,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Climate"
+      },
+      {
+       "type": "thermostat",
+       "entity": "climate.ecobee",
+       "features": [
+        {
+         "type": "climate-hvac-modes",
+         "hvac_modes": [
+          "off",
+          "heat_cool",
+          "cool",
+          "auto"
+         ]
+        },
+        {
+         "type": "climate-preset-modes",
+         "style": "dropdown"
+        }
+       ]
+      },
+      {
+       "type": "thermostat",
+       "entity": "climate.heatpump",
+       "show_current_as_primary": true,
+       "name": "Heat pump"
+      },
+      {
+       "type": "thermostat",
+       "entity": "water_heater.demo_water_heater",
+       "features": [
+        {
+         "type": "water-heater-operation-modes",
+         "operation_modes": [
+          "eco",
+          "electric",
+          "performance",
+          "off"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "humidifier",
+       "entity": "humidifier.hygrostat",
+       "features": [
+        {
+         "type": "humidifier-modes",
+         "style": "icons"
+        },
+        {
+         "type": "humidifier-toggle"
+        }
+       ]
+      },
+      {
+       "type": "humidifier",
+       "entity": "humidifier.dehumidifier",
+       "show_current_as_primary": true
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Lights & media"
+      },
+      {
+       "type": "light",
+       "entity": "light.living_room_rgbww_lights"
+      },
+      {
+       "type": "light",
+       "entity": "light.bed_light",
+       "name": "Bed",
+       "icon": "mdi:bed",
+       "hold_action": {
+        "action": "more-info"
+       }
+      },
+      {
+       "type": "media-control",
+       "entity": "media_player.lounge_room"
+      },
+      {
+       "type": "media-control",
+       "entity": "media_player.walkman",
+       "theme": "Midnight"
+      },
+      {
+       "type": "media-control",
+       "entity": "media_player.bedroom_tv"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Security & plants"
+      },
+      {
+       "type": "alarm-panel",
+       "entity": "alarm_control_panel.security",
+       "name": "House alarm",
+       "states": [
+        "arm_home",
+        "arm_away",
+        "arm_night",
+        "arm_vacation",
+        "arm_custom_bypass"
+       ]
+      },
+      {
+       "type": "alarm-panel",
+       "entity": "alarm_control_panel.security",
+       "name": "Default arm buttons",
+       "theme": "Sunset"
+      },
+      {
+       "type": "plant-status",
+       "entity": "plant.monstera",
+       "name": "Monstera"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Weather"
+      },
+      {
+       "type": "weather-forecast",
+       "entity": "weather.native_home_demo",
+       "forecast_type": "daily",
+       "show_current": true,
+       "show_forecast": true,
+       "secondary_info_attribute": "humidity"
+      },
+      {
+       "type": "weather-forecast",
+       "entity": "weather.native_home_demo",
+       "forecast_type": "hourly",
+       "forecast_slots": 6,
+       "round_temperature": true,
+       "name": "Hourly"
+      },
+      {
+       "type": "weather-forecast",
+       "entity": "weather.demo_weather_north",
+       "forecast_type": "twice_daily",
+       "secondary_info_attribute": "wind_speed"
+      },
+      {
+       "type": "weather-forecast",
+       "entity": "weather.demo_weather_south",
+       "show_forecast": false
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Tiles"
+      },
+      {
+       "type": "tile",
+       "entity": "light.kitchen_lights"
+      },
+      {
+       "type": "tile",
+       "entity": "light.bed_light",
+       "vertical": true,
+       "hide_state": false,
+       "icon_tap_action": {
+        "action": "toggle"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "climate.hvac",
+       "state_content": [
+        "state",
+        "current_temperature",
+        "fan_mode"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "media_player.walkman",
+       "show_entity_picture": true,
+       "state_content": [
+        "media_title",
+        "media_artist"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "person.alex",
+       "show_entity_picture": true,
+       "state_content": [
+        "state",
+        "last_changed"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.outside_temperature",
+       "color": "deep-orange",
+       "name": "Temperature outside",
+       "icon": "mdi:thermometer"
+      },
+      {
+       "type": "tile",
+       "entity": "lock.front_door",
+       "color": "red",
+       "hide_state": true
+      },
+      {
+       "type": "tile",
+       "entity": "vacuum.demo_vacuum_0_ground_floor",
+       "vertical": true
+      },
+      {
+       "type": "tile",
+       "entity": "cover.garage_door",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "icon_tap_action": {
+        "action": "toggle"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "update.demo_update_with_progress"
+      },
+      {
+       "type": "tile",
+       "entity": "plant.monstera"
+      },
+      {
+       "type": "tile",
+       "entity": "timer.laundry"
+      },
+      {
+       "type": "tile",
+       "entity": "event.push_button_press",
+       "state_content": "last_changed"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.sun_next_rising",
+       "time_format": "relative"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Toggle groups"
+      },
+      {
+       "type": "toggle-group",
+       "title": "Downstairs lights",
+       "entities": [
+        "light.kitchen_lights",
+        "light.living_room_rgbww_lights",
+        "light.entrance_color_white_lights",
+        "light.ceiling_lights"
+       ]
+      },
+      {
+       "type": "toggle-group",
+       "title": "Outlets",
+       "color": "teal",
+       "vertical": true,
+       "entities": [
+        "switch.power_strip_with_2_sockets_outlet_1",
+        "switch.power_strip_with_2_sockets_outlet_2",
+        "switch.power_strip_with_2_sockets_outlet_3",
+        "switch.power_strip_with_2_sockets_outlet_4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pictures",
+   "path": "pictures",
+   "icon": "mdi:image-multiple",
+   "type": "masonry",
+   "cards": [
+    {
+     "type": "picture",
+     "image": "/local/living-room.jpg",
+     "alt_text": "Living room",
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/every-card/basics"
+     }
+    },
+    {
+     "type": "picture",
+     "image_entity": "image.qr_code",
+     "alt_text": "Image entity"
+    },
+    {
+     "type": "picture",
+     "image": {
+      "media_content_id": "media-source://media_source/local/images/blue-green-gradient.png",
+      "media_content_type": "image/png"
+     },
+     "alt_text": "Image from the local media source"
+    },
+    {
+     "type": "picture-elements",
+     "title": "Picture elements (floor plan)",
+     "image": "/local/floorplan.png",
+     "elements": [
+      {
+       "type": "state-badge",
+       "entity": "sensor.outside_temperature",
+       "style": {
+        "top": "15%",
+        "left": "12%"
+       }
+      },
+      {
+       "type": "state-icon",
+       "entity": "light.living_room_rgbww_lights",
+       "tap_action": {
+        "action": "toggle"
+       },
+       "style": {
+        "top": "50%",
+        "left": "25%"
+       }
+      },
+      {
+       "type": "state-icon",
+       "entity": "light.kitchen_lights",
+       "tap_action": {
+        "action": "toggle"
+       },
+       "state_color": true,
+       "style": {
+        "top": "25%",
+        "left": "75%"
+       }
+      },
+      {
+       "type": "state-label",
+       "entity": "sensor.kitchen_temperature",
+       "prefix": "Kitchen ",
+       "style": {
+        "top": "40%",
+        "left": "75%",
+        "color": "black"
+       }
+      },
+      {
+       "type": "state-label",
+       "entity": "climate.hvac",
+       "attribute": "current_temperature",
+       "suffix": " °C",
+       "style": {
+        "top": "65%",
+        "left": "25%"
+       }
+      },
+      {
+       "type": "service-button",
+       "title": "All off",
+       "action": "light.turn_off",
+       "data": {
+        "entity_id": "all"
+       },
+       "style": {
+        "top": "88%",
+        "left": "25%"
+       }
+      },
+      {
+       "type": "icon",
+       "icon": "mdi:home-import-outline",
+       "title": "Go to basics",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/every-card/basics"
+       },
+       "style": {
+        "top": "88%",
+        "left": "88%",
+        "color": "var(--primary-color)"
+       }
+      },
+      {
+       "type": "image",
+       "entity": "light.bed_light",
+       "image": "/local/living-room.jpg",
+       "state_image": {
+        "on": "/local/living-room.jpg"
+       },
+       "filter": "brightness(110%)",
+       "state_filter": {
+        "off": "brightness(40%) saturate(0)"
+       },
+       "tap_action": {
+        "action": "toggle"
+       },
+       "style": {
+        "top": "75%",
+        "left": "75%",
+        "width": "22%",
+        "border-radius": "8px"
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "state",
+         "entity": "binary_sensor.kitchen_window",
+         "state": "on"
+        }
+       ],
+       "elements": [
+        {
+         "type": "icon",
+         "icon": "mdi:window-open-variant",
+         "style": {
+          "top": "12%",
+          "left": "88%",
+          "color": "red"
+         }
+        },
+        {
+         "type": "state-label",
+         "entity": "binary_sensor.kitchen_window",
+         "style": {
+          "top": "12%",
+          "left": "68%",
+          "color": "red"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "picture-entity",
+     "entity": "camera.demo_camera",
+     "camera_view": "auto",
+     "show_state": true,
+     "show_name": true
+    },
+    {
+     "type": "picture-entity",
+     "entity": "light.bed_light",
+     "image": "/local/living-room.jpg",
+     "state_image": {
+      "off": "/local/floorplan.png"
+     },
+     "tap_action": {
+      "action": "toggle"
+     }
+    },
+    {
+     "type": "picture-glance",
+     "title": "Living room",
+     "image": "/local/living-room.jpg",
+     "entity": "light.living_room_rgbww_lights",
+     "entities": [
+      "light.living_room_rgbww_lights",
+      "switch.decorative_lights",
+      "binary_sensor.living_room_occupancy",
+      {
+       "entity": "lock.front_door",
+       "show_state": true
+      },
+      "media_player.lounge_room"
+     ]
+    },
+    {
+     "type": "picture-glance",
+     "title": "Camera",
+     "camera_image": "camera.demo_camera_png",
+     "camera_view": "auto",
+     "entities": [
+      "binary_sensor.movement_backyard",
+      "valve.back_garden"
+     ]
+    },
+    {
+     "type": "iframe",
+     "url": "https://www.openstreetmap.org/export/embed.html?bbox=4.880%2C52.367%2C4.905%2C52.379&layer=mapnik",
+     "aspect_ratio": "60%",
+     "title": "iframe (OpenStreetMap)"
+    },
+    {
+     "type": "map",
+     "title": "Map",
+     "entities": [
+      "person.alex",
+      "person.sam",
+      "person.robin",
+      "zone.office",
+      "zone.school",
+      "zone.gym"
+     ],
+     "hours_to_show": 24,
+     "aspect_ratio": "16:9"
+    }
+   ]
+  },
+  {
+   "title": "Graphs & stats",
+   "path": "graphs",
+   "icon": "mdi:chart-line",
+   "type": "sections",
+   "max_columns": 4,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Gauges"
+      },
+      {
+       "type": "gauge",
+       "entity": "sensor.office_co2",
+       "min": 400,
+       "max": 1600,
+       "severity": {
+        "green": 400,
+        "yellow": 900,
+        "red": 1200
+       },
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "gauge",
+       "entity": "sensor.home_battery_charge",
+       "needle": true,
+       "name": "Battery",
+       "segments": [
+        {
+         "from": 0,
+         "color": "#db4437",
+         "label": "Low"
+        },
+        {
+         "from": 25,
+         "color": "#ffa600",
+         "label": "Medium"
+        },
+        {
+         "from": 60,
+         "color": "#43a047",
+         "label": "Good"
+        }
+       ],
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "gauge",
+       "entity": "climate.hvac",
+       "attribute": "current_humidity",
+       "unit": "%",
+       "name": "HVAC humidity",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "gauge",
+       "entity": "sensor.grid_power",
+       "min": -3000,
+       "max": 9000,
+       "needle": true,
+       "grid_options": {
+        "columns": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Sensor cards"
+      },
+      {
+       "type": "sensor",
+       "entity": "sensor.outside_temperature",
+       "graph": "line",
+       "hours_to_show": 24,
+       "detail": 2
+      },
+      {
+       "type": "sensor",
+       "entity": "sensor.kitchen_temperature",
+       "graph": "line",
+       "limits": {
+        "min": 15,
+        "max": 25
+       },
+       "hours_to_show": 6
+      },
+      {
+       "type": "sensor",
+       "entity": "sensor.office_co2",
+       "graph": "none",
+       "name": "CO2 (no graph)"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "History graphs"
+      },
+      {
+       "type": "history-graph",
+       "title": "Temperatures",
+       "hours_to_show": 24,
+       "entities": [
+        "sensor.outside_temperature",
+        "sensor.kitchen_temperature",
+        {
+         "entity": "climate.hvac",
+         "name": "HVAC"
+        }
+       ]
+      },
+      {
+       "type": "history-graph",
+       "title": "Timeline",
+       "hours_to_show": 6,
+       "entities": [
+        "binary_sensor.front_door",
+        "binary_sensor.hallway_motion",
+        "switch.decorative_lights",
+        "light.kitchen_lights",
+        "input_select.house_mode"
+       ]
+      },
+      {
+       "type": "history-graph",
+       "title": "Power (log scale)",
+       "hours_to_show": 12,
+       "logarithmic_scale": true,
+       "entities": [
+        "sensor.fridge_power",
+        "sensor.washing_machine_power",
+        "sensor.grid_power"
+       ]
+      }
+     ],
+     "column_span": 2
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Statistic cards"
+      },
+      {
+       "type": "statistic",
+       "entity": "sensor.outside_temperature",
+       "stat_type": "mean",
+       "period": {
+        "calendar": {
+         "period": "day"
+        }
+       },
+       "name": "Mean today",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "statistic",
+       "entity": "sensor.outside_temperature",
+       "stat_type": "max",
+       "period": {
+        "calendar": {
+         "period": "week"
+        }
+       },
+       "name": "Max this week",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "statistic",
+       "entity": "sensor.office_co2",
+       "stat_type": "min",
+       "period": {
+        "rolling_window": {
+         "duration": {
+          "hours": 24
+         }
+        }
+       },
+       "name": "Min last 24 h",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "statistic",
+       "entity": "nativedemo:grid_import",
+       "stat_type": "change",
+       "period": {
+        "calendar": {
+         "period": "month"
+        }
+       },
+       "name": "Grid import this month",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "statistic",
+       "entity": "nativedemo:solar_production",
+       "stat_type": "change",
+       "period": {
+        "calendar": {
+         "period": "day",
+         "offset": -1
+        }
+       },
+       "name": "Solar yesterday",
+       "icon": "mdi:solar-power"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Statistics graphs"
+      },
+      {
+       "type": "statistics-graph",
+       "title": "Temperature (30 days, daily mean/min/max)",
+       "entities": [
+        "sensor.outside_temperature",
+        "sensor.kitchen_temperature"
+       ],
+       "stat_types": [
+        "mean",
+        "min",
+        "max"
+       ],
+       "chart_type": "line",
+       "period": "day",
+       "days_to_show": 30
+      },
+      {
+       "type": "statistics-graph",
+       "title": "Energy per day (bar)",
+       "entities": [
+        "nativedemo:grid_import",
+        "nativedemo:solar_production",
+        "nativedemo:grid_export"
+       ],
+       "stat_types": [
+        "change"
+       ],
+       "chart_type": "bar",
+       "period": "day",
+       "days_to_show": 14
+      },
+      {
+       "type": "statistics-graph",
+       "title": "Hourly CO2 (stacked)",
+       "entities": [
+        "sensor.office_co2"
+       ],
+       "stat_types": [
+        "mean"
+       ],
+       "chart_type": "line",
+       "period": "hour",
+       "days_to_show": 2,
+       "hide_legend": true
+      },
+      {
+       "type": "statistics-graph",
+       "title": "Devices per week (stacked)",
+       "entities": [
+        "nativedemo:fridge_energy",
+        "nativedemo:washing_machine_energy",
+        "nativedemo:ev_charger_energy"
+       ],
+       "stat_types": [
+        "change"
+       ],
+       "chart_type": "bar-stack",
+       "period": "week",
+       "days_to_show": 60
+      }
+     ],
+     "column_span": 2
+    }
+   ]
+  },
+  {
+   "title": "Lists & time",
+   "path": "lists",
+   "icon": "mdi:format-list-checks",
+   "type": "sections",
+   "max_columns": 4,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Calendars"
+      },
+      {
+       "type": "calendar",
+       "title": "This week",
+       "initial_view": "listWeek",
+       "entities": [
+        "calendar.family",
+        "calendar.bins_chores",
+        "calendar.calendar_1"
+       ]
+      },
+      {
+       "type": "calendar",
+       "initial_view": "dayGridMonth",
+       "entities": [
+        "calendar.family",
+        "calendar.bins_chores",
+        "calendar.calendar_2"
+       ]
+      },
+      {
+       "type": "calendar",
+       "initial_view": "dayGridDay",
+       "entities": [
+        "calendar.family"
+       ]
+      }
+     ],
+     "column_span": 2
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "To-do lists"
+      },
+      {
+       "type": "todo-list",
+       "entity": "todo.chores",
+       "title": "Chores"
+      },
+      {
+       "type": "todo-list",
+       "entity": "todo.groceries",
+       "hide_completed": true,
+       "sort": "alpha_asc"
+      },
+      {
+       "type": "todo-list",
+       "entity": "todo.chores",
+       "hide_create": true,
+       "due_date_period": {
+        "calendar": {
+         "period": "week"
+        }
+       },
+       "title": "Due this week"
+      },
+      {
+       "type": "shopping-list",
+       "title": "Shopping list (legacy card)"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Logbook"
+      },
+      {
+       "type": "logbook",
+       "title": "Logbook (last 24 h)",
+       "hours_to_show": 24,
+       "target": {
+        "entity_id": [
+         "switch.decorative_lights",
+         "binary_sensor.front_door",
+         "binary_sensor.hallway_motion",
+         "light.kitchen_lights",
+         "timer.laundry"
+        ]
+       }
+      },
+      {
+       "type": "logbook",
+       "title": "Kitchen area logbook",
+       "hours_to_show": 48,
+       "target": {
+        "area_id": [
+         "kitchen"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Map"
+      },
+      {
+       "type": "map",
+       "entities": [
+        {
+         "entity": "person.alex"
+        },
+        {
+         "entity": "person.sam"
+        },
+        {
+         "entity": "person.robin",
+         "label_mode": "state"
+        },
+        "device_tracker.demo_paulus",
+        "zone.home"
+       ],
+       "geo_location_sources": [
+        "all"
+       ],
+       "hours_to_show": 48,
+       "default_zoom": 12,
+       "theme_mode": "auto",
+       "fit_zones": true,
+       "grid_options": {
+        "columns": 12,
+        "rows": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Energy",
+   "path": "energy",
+   "icon": "mdi:lightning-bolt",
+   "type": "sections",
+   "max_columns": 3,
+   "badges": [
+    {
+     "type": "power-total"
+    },
+    {
+     "type": "gas-total"
+    },
+    {
+     "type": "water-total"
+    },
+    {
+     "type": "entity",
+     "entity": "sensor.electricity_price",
+     "show_name": true,
+     "color": "amber"
+    }
+   ],
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "energy-date-selection"
+      },
+      {
+       "type": "energy-compare"
+      }
+     ],
+     "column_span": 3
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Flow"
+      },
+      {
+       "type": "energy-distribution",
+       "title": "Energy distribution",
+       "link_dashboard": true
+      },
+      {
+       "type": "energy-sankey",
+       "title": "Energy sankey",
+       "group_by_floor": true,
+       "group_by_area": true
+      },
+      {
+       "type": "energy-sources-table",
+       "title": "Sources"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Graphs"
+      },
+      {
+       "type": "energy-usage-graph",
+       "title": "Usage"
+      },
+      {
+       "type": "energy-solar-graph",
+       "title": "Solar"
+      },
+      {
+       "type": "energy-gas-graph",
+       "title": "Gas"
+      },
+      {
+       "type": "energy-water-graph",
+       "title": "Water"
+      },
+      {
+       "type": "energy-devices-graph",
+       "title": "Devices",
+       "max_devices": 5,
+       "modes": [
+        "bar",
+        "pie"
+       ]
+      },
+      {
+       "type": "energy-devices-detail-graph",
+       "title": "Devices detail"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Gauges"
+      },
+      {
+       "type": "energy-grid-neutrality-gauge"
+      },
+      {
+       "type": "energy-solar-consumed-gauge"
+      },
+      {
+       "type": "energy-self-sufficiency-gauge"
+      },
+      {
+       "type": "energy-carbon-consumed-gauge"
+      },
+      {
+       "type": "energy-grid-balance"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Power & water"
+      },
+      {
+       "type": "power-sources-graph",
+       "title": "Power sources",
+       "show_legend": true
+      },
+      {
+       "type": "power-sankey",
+       "title": "Power sankey",
+       "layout": "vertical"
+      },
+      {
+       "type": "water-sankey",
+       "title": "Water sankey"
+      },
+      {
+       "type": "water-flow-sankey",
+       "title": "Water flow sankey"
+      }
+     ],
+     "column_span": 3
+    }
+   ]
+  },
+  {
+   "title": "Stacks & layout",
+   "path": "stacks",
+   "icon": "mdi:view-dashboard-variant",
+   "type": "sections",
+   "max_columns": 4,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Stacks & grid"
+      },
+      {
+       "type": "horizontal-stack",
+       "title": "Horizontal stack",
+       "cards": [
+        {
+         "type": "button",
+         "entity": "light.bed_light"
+        },
+        {
+         "type": "button",
+         "entity": "light.kitchen_lights"
+        },
+        {
+         "type": "button",
+         "entity": "switch.ac"
+        }
+       ]
+      },
+      {
+       "type": "vertical-stack",
+       "title": "Vertical stack",
+       "cards": [
+        {
+         "type": "entity",
+         "entity": "sensor.outside_temperature"
+        },
+        {
+         "type": "horizontal-stack",
+         "cards": [
+          {
+           "type": "gauge",
+           "entity": "sensor.bedroom_humidity"
+          },
+          {
+           "type": "gauge",
+           "entity": "sensor.home_battery_charge"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "grid",
+       "title": "Grid card (3 columns, square)",
+       "columns": 3,
+       "square": true,
+       "cards": [
+        {
+         "type": "button",
+         "entity": "light.bed_light"
+        },
+        {
+         "type": "button",
+         "entity": "light.ceiling_lights"
+        },
+        {
+         "type": "button",
+         "entity": "light.office_rgbw_lights"
+        },
+        {
+         "type": "button",
+         "entity": "fan.ceiling_fan"
+        },
+        {
+         "type": "button",
+         "entity": "switch.decorative_lights"
+        },
+        {
+         "type": "button",
+         "entity": "lock.kitchen_door"
+        }
+       ]
+      },
+      {
+       "type": "grid",
+       "columns": 2,
+       "square": false,
+       "cards": [
+        {
+         "type": "tile",
+         "entity": "light.bed_light"
+        },
+        {
+         "type": "tile",
+         "entity": "cover.hall_window"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Conditional cards"
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "state",
+         "entity": "light.kitchen_lights",
+         "state": "on"
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "Shown while the **kitchen lights are on**."
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "numeric_state",
+         "entity": "sensor.outside_temperature",
+         "below": 10
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "It is below 10 °C outside."
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "screen",
+         "media_query": "(max-width: 767px)"
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "Shown on narrow screens (phone)."
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "user",
+         "users": [
+          "ec64ef800f5441c580b78376265aa66c"
+         ]
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "Shown only to the **Demo** user."
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "or",
+         "conditions": [
+          {
+           "condition": "state",
+           "entity": "input_boolean.guest_mode",
+           "state": "on"
+          },
+          {
+           "condition": "and",
+           "conditions": [
+            {
+             "condition": "time",
+             "after": "18:00:00",
+             "before": "23:59:00"
+            },
+            {
+             "condition": "state",
+             "entity": "person.sam",
+             "state": "home"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "Or/and/time condition: guest mode on, or Sam home in the evening."
+       }
+      },
+      {
+       "type": "conditional",
+       "conditions": [
+        {
+         "condition": "not",
+         "conditions": [
+          {
+           "condition": "state",
+           "entity": "lock.front_door",
+           "state": "locked"
+          }
+         ]
+        }
+       ],
+       "card": {
+        "type": "markdown",
+        "content": "Front door is **not** locked."
+       }
+      },
+      {
+       "type": "markdown",
+       "content": "Card with **visibility**: shown while guest mode is off.",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "input_boolean.guest_mode",
+         "state": "off"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Entity filter"
+      },
+      {
+       "type": "entity-filter",
+       "entities": [
+        "light.bed_light",
+        "light.ceiling_lights",
+        "light.kitchen_lights",
+        "light.office_rgbw_lights",
+        "light.living_room_rgbww_lights",
+        "light.entrance_color_white_lights"
+       ],
+       "state_filter": [
+        "on"
+       ],
+       "card": {
+        "type": "entities",
+        "title": "Lights that are on"
+       }
+      },
+      {
+       "type": "entity-filter",
+       "entities": [
+        "sensor.front_door_sensor_battery",
+        "sensor.thermostat_battery",
+        "sensor.remote_battery",
+        "sensor.monstera_battery",
+        "sensor.outside_temperature_battery"
+       ],
+       "conditions": [
+        {
+         "condition": "numeric_state",
+         "below": 50
+        }
+       ],
+       "card": {
+        "type": "glance",
+        "title": "Batteries below 50 %"
+       }
+      },
+      {
+       "type": "entity-filter",
+       "entities": [
+        "binary_sensor.bathroom_leak"
+       ],
+       "state_filter": [
+        "on"
+       ],
+       "show_empty": false,
+       "card": {
+        "type": "entities",
+        "title": "Leaks (hidden when empty)"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "column_span": 2,
+     "background": {
+      "color": "teal",
+      "opacity": 15
+     },
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Section with background, spanning 2 columns"
+      },
+      {
+       "type": "tile",
+       "entity": "light.kitchen_lights",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.bed_light",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.outside_temperature",
+       "grid_options": {
+        "columns": 4
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.bedroom_humidity",
+       "grid_options": {
+        "columns": 4
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.office_co2",
+       "grid_options": {
+        "columns": 4
+       }
+      },
+      {
+       "type": "markdown",
+       "content": "Card with grid_options columns: full, rows: 2",
+       "grid_options": {
+        "columns": "full",
+        "rows": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "input_boolean.vacation_mode",
+       "state": "on"
+      }
+     ],
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Section shown only in vacation mode"
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.vacation_mode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Panel map",
+   "path": "panel",
+   "icon": "mdi:map",
+   "type": "panel",
+   "cards": [
+    {
+     "type": "map",
+     "entities": [
+      "person.alex",
+      "person.sam",
+      "person.robin",
+      "zone.office",
+      "zone.school",
+      "zone.gym",
+      "zone.vondelpark"
+     ],
+     "geo_location_sources": [
+      "all"
+     ],
+     "hours_to_show": 48,
+     "default_zoom": 13
+    }
+   ]
+  },
+  {
+   "title": "Sidebar",
+   "path": "sidebar",
+   "icon": "mdi:page-layout-sidebar-right",
+   "type": "sidebar",
+   "cards": [
+    {
+     "type": "weather-forecast",
+     "entity": "weather.native_home_demo",
+     "forecast_type": "hourly"
+    },
+    {
+     "type": "entities",
+     "title": "Main column",
+     "entities": [
+      "light.kitchen_lights",
+      "light.bed_light",
+      "climate.hvac"
+     ]
+    },
+    {
+     "type": "markdown",
+     "content": "This card sits in the sidebar column.",
+     "view_layout": {
+      "position": "sidebar"
+     }
+    },
+    {
+     "type": "glance",
+     "entities": [
+      "person.alex",
+      "person.sam",
+      "person.robin"
+     ],
+     "view_layout": {
+      "position": "sidebar"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Themed",
+   "path": "themed",
+   "icon": "mdi:palette",
+   "type": "sections",
+   "theme": "Midnight",
+   "background": {
+    "image": "/local/living-room.jpg",
+    "opacity": 25,
+    "size": "cover",
+    "alignment": "center",
+    "attachment": "fixed"
+   },
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "View with the Midnight theme and a background image"
+      },
+      {
+       "type": "tile",
+       "entity": "light.kitchen_lights"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.hvac"
+      },
+      {
+       "type": "entity",
+       "entity": "sensor.outside_temperature"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "theme": "Forest green",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Section with the Forest green theme"
+      },
+      {
+       "type": "tile",
+       "entity": "light.bed_light"
+      },
+      {
+       "type": "button",
+       "entity": "switch.ac"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "theme": "Sunset",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Section with the Sunset theme"
+      },
+      {
+       "type": "tile",
+       "entity": "fan.living_room_fan",
+       "features": [
+        {
+         "type": "fan-speed"
+        }
+       ]
+      },
+      {
+       "type": "gauge",
+       "entity": "sensor.bedroom_humidity",
+       "theme": "Sunset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Details",
+   "path": "details",
+   "subview": true,
+   "back_path": "/every-card/basics",
+   "type": "sections",
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "A subview"
+      },
+      {
+       "type": "markdown",
+       "content": "Subviews are reached by navigation only and have a back arrow."
+      },
+      {
+       "type": "tile",
+       "entity": "light.bed_light"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

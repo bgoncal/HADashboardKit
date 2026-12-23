@@ -15,6 +15,16 @@ public extension HADashboardValue {
         }
     }
 
+    /// Reads a YAML document with the keys whose value is null, for a configuration that is edited and
+    /// written back whole.
+    init(preservingYAML yaml: String) throws {
+        do {
+            self = try HADashboardValue(preserving: Yams.load(yaml: yaml))
+        } catch {
+            throw HADashboardParserError.invalidYAML(String(describing: error))
+        }
+    }
+
     /// Reads a JSON document, for example the reply to `lovelace/config`.
     init(json: Data) throws {
         do {
