@@ -153,7 +153,7 @@ struct CardFeatureControlsTests {
             "return_home",
         ])
         #expect(VacuumCommand.defaults == [.startPause, .stop, .returnHome])
-        #expect(LawnMowerCommand.allCases.map(\.rawValue) == ["start_pause", "dock"])
+        #expect(LawnMowerCommand.allCases.map(\.rawValue) == ["start_pause", "stop", "dock"])
         #expect(CounterAction.allCases.map(\.rawValue) == ["decrement", "reset", "increment"])
     }
 }

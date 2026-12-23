@@ -48,7 +48,7 @@ public enum FeatureCommands {
             }
     }
 
-    /// The mower's commands the feature names, or start/pause and dock.
+    /// The mower's commands the feature names, or every one it knows.
     public static func lawnMower(_ entity: HAEntity, commands: [String]?, strings: DashboardStrings)
         -> [FeatureCommandButton] {
         let features = DashboardEntityAttributes(entity).supportedFeatures
@@ -70,6 +70,11 @@ public enum FeatureCommands {
                             id: command.rawValue, icon: .playIcon, label: strings.lawnMowerStart,
                             service: .startMowing, isDisabled: isUnavailable
                         )
+                case .stop:
+                    return FeatureCommandButton(
+                        id: command.rawValue, icon: .stopIcon, label: strings.lawnMowerStop, service: .stop,
+                        isDisabled: isUnavailable || state == .docked || state == .idle
+                    )
                 case .dock:
                     return FeatureCommandButton(
                         id: command.rawValue, icon: .homeImportOutlineIcon, label: strings.lawnMowerDock,

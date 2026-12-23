@@ -145,6 +145,7 @@ public struct DashboardFormView: View {
                 isRequired: field.isRequired,
                 isDisabled: isDisabled,
                 fieldContext: fieldContext(field),
+                placeholder: field.isRequired ? nil : field.defaultValue,
                 localize: localize
             )
         case let .string(format, _):

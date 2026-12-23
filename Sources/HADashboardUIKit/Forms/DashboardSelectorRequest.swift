@@ -12,6 +12,8 @@ public struct DashboardSelectorRequest {
     /// What the form around the field knows that the field reads: the values of the fields its
     /// `context` names, and what the form itself was given (`filter_entity`: the card's entity).
     public let fieldContext: [String: HADashboardValue]
+    /// What is meant while there is no value: a switch that is on unless somebody turns it off.
+    public let placeholder: HADashboardValue?
     /// The words of a selector's translation key.
     public let localize: (String) -> String?
 
@@ -23,6 +25,7 @@ public struct DashboardSelectorRequest {
         isRequired: Bool = false,
         isDisabled: Bool = false,
         fieldContext: [String: HADashboardValue] = [:],
+        placeholder: HADashboardValue? = nil,
         localize: @escaping (String) -> String? = { _ in nil }
     ) {
         self.selector = selector
@@ -32,6 +35,7 @@ public struct DashboardSelectorRequest {
         self.isRequired = isRequired
         self.isDisabled = isDisabled
         self.fieldContext = fieldContext
+        self.placeholder = placeholder
         self.localize = localize
     }
 

@@ -1,0 +1,62 @@
+import HADashboardKit
+
+/// What a visual editor calls its fields: the words the frontend has for the form, those every card
+/// shares, and the field's own name when nobody has any.
+public struct DashboardConfigFormWords: Sendable {
+    private let base: String
+    private let words: DashboardFrontendWords
+
+    public init(form: DashboardConfigForm, words: DashboardFrontendWords) {
+        self.base = form.wordBase
+        self.words = words
+    }
+
+    public func label(_ field: HADashboardFormField) -> String {
+        found(label: field) ?? DashboardFrontendWords.readable(field.name)
+    }
+
+    /// The label the frontend has, `nil` when it has none.
+    func found(label field: HADashboardFormField) -> String? {
+        if let key = field.raw["label_key"]?.stringValue {
+            return words.text(key)
+        }
+        if case .expandable = field.kind {
+            return words.optional("\(base).sections.\(field.name).name")
+                ?? words.optional("\(base).data.\(field.name)")
+                ?? words.optional("card.generic.\(field.name)")
+        }
+        return words.optional("\(base).data.\(field.name)")
+            ?? words.optional("card.generic.\(field.name)")
+            // `card.entity-row.secondary` is the one word kept beside the form's own.
+            ?? words.optional("\(base).\(field.name)")
+    }
+
+    public func helper(_ field: HADashboardFormField) -> String? {
+        if let key = field.raw["helper_key"]?.stringValue {
+            return words.text(key)
+        }
+        if case .expandable = field.kind {
+            return words.optional("\(base).sections.\(field.name).description")
+        }
+        if let helper = words.optional("\(base).data_description.\(field.name)") {
+            return helper
+        }
+        guard case .selector(.uiAction) = field.kind else {
+            return nil
+        }
+        return words.optional("action-editor.descriptions.\(field.name)")
+    }
+
+    /// The words of a selector's options: `<translation key>.options.<value>`.
+    public func localize(_ key: String) -> String? {
+        if let own = words.optional("\(base).selector.\(key)") {
+            return own
+        }
+        // What several cards ask for is kept once: `camera_view_options.auto`.
+        let parts = key.components(separatedBy: ".options.")
+        guard parts.count == 2 else {
+            return nil
+        }
+        return words.optional("card.generic.\(parts[0])_options.\(parts[1])")
+    }
+}

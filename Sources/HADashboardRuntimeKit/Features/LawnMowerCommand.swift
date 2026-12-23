@@ -2,12 +2,14 @@
 /// it: the frontend's `LawnMowerCommand`.
 public enum LawnMowerCommand: String, CaseIterable, Sendable {
     case startPause = "start_pause"
+    case stop
     case dock
 
     /// The mower's features that make the button worth showing: any one of them is enough.
     var features: [LawnMowerFeature] {
         switch self {
         case .startPause: [.pause, .startMowing]
+        case .stop: [.stop]
         case .dock: [.dock]
         }
     }

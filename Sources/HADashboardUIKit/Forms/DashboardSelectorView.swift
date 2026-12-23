@@ -42,6 +42,7 @@ public struct DashboardSelectorView: View {
         isRequired: Bool = false,
         isDisabled: Bool = false,
         fieldContext: [String: HADashboardValue] = [:],
+        placeholder: HADashboardValue? = nil,
         localize: @escaping (String) -> String? = { _ in nil }
     ) {
         self.init(request: DashboardSelectorRequest(
@@ -52,6 +53,7 @@ public struct DashboardSelectorView: View {
             isRequired: isRequired,
             isDisabled: isDisabled,
             fieldContext: fieldContext,
+            placeholder: placeholder,
             localize: localize
         ))
     }
@@ -77,7 +79,10 @@ public struct DashboardSelectorView: View {
             HASwitchField(
                 label: label,
                 helper: helper,
-                isOn: Binding(get: { value?.boolValue ?? false }, set: { value = .bool($0) }),
+                isOn: Binding(
+                    get: { value?.boolValue ?? request.placeholder?.boolValue ?? false },
+                    set: { value = .bool($0) }
+                ),
                 isDisabled: isDisabled
             )
         case let .select(select), let .buttonToggle(select):
@@ -282,7 +287,8 @@ public struct DashboardSelectorView: View {
             return nil
         }
         return entity.attributes.dictionary["icon"] as? String
-            ?? "mdi:\(context.presenter.icon(entityId: entityId, entity: entity).name.replacingOccurrences(of: "_", with: "-"))"
+            ?? "mdi:" + context.presenter.icon(entityId: entityId, entity: entity).name
+            .replacingOccurrences(of: "_", with: "-")
     }
 
     // MARK: What a line about an entity says
@@ -504,6 +510,7 @@ public struct DashboardSelectorView: View {
             maximum: number.maximum,
             step: number.step,
             unit: unit,
+            placeholder: request.placeholder?.doubleValue,
             isRequired: isRequired,
             isDisabled: isDisabled
         )
@@ -554,7 +561,7 @@ public struct DashboardSelectorView: View {
             return HADashboardSelectOption(
                 value: option.value,
                 label: label,
-                description: option.description,
+                description: option.description ?? localize("\(key).options_description.\(option.value)"),
                 isDisabled: option.isDisabled
             )
         }
@@ -566,6 +573,7 @@ public struct DashboardSelectorView: View {
     @ViewBuilder
     private func selectField(_ select: HADashboardSelectSelector) -> some View {
         let options = options(select)
+        let chosen = value?.stringValue ?? request.placeholder?.stringValue
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
             switch select.resolvedMode {
             case .list where select.isMultiple:
@@ -582,7 +590,10 @@ public struct DashboardSelectorView: View {
                 HARadioGroup(
                     label: label,
                     options: options.map { HAChoiceOption(id: $0.value, label: $0.label, isDisabled: $0.isDisabled) },
-                    selection: Binding(get: { value?.stringValue }, set: { value = $0.map(HADashboardValue.string) }),
+                    selection: Binding(
+                        get: { chosen },
+                        set: { value = $0.map(HADashboardValue.string) }
+                    ),
                     isDisabled: isDisabled
                 )
             case .box:
@@ -597,7 +608,10 @@ public struct DashboardSelectorView: View {
                             isDisabled: $0.isDisabled
                         )
                     },
-                    selection: Binding(get: { value?.stringValue }, set: { value = $0.map(HADashboardValue.string) }),
+                    selection: Binding(
+                        get: { chosen },
+                        set: { value = $0.map(HADashboardValue.string) }
+                    ),
                     maxColumns: select.boxMaxColumns ?? 1,
                     isDisabled: isDisabled
                 )
@@ -616,7 +630,7 @@ public struct DashboardSelectorView: View {
                     HASelect(
                         label: request.markedLabel,
                         options: options.map { HASelectOption(id: $0.value, title: $0.label) },
-                        selection: Binding(get: { value?.stringValue ?? "" }, set: { value = .string($0) })
+                        selection: Binding(get: { chosen ?? "" }, set: { value = .string($0) })
                     )
                     .disabled(isDisabled)
                 }
@@ -878,7 +892,13 @@ public struct DashboardSelectorView: View {
     // MARK: JSON
 
     private var jsonField: some View {
-        DashboardJSONField(label: label, helper: helper, value: request.$value, isRequired: isRequired, isDisabled: isDisabled)
+        DashboardJSONField(
+            label: label,
+            helper: helper,
+            value: request.$value,
+            isRequired: isRequired,
+            isDisabled: isDisabled
+        )
     }
 }
 
