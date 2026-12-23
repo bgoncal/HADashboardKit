@@ -56,3 +56,29 @@ jobs:
           xcodebuild test -scheme HADashboardKit-Package \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
             -parallel-testing-enabled NO -skipPackagePluginValidation -skipMacroValidation
+
+  # The Apple TV renderer, whose files are empty on every other platform.
+  tv:
+    name: TV renderer on tvOS
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Simulator
+        id: simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next((d["udid"] for r, ds in json.load(sys.stdin)["devices"].items() if "tvOS" in r for d in ds), ""))')
+          if [ -z "$device" ]; then
+            device=$(xcrun simctl create "Apple TV" com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p)
+          fi
+          echo "udid=$device" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: |
+          xcodebuild test -project Examples/HADashboardTVKitDemo/HADashboardTVKitDemo.xcodeproj \
+            -scheme HADashboardTVKitDemo \
+            -destination "platform=tvOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -parallel-testing-enabled NO -skipPackagePluginValidation -skipMacroValidation

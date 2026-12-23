@@ -1,0 +1,37 @@
+name: HADashboardTVKitDemo
+options:
+  bundleIdPrefix: io.home-assistant
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  HADashboardKit:
+    path: ../..
+targets:
+  HADashboardTVKitDemo:
+    type: application
+    platform: tvOS
+    sources:
+      - HADashboardTVKitDemo
+    dependencies:
+      - package: HADashboardKit
+        product: HADashboardTVKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.home-assistant.hadashboardtv.demo
+        PRODUCT_NAME: HADashboardTVKitDemo
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "3"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: HA Dashboard TV
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # The simulator needs no signing. To run on a device, pick a team in Xcode.
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      # The renderer's tests only build for tvOS, where the package's own scheme does not: it holds the
+      # iOS layers too.
+      testTargets:
+        - package: HADashboardKit/HADashboardTVKitTests

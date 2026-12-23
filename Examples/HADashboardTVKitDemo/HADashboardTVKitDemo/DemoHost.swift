@@ -1,0 +1,35 @@
+import Combine
+import HADashboardTVKit
+
+/// What the demo does with what a dashboard asks of its host: it opens an entity's details, and says
+/// what anything else would have done, since there is no server to do it.
+@MainActor
+final class DemoHost: ObservableObject {
+    @Published var details: DashboardEntityObservable?
+    /// What the last request would have done with a server.
+    @Published var message: String?
+
+    let context = TVDashboardPreviewFixtures.context
+    let view = TVDashboardPreviewFixtures.view
+
+    init() {
+        context.perform = { [weak self] in self?.handle($0) }
+    }
+
+    private func handle(_ request: DashboardActionRequest) {
+        switch request {
+        case let .moreInfo(entityId):
+            details = context.states.observable(for: entityId)
+        case let .toggle(entityId):
+            message = "Would toggle \(context.entityName(entityId))"
+        case let .performAction(call):
+            message = "Would call \(call.domain).\(call.service)"
+        case let .navigate(path, _), let .openURL(path):
+            message = "Would open \(path)"
+        case let .confirm(confirmation):
+            message = context.confirmationText(for: confirmation)
+        default:
+            message = "Not available on a television"
+        }
+    }
+}
