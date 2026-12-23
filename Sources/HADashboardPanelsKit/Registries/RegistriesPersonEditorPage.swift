@@ -31,7 +31,11 @@ struct RegistriesPersonEditorPage<Host: DashboardRegistriesHost>: View {
                 )
             },
             onDone: onDone,
-            inset: RegistriesPictureField.inset(host: host, after: RegistriesPersonEditor.pictureFollows)
+            inset: RegistriesPictureField.inset(
+                host: host,
+                after: RegistriesPersonEditor.pictureFollows,
+                crop: .person
+            )
         )
     }
 }

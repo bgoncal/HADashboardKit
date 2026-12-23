@@ -2,7 +2,8 @@ import Foundation
 
 /// What a device can be added to from its page (`ha-device-add-to-dialog`): a new automation, as
 /// its trigger, condition or action, a new script, as its action, or a new scene of its entities.
-/// The frontend's dialog also adds the device to a dashboard, which the dashboard editor does.
+/// The frontend's dialog also adds the device to a dashboard, which the dashboard editor does. An
+/// area's page offers the same of the area (`dialog-area-add-to`).
 public enum RegistriesDeviceAddTo: String, CaseIterable, Sendable {
     case automationTrigger = "automation_trigger"
     case automationCondition = "automation_condition"
@@ -35,6 +36,15 @@ public enum RegistriesDeviceAddTo: String, CaseIterable, Sendable {
     /// frontend's `addToActionHandler` and `showSceneEditor`. A scene's entities are handed over in
     /// the frontend's memory, not in its address.
     public func path(forDeviceId deviceId: String) -> String {
+        path(target: URLQueryItem(name: "target_device_id", value: deviceId))
+    }
+
+    /// The page that starts a new automation, script or scene with the area in it.
+    public func path(forAreaId areaId: String) -> String {
+        path(target: URLQueryItem(name: "target_area_id", value: areaId))
+    }
+
+    private func path(target: URLQueryItem) -> String {
         guard let automationKind else {
             return "/config/scene/edit/new"
         }
@@ -42,7 +52,7 @@ public enum RegistriesDeviceAddTo: String, CaseIterable, Sendable {
         components.path = "/config/\(self == .scriptAction ? "script" : "automation")/edit/new"
         components.queryItems = [
             URLQueryItem(name: "add_automation_element", value: automationKind.rawValue),
-            URLQueryItem(name: "target_device_id", value: deviceId),
+            target,
         ]
         return components.string ?? components.path
     }

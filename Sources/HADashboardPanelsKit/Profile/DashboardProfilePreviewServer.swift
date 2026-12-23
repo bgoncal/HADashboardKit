@@ -14,6 +14,8 @@ public final class DashboardProfilePreviewServer {
         ["id": "notify", "name": "Notify", "enabled": true],
     ]
     public var tokens: [HADashboardValue]
+    /// What the user is called.
+    public var userName = "Alex Johnson"
     /// What the server says to every change while it is set, which then changes nothing: to draw
     /// a failure.
     public var refusal: DashboardPanelError?
@@ -70,7 +72,7 @@ public final class DashboardProfilePreviewServer {
         case .currentUser:
             return .success([
                 "id": "preview-user",
-                "name": "Alex Johnson",
+                "name": .string(userName),
                 "is_owner": true,
                 "is_admin": true,
                 "credentials": [["auth_provider_type": "homeassistant", "auth_provider_id": .null]],
@@ -142,6 +144,9 @@ public final class DashboardProfilePreviewServer {
                 return .object(fields)
             }
             return .success(.null)
+        case let .updateOwnProfile(name, _):
+            userName = name ?? userName
+            return .success(.null)
         }
     }
 
@@ -149,7 +154,7 @@ public final class DashboardProfilePreviewServer {
         switch request {
         case .currentUser, .userData, .themes, .panels, .dashboards, .refreshTokens: false
         case .saveUserData, .changePassword, .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry,
-             .createLongLivedAccessToken, .disableMFAModule: true
+             .createLongLivedAccessToken, .disableMFAModule, .updateOwnProfile: true
         }
     }
 

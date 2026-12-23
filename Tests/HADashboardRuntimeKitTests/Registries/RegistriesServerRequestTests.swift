@@ -371,10 +371,14 @@ struct RegistriesServerRequestTests {
         }
     }
 
-    @Test func onlySigningAPathIsOpenToEveryUser() {
+    /// Every user signs paths, and uploads the picture of their own profile.
+    @Test func onlySigningAPathAndUploadingAPictureAreOpenToEveryUser() {
         #expect(!RegistriesServerRequest.signPath(path: "/").isAdminOnly)
-        for expectation in Self.expectations() where expectation.request != .signPath(path: "/api/x") {
-            #expect(expectation.request.isAdminOnly, "\(expectation.request)")
+        for expectation in Self.expectations() {
+            switch expectation.request {
+            case .signPath, .uploadImage: #expect(!expectation.request.isAdminOnly, "\(expectation.request)")
+            default: #expect(expectation.request.isAdminOnly, "\(expectation.request)")
+            }
         }
     }
 

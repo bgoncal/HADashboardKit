@@ -380,10 +380,11 @@ public enum RegistriesServerRequest: Equatable, Sendable {
     }
 
     /// Whether the server only takes the request from an administrator. Everything here but
-    /// signing a path is: the frontend's settings are administrators' own.
+    /// signing a path and uploading a picture, which users do for their own, is: the frontend's
+    /// settings are administrators' own.
     public var isAdminOnly: Bool {
         switch self {
-        case .signPath: false
+        case .signPath, .uploadImage: false
         default: true
         }
     }

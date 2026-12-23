@@ -9,6 +9,7 @@ import SwiftUI
 enum RegistriesSnapshotPage: String, CaseIterable {
     case areas
     case area
+    case areaAddTo
     case areaEditor
     case newFloor
     case labels
@@ -52,6 +53,8 @@ enum RegistriesSnapshotPage: String, CaseIterable {
                 RegistriesAreasPage(host: host)
             case .area:
                 RegistriesAreaPage(host: host, areaId: "living_room")
+            case .areaAddTo:
+                RegistriesAreaAddToPage(host: host, areaId: "living_room")
             case .areaEditor:
                 RegistriesAreaEditorPage(host: host, areaId: "living_room")
             case .newFloor:

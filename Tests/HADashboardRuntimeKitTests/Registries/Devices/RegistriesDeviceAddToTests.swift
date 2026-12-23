@@ -27,6 +27,29 @@ struct RegistriesDeviceAddToTests {
         #expect(RegistriesDeviceAddTo.scene.path(forDeviceId: "abc") == "/config/scene/edit/new")
     }
 
+    @Test func anAreaIsAddedAtTheSameAddresses() {
+        #expect(RegistriesDeviceAddTo.allCases.map { $0.path(forAreaId: "kitchen") } == [
+            "/config/automation/edit/new?add_automation_element=trigger&target_area_id=kitchen",
+            "/config/automation/edit/new?add_automation_element=condition&target_area_id=kitchen",
+            "/config/automation/edit/new?add_automation_element=action&target_area_id=kitchen",
+            "/config/script/edit/new?add_automation_element=action&target_area_id=kitchen",
+            "/config/scene/edit/new",
+        ])
+    }
+
+    @Test func anAreasEntitiesAreItsOwnAndItsDevices() {
+        let registries = ConfigRegistries(
+            devices: [ConfigDevice(id: "hob", areaId: "kitchen")],
+            entities: [
+                ConfigEntity(entityId: "light.kitchen", platform: "hue", areaId: "kitchen"),
+                ConfigEntity(entityId: "switch.hob", platform: "hue", deviceId: "hob"),
+                ConfigEntity(entityId: "switch.moved", platform: "hue", deviceId: "hob", areaId: "garden"),
+                ConfigEntity(entityId: "light.nowhere", platform: "hue"),
+            ]
+        )
+        #expect(registries.entities(ofArea: "kitchen").map(\.entityId) == ["light.kitchen", "switch.hob"])
+    }
+
     @Test func aSceneKeepsWhatScenesKeep() {
         #expect(RegistriesSceneIgnoredDomain.allCases.map(\.rawValue) == [
             "binary_sensor", "button", "configuration", "device_tracker", "event", "image_processing", "infrared",

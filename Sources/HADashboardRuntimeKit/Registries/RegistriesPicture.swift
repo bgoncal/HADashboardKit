@@ -5,6 +5,8 @@ import Foundation
 public enum RegistriesPicture {
     /// The side of the thumbnail a picture's address asks for, in pixels.
     public static let size = 512
+    /// The largest picture the server takes, in bytes (`image_upload`'s 10 MB).
+    public static let maximumByteCount = 10 * 1024 * 1024
 
     /// Uploads a picture, `nil` for one that is not a JPEG, a PNG or a GIF.
     public static func upload(_ data: Data, type: RegistriesPictureType) -> RegistriesServerRequest? {

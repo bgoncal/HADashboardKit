@@ -53,6 +53,11 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
         ServerConfiguration(timeZone: wording.timeZone ?? TimeZone.current.identifier)
     }
 
+    /// Whether the user can change their own name and picture: the server's people do that.
+    var canEditProfile: Bool {
+        host.context.hass.components.contains("person")
+    }
+
     // MARK: - Reading
 
     func loadUser() async {

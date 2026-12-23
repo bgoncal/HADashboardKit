@@ -26,6 +26,8 @@ public enum ProfileServerRequest: Equatable, Sendable {
     case createLongLivedAccessToken(name: String)
     /// Stops a multi-factor authentication module asking the user.
     case disableMFAModule(id: String)
+    /// Changes the user's own name and picture, and those of the person linked to them.
+    case updateOwnProfile(name: String?, picture: ProfilePictureChange)
 
     /// The fields the command is sent with, besides its type.
     public var data: HADashboardValue {
@@ -52,7 +54,20 @@ public enum ProfileServerRequest: Equatable, Sendable {
             ["lifespan": .number(Double(Self.longLivedAccessTokenLifespan)), "client_name": .string(name)]
         case let .disableMFAModule(id):
             ["mfa_module_id": .string(id)]
+        case let .updateOwnProfile(name, picture):
+            .object(Self.ownProfile(name: name, picture: picture))
         }
+    }
+
+    private static func ownProfile(name: String?, picture: ProfilePictureChange) -> [String: HADashboardValue] {
+        var fields: [String: HADashboardValue] = [:]
+        fields["name"] = name.map(HADashboardValue.string)
+        switch picture {
+        case .unchanged: break
+        case .cleared: fields["picture"] = .null
+        case let .set(address): fields["picture"] = .string(address)
+        }
+        return fields
     }
 
     /// Whether it changes what the pages are drawn from (the user's language, formats or theme),

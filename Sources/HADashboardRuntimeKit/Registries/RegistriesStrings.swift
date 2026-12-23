@@ -45,6 +45,16 @@ public final class RegistriesStrings: @unchecked Sendable {
     public var pictureCurrent = "Current picture"
     public var pictureFormats = "Supports JPEG, PNG, or GIF image."
     public var pictureUnsupported = "Unsupported format, please choose a JPEG, PNG, or GIF image."
+    /// `ui.common.upload_image_too_large`.
+    public var pictureTooLarge: @Sendable (_ name: String) -> String = { "Uploaded image \($0) is too large" }
+    /// `ui.dialogs.image_cropper.crop_image`.
+    public var pictureCropTitle = "Picture to crop"
+    /// `ui.dialogs.image_cropper.crop`.
+    public var pictureCrop = "Crop"
+    /// `ui.dialogs.image_cropper.use_original`.
+    public var pictureUseOriginal = "Use original"
+    /// `ui.dialogs.image_cropper.load_error`.
+    public var pictureLoadError = "This picture could not be loaded. Try another file."
 
     // MARK: Areas (`ui.panel.config.areas.*`)
 

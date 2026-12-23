@@ -62,6 +62,27 @@ struct DashboardProfileTests {
         #expect(model.locale.timeFormat == .twentyFour)
     }
 
+    @Test func aNewNameIsReadAgainOnceItIsSaved() async {
+        let host = DashboardPanelsPreviewHost()
+        let model = DashboardProfileModel(host: host)
+        await model.loadUser()
+
+        _ = await host.profile(.updateOwnProfile(name: "Alexandra", picture: .unchanged))
+        await model.loadUser()
+
+        #expect(model.user?.name == "Alexandra")
+    }
+
+    @Test func aProfileIsEditedWhereTheServerHasPeople() {
+        let people = DashboardRegistriesPreviewHost()
+        #expect(DashboardProfileModel(host: people).canEditProfile)
+        #expect(DashboardProfileSheets.editsProfile(on: people))
+
+        let none = DashboardPanelsPreviewHost()
+        #expect(!DashboardProfileModel(host: none).canEditProfile)
+        #expect(!DashboardProfileSheets.editsProfile(on: none))
+    }
+
     @Test func aRefusedChangeIsSaidAndUndone() async throws {
         let host = DashboardPanelsPreviewHost()
         host.profileServer.refusal = DashboardPanelError(message: "Not allowed")

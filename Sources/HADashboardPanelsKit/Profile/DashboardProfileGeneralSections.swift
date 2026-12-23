@@ -16,6 +16,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
     let user: ProfileUser
     @State private var isConfirmingLogOut = false
     @State private var isEditingSidebar = false
+    @State private var isEditingProfile = false
 
     var body: some View {
         let locale = model.locale
@@ -38,6 +39,21 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
             Text(user.isOwner
                 ? strings.profileCurrentUser(user.name) + " " + strings.profileIsOwner
                 : strings.profileCurrentUser(user.name))
+            if model.canEditProfile {
+                Button(strings.profileEditProfile) {
+                    // A host that uploads pictures gets the native editor.
+                    if DashboardProfileSheets.editsProfile(on: model.host) {
+                        isEditingProfile = true
+                    } else {
+                        model.host.presentUnavailable(strings.profileEditProfile)
+                    }
+                }
+                .sheet(isPresented: $isEditingProfile) {
+                    DashboardProfileSheets.profileEditor(on: model.host, user: user) {
+                        await model.loadUser()
+                    }
+                }
+            }
             Button(strings.profileLogOut, role: .destructive) {
                 isConfirmingLogOut = true
             }

@@ -36,6 +36,11 @@ public struct ConfigRegistries: Equatable, Sendable {
         entities.filter { $0.deviceId == deviceId }
     }
 
+    /// An area's entities: those in it themselves and those of its devices that name no other area.
+    public func entities(ofArea areaId: String) -> [ConfigEntity] {
+        entities.filter { self.areaId(of: $0) == areaId }
+    }
+
     /// The area a device is in, or the one an entity is in itself or through its device.
     public func areaId(of entity: ConfigEntity) -> String? {
         entity.areaId ?? device(entity.deviceId)?.areaId

@@ -295,6 +295,21 @@ public final class DashboardPanelStrings {
     public var profileDeleteAll = "Delete all"
     public var profileDisable = "Disable"
     public var profileEdit = "Edit"
+    /// `ui.panel.profile.edit_profile.title`, and the button that opens it.
+    public var profileEditProfile = "Edit profile"
+    public var profileEditName = "Name"
+    public var profileEditNameHelper = "This name is also used for the person linked to your user."
+    public var profileEditNameHelperReadOnly = """
+    Your person is configured in YAML, so only your user name is changed.
+    """
+    public var profileEditNameRequired = "Name is required"
+    public var profileEditNoPerson = """
+    Your user is not linked to a person, so you cannot add a picture. Ask an administrator to link \
+    your user to a person.
+    """
+    public var profileEditPictureReadOnly = """
+    Your person is configured in YAML, so its picture cannot be changed here.
+    """
     public var profileEntityIdPicker = "Display entity IDs in picker"
     public var profileEntityIdPickerDescription = "Shows the full entity IDs when selecting entities from a menu list."
     public var profileFirstWeekday = "First day of the week"
