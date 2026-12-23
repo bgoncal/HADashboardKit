@@ -20,7 +20,7 @@ struct DashboardMoreInfoHistoryScreen: View {
             }
         }
         .haThemedText()
-        .background(Color.haCardBackground.ignoresSafeArea())
+        .haDialogSurface()
         .haThemedNavigationTitle()
         .navigationTitle(context.strings.history)
         .navigationBarTitleDisplayMode(.inline)

@@ -68,7 +68,7 @@ struct DashboardMoreInfoLightColorSheet: View {
                 }
             }
             .haThemedText()
-            .background(Color.haCardBackground.ignoresSafeArea())
+            .haDialogSurface()
             .haThemedNavigationTitle()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -94,6 +94,7 @@ struct DashboardMoreInfoLightColorSheet: View {
                 }
             }
         }
+        .haDialogSheet()
     }
 
     @ViewBuilder

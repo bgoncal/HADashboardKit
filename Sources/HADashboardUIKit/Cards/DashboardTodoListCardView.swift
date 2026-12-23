@@ -43,6 +43,7 @@ struct DashboardTodoListCardView: View {
                 .sheet(item: $editing) { item in
                     editor?(entityId, item)
                         .haSystemText()
+                        .haLeavesPageBackground()
                         .environmentObject(context)
                 }
         } else {

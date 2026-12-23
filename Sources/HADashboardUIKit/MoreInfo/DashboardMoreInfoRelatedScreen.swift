@@ -74,7 +74,7 @@ struct DashboardMoreInfoRelatedScreen: View {
             .padding(DesignSystem.Spaces.three)
         }
         .haThemedText()
-        .background(Color.haCardBackground.ignoresSafeArea())
+        .haDialogSurface()
         .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoRelated)
         .navigationBarTitleDisplayMode(.inline)

@@ -37,7 +37,7 @@ struct DashboardSirenControlsSheet: View {
                 .padding(DesignSystem.Spaces.three)
             }
             .haThemedText()
-            .background(Color.haCardBackground.ignoresSafeArea())
+            .haDialogSurface()
             .haThemedNavigationTitle()
             .navigationTitle(strings.sirenMoreControls)
             .navigationBarTitleDisplayMode(.inline)
@@ -49,6 +49,7 @@ struct DashboardSirenControlsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .haDialogSheet()
     }
 
     /// `siren.turn_on` with what was set: the volume as a fraction, the duration in whole seconds.

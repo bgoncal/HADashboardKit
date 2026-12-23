@@ -200,7 +200,7 @@ struct DashboardMoreInfoHistorySections: View {
                 if let target = openEntry {
                     DashboardLogbookEntryDetails(entry: target.entry, now: now, isPushed: true)
                         .haThemedText()
-                        .background(Color.haCardBackground.ignoresSafeArea())
+                        .haDialogSurface()
                         .haThemedNavigationTitle()
                 }
             }

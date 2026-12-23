@@ -89,6 +89,37 @@ struct ThemePaletteMetricsTests {
         #expect(palette.length("ha-card-border-width", isDark: false) == nil)
         #expect(palette.shadows("ha-card-box-shadow", isDark: false) == nil)
         #expect(palette.shadows("ha-card-backdrop-filter", isDark: false) == nil)
+        #expect(palette.filter("ha-card-backdrop-filter", isDark: false) == HABackdropFilter.none)
+    }
+
+    /// Frosted Glass's card and dialog, as its YAML writes them: through variables of its own, and
+    /// one of the frontend's.
+    @Test func aBackdropFilterIsResolved() {
+        let palette = Self.palette([
+            "glass-popup-filter": "blur(18px) saturate(1.2)",
+            "ha-card-backdrop-filter": "blur(8px) saturate(1.25) contrast(var(--glass-contrast, 1))",
+            "ha-dialog-surface-backdrop-filter": "var(--glass-popup-filter) blur(calc(0 * var(--ha-space-1)))",
+            "sidebar-backdrop-filter": "url(#glass)",
+        ])
+
+        for isDark in [false, true] {
+            #expect(
+                palette.filter("ha-card-backdrop-filter", isDark: isDark)
+                    == HABackdropFilter([.blur(8), .saturate(1.25)])
+            )
+            #expect(
+                palette.filter("ha-dialog-surface-backdrop-filter", isDark: isDark)
+                    == HABackdropFilter([.blur(18), .saturate(1.2)])
+            )
+            #expect(palette.filter("sidebar-backdrop-filter", isDark: isDark) == nil)
+        }
+    }
+
+    /// A theme may count in the frontend's own radii.
+    @Test func aRadiusOfTheFrontendsIsResolved() {
+        let palette = Self.palette(["ha-card-border-radius": "var(--ha-border-radius-xl)"])
+
+        #expect(palette.length("ha-card-border-radius", isDark: false) == 16)
     }
 
     /// The frontend's own theme sets none of a card's variables, in either mode, so a card under
@@ -102,6 +133,7 @@ struct ThemePaletteMetricsTests {
             #expect(palette.length("ha-card-border-radius", isDark: isDark) == nil)
             #expect(palette.length("ha-card-border-width", isDark: isDark) == nil)
             #expect(palette.shadows("ha-card-box-shadow", isDark: isDark) == nil)
+            #expect(palette.filter("ha-card-backdrop-filter", isDark: isDark) == nil)
         }
     }
 }

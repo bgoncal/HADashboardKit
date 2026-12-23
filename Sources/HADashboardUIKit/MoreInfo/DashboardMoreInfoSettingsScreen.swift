@@ -57,7 +57,7 @@ public struct DashboardMoreInfoSettingsScreen: View {
             }
         }
         .haThemedText()
-        .background(Color.haCardBackground.ignoresSafeArea())
+        .haDialogSurface()
         .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoSettings)
         .navigationBarTitleDisplayMode(.inline)

@@ -24,7 +24,7 @@ struct DashboardMoreInfoDetailsScreen: View {
             }
         }
         .haThemedText()
-        .background(Color.haCardBackground.ignoresSafeArea())
+        .haDialogSurface()
         .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoDetails)
         .navigationBarTitleDisplayMode(.inline)

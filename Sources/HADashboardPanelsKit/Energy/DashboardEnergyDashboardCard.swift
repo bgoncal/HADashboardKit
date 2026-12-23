@@ -120,6 +120,7 @@ struct DashboardEnergyDashboardCard<Host: DashboardPanelsHost>: View {
         .sheet(isPresented: $isPickingRange) {
             DashboardEnergyRangeSheet(range: $collection.range, presenter: context.presenter)
                 .presentationDetents([.large])
+                .haLeavesPageBackground()
         }
         .dashboardShareSheet(item: $download)
     }

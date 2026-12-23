@@ -17,11 +17,11 @@ public enum ThemeLength {
             return number(value.dropLast(unit.count)).map { $0 * scale }
         }
         // Only zero may go without a unit.
-        return number(Substring(value)).flatMap { $0 == 0 ? 0 : nil }
+        return number(value).flatMap { $0 == 0 ? 0 : nil }
     }
 
     /// A CSS number: `12`, `-3.5`, `.5`. `Double` alone would also take `inf`, `nan` and `0x10`.
-    private static func number(_ text: Substring) -> Double? {
+    static func number(_ text: some StringProtocol) -> Double? {
         guard !text.isEmpty, text.allSatisfy({ $0.isNumber || $0 == "." || $0 == "-" || $0 == "+" }) else {
             return nil
         }

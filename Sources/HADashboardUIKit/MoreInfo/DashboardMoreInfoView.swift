@@ -52,6 +52,7 @@ public struct DashboardMoreInfoView: View {
         // is for the screen: it scrolls, or goes back. Only the details themselves are
         // pulled down to close.
         .interactiveDismissDisabled(!path.isEmpty)
+        .haDialogSheet()
     }
 
     /// What a destination pushed onto the details shows.

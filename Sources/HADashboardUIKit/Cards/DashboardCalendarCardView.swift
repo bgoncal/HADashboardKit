@@ -94,6 +94,7 @@ struct DashboardCalendarCardView: View {
         .sheet(item: $openEvent) { event in
             eventDetails?(event)
                 .haSystemText()
+                .haLeavesPageBackground()
                 .environmentObject(context)
         }
         .sheet(isPresented: $isAdding) {
@@ -102,6 +103,7 @@ struct DashboardCalendarCardView: View {
                     ? range.start : shown
             )
             .haSystemText()
+            .haLeavesPageBackground()
             .environmentObject(context)
         }
         // The days on screen, for each calendar of the card, followed as they change.

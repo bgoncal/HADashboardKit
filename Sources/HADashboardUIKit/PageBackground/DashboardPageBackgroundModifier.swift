@@ -13,15 +13,8 @@ struct DashboardPageBackgroundModifier: ViewModifier {
     func body(content: Content) -> some View {
         let page = page
         content
-            .background {
-                // What a page without any of it is drawn in follows the theme by itself, as it
-                // always has.
-                HAPageBackgroundView(
-                    page.map { page in HAPageBackground(page, picture: picture) } ?? .plain
-                )
-                .animation(.easeOut(duration: 0.2), value: loaded.keys.count)
-                .ignoresSafeArea()
-            }
+            // What a page without any of it is drawn in follows the theme by itself, as it always has.
+            .haPageBackground(page.map { page in HAPageBackground(page, picture: picture) } ?? .plain)
             .task(id: page?.pictures ?? []) {
                 await load(page?.pictures ?? [])
             }
