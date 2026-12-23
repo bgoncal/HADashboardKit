@@ -199,7 +199,7 @@ public struct DashboardCalendarPage<
                     selection = calendar.dateComponents([.year, .month, .day], from: today)
                 }
                 .font(.subheadline.weight(.semibold))
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
             }
         }
         // A title for the day, not a grouped list's small capitals label.

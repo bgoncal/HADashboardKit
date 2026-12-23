@@ -81,7 +81,7 @@ struct DashboardProfileSessionRow: View {
                     .imageScale(.large)
                     .accessibilityLabel(name)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.haBorderless)
             .confirmationDialog(
                 confirming == .delete
                     ? strings.profileSessionsConfirmDeleteTitle

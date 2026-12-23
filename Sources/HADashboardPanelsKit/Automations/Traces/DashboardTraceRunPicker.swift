@@ -50,7 +50,7 @@ struct DashboardTraceRunPicker: View {
             .disabled(!canPickNewer)
             .accessibilityLabel(strings.traces.newerTrace)
         }
-        .tint(Color(uiColor: .label))
+        .haTextTint()
         .padding(.horizontal, DesignSystem.Spaces.two)
         .padding(.vertical, DesignSystem.Spaces.one)
     }

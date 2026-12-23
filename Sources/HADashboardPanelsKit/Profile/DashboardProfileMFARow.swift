@@ -25,7 +25,7 @@ struct DashboardProfileMFARow: View {
                 Button(strings.profileDisable) {
                     isConfirmingDisable = true
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
                 .confirmationDialog(
                     strings.profileMFAConfirmDisable(module.name),
                     isPresented: $isConfirmingDisable,
@@ -40,7 +40,7 @@ struct DashboardProfileMFARow: View {
                 }
             } else {
                 Button(strings.profileMFAEnable, action: onEnable)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.haBorderless)
             }
         }
     }

@@ -101,7 +101,7 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
                             let isUsed = format.contains(part)
                             Text(isUsed ? value : strings.entityIdFormatUnusedPart(value))
                                 .font(.footnote)
-                                .foregroundStyle(Color(uiColor: isUsed ? .secondaryLabel : .tertiaryLabel))
+                                .haTextStyle(isUsed ? .secondary : .tertiary)
                         }
                     }
                     .padding(.vertical, 2)

@@ -235,7 +235,7 @@ public struct DashboardSystemLogsPage<Host: DashboardSystemPagesHost>: View {
                                 Label(core.clearFilters, systemSymbol: .xmarkCircleFill)
                                     .labelStyle(.iconOnly)
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(.haBorderless)
                             .tint(Color(uiColor: .tertiaryLabel))
                         }
                     }

@@ -155,7 +155,7 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
     }
 
     private func severity(_ name: String, _ description: String) -> some View {
-        Text("\(Text(name).fontWeight(.medium).foregroundColor(Color(uiColor: .label))): \(description)")
+        DashboardNamedDescription(name: name, description: description, weight: .medium, separator: ": ")
     }
 
     private func header(_ title: String, _ description: String) -> some View {
@@ -197,7 +197,7 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
                 .foregroundStyle(Color.haOnNeutralQuiet)
                 .frame(width: 40, height: 40)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.haBorderless)
         .accessibilityLabel(label)
     }
 

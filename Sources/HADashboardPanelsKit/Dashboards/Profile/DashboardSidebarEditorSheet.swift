@@ -121,7 +121,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
         return HStack {
             Label {
                 Text(panel.isDefault ? "\(name) (\(strings.profile.defaultSuffix))" : name)
-                    .foregroundStyle(Color(uiColor: isHidden ? .secondaryLabel : .label))
+                    .haTextStyle(isHidden ? .secondary : .primary)
             } icon: {
                 MaterialDesignIconsImage(
                     icon: MaterialDesignIcons(
@@ -139,7 +139,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
                 } label: {
                     MaterialDesignIconsImage(icon: isHidden ? .eyeOffIcon : .eyeIcon, size: 24)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
                 .accessibilityLabel(isHidden ? strings.profile.show(name) : strings.profile.hide(name))
             }
         }

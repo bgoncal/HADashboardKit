@@ -22,7 +22,7 @@ struct DashboardConfigIcon: View {
 
     var body: some View {
         MaterialDesignIconsImage(icon: icon, size: Self.size * 0.8)
-            .foregroundStyle(color ?? Color(uiColor: .secondaryLabel))
+            .haTextStyle(.secondary, unless: color)
             .frame(width: Self.size, height: Self.size)
             .accessibilityHidden(true)
     }

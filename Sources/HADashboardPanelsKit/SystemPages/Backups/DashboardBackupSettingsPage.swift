@@ -241,7 +241,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                     Text(isShowingKey ? strings.hide : strings.show)
                 }
             }
-            .tint(Color(uiColor: .label))
+            .haTextTint()
         } header: {
             Text(strings.encryptionKey)
         } footer: {

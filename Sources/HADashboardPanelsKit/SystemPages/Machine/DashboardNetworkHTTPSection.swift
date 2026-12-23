@@ -110,7 +110,7 @@ struct DashboardNetworkHTTPSection<Host: DashboardSystemPagesHost>: View {
                 Button(strings.httpRevertedAction) {
                     reviewReverted()
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
             }
         }
         if HTTPConfigForm.isPortChanged(stable: state.stable, config: config) {

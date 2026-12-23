@@ -30,7 +30,7 @@ struct DashboardProfileAccessTokenRow: View {
                 Image(systemSymbol: .trash)
                     .accessibilityLabel(strings.profileDelete)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.haBorderless)
             .disabled(token.isCurrent)
             .confirmationDialog(
                 strings.profileAccessTokensConfirmDeleteTitle,

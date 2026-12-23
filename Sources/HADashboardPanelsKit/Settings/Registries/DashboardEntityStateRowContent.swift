@@ -29,7 +29,7 @@ struct DashboardEntityStateRowContent: View {
                 }
             }
         }
-        .tint(Color(uiColor: .label))
+        .haTextTint()
     }
 }
 

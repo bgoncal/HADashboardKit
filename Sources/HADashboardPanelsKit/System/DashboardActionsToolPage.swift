@@ -43,7 +43,7 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                         Text(selected.map { $0.name ?? $0.id } ?? "—")
                     }
                 }
-                .tint(Color(uiColor: .label))
+                .haTextTint()
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.actionsData)
                         .font(.footnote)

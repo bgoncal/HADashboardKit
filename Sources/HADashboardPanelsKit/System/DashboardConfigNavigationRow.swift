@@ -52,7 +52,7 @@ public struct DashboardConfigNavigationRow: View {
                         .haTextStyle(.tertiary)
                 }
             }
-            .tint(Color(uiColor: .label))
+            .haTextTint()
         }
     }
 

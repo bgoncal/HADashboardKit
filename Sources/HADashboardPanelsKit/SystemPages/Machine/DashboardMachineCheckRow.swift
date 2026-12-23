@@ -17,7 +17,7 @@ struct DashboardMachineCheckRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Image(systemSymbol: isOn ? .checkmarkSquareFill : .square)
                     .font(.title3)
-                    .foregroundStyle(isOn ? Color.haPrimary : Color(uiColor: .secondaryLabel))
+                    .haTextStyle(.secondary, unless: isOn ? Color.haPrimary : nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .haTextStyle(.primary)

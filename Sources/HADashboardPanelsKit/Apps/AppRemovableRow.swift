@@ -36,10 +36,10 @@ struct AppRemovableRow: View {
         } end: {
             Button(action: onRemove) {
                 MaterialDesignIconsImage(icon: reasonToKeep == nil ? .deleteIcon : .deleteOffIcon, size: 24)
-                    .foregroundStyle(reasonToKeep == nil ? Color.haErrorColor : Color(uiColor: .tertiaryLabel))
+                    .haTextStyle(.tertiary, unless: reasonToKeep == nil ? Color.haErrorColor : nil)
                     .frame(width: 40, height: 40)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.haBorderless)
             .disabled(reasonToKeep != nil)
             .accessibilityLabel("\(removeLabel) \(headline)")
         }

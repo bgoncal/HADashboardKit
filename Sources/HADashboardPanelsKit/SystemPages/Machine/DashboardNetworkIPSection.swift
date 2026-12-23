@@ -150,7 +150,7 @@ struct DashboardNetworkIPSection: View {
             Image(systemSymbol: .trash)
                 .frame(minHeight: 44)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.haBorderless)
         .accessibilityLabel(Text(strings.delete))
     }
 }

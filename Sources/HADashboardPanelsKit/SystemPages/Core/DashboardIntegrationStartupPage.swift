@@ -66,7 +66,7 @@ public struct DashboardIntegrationStartupPage<Host: DashboardSystemPagesHost>: V
             Link(destination: url) {
                 label
             }
-            .tint(Color(uiColor: .label))
+            .haTextTint()
         } else {
             label
         }

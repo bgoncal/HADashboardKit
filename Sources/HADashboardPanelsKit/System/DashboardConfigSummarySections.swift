@@ -58,7 +58,7 @@ public struct DashboardConfigSummarySections<Host: DashboardPanelsHost>: View {
                         } label: {
                             DashboardUpdateRow(row: row)
                         }
-                        .tint(Color(uiColor: .label))
+                        .haTextTint()
                     }
                     if updates.count > 3 {
                         NavigationLink(strings.summaryShowAllUpdates) {

@@ -18,7 +18,7 @@ struct DashboardConfigRow<Icon: View, Trailing: View>: View {
                 .opacity(isDimmed ? 0.5 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .foregroundStyle(Color(uiColor: isDimmed ? .secondaryLabel : .label))
+                    .haTextStyle(isDimmed ? .secondary : .primary)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(line)
                         .font(.subheadline)

@@ -43,7 +43,7 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                     }
                 } icon: {
                     Image(systemSymbol: .exclamationmarkCircleFill)
-                        .foregroundStyle(stateColor ?? Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary, unless: stateColor)
                 }
             }
             if let panel = elements.entryPanelAddress(entry) {

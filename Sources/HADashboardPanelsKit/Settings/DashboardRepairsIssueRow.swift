@@ -14,7 +14,7 @@ struct DashboardRepairsIssueRow: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .foregroundStyle(Color(uiColor: issue.isIgnored ? .secondaryLabel : .label))
+                    .haTextStyle(issue.isIgnored ? .secondary : .primary)
                 supporting
                     .font(.subheadline)
                     .haTextStyle(.secondary)

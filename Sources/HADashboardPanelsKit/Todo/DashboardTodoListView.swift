@@ -126,7 +126,7 @@ struct DashboardTodoListView: View {
                             Button(strings.todoClearItems, role: .destructive) {
                                 isConfirmingClear = true
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(.haBorderless)
                             .confirmationDialog(
                                 strings.todoClearConfirmTitle,
                                 isPresented: $isConfirmingClear,

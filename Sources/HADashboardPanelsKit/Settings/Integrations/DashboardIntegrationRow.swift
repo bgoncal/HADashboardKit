@@ -49,7 +49,7 @@ struct DashboardIntegrationRow: View {
                             .foregroundStyle(statusColor)
                     }
                     Text(supporting)
-                        .foregroundStyle(statusColor ?? Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary, unless: statusColor)
                 }
                 .font(.subheadline)
             }

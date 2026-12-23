@@ -146,7 +146,7 @@ struct DashboardProfileGeneralSections<Host: DashboardPanelsHost>: View {
                             model.host.presentUnavailable(strings.profileCustomizeSidebar)
                         }
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.haBorderless)
                     .sheet(isPresented: $isEditingSidebar) {
                         DashboardProfileSheets.sidebarEditor(on: model.host)
                     }

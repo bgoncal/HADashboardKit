@@ -82,7 +82,7 @@ public struct DashboardStorageMountsPage<Host: DashboardSystemPagesHost>: View {
                         Label(strings.mountsReload, systemSymbol: .arrowClockwise)
                             .labelStyle(.iconOnly)
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.haBorderless)
                     .tint(Color.haErrorColor)
                 }
             }

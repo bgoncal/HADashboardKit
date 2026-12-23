@@ -6,6 +6,7 @@ import SwiftUI
 /// was said, then for each stage it went through how long it took and what it worked with, the
 /// error under the stage it stopped at, the spoken answer to play, and the events as they came.
 struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
+    @Environment(\.haTextColors) private var textColors
     @Environment(\.dashboardVoiceStrings) private var strings
     @ObservedObject var host: Host
     let run: PipelineRun
@@ -28,7 +29,7 @@ struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
                 Text(message.text)
                     .font(.system(size: 14))
                     .padding(DesignSystem.Spaces.one)
-                    .foregroundStyle(message.isFromUser ? Color.white : Color(uiColor: .label))
+                    .foregroundStyle(message.isFromUser ? Color.white : textColors.primary)
                     .background(
                         message.isFromUser ? Color.haPrimary : Color(uiColor: .secondarySystemFill),
                         in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)

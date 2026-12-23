@@ -89,7 +89,7 @@ struct DashboardNetworkURLSection<Host: DashboardSystemPagesHost>: View {
                 Button(strings.urlStartTrial) {
                     host.context.perform(.navigate(path: "/config/cloud/register"))
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
             }
         }
         if form.showsManageCloud {
@@ -104,7 +104,7 @@ struct DashboardNetworkURLSection<Host: DashboardSystemPagesHost>: View {
                 Button(strings.urlEnableRemote) {
                     host.context.perform(.navigate(path: "/config/cloud"))
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.haBorderless)
             }
         }
     }

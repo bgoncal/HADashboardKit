@@ -5,6 +5,7 @@ import SwiftUI
 /// new, and where the old dashboards went, with a link to the dashboards' settings. However it is
 /// closed, it was read, and `onDismiss` is told.
 public struct DashboardNewOverviewSheet: View {
+    @Environment(\.haTextColors) private var textColors
     @Environment(\.homeEditingStrings) private var strings
     @Environment(\.dismiss) private var dismiss
     private let onOpenDashboardSettings: () -> Void
@@ -76,10 +77,10 @@ public struct DashboardNewOverviewSheet: View {
         let marker = "\u{1}"
         let parts = strings.newOverviewExistingDashboardsDescription(marker).components(separatedBy: marker)
         var text = AttributedString(parts.first ?? "")
-        text.foregroundColor = Color(uiColor: .secondaryLabel)
+        text.foregroundColor = textColors.secondary
         if parts.count > 1 {
             var rest = AttributedString(parts.dropFirst().joined(separator: strings.newOverviewDashboardSettings))
-            rest.foregroundColor = Color(uiColor: .secondaryLabel)
+            rest.foregroundColor = textColors.secondary
             text += link
             text += rest
         }
@@ -103,7 +104,7 @@ public struct DashboardNewOverviewSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.one) {
             Text("•")
                 .haTextStyle(.secondary)
-            Text("\(Text(title).fontWeight(.bold).foregroundColor(Color(uiColor: .label))) - \(description)")
+            DashboardNamedDescription(name: title, description: description, weight: .bold, separator: " - ")
                 .font(.system(size: 14))
                 .haTextStyle(.secondary)
         }

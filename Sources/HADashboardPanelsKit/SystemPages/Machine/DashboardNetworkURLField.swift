@@ -46,7 +46,7 @@ struct DashboardNetworkURLField: View {
                             .haTextStyle(.secondary)
                         Text(shown)
                             .font(.body.monospaced())
-                            .foregroundStyle(Color(uiColor: value.isEmpty ? .tertiaryLabel : .label))
+                            .haTextStyle(value.isEmpty ? .tertiary : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -57,7 +57,7 @@ struct DashboardNetworkURLField: View {
                         } label: {
                             MaterialDesignIconsImage(icon: isRevealed ? .eyeOffIcon : .eyeIcon, size: 24)
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.haBorderless)
                         .accessibilityLabel(Text(isRevealed ? strings.urlHide : strings.urlShow))
                         copyButton(value)
                     }
@@ -87,7 +87,7 @@ struct DashboardNetworkURLField: View {
         } label: {
             MaterialDesignIconsImage(icon: hasCopied ? .checkIcon : .contentCopyIcon, size: 24)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.haBorderless)
         .disabled(address.isEmpty)
         .accessibilityLabel(Text(strings.copy))
     }

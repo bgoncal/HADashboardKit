@@ -5,6 +5,7 @@ import SwiftUI
 /// name, where it is, how it scans and how many of its connection slots are in use; a button that
 /// opens its options when it has any; and the way to its connections.
 struct BluetoothAdapterRow: View {
+    @Environment(\.haTextColors) private var textColors
     @Environment(\.dashboardConfigDestination) private var destination
     let headline: String
     let supportingText: String
@@ -31,12 +32,12 @@ struct BluetoothAdapterRow: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Color(uiColor: .label).opacity(0.75))
+                .foregroundStyle(textColors.primary.opacity(0.75))
                 .accessibilityLabel(optionsLabel)
             }
             Button(action: open) {
                 HAListItemIcon(icon: .chevronRightIcon)
-                    .foregroundStyle(Color(uiColor: .label).opacity(0.75))
+                    .foregroundStyle(textColors.primary.opacity(0.75))
                     .padding(.trailing, DesignSystem.Spaces.oneAndHalf)
                     .frame(maxHeight: .infinity)
             }

@@ -50,10 +50,9 @@ struct DashboardVoiceExposeEntitiesPage<Host: DashboardVoiceHost>: View {
                                         : .checkboxBlankOutlineIcon,
                                     size: 24
                                 )
-                                .foregroundStyle(
-                                    selected.contains(candidate.entityId)
-                                        ? Color.haPrimary
-                                        : Color(uiColor: .secondaryLabel)
+                                .haTextStyle(
+                                    .secondary,
+                                    unless: selected.contains(candidate.entityId) ? Color.haPrimary : nil
                                 )
                             }
                         }

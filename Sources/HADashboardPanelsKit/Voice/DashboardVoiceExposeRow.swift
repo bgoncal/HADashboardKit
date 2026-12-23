@@ -51,7 +51,7 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
                     icon: isSelected ? .checkboxMarkedIcon : .checkboxBlankOutlineIcon,
                     size: 24
                 )
-                .foregroundStyle(isSelected ? Color.haPrimary : Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary, unless: isSelected ? Color.haPrimary : nil)
             }
             MaterialDesignIconsImage(
                 icon: context.presenter.icon(entityId: row.entityId, entity: context.states.entity(row.entityId)),

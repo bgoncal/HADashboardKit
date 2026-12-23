@@ -66,7 +66,7 @@ struct RegistriesHelperOptionsEditor: View {
     ) -> some View {
         Button(action: action) {
             MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(isDisabled ? Color.haDisabledText : Color(uiColor: .secondaryLabel))
+                .haTextStyle(.secondary, unless: isDisabled ? Color.haDisabledText : nil)
                 .frame(width: DesignSystem.Spaces.four, height: DesignSystem.Spaces.five)
                 .contentShape(Rectangle())
         }

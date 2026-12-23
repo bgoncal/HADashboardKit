@@ -255,7 +255,7 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                 .foregroundStyle(Color.haOnNeutralQuiet)
                 .frame(width: 40, height: 40)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.haBorderless)
         .accessibilityLabel(label)
     }
 

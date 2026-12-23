@@ -127,7 +127,7 @@ public struct DashboardUpdatesPage<Host: DashboardPanelsHost>: View {
             } label: {
                 DashboardUpdateRow(row: row)
             }
-            .tint(Color(uiColor: .label))
+            .haTextTint()
         }
     }
 
