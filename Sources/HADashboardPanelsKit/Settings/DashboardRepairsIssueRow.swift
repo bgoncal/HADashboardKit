@@ -23,6 +23,7 @@ struct DashboardRepairsIssueRow: View {
             DashboardIntegrationIcon(domain: issue.issueDomain ?? issue.domain)
                 .opacity(issue.isIgnored ? 0.5 : 1)
         }
+        .haThemedFont()
     }
 
     /// "Error · 2 days ago by Demo · Ignored in version 2026.12.0".

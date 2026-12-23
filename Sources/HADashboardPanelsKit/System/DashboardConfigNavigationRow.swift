@@ -72,6 +72,7 @@ public struct DashboardConfigNavigationRow: View {
                 MaterialDesignIconsImage(icon: icon, size: Constants.iconSize)
             }
         }
+        .haThemedFont()
     }
 }
 

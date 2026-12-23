@@ -29,6 +29,7 @@ struct DashboardConfigRow<Icon: View, Trailing: View>: View {
             Spacer(minLength: .zero)
             trailing
         }
+        .haThemedFont()
     }
 }
 

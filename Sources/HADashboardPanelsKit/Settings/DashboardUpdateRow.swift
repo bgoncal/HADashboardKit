@@ -57,6 +57,7 @@ struct DashboardUpdateRow: View {
             }
             picture = await context.loadImageData(.serverPath(path)).flatMap(UIImage.init(data:))
         }
+        .haThemedFont()
     }
 
     /// How far an install is, at the end of the row, as the frontend's progress ring says it.

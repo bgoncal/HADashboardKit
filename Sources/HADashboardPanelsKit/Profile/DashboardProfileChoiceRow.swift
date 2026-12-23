@@ -35,6 +35,7 @@ struct DashboardProfileChoiceRow: View {
             }
         }
         .disabled(isDisabled)
+        .haThemedFont()
     }
 }
 

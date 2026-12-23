@@ -34,6 +34,7 @@ struct DashboardMediaListRow: View {
             }
         }
         .contentShape(Rectangle())
+        .haThemedFont()
     }
 }
 

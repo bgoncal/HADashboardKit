@@ -55,6 +55,7 @@ struct DashboardIntegrationRow: View {
             }
             .lineLimit(2)
         }
+        .haThemedFont()
     }
 }
 

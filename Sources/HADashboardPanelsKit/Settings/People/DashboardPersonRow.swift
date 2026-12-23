@@ -36,6 +36,7 @@ struct DashboardPersonRow: View {
             }
             picture = await context.loadImageData(.serverPath(path)).flatMap(UIImage.init(data:))
         }
+        .haThemedFont()
     }
 }
 

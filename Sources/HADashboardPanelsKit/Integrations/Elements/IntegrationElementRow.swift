@@ -67,6 +67,7 @@ struct IntegrationElementRow: View {
 
     private var label: some View {
         Label(title, systemSymbol: symbol)
+            .haThemedFont()
     }
 }
 

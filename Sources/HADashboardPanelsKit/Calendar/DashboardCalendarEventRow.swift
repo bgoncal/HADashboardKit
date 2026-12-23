@@ -36,6 +36,7 @@ struct DashboardCalendarEventRow: View {
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .haThemedFont()
     }
 }
 

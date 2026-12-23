@@ -25,6 +25,7 @@ struct DashboardBackupRow: View {
                     .haTextStyle(.secondary)
             }
         }
+        .haThemedFont()
     }
 }
 

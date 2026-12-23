@@ -30,6 +30,7 @@ struct DashboardBackupContentRow: View {
                 .haFont(.subheadline)
                 .haTextStyle(.secondary)
         }
+        .haThemedFont()
     }
 }
 

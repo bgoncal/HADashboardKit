@@ -58,6 +58,7 @@ struct DashboardsManagementRow: View {
                 .accessibilityLabel(allStrings.common.menu)
             }
         }
+        .haThemedFont()
     }
 
     /// "/lovelace-rooms · Default · YAML file · Admin-only · In sidebar"

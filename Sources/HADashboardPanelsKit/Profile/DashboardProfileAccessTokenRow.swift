@@ -47,6 +47,7 @@ struct DashboardProfileAccessTokenRow: View {
                 Text(strings.profileAccessTokensConfirmDeleteText(name))
             }
         }
+        .haThemedFont()
     }
 }
 

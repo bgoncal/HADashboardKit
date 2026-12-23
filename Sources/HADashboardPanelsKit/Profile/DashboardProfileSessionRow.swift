@@ -116,6 +116,7 @@ struct DashboardProfileSessionRow: View {
                 }
             }
         }
+        .haThemedFont()
     }
 
     /// What the frontend calls the app or the browser a session is in.

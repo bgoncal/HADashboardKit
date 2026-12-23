@@ -23,6 +23,7 @@ struct DashboardLogEntryRow: View {
                 .haTextStyle(.secondary)
                 .lineLimit(3)
         }
+        .haThemedFont()
     }
 
     /// "12:00:00 – (ERROR) Philips Hue - message first occurred at 09:00:00 and shows up 4 times"

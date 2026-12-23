@@ -30,6 +30,7 @@ struct DashboardEntityStateRowContent: View {
             }
         }
         .haTextTint()
+        .haThemedFont()
     }
 }
 

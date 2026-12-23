@@ -36,6 +36,7 @@ struct DashboardMachineCheckRow: View {
             }
         }
         .accessibilityAddTraits(isOn ? .isSelected : [])
+        .haThemedFont()
     }
 }
 

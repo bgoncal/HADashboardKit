@@ -53,6 +53,7 @@ struct DashboardAutomationRow: View {
                 .disabled(row.isUnavailable)
             }
         }
+        .haThemedFont()
     }
 }
 

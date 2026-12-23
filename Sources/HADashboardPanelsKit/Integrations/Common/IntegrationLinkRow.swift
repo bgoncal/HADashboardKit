@@ -40,6 +40,7 @@ struct IntegrationLinkRow: View {
         .navigationDestination(isPresented: $isPushed) {
             destination(path)
         }
+        .haThemedFont()
     }
 }
 

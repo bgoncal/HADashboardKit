@@ -43,6 +43,7 @@ struct DashboardProfileMFARow: View {
                     .buttonStyle(.haBorderless)
             }
         }
+        .haThemedFont()
     }
 }
 

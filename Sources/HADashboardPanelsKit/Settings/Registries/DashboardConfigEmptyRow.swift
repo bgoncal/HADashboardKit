@@ -7,6 +7,7 @@ struct DashboardConfigEmptyRow: View {
     var body: some View {
         Text(text)
             .haTextStyle(.secondary)
+            .haThemedFont()
     }
 }
 

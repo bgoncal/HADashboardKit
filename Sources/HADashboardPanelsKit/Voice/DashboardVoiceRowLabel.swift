@@ -21,6 +21,7 @@ struct DashboardVoiceRowLabel: View {
         .padding(.horizontal, DesignSystem.Spaces.two)
         .frame(maxWidth: .infinity, minHeight: 48)
         .contentShape(Rectangle())
+        .haThemedFont()
     }
 }
 
