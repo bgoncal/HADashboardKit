@@ -27,9 +27,14 @@ public extension DashboardAppsHost {
         try? await config(.devices).get()
     }
 
+    /// Whether the server runs the Supervisor's integration (`hassio`).
+    var hasSupervisor: Bool {
+        context.hass.components.contains("hassio")
+    }
+
     /// Whether the pages are offered: to an administrator, on a server that runs the Supervisor's
     /// integration (`hassio`).
     var hasApps: Bool {
-        context.hass.user?.isAdmin == true && context.hass.components.contains("hassio")
+        context.hass.user?.isAdmin == true && hasSupervisor
     }
 }

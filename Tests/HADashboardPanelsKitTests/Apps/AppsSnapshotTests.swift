@@ -172,6 +172,59 @@ struct AppsSnapshotTests {
         )
     }
 
+    // MARK: Repositories, registries and the note without the Supervisor
+
+    @Test func repositories() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.repositories = .array((DashboardAppsPreviewServer.repositories.arrayValue ?? []) + [
+            ["slug": "used", "name": "Someone's apps", "maintainer": "Someone <someone@example.com>",
+             "source": "https://github.com/someone/apps", "url": "https://github.com/someone/apps"],
+        ])
+        host.appsServer.apps["used_tool"] = ["slug": "used_tool", "name": "Tool", "repository": "used"]
+        await assert(.repositories, host: host, named: "repositories")
+    }
+
+    @Test func repositoriesWithNoneAdded() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.repositories = []
+        await assert(.repositories, host: host, named: "repositories-empty")
+    }
+
+    @Test func repositoriesThatCouldNotBeRead() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.failure = (.repositories, "Supervisor is not running")
+        await assert(.repositories, host: host, named: "repositories-failed")
+    }
+
+    @Test func registries() async {
+        await assert(.registries, host: DashboardAppsPreviewFixtures.host(), named: "registries")
+    }
+
+    @Test func registriesWithNone() async {
+        let host = DashboardAppsPreviewFixtures.host()
+        host.appsServer.registries = ["registries": [:]]
+        await assert(.registries, host: host, named: "registries-empty")
+    }
+
+    @Test func addSheets() async {
+        await IntegrationsSnapshot.assert(
+            AppRepositoryAddSheet { _ in nil },
+            suite: "AppsSnapshotTests",
+            named: "repository-add-sheet",
+            size: CGSize(width: 402, height: 437)
+        )
+        await IntegrationsSnapshot.assert(
+            AppRegistryAddSheet { _ in nil },
+            suite: "AppsSnapshotTests",
+            named: "registry-add-sheet",
+            size: CGSize(width: 402, height: 600)
+        )
+    }
+
+    @Test func information() async {
+        await assert(.info, host: DashboardAppsPreviewFixtures.host(), named: "information")
+    }
+
     @Test func uninstallSheet() async {
         await IntegrationsSnapshot.assert(
             AppUninstallSheet(name: "Mosquitto broker") { _ in },

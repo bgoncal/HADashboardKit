@@ -28,10 +28,17 @@ final class DashboardAppModel<Host: DashboardAppsHost>: ObservableObject {
     /// are never older than those of an answer (`_eventUpdate`).
     private var eventUpdate: [String: HADashboardValue] = [:]
     private var refreshes = 0
+    /// The repository of the page's address, until it was asked about.
+    private var repositoryURL: String?
+    /// The repository to ask to add, the server not knowing the app nor the repository.
+    @Published private(set) var missingRepository: String?
 
-    init(host: Host, slug: String) {
+    /// - Parameter repositoryURL: The repository the app comes from, offered to be added when the
+    ///   server does not know the app.
+    init(host: Host, slug: String, repositoryURL: String? = nil) {
         self.host = host
         self.slug = slug
+        self.repositoryURL = repositoryURL
     }
 
     /// Whether the controls are held back: a system-managed app's until they are taken over, and
@@ -58,9 +65,46 @@ final class DashboardAppModel<Host: DashboardAppsHost>: ObservableObject {
             await findUpdateEntity(of: read)
         case let .failure(failure):
             if app.value == nil {
+                if await askForRepository() {
+                    return
+                }
                 app = .failed("Error loading app: \(failure.message ?? Self.unknownError)")
             }
         }
+    }
+
+    /// Whether the page asks to add the repository of its address, before it says that the app
+    /// cannot be read: only when the store does not have that repository.
+    private func askForRepository() async -> Bool {
+        guard missingRepository == nil else {
+            return true
+        }
+        guard let url = repositoryURL else {
+            return false
+        }
+        repositoryURL = nil
+        guard case let .success(value) = await host.apps(.store),
+              !AppStore(value: value).repositories.contains(where: { $0.source == url }) else {
+            return false
+        }
+        missingRepository = url
+        return true
+    }
+
+    /// Adds the repository that was asked about, then reads the app again.
+    func addMissingRepository(_ url: String) async {
+        missingRepository = nil
+        app = .loading
+        if case let .failure(failure) = await host.apps(.addRepository(url: url)) {
+            app = .failed(failure.message ?? Self.unknownError)
+            return
+        }
+        await load()
+    }
+
+    func declineMissingRepository(strings: DashboardAppsStrings) {
+        missingRepository = nil
+        app = .failed(strings.myErrorRepositoryNotFound)
     }
 
     private func loadStats(of app: SupervisorApp) async {

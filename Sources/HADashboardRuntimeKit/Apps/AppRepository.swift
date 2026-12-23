@@ -27,4 +27,23 @@ public struct AppRepository: Equatable, Sendable, Identifiable {
             maintainer: value["maintainer"]?.stringValue
         )
     }
+
+    /// The repositories of an answer to `/store/repositories`.
+    public static func list(from value: HADashboardValue) -> [AppRepository] {
+        (value.arrayValue ?? []).map(AppRepository.init(value:))
+    }
+
+    /// The repositories that were added and so can be removed, by name whatever its case
+    /// (`_filteredRepositories`).
+    public static func added(in repositories: [AppRepository], locale: Locale = .current) -> [AppRepository] {
+        repositories
+            .filter { AppBuiltInRepository(slug: $0.slug) == .unknown }
+            .sorted { $0.name.compare($1.name, options: [.caseInsensitive], locale: locale) == .orderedAscending }
+    }
+
+    /// Whether an installed app comes from the repository, which then cannot be removed
+    /// (`_filteredUsedRepositories`).
+    public func isUsed(by installed: [SupervisorApp]) -> Bool {
+        installed.contains { $0.repository == slug }
+    }
 }

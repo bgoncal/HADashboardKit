@@ -14,9 +14,14 @@ public struct DashboardAppStorePage<Host: DashboardAppsHost>: View {
     @State private var pushed: String?
     @State private var unavailableName = ""
     @State private var error: String?
+    /// The repository the page's address asks to add, until it was asked about.
+    @State private var repositoryURL: String?
+    @State private var confirmation: IntegrationConfirmation?
 
-    public init(host: Host) {
+    /// - Parameter repositoryURL: A repository to offer to add, when the store does not have it.
+    public init(host: Host, repositoryURL: String? = nil) {
         self.host = host
+        _repositoryURL = State(initialValue: repositoryURL)
     }
 
     public var body: some View {
@@ -55,9 +60,11 @@ public struct DashboardAppStorePage<Host: DashboardAppsHost>: View {
         .integrationPush($pushed) { _ in
             host.presentUnavailable(unavailableName)
         }
+        .integrationConfirmation($confirmation)
         .integrationError($error)
         .task {
             await load()
+            askToAddRepository()
         }
     }
 
@@ -103,6 +110,30 @@ public struct DashboardAppStorePage<Host: DashboardAppsHost>: View {
             if store.value == nil {
                 store = .failed(failure.message)
             }
+        }
+    }
+
+    /// Asks once whether to add the repository of the page's address, unless the store has it
+    /// (`_addRepository`).
+    private func askToAddRepository() {
+        guard let store = store.value, let url = repositoryURL else {
+            return
+        }
+        repositoryURL = nil
+        guard !store.repositories.contains(where: { $0.source == url }) else {
+            return
+        }
+        confirmation = IntegrationConfirmation(
+            title: strings.myAddRepositoryTitle,
+            text: strings.myAddRepositoryStoreDescription(url),
+            confirm: strings.repositoriesAdd,
+            isDestructive: false
+        ) {
+            if case let .failure(failure) = await host.apps(.addRepository(url: url)) {
+                error = failure.message ?? panelStrings.errorLabel
+                return
+            }
+            await load()
         }
     }
 

@@ -14,6 +14,12 @@ public final class DashboardAppsPreviewServer {
     public var devices: HADashboardValue = DashboardAppsPreviewFixtures.devices
     /// The Supervisor's jobs.
     public var jobs: HADashboardValue = ["jobs": []]
+    /// The store's repositories.
+    public var repositories: HADashboardValue = DashboardAppsPreviewServer.repositories
+    /// The container registries' logins, as the server answers them: without their passwords.
+    public var registries: HADashboardValue = DashboardAppsPreviewServer.registries
+    /// An app that is known once a repository was added.
+    public var appOfAddedRepository: (slug: String, info: HADashboardValue)?
     /// What the Supervisor's events' subscription sends, before it ends.
     public var events: [HADashboardValue] = []
     /// A request the server refuses, with what it says.
@@ -40,6 +46,23 @@ public final class DashboardAppsPreviewServer {
             return .success(.null)
         case .store:
             return .success(store)
+        case .repositories:
+            return .success(repositories)
+        case let .addRepository(url):
+            repositories = .array((repositories.arrayValue ?? []) + [
+                ["slug": "added", "name": .string(url), "maintainer": "", "source": .string(url), "url": .string(url)],
+            ])
+            if let added = appOfAddedRepository {
+                apps[added.slug] = added.info
+            }
+        case let .removeRepository(slug):
+            repositories = .array((repositories.arrayValue ?? []).filter { $0["slug"]?.stringValue != slug })
+        case .registries:
+            return .success(registries)
+        case let .addRegistry(login):
+            changeRegistries { $0[login.host] = ["username": .string(login.username)] }
+        case let .removeRegistry(host):
+            changeRegistries { $0[host] = nil }
         case let .install(slug):
             // An installed app has a version, and starts stopped.
             if let app = Self.available[slug] {
@@ -109,11 +132,17 @@ public final class DashboardAppsPreviewServer {
                 .merging(["installed": false])
         }
         let all = (installed + others).sorted { ($0["slug"]?.stringValue ?? "") < ($1["slug"]?.stringValue ?? "") }
-        return .object(["addons": .array(all), "repositories": Self.repositories])
+        return .object(["addons": .array(all), "repositories": repositories])
     }
 
     private func change(_ slug: String, _ fields: [String: HADashboardValue]) {
         apps[slug] = apps[slug]?.merging(fields)
+    }
+
+    private func changeRegistries(_ change: (inout [String: HADashboardValue]) -> Void) {
+        var logins = registries["registries"]?.objectValue ?? [:]
+        change(&logins)
+        registries = .object(["registries": .object(logins)])
     }
 
     /// An installed app of the fixtures.
@@ -243,6 +272,14 @@ public final class DashboardAppsPreviewServer {
         ]
         return .object(base.merging(fields) { _, new in new })
     }
+
+    /// `HassioDockerRegistries`.
+    public static let registries: HADashboardValue = [
+        "registries": [
+            "ghcr.io": ["username": "someone"],
+            "registry.example.com:5000": ["username": "home"],
+        ],
+    ]
 
     /// `StoreRepository`, as `/store` lists them.
     public static let repositories: HADashboardValue = [

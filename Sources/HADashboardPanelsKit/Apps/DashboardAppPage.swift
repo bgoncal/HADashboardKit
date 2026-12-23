@@ -19,10 +19,10 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
     @State private var pushed: String?
     @State private var unavailableName = ""
 
-    public init(host: Host, slug: String, isFromStore: Bool = false) {
+    public init(host: Host, slug: String, isFromStore: Bool = false, repositoryURL: String? = nil) {
         self.host = host
         self.isFromStore = isFromStore
-        _model = StateObject(wrappedValue: DashboardAppModel(host: host, slug: slug))
+        _model = StateObject(wrappedValue: DashboardAppModel(host: host, slug: slug, repositoryURL: repositoryURL))
     }
 
     public var body: some View {
@@ -79,6 +79,22 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
         })) {
             AppChangelogSheet(changelog: changelog ?? "")
                 .modifier(host.surroundings())
+        }
+        .alert(
+            strings.myAddRepositoryTitle,
+            isPresented: Binding(get: { model.missingRepository != nil }, set: { _ in }),
+            presenting: model.missingRepository
+        ) { url in
+            Button(strings.repositoriesAdd) {
+                Task {
+                    await model.addMissingRepository(url)
+                }
+            }
+            Button(panelStrings.cancelLabel, role: .cancel) {
+                model.declineMissingRepository(strings: strings)
+            }
+        } message: { url in
+            Text(strings.myAddRepositoryDescription(url))
         }
         .integrationPush($pushed) { _ in
             host.presentUnavailable(unavailableName)

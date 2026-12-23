@@ -1,7 +1,7 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// What an address of the Apps settings draws while its page has no native version: the host is
+/// What an address of the Apps settings draws whose page has no native version: the host is
 /// told, as for any other page it cannot show, and the page says what it is.
 struct DashboardAppsUnavailableView<Host: DashboardAppsHost>: View {
     @Environment(\.dashboardAppsStrings) private var strings
@@ -10,7 +10,7 @@ struct DashboardAppsUnavailableView<Host: DashboardAppsHost>: View {
 
     private var name: String {
         switch route {
-        case .available: strings.storeTitle
+        case .available, .addRepository: strings.storeTitle
         case .repositories: strings.storeRepositories
         case .registries: strings.storeRegistries
         case let .app(_, tab, _):
@@ -20,6 +20,7 @@ struct DashboardAppsUnavailableView<Host: DashboardAppsHost>: View {
             case .logs: strings.panelLog
             case .info, .unknown: strings.panelInfo
             }
+        case .appOfRepository: strings.panelInfo
         case .installed, .info: strings.caption
         }
     }

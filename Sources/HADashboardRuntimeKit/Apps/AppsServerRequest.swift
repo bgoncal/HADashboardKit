@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the Apps pages read from the server or ask it to do, one case per call, as the frontend
-/// does (`src/data/hassio/addon.ts`, `common.ts`, `src/data/supervisor/supervisor.ts`).
+/// does (`src/data/hassio/addon.ts`, `common.ts`, `docker.ts`, `src/data/supervisor/supervisor.ts`,
+/// `store.ts`).
 ///
 /// A request is the WebSocket command `supervisor/api` with an endpoint of the Supervisor, or a
 /// call to the server's REST API that passes one on (``message``).
@@ -23,6 +24,26 @@ public enum AppsServerRequest: Equatable, Sendable {
     case store
     /// `POST /addons/<slug>/install`, without a time limit (`installHassioAddon`).
     case install(slug: String)
+
+    // MARK: Repositories
+
+    /// `GET /store/repositories`, without a time limit (`fetchStoreRepositories`).
+    case repositories
+    /// `POST /store/repositories` with `repository`, the address, without a time limit
+    /// (`addStoreRepository`).
+    case addRepository(url: String)
+    /// `DELETE /store/repositories/<slug>`, without a time limit (`removeStoreRepository`).
+    case removeRepository(slug: String)
+
+    // MARK: Container registries
+
+    /// `GET /docker/registries` (`fetchHassioDockerRegistries`).
+    case registries
+    /// `POST /docker/registries` with the login under the registry's host, its password included
+    /// (`addHassioDockerRegistry`).
+    case addRegistry(ContainerRegistryLogin)
+    /// `DELETE /docker/registries/<host>` (`removeHassioDockerRegistry`).
+    case removeRegistry(host: String)
 
     // MARK: An app
 
@@ -80,6 +101,23 @@ public enum AppsServerRequest: Equatable, Sendable {
             .supervisor(endpoint: "/store", method: .get, data: nil, timeout: .unlimited)
         case let .install(slug):
             .supervisor(endpoint: "/addons/\(slug)/install", method: .post, data: nil, timeout: .unlimited)
+        case .repositories:
+            .supervisor(endpoint: "/store/repositories", method: .get, data: nil, timeout: .unlimited)
+        case let .addRepository(url):
+            .supervisor(
+                endpoint: "/store/repositories",
+                method: .post,
+                data: ["repository": .string(url)],
+                timeout: .unlimited
+            )
+        case let .removeRepository(slug):
+            .supervisor(endpoint: "/store/repositories/\(slug)", method: .delete, data: nil, timeout: .unlimited)
+        case .registries:
+            .supervisor(endpoint: "/docker/registries", method: .get, data: nil, timeout: .serverDefault)
+        case let .addRegistry(login):
+            .supervisor(endpoint: "/docker/registries", method: .post, data: login.data, timeout: .serverDefault)
+        case let .removeRegistry(host):
+            .supervisor(endpoint: "/docker/registries/\(host)", method: .delete, data: nil, timeout: .serverDefault)
         case let .app(slug):
             .supervisor(endpoint: "/addons/\(slug)/info", method: .get, data: nil, timeout: .serverDefault)
         case let .stats(slug):
@@ -144,8 +182,10 @@ public enum AppsServerRequest: Equatable, Sendable {
     public var changesServer: Bool {
         switch self {
         case .apps, .jobs, .store, .app, .stats, .changelog, .documentation, .validateOptions,
-             .audioHardware:
+             .audioHardware, .repositories, .registries:
             false
+        case .addRepository, .removeRepository, .addRegistry, .removeRegistry:
+            true
         case .install, .reloadStore, .start, .stop, .restart, .rebuild, .uninstall, .setOption, .setProtected,
              .setOptions, .setNetwork, .setAudio:
             true
@@ -153,18 +193,19 @@ public enum AppsServerRequest: Equatable, Sendable {
     }
 
     /// Whether the request deletes an app and its data, stops what is running, lowers the system's
-    /// protection, or throws an app's options away: the pages ask before sending it where the
-    /// frontend does.
+    /// protection, throws an app's options away, or removes a repository or a registry's login: the
+    /// pages ask before sending it where the frontend does.
     public var isDestructive: Bool {
         switch self {
-        case .uninstall, .stop, .restart, .rebuild:
+        case .uninstall, .stop, .restart, .rebuild, .removeRepository, .removeRegistry:
             true
         case let .setProtected(_, isProtected):
             !isProtected
         case let .setOptions(_, options):
             options == nil
         case .apps, .jobs, .store, .install, .reloadStore, .app, .stats, .changelog, .documentation,
-             .validateOptions, .start, .setOption, .setNetwork, .setAudio, .audioHardware:
+             .validateOptions, .start, .setOption, .setNetwork, .setAudio, .audioHardware,
+             .repositories, .addRepository, .registries, .addRegistry:
             false
         }
     }

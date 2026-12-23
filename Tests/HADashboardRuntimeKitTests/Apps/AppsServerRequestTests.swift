@@ -139,6 +139,52 @@ struct AppsServerRequestTests {
         #expect(!AppsServerRequest.setAudio(slug: "a", input: nil, output: nil).isDestructive)
     }
 
+    @Test func theRepositoriesAreManagedWithoutALimit() {
+        #expect(message(.repositories) == .object([
+            "type": "supervisor/api", "endpoint": "/store/repositories", "method": "get", "timeout": .null,
+        ]))
+        #expect(message(.addRepository(url: "https://example.com/r")) == .object([
+            "type": "supervisor/api", "endpoint": "/store/repositories", "method": "post",
+            "data": ["repository": "https://example.com/r"], "timeout": .null,
+        ]))
+        #expect(message(.removeRepository(slug: "0a1b2c3d")) == .object([
+            "type": "supervisor/api", "endpoint": "/store/repositories/0a1b2c3d", "method": "delete", "timeout": .null,
+        ]))
+        #expect(!AppsServerRequest.repositories.changesServer)
+        #expect(AppsServerRequest.addRepository(url: "a").changesServer)
+        #expect(!AppsServerRequest.addRepository(url: "a").isDestructive)
+        #expect(AppsServerRequest.removeRepository(slug: "a").changesServer)
+        #expect(AppsServerRequest.removeRepository(slug: "a").isDestructive)
+    }
+
+    @Test func theRegistriesAreManagedAsTheFrontendManagesThem() {
+        let login = ContainerRegistryLogin(host: "ghcr.io", username: "someone", password: "s3cret")
+        #expect(message(.registries)
+            == ["type": "supervisor/api", "endpoint": "/docker/registries", "method": "get"])
+        #expect(message(.addRegistry(login)) == [
+            "type": "supervisor/api", "endpoint": "/docker/registries", "method": "post",
+            "data": ["ghcr.io": ["username": "someone", "password": "s3cret"]],
+        ])
+        #expect(message(.removeRegistry(host: "ghcr.io"))
+            == ["type": "supervisor/api", "endpoint": "/docker/registries/ghcr.io", "method": "delete"])
+        #expect(!AppsServerRequest.registries.changesServer)
+        #expect(AppsServerRequest.addRegistry(login).changesServer)
+        #expect(!AppsServerRequest.addRegistry(login).isDestructive)
+        #expect(AppsServerRequest.removeRegistry(host: "a").changesServer)
+        #expect(AppsServerRequest.removeRegistry(host: "a").isDestructive)
+    }
+
+    @Test func aRegistrysPasswordIsNeverPrinted() {
+        let login = ContainerRegistryLogin(host: "ghcr.io", username: "someone", password: "s3cret")
+        let request = AppsServerRequest.addRegistry(login)
+        var dumped = ""
+        dump(request, to: &dumped)
+        for text in ["\(login)", String(reflecting: login), "\(request)", String(reflecting: request), dumped] {
+            #expect(!text.contains("s3cret"))
+            #expect(text.contains("ghcr.io"))
+        }
+    }
+
     @Test func whatDeletesStopsOrLowersProtectionIsDestructive() {
         #expect(AppsServerRequest.uninstall(slug: "a", removesConfiguration: false).isDestructive)
         #expect(AppsServerRequest.stop(slug: "a").isDestructive)
