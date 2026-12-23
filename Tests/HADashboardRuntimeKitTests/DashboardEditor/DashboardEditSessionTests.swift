@@ -122,6 +122,47 @@ struct DashboardEditSessionTests {
         #expect(session.saveState == .saved)
     }
 
+    @Test func anEditAfterALostAnswerFindsTheEarlierOneAsOurs() async throws {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.losesAnswer = true
+        try rename(session, to: "First")
+        #expect(await !session.settle())
+        try rename(session, to: "Second")
+        #expect(await !session.settle())
+        #expect(session.saveState != .changedElsewhere)
+        store.losesAnswer = false
+        try rename(session, to: "Third")
+        #expect(await session.settle())
+        #expect(session.saveState == .saved)
+        #expect(store.configuration["title"] == "Third")
+    }
+
+    @Test func theEventOfASaveWhoseAnswerWasLostIsNotAChange() async throws {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.losesAnswer = true
+        try rename(session, to: "New")
+        #expect(await !session.settle())
+        await session.dashboardChanged()
+        #expect(session.saveState == .saved)
+        #expect(!session.hasUnsavedEdits)
+    }
+
+    @Test func aChangeAfterALostAnswerIsStillSomebodyElses() async throws {
+        let store = DashboardEditStoreFake(Self.original)
+        let session = await opened(store)
+        store.losesAnswer = true
+        try rename(session, to: "New")
+        #expect(await !session.settle())
+        store.losesAnswer = false
+        store.configuration = Self.theirs
+        try rename(session, to: "Newer")
+        #expect(await !session.settle())
+        #expect(session.saveState == .changedElsewhere)
+        #expect(store.configuration == Self.theirs)
+    }
+
     @Test func nothingIsWrittenOverWhatSomebodyElseSaved() async throws {
         let store = DashboardEditStoreFake(Self.original)
         let session = await opened(store)

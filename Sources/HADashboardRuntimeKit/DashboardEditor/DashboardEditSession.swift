@@ -19,6 +19,8 @@ public final class DashboardEditSession: ObservableObject {
     private let store: DashboardEditStore
     /// What the server has, as far as is known here.
     private var stored: HADashboardValue = .null
+    /// What was last sent, which the server may have although its answer never came.
+    private var sent: HADashboardValue?
     private var saver: Task<Void, Never>?
     /// The server said the dashboard changed while a save was under way, which may be that save.
     private var needsCheck = false
@@ -120,7 +122,14 @@ public final class DashboardEditSession: ObservableObject {
         guard let current = try? await store.read(), saver == nil, current != stored else {
             return
         }
-        saveState = .changedElsewhere
+        guard current == sent else {
+            saveState = .changedElsewhere
+            return
+        }
+        stored = current
+        if !hasUnsavedEdits {
+            saveState = .saved
+        }
     }
 
     /// Takes the dashboard as somebody else left it, without what was edited here.
@@ -157,6 +166,7 @@ public final class DashboardEditSession: ObservableObject {
 
     private func open(_ configuration: HADashboardValue) {
         stored = configuration
+        sent = nil
         history.reset()
         saveState = .saved
         document = DashboardDocument(raw: configuration)
@@ -192,9 +202,11 @@ public final class DashboardEditSession: ObservableObject {
                 let current = try await store.read()
                 // A save whose answer was lost may well have been done.
                 if current != configuration {
-                    guard current == stored else {
+                    guard current == stored || current == sent else {
                         return .changedElsewhere
                     }
+                    stored = current
+                    sent = configuration
                     try await store.save(configuration)
                 }
                 stored = configuration

@@ -51,16 +51,14 @@ struct DashboardEditorTabs: View {
                 Menu {
                     menu(index: index, count: count)
                 } label: {
-                    Label {
-                        Text(model.strings.editView)
-                    } icon: {
-                        MaterialDesignIconsImage(icon: .pencilIcon, size: 20)
-                    }
-                    .labelStyle(.iconOnly)
-                    .haTextStyle(.primary)
-                    .padding(DesignSystem.Spaces.oneAndHalf)
-                    .contentShape(Rectangle())
+                    MaterialDesignIconsImage(icon: .pencilIcon, size: 20)
+                        .haTextStyle(.primary)
+                        .padding(DesignSystem.Spaces.oneAndHalf)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(model.strings.editView)
+                .accessibilityAddTraits(.isButton)
             }
         }
         .draggable(model.dragged(.view(index)))
