@@ -13,6 +13,7 @@ import PackageDescription
 // - HADashboardUIKit draws a dashboard with SwiftUI, and HADashboardPanelsKit the built-in pages beside
 //   the dashboards (calendar, to-do lists, energy, history, logbook, map, settings pages).
 // - HADashboardTVKit draws a dashboard on an Apple TV, for a remote instead of a finger.
+// - HADashboardWatchKit draws a dashboard on an Apple Watch.
 //
 // Take only the layers you need: a product's dependencies are fetched only when it is used. See
 // README.md.
@@ -33,6 +34,7 @@ let package = Package(
         .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
         .library(name: "HADashboardPanelsKit", targets: ["HADashboardPanelsKit"]),
         .library(name: "HADashboardTVKit", targets: ["HADashboardTVKit"]),
+        .library(name: "HADashboardWatchKit", targets: ["HADashboardWatchKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", .upToNextMajor(from: "6.0.0")),
@@ -125,5 +127,9 @@ let package = Package(
         // Its files are empty anywhere but on tvOS, so that the package's tests still build for iOS.
         .target(name: "HADashboardTVKit", dependencies: ["HADashboardRuntimeKit"]),
         .testTarget(name: "HADashboardTVKitTests", dependencies: ["HADashboardTVKit"]),
+
+        // The same, on watchOS.
+        .target(name: "HADashboardWatchKit", dependencies: ["HADashboardRuntimeKit"]),
+        .testTarget(name: "HADashboardWatchKitTests", dependencies: ["HADashboardWatchKit"]),
     ]
 )

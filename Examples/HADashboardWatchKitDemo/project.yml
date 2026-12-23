@@ -1,0 +1,53 @@
+name: HADashboardWatchKitDemo
+options:
+  bundleIdPrefix: io.home-assistant
+  deploymentTarget:
+    watchOS: "10.0"
+  createIntermediateGroups: true
+packages:
+  HADashboardKit:
+    path: ../..
+targets:
+  HADashboardWatchKitDemo:
+    type: application
+    platform: watchOS
+    sources:
+      - HADashboardWatchKitDemo
+    dependencies:
+      - package: HADashboardKit
+        product: HADashboardWatchKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.home-assistant.hadashboardwatch.demo
+        PRODUCT_NAME: HADashboardWatchKitDemo
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: HA Dashboard Watch
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKWatchOnly: YES
+        # The simulator needs no signing. To run on a device, pick a team in Xcode.
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      testTargets:
+        - HADashboardWatchKitDemoTests
+  # The renderer's tests, as a bundle that is only for watchOS. The package's own test target is for every
+  # platform, and Xcode builds it for the phone when the watch simulator is paired to one: nothing is left
+  # of the tests there, and the run passes.
+  HADashboardWatchKitDemoTests:
+    type: bundle.unit-test
+    platform: watchOS
+    sources:
+      - path: ../../Tests/HADashboardWatchKitTests
+        name: Tests
+    dependencies:
+      - package: HADashboardKit
+        product: HADashboardWatchKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.home-assistant.hadashboardwatch.tests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
