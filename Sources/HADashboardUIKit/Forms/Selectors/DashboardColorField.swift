@@ -17,8 +17,9 @@ struct DashboardColorField: View {
             items: items(picked: picked, defaultColor: defaultColor, words: words),
             helper: request.helper,
             allowsCustomValue: true,
+            isRequired: request.isRequired,
             // There is nothing to clear while the default stands.
-            isRequired: request.isRequired || (request.value == nil && defaultColor != nil),
+            isClearable: request.value != nil,
             isDisabled: request.isDisabled,
             onChange: { request.$value.wrappedValue = $0 == defaultColor ? nil : $0.map(HADashboardValue.string) }
         )

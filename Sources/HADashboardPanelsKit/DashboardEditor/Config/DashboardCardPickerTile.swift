@@ -5,7 +5,7 @@ import SwiftUI
 /// A card to pick: what it is called over how it looks, or over what it does when it cannot be shown
 /// beforehand.
 struct DashboardCardPickerTile: View {
-    private static let previewHeight: CGFloat = 200
+    private static let previewHeight: CGFloat = 240
 
     let title: String
     var description: String?

@@ -19,13 +19,27 @@
 
         @Test(arguments: DashboardEditorSnapshotPage.allCases)
         func page(_ page: DashboardEditorSnapshotPage) async {
+            await assertDrawn(page.rawValue, size: page.size) { await page.view() }
+        }
+
+        @Test(arguments: DashboardCardDialogSnapshotPage.allCases)
+        func card(_ page: DashboardCardDialogSnapshotPage) async {
+            await assertDrawn(page.rawValue, size: page.size) { await page.view() }
+        }
+
+        private func assertDrawn(
+            _ name: String,
+            size: CGSize,
+            testName: String = #function,
+            view: () async -> AnyView
+        ) async {
             for style in [UIUserInterfaceStyle.light, .dark] {
                 let image = await PanelSnapshotRenderer.image(
-                    of: page.view()
+                    of: view()
                         .environment(\.locale, Locale(identifier: "en_US"))
                         .offlineImages(),
                     style: style,
-                    size: page.size
+                    size: size
                 )
                 assertSnapshot(
                     of: image,
@@ -34,7 +48,8 @@
                         perceptualPrecision: DashboardPanelsSnapshotTests.perceptualPrecision,
                         scale: PanelSnapshotRenderer.scale
                     ),
-                    named: "\(page.rawValue)-\(style == .light ? "light" : "dark")"
+                    named: "\(name)-\(style == .light ? "light" : "dark")",
+                    testName: testName
                 )
             }
         }

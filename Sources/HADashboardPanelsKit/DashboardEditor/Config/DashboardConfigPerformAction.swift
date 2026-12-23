@@ -8,7 +8,8 @@ enum DashboardConfigPerformAction {
     /// What the form of an automation's action reads.
     static func service(of action: HADashboardValue?) -> HADashboardValue {
         var service: [String: HADashboardValue] = [:]
-        service["action"] = action?["perform_action"] ?? action?["service"]
+        service["action"] = [action?["perform_action"], action?["service"]].compactMap(\.self)
+            .first { $0.stringValue?.isEmpty == false }
         for key in shared {
             service[key] = action?[key]
         }
@@ -25,6 +26,10 @@ enum DashboardConfigPerformAction {
         written["service_data"] = nil
         for key in shared {
             written[key] = service[key]
+        }
+        // Empty data stays, so that the fields that were cleared do not get their defaults back.
+        if service["target"]?.objectValue?.isEmpty == true {
+            written["target"] = nil
         }
         if let name = written["action"]?.stringValue, name == "call-service" {
             written["action"] = "perform-action"

@@ -10,7 +10,7 @@ struct DashboardShortcutCardView: View {
         let defaults = context.shortcutDefaults(for: card.tapAction)
         HATileCard(
             icon: MaterialDesignIcons(serversideValueNamed: card.icon ?? defaults.icon, fallback: .linkIcon),
-            color: DashboardColor.color(named: card.color) ?? FrontendColors.primaryColor.color,
+            color: DashboardColor.color(named: card.color) ?? .haPrimary,
             // Without a label the shortcut is called by the page it leads to.
             primary: card.label.flatMap { $0.isEmpty ? nil : $0 } ?? defaults.label,
             secondary: card.description,

@@ -25,6 +25,7 @@ struct DashboardCardPickerTreeRow: View {
             }
             .padding(.leading, CGFloat(row.depth) * DesignSystem.Spaces.two)
             .haThemedText()
+            .background(Color.haCardBackground)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

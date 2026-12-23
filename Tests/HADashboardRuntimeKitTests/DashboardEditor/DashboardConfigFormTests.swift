@@ -257,4 +257,21 @@ struct DashboardConfigFormTests {
         ])
         #expect(changed == value(#"{"type": "service-button", "title": "A", "action": "light.turn_on"}"#))
     }
+
+    /// `config-editor-actions.test.ts`: a card that limits its actions says so to the selector.
+    @Test func aFieldPassesOnTheActionsItAllows() throws {
+        func options(_ json: String) throws -> HADashboardValue? {
+            let fields = try form(json).tabs.flatMap { Self.leaves($0.fields) }
+            let field = fields.first { $0.name == "tap_action" }
+            guard case let .selector(.uiAction(options))? = field?.kind else {
+                return nil
+            }
+            return options
+        }
+        let area = try #require(try options(#"{"type": "area", "area": "kitchen"}"#))
+        #expect(area["actions"]?.stringArrayValue?.contains("more-info") == false)
+        let tile = try #require(try options(#"{"type": "tile", "entity": "light.a"}"#))
+        #expect(tile["actions"] == nil)
+        #expect(tile["default_action"] == "more-info")
+    }
 }

@@ -23,7 +23,7 @@ struct DashboardConfigEditorContent: View {
                 let kinds = kinds(form)
                 if kinds.count > 1 {
                     HATabGroup(
-                        tabs: kinds.map { HATabItem(id: $0.rawValue, name: words.text("edit_card.tab_\($0.rawValue)")) },
+                        tabs: kinds.map { HATabItem(id: $0.rawValue, name: name($0)) },
                         selection: Binding(get: { tab(kinds)?.rawValue }, set: { selected = $0 })
                     )
                 }
@@ -52,6 +52,13 @@ struct DashboardConfigEditorContent: View {
             isInGrid: isRoot && editing.grid != nil,
             hasVisibility: isRoot && !isConditional
         )
+    }
+
+    private func name(_ kind: DashboardConfigFormTabKind) -> String {
+        switch kind {
+        case .conditions, .card: words.text("card.conditional.\(kind.rawValue)")
+        default: words.text("edit_card.tab_\(kind.rawValue)")
+        }
     }
 
     private func tab(_ kinds: [DashboardConfigFormTabKind]) -> DashboardConfigFormTabKind? {

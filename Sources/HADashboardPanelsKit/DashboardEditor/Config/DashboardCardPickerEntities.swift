@@ -32,7 +32,7 @@ struct DashboardCardPickerEntities: View {
                 .haTextStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             HAGroupedList {
-                LazyVStack(spacing: .zero) {
+                LazyVStack(spacing: 1) {
                     ForEach(model.rows(nodes)) { row in
                         DashboardCardPickerTreeRow(
                             row: row,
@@ -61,7 +61,7 @@ struct DashboardCardPickerEntities: View {
             .frame(maxWidth: .infinity)
         } else {
             HAGroupedList {
-                LazyVStack(spacing: .zero) {
+                LazyVStack(spacing: 1) {
                     ForEach(entries) { entry in
                         HAListItemButton(
                             headline: entry.name,
@@ -93,6 +93,7 @@ struct DashboardCardPickerEntities: View {
                     model.entityId = nil
                 }
             }
+            .background(Color.haCardBackground)
         }
         Text(words.text("cardpicker.suggestions_title"))
             .haFont(.subheadline)

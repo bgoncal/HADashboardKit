@@ -43,7 +43,8 @@ public struct DashboardCardCatalog {
         }
     }
 
-    /// What a card of a configuration is called: its type, for a custom one.
+    /// What a card of a configuration is called: its type, for a custom one and for one the
+    /// frontend has no name for.
     public static func name(ofType type: String?, words: DashboardFrontendWords) -> String {
         guard let type, !type.isEmpty else {
             return ""
@@ -51,7 +52,7 @@ public struct DashboardCardCatalog {
         if type.hasPrefix(customPrefix) {
             return String(type.dropFirst(customPrefix.count))
         }
-        return words.text("card.\(type).name")
+        return words.optional("card.\(type).name") ?? type
     }
 
     private static func entry(_ type: DashboardCardType, _ words: DashboardFrontendWords) -> Entry {
