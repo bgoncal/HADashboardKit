@@ -88,6 +88,8 @@ struct DashboardConfigFormTests {
         let form = try form(config, sample.kind)
         let leaves = form.tabs.flatMap { Self.leaves($0.fields) }
         let known = Set(leaves.map(\.name))
+        // An old notation is written in the new one with the first change.
+        let migrated = form.data
         for field in leaves {
             guard let other = Self.other(than: form.data[field.name], for: field) else {
                 continue
@@ -99,7 +101,7 @@ struct DashboardConfigFormTests {
                 #expect(written[key] == value, "\(field.name) changed \(key)")
             }
             // What the form only asks with never gets into the configuration.
-            for key in written.keys where config[key] == nil && key != field.name {
+            for key in written.keys where config[key] == nil && key != field.name && written[key] != migrated[key] {
                 #expect(!known.contains(key) || Self.companions.contains(key), "\(field.name) added \(key)")
             }
         }
@@ -289,7 +291,10 @@ struct DashboardConfigFormTests {
         let minimal = #"{"entity": "light.a", "display_type": "minimal"}"#
         #expect(try edited(minimal, .badge, ["color": "red"])["content"] == [])
         let words = #"{"entity": "light.a", "name": "Lamp", "state_content": ["name", "state"]}"#
-        #expect(try edited(words, .badge, ["color": "red"])["content"] == ["Lamp", ["type": "state"]])
+        #expect(try edited(words, .badge, ["color": "red"])["content"]
+            == [["type": "text", "text": "Lamp"], ["type": "state"]])
+        let empty = #"{"entity": "light.a", "state_content": []}"#
+        #expect(try edited(empty, .badge, ["color": "red"])["content"] == [["type": "state"]])
         let label = #"{"type": "state-label", "entity": "light.a", "name": "Lamp"}"#
         #expect(try edited(label, .badge, ["color": "red"]) == [
             "type": "entity", "entity": "light.a", "label": "Lamp", "color": "red",

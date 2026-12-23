@@ -12,6 +12,8 @@ public struct DashboardArea: Equatable, Sendable {
     public let temperatureEntityId: String?
     /// The sensor the user picked as the area's humidity.
     public let humidityEntityId: String?
+    /// The labels the user gave the area.
+    public let labels: [String]
 
     public init(
         areaId: String,
@@ -20,7 +22,8 @@ public struct DashboardArea: Equatable, Sendable {
         floorId: String? = nil,
         picture: String? = nil,
         temperatureEntityId: String? = nil,
-        humidityEntityId: String? = nil
+        humidityEntityId: String? = nil,
+        labels: [String] = []
     ) {
         self.areaId = areaId
         self.name = name
@@ -29,6 +32,7 @@ public struct DashboardArea: Equatable, Sendable {
         self.picture = picture
         self.temperatureEntityId = temperatureEntityId
         self.humidityEntityId = humidityEntityId
+        self.labels = labels
     }
 
     /// Reads the reply to `config/area_registry/list`, in the order the user arranged the areas.
@@ -44,7 +48,8 @@ public struct DashboardArea: Equatable, Sendable {
                 floorId: entry["floor_id"]?.stringValue,
                 picture: entry["picture"]?.stringValue,
                 temperatureEntityId: entry["temperature_entity_id"]?.stringValue,
-                humidityEntityId: entry["humidity_entity_id"]?.stringValue
+                humidityEntityId: entry["humidity_entity_id"]?.stringValue,
+                labels: entry["labels"]?.stringArrayValue ?? []
             )
         }
     }

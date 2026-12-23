@@ -40,7 +40,7 @@ public struct DashboardBadgeCatalog {
 
     /// What a badge of a configuration is called: its type, for a custom one and for one the
     /// frontend has no name for.
-    public static func name(ofType type: String, words: DashboardFrontendWords) -> String {
+    public nonisolated static func name(ofType type: String, words: DashboardFrontendWords) -> String {
         words.optional("badge.\(type).name") ?? type.replacingOccurrences(of: "custom:", with: "")
     }
 

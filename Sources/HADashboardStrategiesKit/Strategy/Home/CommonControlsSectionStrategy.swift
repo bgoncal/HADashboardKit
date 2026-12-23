@@ -4,17 +4,24 @@ import HADashboardKit
 /// Generates the favorites section: the entities the user pinned, then the ones the usage
 /// prediction integration expects them to want. A port of the frontend's
 /// `common-controls-section-strategy`.
-enum CommonControlsSectionStrategy {
+public enum CommonControlsSectionStrategy {
+    /// How many tile-sized slots the section fills when it does not say (`DEFAULT_LIMIT`).
+    public static let defaultLimit = 8
+
     /// The section, and whether the strategy asked for it to be left out (it is empty and
     /// `hideEmpty` is set).
-    struct Result {
-        let section: HADashboardValue
-        let isDisabled: Bool
+    public struct Result {
+        public let section: HADashboardValue
+        public let isDisabled: Bool
     }
 
-    static func generate(
+    /// - Parameters:
+    ///   - excludedEntities: the predicted entities the user does not want.
+    ///   - heading: the card that heads the section, null for none.
+    public static func generate(
         limit: Int,
         includedEntities: [String],
+        excludedEntities: [String] = [],
         hideEmpty: Bool,
         heading: HADashboardValue,
         hass: HomeAssistantSnapshot,
@@ -22,7 +29,7 @@ enum CommonControlsSectionStrategy {
     ) -> Result {
         let included = includedEntities.filter { hass.states[$0] != nil }
         func section(_ cards: [HADashboardValue]) -> HADashboardValue {
-            ["type": "grid", "cards": .array([heading] + cards)]
+            ["type": "grid", "cards": .array((heading.isNull ? [] : [heading]) + cards)]
         }
 
         // Pinned entities always show. Predictions only fill the slots they leave free.
@@ -39,6 +46,7 @@ enum CommonControlsSectionStrategy {
 
         let predicted = (hass.predictedCommonControls ?? []).filter { entityId in
             hass.states[entityId] != nil && hass.entities[entityId]?.isHidden != true && !included.contains(entityId)
+                && !excludedEntities.contains(entityId)
         }
         // The limit counts tile-sized slots, and a camera takes two of them.
         var fitted: [String] = []

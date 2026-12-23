@@ -12,7 +12,7 @@ public struct HADashboardTarget: Equatable, Sendable {
     /// target excludes, for one).
     public let raw: HADashboardValue
 
-    init?(value: HADashboardValue?) {
+    public init?(value: HADashboardValue?) {
         guard let value, value.objectValue != nil else {
             return nil
         }

@@ -10,7 +10,8 @@ public enum HADashboardEntityContent: Equatable, Sendable {
     /// Pieces joined with a separator dot.
     case parts([HADashboardEntityContentPart])
 
-    init?(value: HADashboardValue?) {
+    /// Reads a line as a configuration writes it.
+    public init?(value: HADashboardValue?) {
         guard let value else {
             return nil
         }

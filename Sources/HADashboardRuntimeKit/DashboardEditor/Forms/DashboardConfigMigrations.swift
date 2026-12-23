@@ -115,11 +115,11 @@ enum DashboardConfigMigrations {
             if config["show_state"]?.boolValue == false {
                 config["content"] = []
             } else if let words = config["state_content"], !words.isNull {
-                config["content"] = .array(DashboardContentNotation.words.items(words).flatMap { word in
+                config["content"] = content(ofWords: words) { word in
                     word == "name" && isSet("name", in: config)
                         ? nameItems(config["name"])
                         : contentItems(ofWord: word)
-                })
+                }
             }
         }
         for key in old {
@@ -146,9 +146,9 @@ enum DashboardConfigMigrations {
         if !isSet("content", in: config) {
             if showsState {
                 if let words = config["state_content"], !words.isNull {
-                    config["content"] = .array(DashboardContentNotation.words.items(words).flatMap { word in
+                    config["content"] = content(ofWords: words) { word in
                         word == "name" ? DashboardContentNotation.content.items(name) : contentItems(ofWord: word)
-                    })
+                    }
                 }
             } else {
                 config["content"] = showsName ? name : []
@@ -184,8 +184,13 @@ enum DashboardConfigMigrations {
         return .array(nameItems(name))
     }
 
-    static func content(ofWords words: HADashboardValue) -> HADashboardValue {
-        .array(DashboardContentNotation.words.items(words).flatMap(contentItems))
+    /// An empty `state_content` says the state, an empty `content` nothing.
+    static func content(
+        ofWords words: HADashboardValue,
+        _ items: (HADashboardValue) -> [HADashboardValue] = contentItems
+    ) -> HADashboardValue {
+        let words = DashboardContentNotation.words.items(words)
+        return .array(words.isEmpty ? [["type": "state"]] : words.flatMap(items))
     }
 
     private static func nameItems(_ name: HADashboardValue?) -> [HADashboardValue] {

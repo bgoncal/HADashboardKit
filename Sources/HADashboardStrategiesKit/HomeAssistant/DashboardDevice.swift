@@ -10,6 +10,11 @@ public struct DashboardDevice: Equatable, Sendable {
     public let parentDeviceId: String?
     /// A service rather than a device in a place (`entry_type: service`), which has no area.
     public let isService: Bool
+    /// The labels the user gave the device.
+    public let labels: [String]
+    /// What names the device beside its own name (`next_name_part`): `parent_device` where its own
+    /// says too little without its parent's.
+    public let nextNamePart: String?
 
     public init(
         id: String,
@@ -17,7 +22,9 @@ public struct DashboardDevice: Equatable, Sendable {
         nameByUser: String? = nil,
         areaId: String? = nil,
         parentDeviceId: String? = nil,
-        isService: Bool = false
+        isService: Bool = false,
+        labels: [String] = [],
+        nextNamePart: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -25,6 +32,8 @@ public struct DashboardDevice: Equatable, Sendable {
         self.areaId = areaId
         self.parentDeviceId = parentDeviceId
         self.isService = isService
+        self.labels = labels
+        self.nextNamePart = nextNamePart
     }
 
     /// The name to show: the one the user gave, else the device's own. The frontend's
@@ -46,7 +55,9 @@ public struct DashboardDevice: Equatable, Sendable {
                 nameByUser: entry["name_by_user"]?.stringValue,
                 areaId: entry["area_id"]?.stringValue,
                 parentDeviceId: entry["parent_device_id"]?.stringValue,
-                isService: entry["entry_type"]?.stringValue == "service"
+                isService: entry["entry_type"]?.stringValue == "service",
+                labels: entry["labels"]?.stringArrayValue ?? [],
+                nextNamePart: entry["next_name_part"]?.stringValue
             )
         }
     }
