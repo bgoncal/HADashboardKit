@@ -10,6 +10,8 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
     /// The area to change, `nil` for a new one.
     let areaId: String?
     var onDone: () -> Void = {}
+    /// Called with a new area's id once the server made it.
+    var onCreated: (String) -> Void = { _ in }
     /// Called once the area is deleted, for a page about it to leave.
     var onDeleted: () -> Void = {}
     @State private var data: [String: HADashboardValue]?
@@ -38,7 +40,7 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
             helpers: RegistriesAreaEditor.helpers(strings),
             saveTitle: areaId == nil ? strings.create : strings.save,
             needsChange: areaId != nil,
-            save: { await host.registriesError(RegistriesAreaEditor.request($0, areaId: areaId, original: data)) },
+            save: { await host.saveArea($0, areaId: areaId, original: data, onCreated: onCreated) },
             deletion: areaId.map { areaId in
                 RegistriesDeletion(
                     button: strings.delete,
