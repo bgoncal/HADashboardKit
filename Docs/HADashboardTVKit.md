@@ -22,10 +22,12 @@ television's, in the user's language.
 - **Everything is made for focus.** A card about one entity is a tile, whichever type of card it is.
   The rest of what it offers is in the entity's details, where every control is a button or a value
   moved in steps (`TVEntityControls`): a slider is no use to a remote.
-- **Selecting acts only where that is safe** (`Domain.actsWhenSelected`). A light or a scene acts at
-  once; a lock, a cover or a thermostat opens its details. Holding brings up a menu with the details.
-  Nothing on a tile says so: `FocusedValues.tvTileActsWhenSelected` tells when to give a hint, and
-  `EnvironmentValues.tvTileMenuWasUsed` when to stop.
+- **Selecting a tile is the tap on its icon**, holding Select opens the entity's details. A light or a
+  scene acts at once (`Domain.actsWhenSelected`); a lock, a cover or a thermostat, whose icon does
+  nothing by itself, opens its details either way. Nothing on a tile says it can be held:
+  `FocusedValues.tvTileActsWhenSelected` tells when to give a hint, and
+  `EnvironmentValues.tvTileWasHeld` when to stop. A tile is a `TVHoldableCard`, since a `Button` on tvOS
+  never reports a long press.
 - **Sections are the whole width of the screen**, one under the other, on a grid of 24 columns, twice
   the browser's: a tile is a quarter of the screen.
 - **A card that only shows something takes focus too.** A page scrolls to whatever has it, so what

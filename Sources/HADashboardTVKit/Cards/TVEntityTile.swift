@@ -12,7 +12,8 @@ struct TVEntityTile {
     var showsPicture = false
     var tapAction: HADashboardAction?
     var iconTapAction: HADashboardAction?
-    var holdAction: HADashboardAction?
+    /// Whether the card's icon is a place of its own to tap, which only a tile card's is.
+    var hasIconAction = false
 
     init(
         entity: String,
@@ -20,8 +21,7 @@ struct TVEntityTile {
         state: HADashboardEntityContent? = nil,
         icon: String? = nil,
         color: String? = nil,
-        tapAction: HADashboardAction? = nil,
-        holdAction: HADashboardAction? = nil
+        tapAction: HADashboardAction? = nil
     ) {
         self.entity = entity
         self.name = name
@@ -29,7 +29,6 @@ struct TVEntityTile {
         self.icon = icon
         self.color = color
         self.tapAction = tapAction
-        self.holdAction = holdAction
     }
 
     init(_ card: HADashboardTileCard) {
@@ -39,10 +38,10 @@ struct TVEntityTile {
             state: card.secondary,
             icon: card.icon,
             color: card.color,
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
         self.iconTapAction = card.iconTapAction
+        self.hasIconAction = true
         self.showsPicture = card.showsEntityPicture
     }
 
@@ -52,8 +51,7 @@ struct TVEntityTile {
             name: card.name,
             icon: card.icon,
             color: card.color,
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
     }
 
@@ -64,8 +62,7 @@ struct TVEntityTile {
             state: card.attribute.map { .parts([.attribute($0)]) },
             icon: card.icon,
             color: card.color,
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
     }
 
@@ -78,8 +75,7 @@ struct TVEntityTile {
             entity: card.entity,
             name: card.name,
             icon: card.icon,
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
     }
 
@@ -89,8 +85,7 @@ struct TVEntityTile {
             name: card.name,
             state: card.attribute.map { .parts([.attribute($0)]) },
             color: card.color,
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
     }
 
@@ -99,8 +94,7 @@ struct TVEntityTile {
             entity: card.entity,
             name: card.name,
             state: .parts([.state(variant: nil), .attribute("temperature")]),
-            tapAction: card.tapAction,
-            holdAction: card.holdAction
+            tapAction: card.tapAction
         )
     }
 
@@ -110,8 +104,7 @@ struct TVEntityTile {
             name: row.name,
             icon: row.icon,
             color: row.color,
-            tapAction: row.tapAction,
-            holdAction: row.holdAction
+            tapAction: row.tapAction
         )
         // The type of row that shows a state and has no switch for it.
         if row.type == Self.rowWithoutToggle {
@@ -121,25 +114,17 @@ struct TVEntityTile {
 
     private static let rowWithoutToggle = "simple-entity"
 
-    /// What selecting the tile does.
+    /// What selecting the tile does: what a tap on its icon does in the browser.
     ///
-    /// A tile has two places to tap in the browser: its icon, which acts, and the rest, which opens
-    /// the details. The remote has one button, so selecting acts where there is something to do at
-    /// once, and holding it brings up a menu with the details.
+    /// A tile has two places to tap there: its icon, which acts, and the rest, which mostly opens the
+    /// details. The remote has one button, so selecting is the icon's tap, and holding opens the
+    /// details. An icon with nothing to do is part of the tile, and a tap on it is the tile's.
     func selectAction(domain: Domain?) -> HADashboardAction {
-        if let tapAction, tapAction.isActionable, !tapAction.opensDetails {
-            return tapAction
-        }
-        if let iconTapAction {
-            return iconTapAction.isActionable ? iconTapAction : .moreInfo(entityId: nil)
-        }
-        return domain?.actsWhenSelected == true ? .toggle : .moreInfo(entityId: nil)
-    }
-
-    /// What the menu of a held tile offers beside the entity's details: the action the configuration
-    /// gives to holding it, when that is another one.
-    var menuAction: HADashboardAction? {
-        holdAction.flatMap { $0.isActionable && !$0.opensDetails ? $0 : nil }
+        let defaultIconAction: HADashboardAction? = domain?.actsWhenSelected == true ? .toggle : nil
+        let candidates = hasIconAction
+            ? [iconTapAction ?? defaultIconAction, tapAction]
+            : [tapAction.flatMap { $0.opensDetails ? nil : $0 }, iconTapAction ?? defaultIconAction]
+        return candidates.compactMap { $0 }.first(where: \.isActionable) ?? .moreInfo(entityId: nil)
     }
 }
 #endif

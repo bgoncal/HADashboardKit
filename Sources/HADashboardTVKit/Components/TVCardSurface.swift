@@ -1,0 +1,60 @@
+#if os(tvOS)
+import SwiftUI
+
+/// The look of anything the remote can stop on, for ``TVCardButtonStyle`` and ``TVHoldableCard``.
+struct TVCardSurface<Label: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dashboardTheme) private var theme
+
+    let label: Label
+    let isFocused: Bool
+    let isPressed: Bool
+    let fill: Color?
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        label
+            .environment(\.isCardFocused, isFocused)
+            .background(
+                isFocused ? Color.white : fill ?? theme.color(.card),
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // What fills its card with a picture has no background to turn light.
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(.white.opacity(isFocused ? 1 : 0), lineWidth: 5)
+            }
+            .scaleEffect(scale)
+            .shadow(color: .black.opacity(isFocused ? 0.45 : 0), radius: 24, y: 16)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isFocused)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isPressed)
+    }
+
+    private var scale: CGFloat {
+        guard isFocused, !reduceMotion else {
+            return 1
+        }
+        return isPressed ? 1 : TVDashboardMetrics.focusedScale
+    }
+}
+
+#Preview {
+    HStack(spacing: 40) {
+        TVCardSurface(
+            label: Text(verbatim: "At rest").padding(40),
+            isFocused: false,
+            isPressed: false,
+            fill: nil,
+            cornerRadius: TVDashboardMetrics.cornerRadius
+        )
+        TVCardSurface(
+            label: Text(verbatim: "In focus").padding(40),
+            isFocused: true,
+            isPressed: false,
+            fill: nil,
+            cornerRadius: TVDashboardMetrics.cornerRadius
+        )
+    }
+}
+#endif

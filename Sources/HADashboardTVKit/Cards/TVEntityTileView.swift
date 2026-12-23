@@ -3,10 +3,11 @@ import HAKit
 import SwiftUI
 
 /// A tile about one entity: its icon in the colour of its state, its name, and what it is doing.
+/// Selecting it does what a tap on its icon does in the browser, and holding Select opens the details.
 struct TVEntityTileView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
-    @Environment(\.tvTileMenuWasUsed) private var menuWasUsed
+    @Environment(\.tvTileWasHeld) private var wasHeld
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var picture: UIImage?
 
@@ -34,24 +35,14 @@ struct TVEntityTileView: View {
                 entity: state
             ),
             picture: picture,
+            hold: (context.strings.details, {
+                wasHeld()
+                context.run(.moreInfo(entityId: tile.entity))
+            }),
             action: {
                 context.run(action, entityId: tile.entity)
             }
         )
-        // The remote has one button to act with: held, it brings up what else there is, as a menu of
-        // the system's.
-        .contextMenu {
-            Button(context.strings.details) {
-                menuWasUsed()
-                context.run(.moreInfo(entityId: tile.entity))
-            }
-            if let menuAction = tile.menuAction {
-                Button(context.strings.run) {
-                    menuWasUsed()
-                    context.run(menuAction, entityId: tile.entity)
-                }
-            }
-        }
         .focusedValue(\.tvTileActsWhenSelected, action.opensDetails ? nil : true)
         .serverPicture(pictureSource, into: $picture)
     }

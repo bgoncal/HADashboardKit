@@ -4,7 +4,7 @@ A small tvOS app that shows the HADashboardTVKit renderer outside the Home Assis
 preview home of `TVDashboardPreviewFixtures`: lights, a lock, a thermostat, blinds, a speaker and a
 card the television has no view for.
 
-Selecting a tile acts or opens the entity's details, and holding it brings up its menu. No server is
+Selecting a tile acts or opens the entity's details, and holding it always opens them. No server is
 needed: what would need one is said in an alert rather than done.
 
 ## Running it
