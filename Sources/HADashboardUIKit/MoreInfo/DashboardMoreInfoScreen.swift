@@ -49,7 +49,9 @@ struct DashboardMoreInfoScreen: View {
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
             }
         }
+        .haThemedText()
         .background(Color.haCardBackground.ignoresSafeArea())
+        .haThemedNavigationTitle()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .modifier(Subtitle(text: breadcrumb.joined(separator: DashboardEntityPresenter.separator)))

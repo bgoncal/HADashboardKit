@@ -28,7 +28,7 @@ public struct ThemeShadow: Equatable, Hashable, Sendable {
         if value.lowercased() == "none" {
             return []
         }
-        let shadows = split(value, at: ",").map(shadow)
+        let shadows = ThemeCSSList.split(value, at: ",").map(shadow)
         guard !shadows.isEmpty, !shadows.contains(nil) else {
             return nil
         }
@@ -39,7 +39,7 @@ public struct ThemeShadow: Equatable, Hashable, Sendable {
         var lengths: [Double] = []
         var color: ThemeColor?
         var isInset = false
-        for part in split(text, at: " ") {
+        for part in ThemeCSSList.split(text, at: " ") {
             if part.lowercased() == "inset" {
                 guard !isInset else {
                     return nil
@@ -66,27 +66,5 @@ public struct ThemeShadow: Equatable, Hashable, Sendable {
             color: color,
             isInset: isInset
         )
-    }
-
-    /// Splits at a separator outside parentheses, so that `rgba(0, 0, 0, 0.2)` stays whole.
-    private static func split(_ text: String, at separator: Character) -> [String] {
-        var parts: [String] = []
-        var current = ""
-        var depth = 0
-        for character in text {
-            switch character {
-            case "(": depth += 1
-            case ")": depth -= 1
-            default: break
-            }
-            if depth == 0, character == separator || (separator == " " && character.isWhitespace) {
-                parts.append(current)
-                current = ""
-            } else {
-                current.append(character)
-            }
-        }
-        parts.append(current)
-        return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 }

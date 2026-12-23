@@ -53,6 +53,7 @@ struct IntegrationStatusRow: View {
         }
         .padding(DesignSystem.Spaces.two)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .haThemedText()
         .background(Color.haCardBackground)
         .accessibilityElement(children: .combine)
     }

@@ -73,7 +73,9 @@ public struct DashboardHistoryPage<
         NavigationStack {
             content(entityIds: entityIds)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .haThemedText()
                 .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .haThemedNavigationTitle()
                 .modifier(DashboardScreenBar(edge: .top) {
                     DashboardHistoryToolbar(
                         sourcesLabel: sourcesLabel,

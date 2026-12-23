@@ -17,6 +17,7 @@ struct IntegrationSwitchRow: View {
     var body: some View {
         HAListItemSwitch(headline: headline, supportingText: supportingText, isOn: $isOn)
             .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
+            .haThemedText()
             .background(Color.haCardBackground)
     }
 }

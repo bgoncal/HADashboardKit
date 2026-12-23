@@ -35,6 +35,7 @@ struct ZHAActionRow<Control: View>: View {
         .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
         .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, minHeight: 48)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 }

@@ -59,6 +59,7 @@ struct ZHAPairingStatusCard: View {
             .multilineTextAlignment(.center)
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity)
+            .haThemedText()
             .background(Color.haCardBackground)
             if status == .initialized, let registryId = device.deviceRegistryId {
                 IntegrationLinkRow(

@@ -65,7 +65,7 @@ struct DashboardHistoryGraphCardView: View {
     private func message(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 14))
-            .foregroundStyle(Color(uiColor: .label))
+            .haTextStyle(.primary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 60)
     }

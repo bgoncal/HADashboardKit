@@ -73,6 +73,7 @@ struct DashboardMoreInfoFavoritesScreen: View {
             ) { color in
                 put(.object(color.serviceData), at: target)
             }
+            .haSystemText()
             .environmentObject(context)
         }
         .alert(

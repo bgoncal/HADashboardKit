@@ -93,6 +93,7 @@ struct DashboardCalendarCardView: View {
         }
         .sheet(item: $openEvent) { event in
             eventDetails?(event)
+                .haSystemText()
                 .environmentObject(context)
         }
         .sheet(isPresented: $isAdding) {
@@ -100,6 +101,7 @@ struct DashboardCalendarCardView: View {
                 view == .dayGridMonth && !calendar.isDate(shown, equalTo: now, toGranularity: .month)
                     ? range.start : shown
             )
+            .haSystemText()
             .environmentObject(context)
         }
         // The days on screen, for each calendar of the card, followed as they change.

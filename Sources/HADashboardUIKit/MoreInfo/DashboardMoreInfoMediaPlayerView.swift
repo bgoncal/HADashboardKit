@@ -139,6 +139,7 @@ struct DashboardMoreInfoMediaPlayerView: View {
         .onChange(of: level) { volume.sync($0) }
         .sheet(isPresented: $isJoining) {
             DashboardMediaPlayerJoinSheet(entityId: entity.entityId)
+                .haSystemText()
                 .environmentObject(context)
         }
         .task(id: picture) {

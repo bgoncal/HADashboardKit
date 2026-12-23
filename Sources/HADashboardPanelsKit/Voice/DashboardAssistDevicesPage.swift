@@ -29,6 +29,7 @@ public struct DashboardAssistDevicesPage<Host: DashboardVoiceHost>: View {
                                             headline: name(of: device),
                                             supportingText: details(of: device)
                                         )
+                                        .haThemedText()
                                         .background(Color.haCardBackground)
                                     }
                                     .buttonStyle(.plain)

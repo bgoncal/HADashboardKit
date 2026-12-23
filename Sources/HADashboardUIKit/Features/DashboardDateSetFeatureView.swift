@@ -75,6 +75,7 @@ struct DashboardDateSetFeatureView: View {
                         }
                     }
                     .frame(minWidth: 320, minHeight: 460)
+                    .haSystemText()
                 }
             }
         }

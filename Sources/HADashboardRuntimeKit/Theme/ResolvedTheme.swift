@@ -38,6 +38,12 @@ public struct ResolvedTheme: Equatable, Hashable, Sendable {
         value(of: variable).flatMap(ThemeColor.init(css:))
     }
 
+    /// A CSS value with every `var()` in it replaced. `nil` when one refers, without a fallback,
+    /// to what is not declared.
+    public func value(css: String) -> String? {
+        substitute(css, visited: [])
+    }
+
     /// The colour a CSS value resolves to, `var()`s and all: what a card's `color:` can say.
     public func color(css: String) -> ThemeColor? {
         substitute(css, visited: []).flatMap(ThemeColor.init(css:))

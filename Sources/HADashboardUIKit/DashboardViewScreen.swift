@@ -7,9 +7,12 @@ public struct DashboardViewScreen: View {
     @EnvironmentObject private var context: DashboardContext
 
     let view: HADashboardView
+    /// What the dashboard has behind its views, for one that says nothing about it.
+    let dashboardBackground: HADashboardBackground?
 
-    public init(view: HADashboardView) {
+    public init(view: HADashboardView, dashboardBackground: HADashboardBackground? = nil) {
         self.view = view
+        self.dashboardBackground = dashboardBackground
     }
 
     /// The widest a column of cards grows in the layouts that have a single one.
@@ -81,7 +84,9 @@ public struct DashboardViewScreen: View {
         .saturation(Self.saturation(whileWaitingFor: statusMessage))
         .opacity(Self.opacity(whileWaitingFor: statusMessage))
         .animation(.easeInOut(duration: Self.colourDuration), value: statusMessage == nil)
-        .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+        .haThemedText()
+        .dashboardPageBackground(view.background ?? dashboardBackground, context: context)
+        .haThemedNavigationTitle()
         .accessibilityHidden(isObscured)
     }
 

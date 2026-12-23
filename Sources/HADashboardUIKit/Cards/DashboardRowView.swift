@@ -25,7 +25,7 @@ struct DashboardRowView: View {
                 color: FrontendColors.stateIconColor.color
             ) {
                 Text(text.text)
-                    .foregroundStyle(.secondary)
+                    .haSecondaryText()
             }
         case let .weblink(link):
             HAEntityRow(

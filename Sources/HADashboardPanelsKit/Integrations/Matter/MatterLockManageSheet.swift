@@ -142,6 +142,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
             .tint(Color(uiColor: .label).opacity(0.75))
             .accessibilityLabel(integrationsStrings.delete)
         }
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 

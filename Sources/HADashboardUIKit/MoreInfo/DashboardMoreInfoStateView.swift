@@ -25,16 +25,16 @@ struct DashboardMoreInfoStateView: View {
                 // `state-card-event`: when it last fired, over what fired.
                 VStack(alignment: .trailing, spacing: .zero) {
                     Text(presenter.stateText(entity))
-                        .foregroundStyle(Color(uiColor: .label))
+                        .haTextStyle(.primary)
                     if entity.attributes.dictionary["event_type"] != nil {
                         Text(presenter.attributeText("event_type", of: entity))
-                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            .haTextStyle(.secondary)
                     }
                 }
                 .multilineTextAlignment(.trailing)
             } else {
                 Text(presenter.stateText(entity))
-                    .foregroundStyle(Color(uiColor: .label))
+                    .haTextStyle(.primary)
                     .multilineTextAlignment(.trailing)
             }
         }

@@ -249,6 +249,7 @@ public struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
             }
         }
         .padding(DesignSystem.Spaces.oneAndHalf)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 

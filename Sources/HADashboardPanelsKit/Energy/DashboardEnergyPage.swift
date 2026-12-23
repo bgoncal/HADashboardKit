@@ -84,7 +84,9 @@ public struct DashboardEnergyPage<
         NavigationStack {
             content(view)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .haThemedText()
+                .dashboardPageBackground(context: context)
+                .haThemedNavigationTitle()
                 .modifier(DashboardScreenBar(edge: .bottom) {
                     if let view, view.showsDateSelection {
                         dateSelection(view)

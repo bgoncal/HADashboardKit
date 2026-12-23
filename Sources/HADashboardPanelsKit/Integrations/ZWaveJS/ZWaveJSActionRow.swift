@@ -33,6 +33,7 @@ struct ZWaveJSActionRow: View {
         .font(.system(size: 14))
         .padding(DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, minHeight: 48)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 }

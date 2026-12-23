@@ -75,7 +75,9 @@ struct DashboardMoreInfoVacuumCleanAreasScreen: View {
                     .padding(DesignSystem.Spaces.four)
             }
         }
+        .haThemedText()
         .background(Color.haCardBackground.ignoresSafeArea())
+        .haThemedNavigationTitle()
         .navigationTitle(context.strings.vacuumCleanAreas)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -43,6 +43,7 @@ struct AppRemovableRow: View {
             .disabled(reasonToKeep != nil)
             .accessibilityLabel("\(removeLabel) \(headline)")
         }
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 }

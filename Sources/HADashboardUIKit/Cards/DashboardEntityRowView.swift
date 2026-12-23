@@ -44,7 +44,7 @@ struct DashboardEntityRowView: View {
                 )
             } else {
                 Text(state.map(presenter.stateText) ?? context.strings.entityNotFound)
-                    .foregroundStyle(.secondary)
+                    .haSecondaryText()
             }
         }
         .haHoldAction(context.hold(row.holdAction, entityId: row.entity))

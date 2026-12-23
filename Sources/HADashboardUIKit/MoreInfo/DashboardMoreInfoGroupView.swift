@@ -33,7 +33,7 @@ struct DashboardMoreInfoGroupView<Controls: View>: View {
                         DashboardEntityToggle(entity: member, toggle: toggle)
                     } else {
                         Text(context.presenter.stateText(member))
-                            .foregroundStyle(Color(uiColor: .label))
+                            .haTextStyle(.primary)
                             .multilineTextAlignment(.trailing)
                     }
                 }

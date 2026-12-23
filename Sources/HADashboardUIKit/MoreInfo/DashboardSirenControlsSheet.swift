@@ -36,7 +36,9 @@ struct DashboardSirenControlsSheet: View {
                 )
                 .padding(DesignSystem.Spaces.three)
             }
+            .haThemedText()
             .background(Color.haCardBackground.ignoresSafeArea())
+            .haThemedNavigationTitle()
             .navigationTitle(strings.sirenMoreControls)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

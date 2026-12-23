@@ -23,6 +23,7 @@ struct BluetoothDisabledAdapterRow: View {
         .padding(.vertical, DesignSystem.Spaces.one)
         .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, minHeight: 48)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 }

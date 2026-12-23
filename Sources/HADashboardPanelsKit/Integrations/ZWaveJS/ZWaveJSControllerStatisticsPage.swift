@@ -35,6 +35,7 @@ public struct ZWaveJSControllerStatisticsPage<Host: DashboardIntegrationsHost>: 
                             }
                             .font(.system(size: 14))
                             .padding(DesignSystem.Spaces.oneAndHalf)
+                            .haThemedText()
                             .background(Color.haCardBackground)
                             .accessibilityElement(children: .combine)
                         }

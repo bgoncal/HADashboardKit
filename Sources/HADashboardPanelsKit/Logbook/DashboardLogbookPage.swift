@@ -67,7 +67,9 @@ public struct DashboardLogbookPage<
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .haThemedText()
                 .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .haThemedNavigationTitle()
                 .modifier(DashboardScreenBar(edge: .top) {
                     DashboardHistoryToolbar(
                         sourcesLabel: entityIds.map { strings.historySourcesCount($0.count) }
@@ -110,7 +112,9 @@ public struct DashboardLogbookPage<
                 )) {
                     if let entry = openEntry {
                         DashboardLogbookEntryDetails(entry: entry.entry, now: now, isPushed: true)
+                            .haThemedText()
                             .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                            .haThemedNavigationTitle()
                             .environmentObject(context)
                     }
                 }

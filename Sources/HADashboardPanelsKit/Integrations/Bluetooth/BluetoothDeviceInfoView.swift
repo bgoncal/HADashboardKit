@@ -47,6 +47,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                         HAListItemText(headline: uuid)
                             .padding(DesignSystem.Spaces.oneAndHalf)
                             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                            .haThemedText()
                             .background(Color.haCardBackground)
                     }
                 }
@@ -55,6 +56,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                 HAGroupedList(header: strings.rawAdvertisement) {
                     HACodeText(BluetoothHex.bytes(raw))
                         .padding(DesignSystem.Spaces.oneAndHalf)
+                        .haThemedText()
                         .background(Color.haCardBackground)
                 }
             }

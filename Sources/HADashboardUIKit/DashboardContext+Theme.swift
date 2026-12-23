@@ -6,8 +6,7 @@ public extension DashboardContext {
     func appThemePalette(settings: ThemeSettings?, isRecoveryMode: Bool) -> HAThemePalette {
         let key = "app|\(themesVersion)|\(String(describing: settings))|\(isRecoveryMode)"
         return DashboardThemePalettes.shared.palette(key) {
-            HAThemePalette(
-                id: key,
+            DashboardThemePair(
                 light: ThemeEngine.appTheme(
                     themes: themes,
                     settings: settings,
@@ -53,8 +52,7 @@ public extension DashboardContext {
         }
         let key = "named|\(themesVersion)|\(name)"
         return DashboardThemePalettes.shared.palette(key) {
-            HAThemePalette(
-                id: key,
+            DashboardThemePair(
                 light: ThemeEngine.resolve(themes: themes, themeName: name, isDark: false),
                 dark: ThemeEngine.resolve(themes: themes, themeName: name, isDark: true)
             )
@@ -80,12 +78,23 @@ extension HAThemePalette {
             }
             return result
         }
+        /// What of it is the theme's doing: other than the frontend has it in the same mode.
+        func own(_ colors: [String: HAThemeRGBA], of theme: ResolvedTheme) -> Set<String> {
+            let defaults: ResolvedTheme = theme.isDark ? .dark : .light
+            return Set(colors.filter { name, color in
+                defaults.color(of: name).map(HAThemeRGBA.init) != color
+            }.keys)
+        }
+        let lightColors = colors(light)
+        let darkColors = colors(dark)
         self.init(
             id: id,
-            light: colors(light),
-            dark: colors(dark),
+            light: lightColors,
+            dark: darkColors,
             lightMetrics: HAThemeMetrics(light),
-            darkMetrics: HAThemeMetrics(dark)
+            darkMetrics: HAThemeMetrics(dark),
+            lightOwn: own(lightColors, of: light),
+            darkOwn: own(darkColors, of: dark)
         )
     }
 }

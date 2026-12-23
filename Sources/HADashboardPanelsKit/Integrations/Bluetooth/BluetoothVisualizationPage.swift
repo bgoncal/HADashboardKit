@@ -128,6 +128,7 @@ public struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View 
             HAListItemText(headline: name(of: address), supportingText: supportingText)
                 .padding(DesignSystem.Spaces.oneAndHalf)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .haThemedText()
                 .background(Color.haCardBackground)
         }
     }

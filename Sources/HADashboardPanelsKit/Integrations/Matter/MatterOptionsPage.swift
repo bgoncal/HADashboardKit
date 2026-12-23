@@ -98,6 +98,7 @@ public struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
         }
         .font(.system(size: 14))
         .padding(DesignSystem.Spaces.oneAndHalf)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 

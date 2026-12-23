@@ -25,7 +25,7 @@ struct DashboardAttributeRowView: View {
             onTap: { context.perform(.moreInfo(entityId: row.entity)) }
         ) {
             Text(value(of: state) ?? "—")
-                .foregroundStyle(.secondary)
+                .haSecondaryText()
         }
     }
 

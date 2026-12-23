@@ -33,6 +33,7 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
                     HAListItemText(headline: strings.noScannerStateAvailable)
                         .padding(DesignSystem.Spaces.oneAndHalf)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .haThemedText()
                         .background(Color.haCardBackground)
                 }
                 ForEach(adapters.enabled) { adapter in
@@ -171,6 +172,7 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
             }
         }
         .padding(DesignSystem.Spaces.one)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 

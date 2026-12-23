@@ -20,7 +20,7 @@ struct DashboardPictureElementView: View {
         let style = PictureElementStyle(element.style)
         let color = Self.color(css: style.color)
         content(style: style)
-            .foregroundStyle(color ?? Color(uiColor: .label))
+            .haTextStyle(.primary, unless: color)
             .contentShape(Rectangle())
             .onTapGesture {
                 tap()
@@ -49,7 +49,10 @@ struct DashboardPictureElementView: View {
                 icon: presenter.icon(entityId: entityId, entity: entity, override: element.icon),
                 size: style.iconSize ?? 24
             )
-            .foregroundStyle(element.usesStateColor == false ? Color(uiColor: .label) : presenter.color(entity: entity))
+            .haTextStyle(
+                .primary,
+                unless: element.usesStateColor == false ? nil : presenter.color(entity: entity)
+            )
             .frame(width: 40, height: 40)
         case .stateLabel:
             let value = entity.map { entity in

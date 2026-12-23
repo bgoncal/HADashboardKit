@@ -43,6 +43,7 @@ struct DashboardTimerListCardView: View {
             }
             .sheet(isPresented: $isCreating) {
                 DashboardTimerListCreateSheet(entityId: entityId)
+                    .haSystemText()
                     .environmentObject(context)
             }
         } else {

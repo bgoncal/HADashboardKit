@@ -35,7 +35,7 @@ struct DashboardMoreInfoCameraView: View {
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .overlay {
                             MaterialDesignIconsImage(icon: .cctvIcon, size: 32)
-                                .foregroundStyle(.secondary)
+                                .haSecondaryText()
                         }
                 }
             }

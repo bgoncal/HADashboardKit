@@ -63,7 +63,9 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         // The theme's page colour all over, whatever shows the page: the sheet is given the same.
+        .haThemedText()
         .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+        .haThemedNavigationTitle()
         // Kept in view while the integrations under it scroll, as the frontend's is, on the sheet's
         // own colour as the frontend's is on the dialog's: the page colour the sheet is given, so
         // that it does not stand out as a band. A material would make its text vibrant.
@@ -75,6 +77,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                     value: shown.percent.map { Double($0) / 100 }
                 )
                 .padding(DesignSystem.Spaces.two)
+                .haThemedText()
                 .background(FrontendColors.primaryBackgroundColor.color)
             }
         }
@@ -88,6 +91,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                 }
                 .buttonStyle(.secondaryButton)
                 .padding(DesignSystem.Spaces.two)
+                .haThemedText()
                 .background(FrontendColors.primaryBackgroundColor.color)
             }
         }

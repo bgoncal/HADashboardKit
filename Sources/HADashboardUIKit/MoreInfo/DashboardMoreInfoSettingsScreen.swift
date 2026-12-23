@@ -56,7 +56,9 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 HAEmptyStateView(icon: .cogOffOutlineIcon, heading: context.strings.settingsUnavailable)
             }
         }
+        .haThemedText()
         .background(Color.haCardBackground.ignoresSafeArea())
+        .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoSettings)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(

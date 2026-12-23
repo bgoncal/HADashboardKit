@@ -24,6 +24,7 @@ struct DashboardMoreInfoSirenView: View {
         )
         .sheet(isPresented: $isShowingControls) {
             DashboardSirenControlsSheet(entityId: entity.entityId, controls: controls)
+                .haSystemText()
                 .environmentObject(context)
         }
     }

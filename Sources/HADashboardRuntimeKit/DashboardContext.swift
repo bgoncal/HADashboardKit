@@ -68,6 +68,12 @@ public final class DashboardContext: ObservableObject {
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
+    /// Fetches a picture from an address of another host's, as a browser would for a page that has
+    /// it: with nothing of the user's or the server's along.
+    public var loadRemoteImageData: (_ url: URL) async -> Data? = { await RemoteImageLoader.shared.data(from: $0) }
+    /// The address of a piece of the server's media (`media-source://…`), to fetch it from. `nil`
+    /// when the server does not have it. Set by whoever hosts the dashboard.
+    public var resolveMediaAddress: (_ contentId: String) async -> String? = { _ in nil }
     /// The server's themes, which a view, a section or a card can name to be drawn in.
     public var themes = DashboardThemes() {
         didSet {

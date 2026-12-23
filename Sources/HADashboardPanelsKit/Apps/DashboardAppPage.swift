@@ -324,6 +324,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
                     }
                 }
                 .padding(DesignSystem.Spaces.one)
+                .haThemedText()
                 .background(Color.haCardBackground)
             }
             if model.isUninstalling {
@@ -332,6 +333,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
                         .controlSize(.small)
                 }
                 .padding(DesignSystem.Spaces.one)
+                .haThemedText()
                 .background(Color.haCardBackground)
             }
             actions(app)
@@ -381,6 +383,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
         }
         .padding(DesignSystem.Spaces.oneAndHalf)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 
@@ -460,6 +463,7 @@ public struct DashboardAppPage<Host: DashboardAppsHost>: View {
             HAMetric(heading: strings.dashboardRamUsage, value: model.stats?.memoryPercent ?? 0)
         }
         .padding(DesignSystem.Spaces.oneAndHalf)
+        .haThemedText()
         .background(Color.haCardBackground)
     }
 

@@ -50,7 +50,9 @@ struct DashboardMoreInfoAddToScreen: View {
                     .padding(DesignSystem.Spaces.eight)
             }
         }
+        .haThemedText()
         .background(Color.haCardBackground.ignoresSafeArea())
+        .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoAddTo)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entityId) {

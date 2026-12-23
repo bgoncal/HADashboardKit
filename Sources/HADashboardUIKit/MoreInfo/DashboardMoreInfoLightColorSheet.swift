@@ -67,7 +67,9 @@ struct DashboardMoreInfoLightColorSheet: View {
                         .padding(DesignSystem.Spaces.three)
                 }
             }
+            .haThemedText()
             .background(Color.haCardBackground.ignoresSafeArea())
+            .haThemedNavigationTitle()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(color != started)

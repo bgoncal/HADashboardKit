@@ -23,7 +23,9 @@ struct DashboardMoreInfoDetailsScreen: View {
                 facts
             }
         }
+        .haThemedText()
         .background(Color.haCardBackground.ignoresSafeArea())
+        .haThemedNavigationTitle()
         .navigationTitle(context.strings.moreInfoDetails)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

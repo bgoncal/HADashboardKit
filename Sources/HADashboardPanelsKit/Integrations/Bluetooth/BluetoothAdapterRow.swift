@@ -43,6 +43,7 @@ struct BluetoothAdapterRow: View {
             .buttonStyle(.plain)
             .accessibilityHidden(true)
         }
+        .haThemedText()
         .background(Color.haCardBackground)
         .navigationDestination(isPresented: $isPushed) {
             destination(path)

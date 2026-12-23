@@ -36,6 +36,7 @@ and whoever shows the dashboard answers.
 | Moving its views with a change of states | `context.states.transaction` wraps every change |
 | Making an action felt | `context.feedback` |
 | An entity's colour | `presenter.themedColor(entity:override:)` answers in the terms a theme reads (`DashboardEntityColor`); the renderer's theme turns them into a colour |
+| What is behind a page | `ThemePage(theme:background:)` works it out of the view's background, the dashboard's and the theme's (`lovelace-background`): a colour, pictures and gradients, and the colour see-through cards stand out on when those cannot be drawn. The renderer fetches the pictures and draws them |
 
 `HADashboardUIKit` does all three in `DashboardContext.connectRenderer()`.
 

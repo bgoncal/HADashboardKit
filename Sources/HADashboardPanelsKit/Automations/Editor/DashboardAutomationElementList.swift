@@ -59,6 +59,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             }
             .opacity(element.isEnabled ? 1 : 0.6)
             // A grouped list's rows paint their own background, the list's showing between them.
+            .haThemedText()
             .background(Color.haCardBackground)
             .contentShape(Rectangle())
         }
@@ -170,6 +171,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             } end: {
                 EmptyView()
             }
+            .haThemedText()
             .background(Color.haCardBackground)
             .contentShape(Rectangle())
         }
