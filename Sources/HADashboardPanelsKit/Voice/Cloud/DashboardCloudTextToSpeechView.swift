@@ -183,6 +183,8 @@ struct DashboardCloudTextToSpeechView<Host: DashboardVoiceHost>: View {
             failure = [failurePrefix, error.message].compactMap { $0 }.joined(separator: " ")
         } else {
             onChange()
+            // Also when the status read next is the same, or cannot be read.
+            isSaving = false
         }
     }
 }

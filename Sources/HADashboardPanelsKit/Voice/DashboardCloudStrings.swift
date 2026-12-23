@@ -34,8 +34,6 @@ public struct DashboardCloudStrings {
     public var learnMore = "Learn more"
     /// `ui.common.successfully_saved`
     public var saved = "Successfully saved"
-    /// `ui.common.menu`
-    public var menu = "Menu"
     /// The title of an alert that says a change failed.
     public var errorTitle = "Error"
 

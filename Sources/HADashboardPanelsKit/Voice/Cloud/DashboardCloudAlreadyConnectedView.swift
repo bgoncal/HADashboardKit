@@ -69,7 +69,7 @@ struct DashboardCloudAlreadyConnectedView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(cloud.cancel, action: onClose)
+                CloseButton(alternativeAction: onClose)
             }
         }
     }

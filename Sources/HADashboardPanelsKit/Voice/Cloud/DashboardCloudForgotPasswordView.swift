@@ -15,7 +15,7 @@ struct DashboardCloudForgotPasswordView<Host: DashboardVoiceHost>: View {
     @State private var hasTriedToSubmit = false
 
     private var isEmailValid: Bool {
-        DashboardCloudLoginView<Host>.isValid(email: email)
+        CloudEmailAddress.isValid(email)
     }
 
     var body: some View {
@@ -65,7 +65,7 @@ struct DashboardCloudForgotPasswordView<Host: DashboardVoiceHost>: View {
             return
         }
         error = nil
-        Task { await reset(email: email) }
+        Task { await reset(email: CloudEmailAddress.trimmed(email)) }
     }
 
     /// Asks for the e-mail (`_resetPassword`): again in lower case for an address typed with

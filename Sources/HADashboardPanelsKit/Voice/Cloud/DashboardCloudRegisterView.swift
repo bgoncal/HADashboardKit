@@ -52,7 +52,7 @@ struct DashboardCloudRegisterView<Host: DashboardVoiceHost>: View {
     }
 
     private var isEmailValid: Bool {
-        DashboardCloudLoginView<Host>.isValid(email: email)
+        CloudEmailAddress.isValid(email)
     }
 
     private var isPasswordValid: Bool {
@@ -221,7 +221,7 @@ struct DashboardCloudRegisterView<Host: DashboardVoiceHost>: View {
         guard isEmailValid, isPasswordValid else {
             return
         }
-        let address = email.trimmingCharacters(in: .whitespaces).lowercased()
+        let address = CloudEmailAddress.trimmed(email).lowercased()
         isRegistering = true
         error = nil
         Task {

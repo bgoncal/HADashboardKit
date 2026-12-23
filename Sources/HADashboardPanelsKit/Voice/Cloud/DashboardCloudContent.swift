@@ -46,17 +46,12 @@ struct DashboardCloudContent<Host: DashboardVoiceHost>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let status = state.value, offersMenu(shown(for: status)) {
+            if let status = state.value, offersReset(shown(for: status)) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button(role: .destructive) {
-                            isConfirmingReset = true
-                        } label: {
-                            Label(cloud.resetData, systemImage: "trash")
-                        }
+                    Button {
+                        isConfirmingReset = true
                     } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .accessibilityLabel(cloud.menu)
+                        Label(cloud.resetData, systemImage: "trash")
                     }
                 }
             }
@@ -114,9 +109,9 @@ struct DashboardCloudContent<Host: DashboardVoiceHost>: View {
         }
     }
 
-    /// The pages whose bar has the menu that resets Cloud's data (`cloud-signed-out-menu`, and the
-    /// account's own).
-    private func offersMenu(_ page: CloudPage) -> Bool {
+    /// The pages whose bar has the button that resets Cloud's data, the one entry of the frontend's
+    /// menu there (`cloud-signed-out-menu`, and the account's own).
+    private func offersReset(_ page: CloudPage) -> Bool {
         page == .start || page == .register || page == .account
     }
 

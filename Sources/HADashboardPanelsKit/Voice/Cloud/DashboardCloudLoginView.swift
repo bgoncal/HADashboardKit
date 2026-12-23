@@ -19,6 +19,10 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
     @State private var isAskingCode = false
     @State private var code = ""
     @State private var otherInstance: CloudOtherInstance?
+    /// The sheet of the other Home Assistant was left by signing in here.
+    @State private var isLoggingInHere = false
+    /// What was last sent, which the code of a second factor or signing in here goes on from.
+    @State private var attempt = CloudLoginAttempt(email: "")
     @State private var isSayingPasswordChange = false
 
     private enum Constants {
@@ -26,18 +30,11 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
     }
 
     private var isEmailValid: Bool {
-        Self.isValid(email: email)
+        CloudEmailAddress.isValid(email)
     }
 
     private var isPasswordValid: Bool {
         password.count >= Constants.minimumPasswordLength
-    }
-
-    /// What a browser takes for an e-mail address in a field of that type: something, an `@`,
-    /// something.
-    static func isValid(email: String) -> Bool {
-        let parts = email.trimmingCharacters(in: .whitespaces).split(separator: "@", omittingEmptySubsequences: false)
-        return parts.count == 2 && parts.allSatisfy { !$0.isEmpty }
     }
 
     var body: some View {
@@ -101,6 +98,9 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
                 email = session.email
             }
         }
+        .onDisappear {
+            session.flashMessage = nil
+        }
         .alert(cloud.totpTitle, isPresented: $isAskingCode) {
             TextField(cloud.totpCode, text: $code)
                 .textInputAutocapitalization(.never)
@@ -124,7 +124,13 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
                     cancelLogInHere()
                 }
             }
-        )) {
+        ), onDismiss: {
+            // Once the sheet is gone: the server may ask for a code next, in an alert.
+            if isLoggingInHere {
+                isLoggingInHere = false
+                Task { await login(attempt.loggingInHere) }
+            }
+        }) {
             NavigationStack {
                 DashboardCloudAlreadyConnectedView(
                     instance: otherInstance ?? CloudOtherInstance(),
@@ -145,18 +151,15 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
             return
         }
         error = nil
-        Task { await login(email: email, checksConnection: true) }
+        Task { await login(CloudLoginAttempt(email: email)) }
     }
 
     /// Signs in (`_login`): with the password, or with the code of the second factor once the
     /// account asked for it.
-    private func login(email: String, checksConnection: Bool, code: String? = nil) async {
+    private func login(_ attempt: CloudLoginAttempt, code: String? = nil) async {
         isInProgress = true
-        let request: VoiceServerRequest = if let code {
-            .cloudLoginCode(email: email, code: code, checksConnection: checksConnection)
-        } else {
-            .cloudLogin(email: email, password: password, checksConnection: checksConnection)
-        }
+        self.attempt = attempt
+        let request = code.map(attempt.request(code:)) ?? attempt.request(password: password)
         switch await host.cloudAccount(request) {
         case .success:
             password = ""
@@ -164,26 +167,26 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
             isInProgress = false
             session.statusChanged()
         case let .failure(failure):
-            await handle(failure, email: email, checksConnection: checksConnection)
+            await handle(failure, of: attempt)
         }
     }
 
     /// What the form does once the server refused (`_handleCloudLoginError`).
-    private func handle(_ failure: VoiceServerError, email: String, checksConnection: Bool) async {
+    private func handle(_ failure: VoiceServerError, of attempt: CloudLoginAttempt) async {
         let cloud = strings.cloud
-        switch CloudLoginFailure(error: failure, email: email) {
+        switch CloudLoginFailure(error: failure, email: attempt.email) {
         case .askCode:
-            self.email = email
+            email = attempt.email
             code = ""
             isAskingCode = true
         case let .askToLogInHere(instance):
-            self.email = email
+            email = attempt.email
             otherInstance = instance
         case .passwordChangeRequired:
             isInProgress = false
             isSayingPasswordChange = true
         case .retryLowercased:
-            await login(email: email.lowercased(), checksConnection: checksConnection)
+            await login(attempt.lowercased)
         case let .code(code):
             fail(cloud.loginError(code))
         case let .message(message):
@@ -205,14 +208,14 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
             fail(strings.cloud.loginError(.mfaRequired))
             return
         }
-        Task { await login(email: email, checksConnection: true, code: entered) }
+        Task { await login(attempt, code: entered) }
     }
 
     /// Signs in here though another Home Assistant is signed in, which disconnects that one: the
     /// connection is not checked this time.
     private func logInHere() {
+        isLoggingInHere = true
         otherInstance = nil
-        Task { await login(email: email, checksConnection: false) }
     }
 
     private func cancelLogInHere() {
@@ -225,7 +228,7 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
 
     private func forgotPassword() {
         session.flashMessage = nil
-        session.email = email
+        session.email = CloudEmailAddress.trimmed(email)
         onForgotPassword()
     }
 }
