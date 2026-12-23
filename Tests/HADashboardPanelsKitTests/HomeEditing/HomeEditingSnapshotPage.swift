@@ -42,8 +42,10 @@ enum HomeEditingSnapshotPage: String, CaseIterable {
             DashboardEditShortcutSheet(
                 shortcut: HomeCustomShortcut(path: "/map", label: "Where is everyone", color: "teal"),
                 targets: [HomeNavigationTarget(path: "/map", label: "Map", icon: "mdi:map")],
+                page: { _ in NavigationPageInfo(label: "Map", icon: "mdi:map") },
                 onSave: { _ in }
             )
+            .environmentObject(host.context)
         case .editSecurity:
             DashboardEditSecuritySheet(host: host)
         case .editSecurityEmpty:

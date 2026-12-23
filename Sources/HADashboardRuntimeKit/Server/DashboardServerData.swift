@@ -65,6 +65,8 @@ public struct DashboardServerData {
     public private(set) var systemData: [String: HADashboardValue] = [:]
     /// The icons integrations give their own entities, as `frontend/get_icons` answers.
     public private(set) var platformIcons: HADashboardValue?
+    /// The panels as the server describes them (`get_panels`), by their address.
+    public private(set) var panelsByPath: HADashboardValue?
     /// The name the server gives each of the user's dashboards, by the first component of its
     /// address.
     public private(set) var dashboardTitles: [String: String] = [:]
@@ -100,6 +102,7 @@ public struct DashboardServerData {
         entityRegistry = responses[Key.entities].map(DashboardEntityRegistryEntry.list(fromDisplayList:)) ?? []
         floors = responses[Key.floors].map(DashboardFloor.list(from:)) ?? []
         devices = responses[Key.devices].map(DashboardDevice.list(from:)) ?? []
+        panelsByPath = responses[Key.panels]
         let panelsByPath = responses[Key.panels]?.objectValue ?? [:]
         panels = Set(panelsByPath.keys)
         let lovelacePanels = panelsByPath.filter { $0.value["component_name"]?.stringValue == "lovelace" }

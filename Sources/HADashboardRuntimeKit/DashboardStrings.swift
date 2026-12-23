@@ -506,6 +506,8 @@ public struct DashboardStrings {
     public var calendarCard = CalendarCardStrings()
     /// The words of the `timer-list` card.
     public var timerList = TimerListCardStrings()
+    /// What the pages a shortcut leads to are called.
+    public var navigation = NavigationPageStrings()
     /// The words of a form's fields.
     public var form = DashboardFormStrings()
 

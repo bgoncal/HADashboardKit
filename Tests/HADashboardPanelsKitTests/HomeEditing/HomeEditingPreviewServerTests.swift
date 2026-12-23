@@ -16,6 +16,11 @@ struct HomeEditingPreviewServerTests {
         #expect(core == ["value": .null])
         let panels = try await host.homeEditing(.panels).get()
         #expect(panels["map"]?["title"] == "map")
+        let dashboard = try await host.homeEditing(.dashboardConfiguration(urlPath: "map")).get()
+        #expect(dashboard["views"]?.arrayValue?.count == 2)
+        #expect(await (try? host.homeEditing(.dashboardConfiguration(urlPath: "none")).get()) == nil)
+        let apps = try await host.homeEditing(.appPanels).get()
+        #expect(apps["panels"]?["core_ssh"]?["title"] == "Terminal")
 
         let save = HomeEditingServerRequest.saveSystemData(.home, ["hide_welcome_message": true])
         let saved = try await host.homeEditing(save).get()

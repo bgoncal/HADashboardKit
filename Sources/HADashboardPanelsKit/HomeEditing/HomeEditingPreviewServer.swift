@@ -31,6 +31,12 @@ public final class HomeEditingPreviewServer {
         "energy": ["url_path": "energy", "title": "energy", "icon": "mdi:lightning-bolt", "component_name": "energy"],
         "profile": ["url_path": "profile", "component_name": "profile"],
     ]
+    /// The configurations of the user's dashboards, by their address.
+    public var dashboards: [String: HADashboardValue] = [
+        "map": ["views": [["title": "Around the house", "path": "around"], ["path": "far_away", "icon": "mdi:earth"]]],
+    ]
+    /// The pages of the apps, by their slug.
+    public var appPanels: HADashboardValue = ["core_ssh": ["title": "Terminal", "icon": "mdi:console"]]
     /// Whether a save is taken; `false` draws the editors' failure.
     public var acceptsSaves = true
     /// What was saved, oldest first.
@@ -51,6 +57,13 @@ public final class HomeEditingPreviewServer {
             return .success(.null)
         case .panels:
             return .success(panels)
+        case let .dashboardConfiguration(urlPath):
+            guard let configuration = dashboards[urlPath] else {
+                return .failure(DashboardPanelError(message: "No config found."))
+            }
+            return .success(configuration)
+        case .appPanels:
+            return .success(["panels": appPanels])
         }
     }
 }

@@ -8,34 +8,39 @@ import SwiftUI
 public struct DashboardEditShortcutSheet: View {
     @Environment(\.homeEditingStrings) private var strings
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var context: DashboardContext
     @State private var shortcut: HomeCustomShortcut
     private let initial: HomeCustomShortcut
     private let targets: [HomeNavigationTarget]
+    private let page: (_ path: String) -> NavigationPageInfo
     private let onSave: (HomeCustomShortcut) -> Void
 
     /// - Parameters:
     ///   - targets: The pages a link can lead to; any other address can be typed.
+    ///   - page: What the page at an address is called and drawn with.
     ///   - onSave: Called with the link as it is saved.
     public init(
         shortcut: HomeCustomShortcut,
         targets: [HomeNavigationTarget],
+        page: @escaping (_ path: String) -> NavigationPageInfo,
         onSave: @escaping (HomeCustomShortcut) -> Void
     ) {
         _shortcut = State(initialValue: shortcut)
         initial = shortcut
         self.targets = targets
+        self.page = page
         self.onSave = onSave
     }
 
     public var body: some View {
-        let page = HomeNavigationTarget.target(for: shortcut.path, in: targets)
+        let page = page(shortcut.path)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
                     HAPickerField(
                         label: strings.shortcutPath,
                         value: shortcut.path,
-                        items: Self.items(targets),
+                        items: Self.items(targets, strings: context.strings.navigation),
                         placeholderIcon: .linkIcon,
                         allowsCustomValue: true,
                         isRequired: true
@@ -43,14 +48,14 @@ public struct DashboardEditShortcutSheet: View {
                     HAInput(
                         label: strings.shortcutLabel,
                         text: Binding(get: { shortcut.label ?? "" }, set: { shortcut.label = $0.isEmpty ? nil : $0 }),
-                        placeholder: page?.label,
+                        placeholder: page.label,
                         keepsCase: true
                     )
                     HAIconPicker(
                         label: strings.shortcutIcon,
                         value: shortcut.icon,
                         fallbackIcon: MaterialDesignIcons(
-                            serversideValueNamed: page?.icon ?? "mdi:link",
+                            serversideValueNamed: page.icon,
                             fallback: .linkIcon
                         )
                     ) { shortcut.icon = $0 }
@@ -87,14 +92,16 @@ public struct DashboardEditShortcutSheet: View {
         }
     }
 
-    /// The pages as the picker lists them: by what they are called, with their address under.
-    static func items(_ targets: [HomeNavigationTarget]) -> [HAPickerItem] {
+    /// The pages as the picker lists them: by what they are called, with their address under, below
+    /// the heading of their kind.
+    static func items(_ targets: [HomeNavigationTarget], strings: NavigationPageStrings) -> [HAPickerItem] {
         targets.map { target in
             HAPickerItem(
                 id: target.path,
                 primary: target.label,
                 secondary: target.path,
-                icon: target.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .linkIcon) }
+                icon: target.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .linkIcon) },
+                section: strings.groupTitles[target.group]
             )
         }
     }
@@ -104,6 +111,8 @@ public struct DashboardEditShortcutSheet: View {
     DashboardEditShortcutSheet(
         shortcut: HomeCustomShortcut(path: "/map", label: "Where is everyone", color: "teal"),
         targets: [HomeNavigationTarget(path: "/map", label: "Map", icon: "mdi:map")],
+        page: { _ in NavigationPageInfo(label: "Map", icon: "mdi:map") },
         onSave: { _ in }
     )
+    .environmentObject(DashboardPreviewFixtures.context)
 }

@@ -40,6 +40,9 @@ public final class DashboardGenerator {
             wording: data.wording(fallbackLanguage: fallbackLanguage)
         )
         context.themes = data.themes
+        if context.panels != data.panelsByPath {
+            context.panels = data.panelsByPath
+        }
         resolvedViews = [:]
         home = resolver(context).homeDashboard(options: data.strategyOptions)
     }

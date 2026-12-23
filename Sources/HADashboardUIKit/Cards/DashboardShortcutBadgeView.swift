@@ -7,17 +7,12 @@ struct DashboardShortcutBadgeView: View {
     let badge: HADashboardShortcutBadge
 
     var body: some View {
-        // Without words of its own the frontend names what the shortcut leads to; a path is the
-        // closest the app can get without the frontend's list of panels.
-        let path: String? = {
-            if case let .navigate(path, _) = badge.tapAction {
-                return path
-            }
-            return nil
-        }()
-        let text = (badge.text ?? path ?? "").trimmingCharacters(in: .whitespaces)
+        // Without words of its own the shortcut is called by the page it leads to.
+        let defaults = context.shortcutDefaults(for: badge.tapAction)
+        let text = (badge.text.flatMap { $0.isEmpty ? nil : $0 } ?? defaults.label)
+            .trimmingCharacters(in: .whitespaces)
         HABadge(
-            icon: MaterialDesignIcons(serversideValueNamed: badge.icon ?? "mdi:link", fallback: .linkIcon),
+            icon: MaterialDesignIcons(serversideValueNamed: badge.icon ?? defaults.icon, fallback: .linkIcon),
             color: DashboardColor.color(named: badge.color) ?? .secondary,
             iconOnly: text.isEmpty,
             action: badge.tapAction?.isActionable == true ? { context.run(
@@ -29,6 +24,11 @@ struct DashboardShortcutBadgeView: View {
         }
         .haHoldAction(context.hold(badge.holdAction), isOverButton: true)
         .accessibilityLabel(text)
+        .task(id: badge.tapAction) {
+            if badge.text?.isEmpty != false || badge.icon == nil {
+                await context.loadShortcutDefaults(for: badge.tapAction)
+            }
+        }
     }
 }
 

@@ -83,6 +83,15 @@ public final class DashboardContext: ObservableObject {
         }
     }
 
+    /// The server's panels (`get_panels`), by their address: what a shortcut to one is called.
+    @Published public internal(set) var panels: HADashboardValue?
+    /// The configurations of the user's dashboards read so far to name a shortcut to one of their
+    /// views, by the dashboard's address.
+    @Published var dashboardConfigurations: [String: HADashboardValue] = [:]
+    /// Reads the configuration of one of the user's dashboards, by its address. `nil` when it has
+    /// none of its own or it could not be read.
+    public var loadDashboardConfiguration: (_ urlPath: String) async -> HADashboardValue? = { _ in nil }
+
     /// Counts the changes to ``themes``, for what is worked out of them to know when to redo it.
     public private(set) var themesVersion = 0
     /// Everything one context did over the day before a moment, oldest first: what an action,

@@ -2,8 +2,7 @@ import Foundation
 @testable import HADashboardRuntimeKit
 import Testing
 
-/// The banner about the new overview against `ha-panel-home`'s `_showBanner` and `_learnMore`,
-/// and the pages a shortcut can lead to.
+/// The banner about the new overview against `ha-panel-home`'s `_showBanner` and `_learnMore`.
 struct HomeNewOverviewNoticeTests {
     private let panels: HADashboardValue = [
         "home": ["title": "home", "icon": "mdi:home"],
@@ -47,24 +46,6 @@ struct HomeNewOverviewNoticeTests {
         #expect(HomeNewOverviewNotice.dismissed(["favorite_entities": ["light.a"]]) == [
             "favorite_entities": ["light.a"], "welcome_banner_dismissed": true,
         ])
-    }
-
-    @Test func aShortcutCanLeadToThePanelsWithATitleAndToTheAreas() {
-        let targets = HomeNavigationTarget.targets(
-            panels: panels,
-            panelTitles: ["home": "Overview", "lovelace": "Dashboard"],
-            areas: [("kitchen", "Kitchen"), ("attic", "Attic")]
-        )
-        #expect(targets == [
-            HomeNavigationTarget(path: "/lovelace", label: "Dashboard"),
-            HomeNavigationTarget(path: "/map", label: "Map", icon: "mdi:map"),
-            HomeNavigationTarget(path: "/home", label: "Overview", icon: "mdi:home"),
-            HomeNavigationTarget(path: "/home/areas-attic", label: "Attic", icon: "mdi:texture-box"),
-            HomeNavigationTarget(path: "/home/areas-kitchen", label: "Kitchen", icon: "mdi:texture-box"),
-        ])
-        #expect(targets.map(\.id) == targets.map(\.path))
-        #expect(HomeNavigationTarget.target(for: "/map", in: targets)?.label == "Map")
-        #expect(HomeNavigationTarget.target(for: "/nowhere", in: targets) == nil)
     }
 
     @Test func theWordsAreTheFrontends() {

@@ -45,9 +45,6 @@ public final class HomeEditingStrings: @unchecked Sendable {
         "weather": "Weather",
         "energy": "Today's energy",
     ]
-    /// The frontend's words for the built-in panels, by the title the server gives them
-    /// (`panel.*`): what a shortcut to one is called.
-    public var panelTitles: [String: String] = [:]
 
     // MARK: Edit the security summary (`ui.panel.security.editor.*`)
 

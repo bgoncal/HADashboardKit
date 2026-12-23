@@ -12,6 +12,8 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @State private var editor: HomeEditor?
+    @State private var pages = NavigationPages(panels: nil)
+    @State private var configurations: [String: HADashboardValue] = [:]
     @State private var targets: [HomeNavigationTarget] = []
     @State private var error: String?
     @State private var isSaving = false
@@ -67,10 +69,11 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
             }
         }
         .sheet(item: $editedShortcut) { edited in
-            DashboardEditShortcutSheet(shortcut: edited.shortcut, targets: targets) { shortcut in
+            DashboardEditShortcutSheet(shortcut: edited.shortcut, targets: targets, page: page) { shortcut in
                 editor?.replaceShortcut(at: edited.index, with: shortcut)
             }
             .environment(\.homeEditingStrings, strings)
+            .environmentObject(host.context)
         }
         .task {
             await load()
@@ -143,7 +146,10 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                 HAPickerField(
                     label: strings.addCustomShortcut,
                     value: nil,
-                    items: DashboardEditShortcutSheet.items(targets.filter { !editor.customPaths.contains($0.path) }),
+                    items: DashboardEditShortcutSheet.items(
+                        targets.filter { !editor.customPaths.contains($0.path) },
+                        strings: host.context.strings.navigation
+                    ),
                     placeholder: strings.addCustomShortcut,
                     placeholderIcon: .plusIcon,
                     allowsCustomValue: true
@@ -216,10 +222,10 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
             }
             .toggleStyle(.haSwitch)
         case let .custom(link):
-            let page = HomeNavigationTarget.target(for: link.path, in: targets)
-            let name = link.label ?? page?.label ?? link.path
+            let page = page(link.path)
+            let name = link.label ?? page.label
             HStack(spacing: DesignSystem.Spaces.one) {
-                shortcutLabel(name, icon: link.icon ?? page?.icon ?? "mdi:link", color: link.color)
+                shortcutLabel(name, icon: link.icon ?? page.icon, color: link.color)
                 Spacer(minLength: DesignSystem.Spaces.one)
                 iconButton(.pencilIcon, label: "\(strings.edit) \(name)") {
                     editedShortcut = HomeEditedShortcut(index: index, shortcut: link)
@@ -279,17 +285,51 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
         async let homeAnswer = host.homeEditing(.systemData(.home))
         async let panelsAnswer = host.homeEditing(.panels)
         let (home, panels) = await (homeAnswer, panelsAnswer)
-        targets = HomeNavigationTarget.targets(
+        pages = NavigationPages(
             panels: try? panels.get(),
-            panelTitles: strings.panelTitles,
-            areas: host.context.hass.areas.map { ($0.areaId, $0.name) }
+            areas: host.context.hass.areas,
+            devices: host.context.hass.devices,
+            strings: host.context.strings.navigation
         )
+        targets = pages.targets()
         switch home {
         case let .success(home):
             editor = HomeEditor(config: home["value"])
         case let .failure(failure):
             error = failure.message ?? strings.failedToLoad
         }
+        await loadViewsAndApps()
+    }
+
+    /// Reads the user's dashboards for their views, and the apps' pages where there are apps: the
+    /// editor is already drawn, and what they hold joins the picker as it is known.
+    private func loadViewsAndApps() async {
+        let paths = pages.dashboardPaths
+        configurations = await withTaskGroup(of: (String, HADashboardValue?).self) { group in
+            for path in paths {
+                group.addTask {
+                    await (path, try? host.homeEditing(.dashboardConfiguration(urlPath: path)).get())
+                }
+            }
+            return await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
+        }
+        targets = pages.targets(configurations: configurations)
+        guard host.context.hass.components.contains("hassio"),
+              let apps = try? await host.homeEditing(.appPanels).get() else {
+            return
+        }
+        targets = pages.targets(configurations: configurations, appPanels: apps["panels"])
+    }
+
+    /// What a link with no label or icon of its own borrows from the page it leads to.
+    private func page(_ path: String) -> NavigationPageInfo {
+        if let app = targets.first(where: { $0.group == .apps && $0.path == path }), let icon = app.icon {
+            return NavigationPageInfo(label: app.label, icon: icon)
+        }
+        return pages.info(
+            for: path,
+            configuration: pages.dashboardPath(namingViewAt: path).flatMap { configurations[$0] }
+        )
     }
 
     private func save() async {

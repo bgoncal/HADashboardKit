@@ -18,12 +18,26 @@ struct HomeEditingServerRequestTests {
         #expect(HomeEditingServerRequest.panels.message == ["type": "get_panels"])
     }
 
+    @Test func thePagesOfTheDashboardsAndTheAppsAreRead() {
+        #expect(HomeEditingServerRequest.dashboardConfiguration(urlPath: "my-home").message == [
+            "type": "lovelace/config", "url_path": "my-home", "force": false,
+        ])
+        #expect(HomeEditingServerRequest.dashboardConfiguration(urlPath: "lovelace").message == [
+            "type": "lovelace/config", "url_path": .null, "force": false,
+        ])
+        #expect(HomeEditingServerRequest.appPanels.message == [
+            "type": "supervisor/api", "endpoint": "/ingress/panels", "method": "get",
+        ])
+    }
+
     @Test func onlyASaveChangesTheServerAndNeedsAnAdministrator() {
         let save = HomeEditingServerRequest.saveSystemData(.home, [:])
         #expect(save.changesServer)
         #expect(save.requiresAdmin)
         #expect(!save.isDestructive)
-        for read in [HomeEditingServerRequest.systemData(.home), .panels] {
+        for read in [
+            HomeEditingServerRequest.systemData(.home), .panels, .dashboardConfiguration(urlPath: "a"), .appPanels,
+        ] {
             #expect(!read.changesServer)
             #expect(!read.requiresAdmin)
             #expect(!read.isDestructive)

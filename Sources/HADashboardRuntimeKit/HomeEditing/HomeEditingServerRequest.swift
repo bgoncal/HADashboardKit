@@ -2,7 +2,7 @@ import Foundation
 
 /// What the editors around the home dashboard read from the server or ask it to do, each with its
 /// WebSocket command and the fields it is sent with, as the frontend sends them
-/// (`src/data/frontend.ts`).
+/// (`src/data/frontend.ts`, and `ha-navigation-picker.ts` for the pages a shortcut can lead to).
 public enum HomeEditingServerRequest: Equatable, Sendable {
     /// What the frontend keeps for everyone under a key (`frontend/get_system_data`).
     case systemData(HomeEditingSystemDataKey)
@@ -12,6 +12,11 @@ public enum HomeEditingServerRequest: Equatable, Sendable {
     /// The sidebar's panels (`get_panels`): what a shortcut can lead to, and whether the old
     /// overview is still there.
     case panels
+    /// The configuration of one of the user's dashboards (`lovelace/config`), whose views a
+    /// shortcut can lead to. The dashboard at `/lovelace` has no address of its own.
+    case dashboardConfiguration(urlPath: String)
+    /// The apps with a page (the Supervisor's `/ingress/panels`), where there is a Supervisor.
+    case appPanels
 
     /// The WebSocket command (`type`).
     public var command: String {
@@ -19,6 +24,8 @@ public enum HomeEditingServerRequest: Equatable, Sendable {
         case .systemData: "frontend/get_system_data"
         case .saveSystemData: "frontend/set_system_data"
         case .panels: "get_panels"
+        case .dashboardConfiguration: "lovelace/config"
+        case .appPanels: AppsServerMessage.supervisorCommand
         }
     }
 
@@ -31,6 +38,10 @@ public enum HomeEditingServerRequest: Equatable, Sendable {
             ["key": .string(key.rawValue), "value": value]
         case .panels:
             [:]
+        case let .dashboardConfiguration(urlPath):
+            ["url_path": urlPath == "lovelace" ? .null : .string(urlPath), "force": false]
+        case .appPanels:
+            ["endpoint": "/ingress/panels", "method": .string(AppsSupervisorMethod.get.rawValue)]
         }
     }
 
@@ -42,7 +53,7 @@ public enum HomeEditingServerRequest: Equatable, Sendable {
     /// Whether it changes anything on the server.
     public var changesServer: Bool {
         switch self {
-        case .systemData, .panels: false
+        case .systemData, .panels, .dashboardConfiguration, .appPanels: false
         case .saveSystemData: true
         }
     }
@@ -57,7 +68,7 @@ public enum HomeEditingServerRequest: Equatable, Sendable {
     public var requiresAdmin: Bool {
         switch self {
         case .saveSystemData: true
-        case .systemData, .panels: false
+        case .systemData, .panels, .dashboardConfiguration, .appPanels: false
         }
     }
 }
