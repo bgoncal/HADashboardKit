@@ -30,15 +30,20 @@ extension ResolvedTheme {
         return (color(of: "\(name)-color") ?? color(css: name)).map(Color.init)
     }
 
-    /// What the remote is on, which has to be told from across the room: as far from the page and its cards
-    /// as there is, white on a dark theme and nearly black on a light one, whose cards are white already.
+    /// What the remote is on: white, on a light theme too, where it is the size and the shadow of it that
+    /// tell it from the cards around it.
     var focusFill: Color {
-        isDark ? .white : Color(white: 0.11)
+        .white
     }
 
     /// Text and icons on what the remote is on.
     var focusText: Color {
-        isDark ? .black : .white
+        .black
+    }
+
+    /// The line that says which moment of a graph is read, which has to be seen over whatever is drawn.
+    var marker: Color {
+        isDark ? .white : color(.primaryText)
     }
 
     /// The colour of a graph's lines and bars by their place, the frontend's `--color-1` and on.
