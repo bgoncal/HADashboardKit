@@ -257,7 +257,7 @@ struct ConfigTablesTests {
             registries: ConfigRegistries(),
             helperEntries: [],
             hass: snapshot,
-            isEditable: { live[$0] },
+            attributes: { $1 == "editable" ? live[$0] : nil },
             name: { $0 }
         )
         #expect(table.rows.map(\.entityId) == ["counter.unknown", "input_boolean.agent_toggle", "timer.yaml"])
@@ -280,5 +280,74 @@ struct ConfigTablesTests {
             "input_boolean", "input_button", "input_text", "input_number", "input_datetime", "input_select",
             "counter", "timer", "schedule",
         ])
+    }
+
+    /// Every kind of row the frontend lists: a helper of an integration set up in the interface or
+    /// in YAML, one the registry does not know, an entry that has no entity, a disabled entity.
+    @Test func helpersAreThoseOfTheHelperIntegrationsToo() {
+        let registries = ConfigRegistries(entities: [
+            ConfigEntity(entityId: "sensor.meter", platform: "utility_meter", configEntryId: "meter"),
+            ConfigEntity(entityId: "sensor.yaml", platform: "template"),
+            ConfigEntity(entityId: "sensor.gone", platform: "template"),
+            ConfigEntity(entityId: "light.lamp", platform: "hue", configEntryId: "hue"),
+            ConfigEntity(
+                entityId: "sensor.off",
+                originalName: "Switched off",
+                platform: "derivative",
+                configEntryId: "off",
+                disabledBy: .user
+            ),
+        ])
+        let table = HelpersTable(
+            registries: registries,
+            helperEntries: [
+                ConfigEntry(entryId: "meter", domain: "utility_meter", title: "Meter"),
+                ConfigEntry(entryId: "off", domain: "derivative", title: "Switched off"),
+                ConfigEntry(entryId: "broken", domain: "group", title: "Broken", state: .setupError),
+            ],
+            integrations: HelperIntegrations(
+                manifests: [
+                    ["domain": "template", "integration_type": "helper"],
+                    ["domain": "utility_meter", "integration_type": "helper"],
+                    ["domain": "derivative", "integration_type": "helper"],
+                    ["domain": "group", "integration_type": "helper"],
+                    ["domain": "hue", "integration_type": "hub"],
+                    ["domain": "sun"],
+                ],
+                entitySources: [
+                    "group.family": ["domain": "group"],
+                    "light.lamp": ["domain": "hue"],
+                    "sun.sun": ["domain": "sun"],
+                ]
+            ),
+            hass: HomeAssistantSnapshot(states: [
+                DashboardEntityState(entityId: "sensor.meter", state: "1"),
+                DashboardEntityState(entityId: "sensor.yaml", state: "2"),
+                DashboardEntityState(entityId: "sensor.gone", state: "unavailable", attributes: ["restored": true]),
+                DashboardEntityState(entityId: "light.lamp", state: "on"),
+                DashboardEntityState(entityId: "sun.sun", state: "above_horizon"),
+                DashboardEntityState(entityId: "group.family", state: "home"),
+                DashboardEntityState(entityId: "timer.old", state: "idle", attributes: ["restored": true]),
+            ])
+        ) { $0 }
+        #expect(table.rows == [
+            HelpersTableRow(
+                entry: ConfigEntry(entryId: "broken", domain: "group", title: "Broken", state: .setupError)
+            ),
+            HelpersTableRow(entityId: "group.family", name: "group.family", type: "group", isEditable: false),
+            HelpersTableRow(entityId: "sensor.meter", name: "sensor.meter", type: "utility_meter"),
+            HelpersTableRow(entityId: "sensor.yaml", name: "sensor.yaml", type: "template", isEditable: false),
+            HelpersTableRow(entityId: "sensor.off", name: "Switched off", type: "derivative", isDisabled: true),
+            HelpersTableRow(entityId: "timer.old", name: "timer.old", type: "timer", isEditable: false),
+        ])
+        #expect(table.rows.map(\.status).first == .withoutEntity(.setupError))
+        #expect(table.rows.filter { $0.matches("broken") }.map(\.id) == ["broken"])
+        #expect(table.rows.filter { $0.matches("sensor.") }.count == 3)
+    }
+
+    @Test func theHelperIntegrationsAreReadWithTheirEntities() {
+        #expect(SystemPagesServerRequest.integrationManifests.call == .read("manifest/list"))
+        #expect(SystemPagesServerRequest.entitySources.call == .read("entity/source"))
+        #expect(HelperIntegrations(manifests: .null, entitySources: .null) == HelperIntegrations())
     }
 }

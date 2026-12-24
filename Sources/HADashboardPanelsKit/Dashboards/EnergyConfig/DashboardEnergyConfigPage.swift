@@ -6,15 +6,22 @@ import SwiftUI
 /// and its devices, with what the server finds wrong with each item above them. An item opens its
 /// editor, a swipe removes it after asking, and each card adds one of its kind.
 ///
-/// An address that names an editor (`/config/energy/electricity/solar/new`) opens on it. The
-/// meter suggestions, the card customisation and the diagnostics download of the frontend's page
-/// are not offered.
+/// Meters that are not in the energy dashboard yet are suggested above the cards. The bar offers
+/// which cards the energy dashboard shows, the diagnostics, and the meters that were dismissed.
+///
+/// An address that names an editor (`/config/energy/electricity/solar/new`) opens on it.
 public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
     @Environment(\.dashboardsStrings) private var allStrings
     @StateObject private var model: DashboardEnergyConfigModel<Host>
     @State private var tab: EnergyConfigTab
     @State private var removing: EnergyConfigItem?
     @State private var notice: DashboardsNotice?
+    @State private var showsDismissed = false
+    @State private var isCustomizing = false
+    @State private var isGathering = false
+    @State private var adding: EnergyConfigDraft?
+    @State private var diagnostics: DashboardShareItem?
+    @State private var toast: String?
     private let editor: EnergyConfigRoute.Editor?
 
     public init(host: Host, route: EnergyConfigRoute = EnergyConfigRoute(tab: .electricity)) {
@@ -57,11 +64,18 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
         )
     }
 
+    /// The tab shown: an address may name one the server has nothing for.
+    private var shownTab: EnergyConfigTab {
+        model.features.tabs.contains(tab) ? tab : .electricity
+    }
+
     private func list(_ document: EnergyConfigDocument) -> some View {
-        HAInsetList {
+        let tab = shownTab
+        let suggestions = model.suggestions(on: tab)
+        return HAInsetList {
             Section {
-                Picker(strings.text("caption"), selection: $tab) {
-                    ForEach(EnergyConfigTab.offered, id: \.self) { tab in
+                Picker(strings.text("caption"), selection: Binding(get: { shownTab }, set: { self.tab = $0 })) {
+                    ForEach(model.features.tabs, id: \.self) { tab in
                         Text(strings.text("tabs.\(tab.rawValue)")).tag(tab)
                     }
                 }
@@ -74,7 +88,15 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
                 HAAlertView(strings.text("new_device_info"), alertType: .info)
                     .listRowInsets(EdgeInsets())
             }
-            ForEach(document.groups(on: tab), id: \.self) { group in
+            DashboardEnergySuggestionsSection(
+                model: model,
+                tab: tab,
+                offered: suggestions.offered,
+                dismissed: showsDismissed ? suggestions.dismissed : [],
+                notice: $notice,
+                onAdd: { adding = $0 }
+            )
+            ForEach(document.groups(on: tab, features: model.features), id: \.self) { group in
                 DashboardEnergyConfigCard(
                     model: model,
                     group: group,
@@ -88,7 +110,76 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
         }
         .navigationTitle(strings.text("caption"))
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if model.isAdmin {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    if !suggestions.dismissed.isEmpty {
+                        Button {
+                            showsDismissed.toggle()
+                        } label: {
+                            Label(
+                                showsDismissed
+                                    ? strings.text("suggestions.hide_dismissed")
+                                    : strings.showDismissedMeters(suggestions.dismissed.count),
+                                systemSymbol: showsDismissed ? .eyeSlash : .eye
+                            )
+                        }
+                    }
+                    Button {
+                        Task {
+                            await gatherDiagnostics()
+                        }
+                    } label: {
+                        Label(strings.downloadDiagnostics, systemSymbol: .arrowDownCircle)
+                    }
+                    .disabled(isGathering)
+                    Button {
+                        isCustomizing = true
+                    } label: {
+                        Label(strings.text("customise.toolbar_action"), systemSymbol: .sliderHorizontal3)
+                    }
+                }
+            }
+        }
         .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice))
+        .navigationDestination(isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
+            if let adding {
+                DashboardEnergyConfigEditorPage(model: model, group: adding.group, item: nil, preselected: adding)
+            }
+        }
+        .sheet(isPresented: $isCustomizing) {
+            DashboardEnergyCustomizeSheet(
+                host: model.host,
+                preferences: EnergyDashboardPreferences(value: document.value)
+            ) {
+                toast = strings.text("customise.saved")
+            }
+        }
+        .dashboardShareSheet(item: $diagnostics)
+        .overlay(alignment: .bottom) {
+            if let toast {
+                HAToast(toast)
+                    .padding(DesignSystem.Spaces.two)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: toast) {
+            guard toast != nil else {
+                return
+            }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled {
+                toast = nil
+            }
+        }
+    }
+
+    private func gatherDiagnostics() async {
+        isGathering = true
+        defer { isGathering = false }
+        if let url = await model.diagnosticsFile() {
+            diagnostics = DashboardShareItem(items: [url])
+        }
     }
 }
 

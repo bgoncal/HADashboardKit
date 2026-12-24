@@ -30,6 +30,14 @@ public struct DashboardsEnergyStrings: Sendable {
     /// `ui.panel.energy.setup.no_statistics_selected_description`.
     public var setupNothingSelectedDescription =
         "You must select at least one statistic to finish setting up your Energy dashboard."
+    /// `ui.panel.config.devices.download_diagnostics`.
+    public var downloadDiagnostics = "Download diagnostics"
+    /// `ui.panel.config.common.retry` of the suggestions that could not be worked out.
+    public var retry = "Retry"
+    /// `suggestions.title`.
+    public var suggestionsTitle: @Sendable (_ count: Int) -> String = {
+        $0 == 1 ? "1 meter isn't in your energy dashboard yet" : "\($0) meters aren't in your energy dashboard yet"
+    }
     /// The units a statistic picker's helper lists, by unit class, for a server that is not asked
     /// (`sensor/device_class_convertible_units`).
     public var units: [String: String] = [
@@ -53,6 +61,16 @@ public struct DashboardsEnergyStrings: Sendable {
 
     static func fill(_ text: String, with placeholders: [String: String]) -> String {
         placeholders.reduce(text) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+    }
+
+    /// `suggestions.show_dismissed`.
+    public func showDismissedMeters(_ count: Int) -> String {
+        text("suggestions.show_dismissed", ["count": String(count)])
+    }
+
+    /// What a meter can be added as.
+    public func slot(_ slot: EnergySuggestionSlot) -> String {
+        text("suggestions.slots.\(slot.rawValue)")
     }
 
     /// `save_config_failed`.

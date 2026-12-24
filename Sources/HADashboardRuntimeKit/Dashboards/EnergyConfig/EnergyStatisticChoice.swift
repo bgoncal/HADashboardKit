@@ -9,12 +9,21 @@ public struct EnergyStatisticChoice: Identifiable, Equatable, Sendable {
     public let unit: String?
     /// `energy`, `power`, `volume`…
     public let unitClass: String?
+    /// Whether it adds up, as a meter does.
+    public let hasSum: Bool
 
-    public init(id: String, name: String? = nil, unit: String? = nil, unitClass: String? = nil) {
+    public init(
+        id: String,
+        name: String? = nil,
+        unit: String? = nil,
+        unitClass: String? = nil,
+        hasSum: Bool = false
+    ) {
         self.id = id
         self.name = name
         self.unit = unit
         self.unitClass = unitClass
+        self.hasSum = hasSum
     }
 
     public init?(value: HADashboardValue) {
@@ -26,7 +35,8 @@ public struct EnergyStatisticChoice: Identifiable, Equatable, Sendable {
             name: value["name"]?.stringValue,
             unit: value["display_unit_of_measurement"]?.stringValue
                 ?? value["statistics_unit_of_measurement"]?.stringValue,
-            unitClass: value["unit_class"]?.stringValue
+            unitClass: value["unit_class"]?.stringValue,
+            hasSum: value["has_sum"]?.boolValue ?? false
         )
     }
 

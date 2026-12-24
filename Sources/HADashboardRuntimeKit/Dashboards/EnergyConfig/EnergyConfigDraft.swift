@@ -16,6 +16,12 @@ public struct EnergyConfigDraft: Equatable, Sendable {
         self.start = value
     }
 
+    /// The editor of a new item with a statistic already filled in, which counts as a change.
+    public init(adding statisticId: String, as slot: EnergySuggestionSlot) {
+        self.init(group: slot.group, item: nil)
+        setText(statisticId, for: slot.field)
+    }
+
     public var isDirty: Bool {
         value != start
     }

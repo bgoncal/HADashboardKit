@@ -14,6 +14,8 @@ public final class DashboardSystemPreviewServer {
     public private(set) var createdBackups = 0
     /// The home's name once it was changed.
     public private(set) var locationName: String?
+    /// The release the server says it runs, for a page that offers more on a later one.
+    public var version: String?
     public var analytics = AnalyticsPreferences(base: true, usage: true, statistics: false, diagnostics: false)
     private let now: Date
 
@@ -32,11 +34,13 @@ public final class DashboardSystemPreviewServer {
         }
         switch request {
         case .coreConfiguration:
-            guard let locationName else {
-                return .success(Self.coreConfiguration)
-            }
             var configuration = Self.coreConfiguration.objectValue ?? [:]
-            configuration["location_name"] = .string(locationName)
+            if let locationName {
+                configuration["location_name"] = .string(locationName)
+            }
+            if let version {
+                configuration["version"] = .string(version)
+            }
             return .success(.object(configuration))
         case let .setLocationName(name):
             locationName = name

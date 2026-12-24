@@ -119,7 +119,7 @@ struct FrontendAddressResolverTests {
 
     @Test func theEnergyVocabulariesAreNamedAsTheFrontendNamesThem() {
         #expect(EnergyConfigTab.allCases.map(\.rawValue) == ["electricity", "gas", "water", "heat", "unknown"])
-        #expect(EnergyConfigTab.offered.map(\.rawValue) == ["electricity", "gas", "water", "heat"])
+        #expect(EnergyConfigFeatures(heatAndFixedCosts: true).tabs.map(\.rawValue) == ["electricity", "gas", "water", "heat"])
         #expect(EnergyConfigEditorKind.allCases.map(\.rawValue) == [
             "grid", "solar", "home", "battery", "device", "fixed_cost", "gas", "heat", "water", "unknown",
         ])
@@ -130,7 +130,7 @@ struct FrontendAddressResolverTests {
         #expect(EnergyConfigTab.heat.editorKinds.map(\.rawValue) == ["heat", "device", "fixed_cost"])
         #expect(EnergyConfigTab.water.editorKinds.map(\.rawValue) == ["water", "device", "fixed_cost"])
         #expect(EnergyConfigTab.unknown.editorKinds.isEmpty)
-        #expect(EnergyConfigTab.offered.map(\.fixedCostType) == ["grid", "gas", "water", "heat"])
+        #expect(EnergyConfigFeatures(heatAndFixedCosts: true).tabs.map(\.fixedCostType) == ["grid", "gas", "water", "heat"])
         #expect(EnergyConfigTab.unknown.fixedCostType == nil)
     }
 

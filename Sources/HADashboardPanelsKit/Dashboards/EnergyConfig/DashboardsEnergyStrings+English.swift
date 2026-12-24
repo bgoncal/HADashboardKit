@@ -1,8 +1,7 @@
 import Foundation
 
 // Written from `ui.panel.config.energy` of the frontend's `src/translations/en.json` (origin/dev
-// b87f81a63b), its references to other keys followed, without the meter suggestions and the card
-// customisation, which have no native page.
+// b87f81a63b), its references to other keys followed.
 extension DashboardsEnergyStrings {
     /// The frontend's English words, by their key under `ui.panel.config.energy`.
     static let englishWords: [String: String] = [
@@ -21,6 +20,41 @@ extension DashboardsEnergyStrings {
         "unsaved_confirm_text": "Unsaved changes will be lost.",
         "delete_integration":
             "Are you sure you want to remove this integration? It will remove the entities it provides",
+        "suggestions.sub": "Choose where each meter belongs and add it, or dismiss it.",
+        "suggestions.slot": "Add as",
+        "suggestions.add": "Add",
+        "suggestions.dismiss": "Dismiss",
+        "suggestions.dismiss_failed": "Couldn't dismiss this meter",
+        "suggestions.dismiss_all": "Dismiss all",
+        "suggestions.dismiss_all_failed": "Couldn't dismiss these meters",
+        "suggestions.show_more": "Show {count} more",
+        "suggestions.show_dismissed": "Show dismissed meters ({count})",
+        "suggestions.hide_dismissed": "Hide dismissed meters",
+        "suggestions.dismissed": "Dismissed",
+        "suggestions.dismissed_title": "Dismissed meters",
+        "suggestions.dismissed_sub": "Restore a meter to have it suggested again, or add it right away.",
+        "suggestions.restore": "Restore",
+        "suggestions.restore_failed": "Couldn't restore this meter",
+        "suggestions.load_failed": "Couldn't check for meters that aren't in your energy dashboard yet.",
+        "suggestions.slots.grid_import": "Grid consumption",
+        "suggestions.slots.grid_export": "Return to grid",
+        "suggestions.slots.solar": "Solar production",
+        "suggestions.slots.battery_charge": "Battery charging",
+        "suggestions.slots.battery_discharge": "Battery discharging",
+        "suggestions.slots.home": "Home consumption",
+        "suggestions.slots.device": "Individual device",
+        "suggestions.slots.gas": "Gas consumption",
+        "suggestions.slots.device_gas": "Individual device",
+        "suggestions.slots.water": "Water consumption",
+        "suggestions.slots.device_water": "Individual device",
+        "customise.toolbar_action": "Customize cards",
+        "customise.title": "Customize energy",
+        "customise.saved": "Energy dashboard updated",
+        "customise.save_failed": "Failed to save energy customization",
+        "customise.unavailable":
+            "This card isn't shown because the energy source or device it needs isn't configured.",
+        "customise.groups.overview": "Overview",
+        "customise.groups.now": "Now",
         "grid.title": "Electricity grid",
         "grid.sub":
             "Configure the amount of energy that you consume from the grid and, if you produce energy, give back "

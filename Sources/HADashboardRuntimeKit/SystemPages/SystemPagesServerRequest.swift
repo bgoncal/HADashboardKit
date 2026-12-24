@@ -81,6 +81,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// What every integration says of itself: its name, whether it is built in, where its
     /// documentation is (`manifest/list`).
     case integrationManifests
+    /// The integration each entity comes from (`entity/source`).
+    case entitySources
     /// The preview features the integrations offer, and which are on (`labs/list`).
     case labFeatures
     /// The integrations' words for their preview features, in a language
@@ -350,6 +352,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("integration/setup_info")
         case .integrationManifests:
             .read("manifest/list")
+        case .entitySources:
+            .read("entity/source")
         case .labFeatures:
             .read("labs/list")
         case let .previewFeatureTranslations(language):
