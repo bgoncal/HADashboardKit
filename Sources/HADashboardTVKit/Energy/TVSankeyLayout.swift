@@ -40,12 +40,21 @@ struct TVSankeyLayout {
 
     /// How tall a diagram has to be for every name to be read.
     static func height(for sankey: EnergySankey, width: CGFloat, atLeast least: CGFloat) -> CGFloat {
-        let most = sankey.columns.map(\.count).max() ?? 0
-        return max(least, CGFloat(most) * (slot(for: sankey, width: width) + gap) + 40)
+        let slot = slot(for: sankey, width: width)
+        let sources = Set(sankey.links.map(\.source))
+        let tallest = sankey.columns.map { column in
+            column.reduce(0) { $0 + slot + gap + (sources.contains($1.id) ? Slot.low : 0) }
+        }.max() ?? 0
+        return max(least, tallest + 40)
     }
 
     private static func slot(for sankey: EnergySankey, width: CGFloat) -> CGFloat {
         width / CGFloat(max(sankey.columns.count, 1)) < Slot.narrowColumn ? Slot.lines : Slot.line
+    }
+
+    /// The room a node takes: its own height or its name's, or both where its flow is under its name.
+    private static func room(height: CGFloat, slot: CGFloat, isSource: Bool) -> CGFloat {
+        isSource && height < Slot.low ? slot + height : max(height, slot)
     }
 
     init(_ sankey: EnergySankey, in size: CGSize) {
@@ -54,9 +63,8 @@ struct TVSankeyLayout {
             return
         }
         // Where the height does not leave room for two lines, one has to do.
-        let wanted = Self.slot(for: sankey, width: size.width)
-        let most = CGFloat(sankey.columns.map(\.count).max() ?? 1)
-        let slot = min(wanted, max((size.height + Self.gap) / most - Self.gap, 1))
+        let wanted = Self.height(for: sankey, width: size.width, atLeast: 0)
+        let slot = Self.slot(for: sankey, width: size.width) * min(size.height / wanted, 1)
         let scale = Self.scale(of: sankey, height: size.height, slot: slot)
         // The last column has as much room for its names as the others.
         let step = size.width / CGFloat(sankey.columns.count)
@@ -67,9 +75,10 @@ struct TVSankeyLayout {
             var y: CGFloat = 0
             for node in items {
                 let height = max(node.value * scale, Self.thinnest)
-                let room = max(height, slot)
+                let isSource = sources.contains(node.id)
+                let room = Self.room(height: height, slot: slot, isSource: isSource)
                 let x = step * CGFloat(column)
-                let isUnderName = height < Slot.low && sources.contains(node.id)
+                let isUnderName = height < Slot.low && isSource
                 let place = Placed(
                     node: node,
                     column: column,
@@ -97,9 +106,16 @@ struct TVSankeyLayout {
 
     /// How many points one of the unit is: as many as leave room for every column.
     private static func scale(of sankey: EnergySankey, height: CGFloat, slot: CGFloat) -> CGFloat {
+        let sources = Set(sankey.links.map(\.source))
         func fits(_ scale: CGFloat) -> Bool {
             sankey.columns.allSatisfy { column in
-                let used = column.reduce(0) { $0 + max($1.value * scale, slot) }
+                let used = column.reduce(0) { used, node in
+                    used + room(
+                        height: max(node.value * scale, thinnest),
+                        slot: slot,
+                        isSource: sources.contains(node.id)
+                    )
+                }
                 return used + gap * CGFloat(max(column.count - 1, 0)) <= height
             }
         }

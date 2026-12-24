@@ -66,14 +66,14 @@ struct EnergyPowerProfileTests {
     }
 
     @Test func readingsAreInOneUnit() throws {
-        #expect(try EnergyLiveReading.watts(entity("1.5", "kW")) == 1500)
-        #expect(try EnergyLiveReading.watts(entity("80", "W")) == 80)
-        #expect(try EnergyLiveReading.watts(entity("unavailable", "W")) == nil)
+        try #expect(EnergyLiveReading.watts(entity("1.5", "kW")) == 1500)
+        try #expect(EnergyLiveReading.watts(entity("80", "W")) == 80)
+        try #expect(EnergyLiveReading.watts(entity("unavailable", "W")) == nil)
         #expect(EnergyLiveReading.watts(nil) == nil)
-        #expect(try EnergyLiveReading.flow(entity("0.6", "m³/h")) == 10)
-        #expect(try EnergyLiveReading.flow(entity("2", "L/s")) == 120)
-        #expect(try EnergyLiveReading.flow(entity("7", "buckets")) == 7)
-        #expect(try EnergyLiveReading.flow(entity("7", nil)) == 7)
+        try #expect(EnergyLiveReading.flow(entity("0.6", "m³/h")) == 10)
+        try #expect(EnergyLiveReading.flow(entity("2", "L/s")) == 120)
+        try #expect(EnergyLiveReading.flow(entity("7", "buckets")) == 7)
+        try #expect(EnergyLiveReading.flow(entity("7", nil)) == 7)
     }
 
     @Test func aRequestSaysItsUnitsOnlyWhenItHasSome() {

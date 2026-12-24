@@ -215,10 +215,12 @@ extension TVEnergyData {
 
     /// Water kept in cubic metres is shown in litres, as in the frontend: a day's is a fraction of one.
     func withWaterInLitres(_ preferences: EnergyDashboardPreferences) -> TVEnergyData {
-        let meters = Set((preferences.waterSources.map(\.statistic) + preferences.waterDevices.map(\.statistic))
-            .filter {
-                metadata[$0]?.unit == "m³"
-            })
+        let meters = Set(
+            (preferences.waterSources.map(\.statistic) + preferences.waterDevices.map(\.statistic))
+                .filter {
+                    metadata[$0]?.unit == "m³"
+                }
+        )
         guard !meters.isEmpty else {
             return self
         }

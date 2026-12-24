@@ -101,8 +101,10 @@ struct TVEnergyTests {
         let own = collections.collection(for: "energy_garage", timeZone: zone)
         #expect(collections.collection(for: "energy_garage", timeZone: zone) === own)
         #expect(collections.collection(for: nil, timeZone: zone) !== own)
-        #expect(collections.collection(for: nil, timeZone: zone)
-            === collections.collection(for: EnergyCard.defaultCollectionKey, timeZone: zone))
+        #expect(
+            collections.collection(for: nil, timeZone: zone)
+                === collections.collection(for: EnergyCard.defaultCollectionKey, timeZone: zone)
+        )
     }
 
     // MARK: - Drawing
@@ -214,6 +216,13 @@ struct TVEnergyTests {
         let layout = TVSankeyLayout(sankey, in: CGSize(width: 800, height: 400))
         let battery = try #require(layout.nodes.first { $0.node.id == "battery" })
         #expect(battery.label.maxY <= battery.frame.minY)
+        // Where the columns are narrow, there is still room for its name's two lines.
+        let height = TVSankeyLayout.height(for: sankey, width: 400, atLeast: 0)
+        let narrow = TVSankeyLayout(sankey, in: CGSize(width: 400, height: height))
+        let low = try #require(narrow.nodes.first { $0.node.id == "battery" })
+        #expect(low.label.maxY <= low.frame.minY)
+        #expect(low.label.height >= 59.5)
+        #expect((narrow.nodes.map(\.frame.maxY).max() ?? 0) <= height + 0.5)
     }
 
     @Test func aDiagramGrowsWithWhatIsInIt() {
@@ -222,8 +231,10 @@ struct TVEnergyTests {
         #expect(TVSankeyLayout.height(for: few, width: 800, atLeast: 300) == 300)
         #expect(TVSankeyLayout.height(for: many, width: 800, atLeast: 300) > 800)
         // Two lines a name where there is no room for one.
-        #expect(TVSankeyLayout.height(for: many, width: 200, atLeast: 300)
-            > TVSankeyLayout.height(for: many, width: 800, atLeast: 300))
+        #expect(
+            TVSankeyLayout.height(for: many, width: 200, atLeast: 300)
+                > TVSankeyLayout.height(for: many, width: 800, atLeast: 300)
+        )
     }
 }
 #endif
