@@ -16,6 +16,8 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     @State private var registries: ConfigRegistries?
     @State private var categories: [ConfigCategory] = []
     @State private var hasFailed = false
+    /// The server's version, which says what documentation to open.
+    @State private var version: String?
     @State private var query = ""
 
     public init(host: Host, kind: ConfigAutomationKind) {
@@ -76,15 +78,13 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         case .scene: strings.config.scenesSearch(table.rows.count)
         case .script: strings.config.scriptsSearch(table.rows.count)
         }
-        let none = switch kind {
-        case .automation: strings.config.automationsNoneFound
-        case .scene: strings.config.scenesNoneFound
-        case .script: strings.config.scriptsNoneFound
-        }
         return HAInsetList {
-            if groups.isEmpty {
+            if table.rows.isEmpty {
+                DashboardAutomationsEmptyView(kind: kind, version: version)
+                    .listRowBackground(Color.clear)
+            } else if groups.isEmpty {
                 Section {
-                    DashboardConfigEmptyRow(text: query.isEmpty ? none : strings.config.noResults)
+                    DashboardConfigEmptyRow(text: strings.config.noResults)
                 }
             }
             ForEach(groups) { group in
@@ -129,6 +129,9 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         hasFailed = loaded == nil
         registries = loaded ?? registries
         categories = loadedCategories ?? categories
+        if case let .success(configuration) = await host.system(.coreConfiguration) {
+            version = configuration["version"]?.stringValue
+        }
     }
 }
 

@@ -45,7 +45,7 @@ struct DashboardNetworkURLField: View {
                             .haFont(.caption)
                             .haTextStyle(.secondary)
                         Text(shown)
-                            .haFont(.body.monospaced())
+                            .haFont(.body)
                             .haTextStyle(value.isEmpty ? .tertiary : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)

@@ -30,7 +30,9 @@ public enum SystemPagesMachineFixtures {
     ///   the host's name, the interfaces, the storage and most of the hardware need.
     @MainActor
     public static func host(supervisor: Bool = true) -> DashboardSystemPagesPreviewHost {
-        let host = DashboardSystemPagesPreviewHost()
+        let panels = DashboardPanelsPreviewHost(context: context(supervisor: supervisor))
+        panels.systemServer.hasSupervisor = supervisor
+        let host = DashboardSystemPagesPreviewHost(panels: panels)
         host.answers["get_config"] = configuration(supervisor: supervisor)
         host.answers["cloud/status"] = ["logged_in": false, "cloud": "disconnected", "http_use_ssl": false]
         if supervisor {
@@ -43,22 +45,42 @@ public enum SystemPagesMachineFixtures {
         return host
     }
 
-    /// `get_config`, with the integrations the machine's pages look for.
-    public static func configuration(supervisor: Bool) -> HADashboardValue {
-        var components = [
+    /// The home of the settings' previews on this server: with the integrations it says it has.
+    @MainActor
+    private static func context(supervisor: Bool) -> DashboardContext {
+        var hass = DashboardConfigPreviewFixtures.hass
+        hass.components.formUnion(components(supervisor: supervisor))
+        let context = DashboardContext(
+            hass: hass,
+            states: DashboardStateStore(entities: DashboardConfigPreviewFixtures.states),
+            describer: DashboardPreviewFixtures.describer,
+            wording: DashboardWording(
+                userData: ["language": "en", "time_zone": "server"],
+                translations: DashboardConfigPreviewFixtures.translations,
+                timeZone: DashboardPanelsPreviewFixtures.timeZone
+            )
+        )
+        context.connectRenderer()
+        return context
+    }
+
+    /// The integrations the machine's pages look for.
+    private static func components(supervisor: Bool) -> [String] {
+        [
             "backup", "recorder", "hardware", "cloud", "network", "system_log", "dhcp", "ssdp", "zeroconf", "usb",
             "http",
-        ]
-        if supervisor {
-            components.append("hassio")
-        }
-        return [
+        ] + (supervisor ? ["hassio"] : [])
+    }
+
+    /// `get_config`, with the integrations the machine's pages look for.
+    public static func configuration(supervisor: Bool) -> HADashboardValue {
+        [
             "location_name": "Home",
             "version": "2026.12.3",
             "external_url": .null,
             "internal_url": .null,
             "config_source": "storage",
-            "components": HADashboardValue(components),
+            "components": HADashboardValue(components(supervisor: supervisor)),
         ]
     }
 

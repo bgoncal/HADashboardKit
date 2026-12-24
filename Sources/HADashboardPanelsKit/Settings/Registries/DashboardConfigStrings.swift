@@ -180,9 +180,24 @@ public struct DashboardConfigStrings {
     public var scenesSearch: (Int) -> String = { $0 == 1 ? "Search 1 scene" : "Search \($0) scenes" }
     /// "Search %li script" / "Search %li scripts"
     public var scriptsSearch: (Int) -> String = { $0 == 1 ? "Search 1 script" : "Search \($0) scripts" }
-    public var automationsNoneFound = "We couldn't find any automations"
-    public var scenesNoneFound = "We couldn't find any scenes"
-    public var scriptsNoneFound = "We couldn't find any scripts"
+    /// `automation.picker.empty_header`, `empty_text_1` and `empty_text_2` with the user's name
+    public var automationsEmptyTitle = "Start automating"
+    public var automationsEmptyText = "Automations make Home Assistant automatically respond to things happening in "
+        + "and around your home."
+    public var automationsEmptyExample: (String) -> String = { user in
+        "Automations connect triggers to actions in a 'when trigger then action' fashion with optional conditions. "
+            + "For example: 'When the sun sets and if \(user) is home, then turn on the lights'."
+    }
+
+    public var scenesEmptyTitle = "Create your first scene"
+    public var scenesEmptyText = "Scenes capture entities' states, so you can re-experience the same scene later on. "
+        + "For example, a 'Watching TV' scene that dims the living room lights, sets a warm white color and turns on "
+        + "the TV."
+    public var scriptsEmptyTitle = "Create your first script"
+    public var scriptsEmptyText = "A script is a sequence of actions that can be run from a dashboard, an automation, "
+        + "or be triggered by voice. For example, a 'Wake-up routine' script that gradually turns on the light in the "
+        + "bedroom and opens the blinds after a delay."
+    public var learnMore = "Learn more"
     public var lastTriggered = "Last triggered"
     public var lastActivated = "Last activated"
     public var never = "Never"

@@ -226,18 +226,34 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                 feature(.googleAssistantIcon, strings.discoverAssistantsTitle, strings.discoverAssistantsText)
                 feature(.commentProcessingOutlineIcon, strings.discoverSpeechTitle, strings.discoverSpeechText)
                 feature(.webIcon, strings.discoverRemoteTitle, strings.discoverRemoteText)
-                Text(strings.discoverAndMore)
-                    .haFont(.system(size: 14))
-                    .foregroundStyle(.secondary)
+                Button {
+                    host.context.perform(.openURL("https://www.nabucasa.com"))
+                } label: {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(strings.discoverAndMore)
+                        MaterialDesignIconsImage(icon: .openInNewIcon, size: 16)
+                    }
+                }
+                .buttonStyle(.textButton)
+                .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, DesignSystem.Spaces.two)
             .padding(.bottom, DesignSystem.Spaces.one)
-            Divider()
-            DashboardVoiceLink(host: host, address: VoiceRoute.cloud(.register).address) {
-                DashboardVoiceRowLabel(headline: strings.discoverTry)
-            }
-            DashboardVoiceLink(host: host, address: VoiceRoute.cloud(.login).address) {
-                DashboardVoiceRowLabel(headline: strings.discoverSignIn)
+            // Signing in and up are the cloud integration's.
+            if host.context.hass.components.contains("cloud") {
+                Divider()
+                HStack(spacing: DesignSystem.Spaces.two) {
+                    DashboardVoiceLink(host: host, address: VoiceRoute.cloud(.login).address) {
+                        Text(strings.discoverSignIn)
+                    }
+                    .buttonStyle(.textButton)
+                    Spacer(minLength: 0)
+                    DashboardVoiceLink(host: host, address: VoiceRoute.cloud(.register).address) {
+                        Text(strings.discoverTry)
+                    }
+                    .buttonStyle(.primaryButton)
+                }
+                .padding(DesignSystem.Spaces.two)
             }
         }
     }

@@ -117,29 +117,24 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if isSelecting {
+            if isSelecting {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(strings.done) {
                         isSelecting = false
                         selected = []
                     }
-                } else {
-                    Menu {
-                        Button {
-                            isAdding = true
-                        } label: {
-                            Label(strings.exposeEntities, systemSymbol: .plus)
-                        }
-                        Button {
-                            isSelecting = true
-                        } label: {
-                            Label(strings.select, systemSymbol: .checkmarkCircle)
-                        }
-                        .disabled(shown.isEmpty)
-                    } label: {
-                        Image(systemSymbol: .ellipsisCircle)
+                }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(strings.select, systemSymbol: .checkmarkCircle) {
+                        isSelecting = true
                     }
-                    .accessibilityLabel(strings.menu)
+                    .disabled(shown.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(strings.exposeEntities, systemSymbol: .plus) {
+                        isAdding = true
+                    }
                 }
             }
         }

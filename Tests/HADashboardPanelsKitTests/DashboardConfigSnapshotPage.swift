@@ -18,6 +18,8 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
     case automation
     case scenes
     case scripts
+    /// What the three lists show while there is none.
+    case automationsEmpty
     case helpers
     case labels
     case categories
@@ -69,6 +71,12 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
                 DashboardAutomationsPage(host: host, kind: .scene)
             case .scripts:
                 DashboardAutomationsPage(host: host, kind: .script)
+            case .automationsEmpty:
+                HAInsetList {
+                    DashboardAutomationsEmptyView(kind: .automation, version: nil)
+                    DashboardAutomationsEmptyView(kind: .scene, version: nil)
+                    DashboardAutomationsEmptyView(kind: .script, version: nil)
+                }
             case .helpers:
                 DashboardHelpersPage(host: host)
             case .labels:
@@ -93,6 +101,7 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
         switch self {
         case .area: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
         case .device: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
+        case .automationsEmpty: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1800)
         case .entities, .devices: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1800)
         default: PanelSnapshotRenderer.phone
         }

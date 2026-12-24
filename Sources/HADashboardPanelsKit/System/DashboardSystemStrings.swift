@@ -275,9 +275,6 @@ public struct DashboardSystemStrings {
     /// `ui.panel.config.storage.lifetime_used_description`
     public var storageLifetimeInfo = "The drive’s wear level is shown as a percentage, based on endurance indicators "
         + "reported by the device via NVMe SMART or eMMC lifetime estimate fields."
-    /// What the storage page says on a server without a Supervisor, which is what tells how full
-    /// its disk is.
-    public var storageNoSupervisor = "How full the disk is can only be read on Home Assistant OS."
 
     /// `ui.panel.config.storage.database.title`
     public var databaseTitle = "Database"

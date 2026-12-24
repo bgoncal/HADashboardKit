@@ -1,7 +1,7 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// An entity of the expose page: its icon, its name and id, its aliases, the assistants it is
+/// An entity of the expose page: its icon, its name and area, its aliases, the assistants it is
 /// exposed to, and the button that stops exposing it. A tap opens the entity's voice settings, by
 /// their address; while rows are being selected, it selects the row instead.
 struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
@@ -62,9 +62,11 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
                 Text(context.entityName(row.entityId))
                     .haFont(.system(size: 14))
                     .haTextStyle(.primary)
-                Text(verbatim: row.entityId)
-                    .haFont(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                if let area = context.hass.context(of: row.entityId).area?.name {
+                    Text(area)
+                        .haFont(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
                 Text(details)
                     .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
