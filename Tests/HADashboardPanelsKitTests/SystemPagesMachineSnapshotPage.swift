@@ -35,15 +35,21 @@ enum SystemPagesMachineSnapshotPage: String, CaseIterable {
         }
     }
 
-    /// The page on a host of its own, in a stack, as the app pushes it.
+    /// The server the page is drawn on, for one drawing.
     @MainActor
-    func view() -> some View {
+    func host() -> DashboardSystemPagesPreviewHost {
         let isCore = self == .networkCore || self == .hardwareCore || self == .hardwareAllCore
         let host = SystemPagesMachineFixtures.host(supervisor: !isCore)
         if self == .hardwareCore || self == .hardwareAllCore {
             host.subscriptionMessages["hardware/subscribe_system_status"] = []
         }
-        return NavigationStack {
+        return host
+    }
+
+    /// The page on a host, in a stack, as the app pushes it.
+    @MainActor
+    func view(host: DashboardSystemPagesPreviewHost) -> some View {
+        NavigationStack {
             switch self {
             case .network, .networkCore: SystemPagesRouteView(route: .network, host: host)
             case .hardware, .hardwareCore: SystemPagesRouteView(route: .hardware, host: host)

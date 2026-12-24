@@ -5,7 +5,8 @@ import UIKit
 ///
 /// The image strategies of SnapshotTesting draw a view as soon as it is laid out, before any of
 /// its `.task`s has run, which for these pages is a spinner. Here the page is put in a window of
-/// its own, given the time to read the fixture host (until no spinner is left, or ten seconds),
+/// its own, given the time to read the fixture host (until no spinner is left and the host has
+/// nothing more to send, or ten seconds),
 /// and only then drawn, layer by layer, as the strategies would.
 @MainActor
 enum PanelSnapshotRenderer {
@@ -15,10 +16,12 @@ enum PanelSnapshotRenderer {
     /// Two pixels a point: enough to read the references, at half the size of the device's three.
     static let scale: CGFloat = 2
 
+    /// - Parameter isReceiving: Whether the page's host still has something to send it.
     static func image(
         of view: some View,
         style: UIUserInterfaceStyle,
-        size: CGSize = phone
+        size: CGSize = phone,
+        while isReceiving: @MainActor () -> Bool = { false }
     ) async -> UIImage {
         let controller = UIHostingController(rootView: view)
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
@@ -34,7 +37,7 @@ enum PanelSnapshotRenderer {
         repeat {
             try? await Task.sleep(for: .milliseconds(100))
             window.layoutIfNeeded()
-        } while isLoading(window) && Date() < deadline
+        } while (isLoading(window) || isReceiving()) && Date() < deadline
         // What the last answer changed, drawn and settled.
         try? await Task.sleep(for: .milliseconds(500))
         window.layoutIfNeeded()

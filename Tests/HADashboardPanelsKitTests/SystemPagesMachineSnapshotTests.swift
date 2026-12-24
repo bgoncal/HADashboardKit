@@ -22,12 +22,14 @@ struct SystemPagesMachineSnapshotTests {
     @Test(arguments: SystemPagesMachineSnapshotPage.allCases)
     func page(_ page: SystemPagesMachineSnapshotPage) async {
         for style in [UIUserInterfaceStyle.light, .dark] {
+            let host = page.host()
             let image = await PanelSnapshotRenderer.image(
-                of: page.view()
+                of: page.view(host: host)
                     .environment(\.locale, Locale(identifier: "en_US"))
                     .offlineImages(),
                 style: style,
-                size: page.size
+                size: page.size,
+                while: { host.openSubscriptions > 0 }
             )
             assertSnapshot(
                 of: image,

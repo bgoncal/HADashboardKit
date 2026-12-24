@@ -20,6 +20,8 @@ public final class DashboardSystemPagesPreviewHost: DashboardSystemPagesHost {
     @Published public private(set) var requests: [SystemPagesServerRequest] = []
     /// What each subscription sends, oldest first, by its call's key; it then says no more.
     public var subscriptionMessages: [String: [HADashboardValue]]
+    /// How many subscriptions still have something to send, which a test drawing a page waits for.
+    public private(set) var openSubscriptions = 0
 
     /// - Parameter panels: The host behind it; one over the settings' fixtures when `nil`.
     public init(panels: DashboardPanelsPreviewHost? = nil) {
@@ -58,10 +60,15 @@ public final class DashboardSystemPagesPreviewHost: DashboardSystemPagesHost {
     }
 
     public func systemPagesEvents(_ subscription: SystemPagesSubscription) -> AsyncStream<HADashboardValue> {
-        let messages = subscriptionMessages[subscription.call.key] ?? []
-        return AsyncStream { continuation in
-            messages.forEach { continuation.yield($0) }
-            continuation.finish()
+        var messages = (subscriptionMessages[subscription.call.key] ?? [])[...]
+        openSubscriptions += 1
+        // One at a time, as the page takes them: it is done once it asks for one more than there are.
+        return AsyncStream { @MainActor in
+            if let message = messages.popFirst() {
+                return message
+            }
+            self.openSubscriptions -= 1
+            return nil
         }
     }
 
