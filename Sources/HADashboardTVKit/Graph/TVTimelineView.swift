@@ -44,7 +44,7 @@ struct TVTimelineView: View {
                 }
                 if let marker {
                     Rectangle()
-                        .fill(theme.focusFill)
+                        .fill(theme.marker)
                         .frame(width: 3, height: Self.height + 20)
                         .offset(x: position(of: marker, width: geometry.size.width) - 1.5, y: -10)
                 }

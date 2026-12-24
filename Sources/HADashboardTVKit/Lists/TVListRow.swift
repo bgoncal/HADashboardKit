@@ -44,6 +44,8 @@ struct TVListRow: View {
                 in: RoundedRectangle(cornerRadius: 18, style: .continuous)
             )
             .scaleEffect(isFocused ? 1.03 : 1)
+            // One shadow for all of it, not one inside it for each thing on it.
+            .compositingGroup()
             .shadow(color: .black.opacity(isFocused ? 0.5 : 0), radius: 18, y: 10)
         }
         .buttonStyle(TVPlainButtonStyle())

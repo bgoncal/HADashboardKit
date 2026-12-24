@@ -17,12 +17,16 @@ struct FocusColorTests {
         return (values[1] + 0.05) / (values[0] + 0.05)
     }
 
-    /// The remote is nowhere to be seen when what it is on looks like the rest.
     @Test(arguments: [ResolvedTheme.dark, .light])
-    func whatHasFocusStandsOut(theme: ResolvedTheme) {
-        #expect(contrast(theme.focusFill, theme.color(.card)) > 7)
-        #expect(contrast(theme.focusFill, theme.color(.background)) > 7)
+    func whatHasFocusCanBeRead(theme: ResolvedTheme) {
         #expect(contrast(theme.focusFill, theme.focusText) > 7)
+    }
+
+    /// The line of a graph is on a card, or on the page when the graph is open.
+    @Test(arguments: [ResolvedTheme.dark, .light])
+    func theMomentReadOfAGraphStandsOut(theme: ResolvedTheme) {
+        #expect(contrast(theme.marker, theme.color(.card)) > 7)
+        #expect(contrast(theme.marker, theme.color(.background)) > 7)
     }
 }
 #endif
