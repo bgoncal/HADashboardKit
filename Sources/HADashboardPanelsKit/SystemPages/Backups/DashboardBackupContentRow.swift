@@ -8,6 +8,7 @@ struct DashboardBackupContentRow: View {
     @Environment(\.locale) private var locale
     let backup: BackupContent
     let hasSupervisor: Bool
+    let presenter: DashboardEntityPresenter
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -15,7 +16,7 @@ struct DashboardBackupContentRow: View {
                 Text(backup.name)
                     .haTextStyle(.primary)
                 Text(
-                    "\(backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))"
+                    presenter.mediumDateTimeText(backup.date)
                         + " · \(pagesStrings.backup.name(of: backup.type(hasSupervisor: hasSupervisor)))"
                 )
                 .haFont(.footnote)
@@ -44,7 +45,8 @@ struct DashboardBackupContentRow: View {
                 agents: [BackupContentAgent(id: "backup.local", size: 412_000_000, isProtected: true)],
                 withAutomaticSettings: true
             ),
-            hasSupervisor: false
+            hasSupervisor: false,
+            presenter: DashboardPreviewFixtures.context.presenter
         )
     }
 }

@@ -151,7 +151,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                 LabeledContent(strings.size, value: DashboardBackupSupport.size(backup.size, locale: locale))
                 LabeledContent(
                     strings.created,
-                    value: backup.date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(locale))
+                    value: host.context.presenter.dateTimeText(backup.date)
                 )
             }
             Section {

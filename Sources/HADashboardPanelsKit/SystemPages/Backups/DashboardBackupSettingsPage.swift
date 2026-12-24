@@ -8,7 +8,6 @@ import SwiftUI
 public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
-    @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<BackupSettings>.loading
     @State private var draft = BackupSettings()
@@ -102,7 +101,7 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                 }
             }
             if draft.recurrence != .never {
-                let range = DashboardBackupSchedule.optimalRange(locale: locale)
+                let range = DashboardBackupSchedule.optimalRange(presenter: host.context.presenter)
                 Picker(selection: Binding(get: { draft.time != nil }, set: { isCustom in
                     draft.time = isCustom ? "04:45:00" : nil
                 })) {

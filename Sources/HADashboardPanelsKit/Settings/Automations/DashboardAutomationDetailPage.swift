@@ -124,7 +124,7 @@ public struct DashboardAutomationDetailPage<Host: DashboardPanelsHost>: View {
     private func lastRun(_ entity: HAEntity) -> String {
         AutomationsLastRun.text(
             kind.flatMap { AutomationsLiveState(entity: entity).lastRun(of: $0) },
-            locale: context.presenter.language,
+            presenter: context.presenter,
             never: strings.config.never
         )
     }

@@ -6,7 +6,6 @@ import SwiftUI
 /// changed and was updated, and its attributes as YAML, with a button to its details.
 struct DashboardStateDetailView: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.locale) private var locale
     @EnvironmentObject private var context: DashboardContext
     let entityId: String
 
@@ -47,7 +46,7 @@ struct DashboardStateDetailView: View {
     }
 
     private func format(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))
+        context.presenter.dateTimeWithSecondsText(date)
     }
 }
 

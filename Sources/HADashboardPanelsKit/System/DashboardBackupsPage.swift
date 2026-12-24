@@ -102,7 +102,7 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
                         DashboardBackupDetailView(backup: backup)
                             .modifier(host.surroundings())
                     } label: {
-                        DashboardBackupRow(backup: backup)
+                        DashboardBackupRow(backup: backup, presenter: host.context.presenter)
                     }
                 }
             }
@@ -161,19 +161,18 @@ public struct DashboardBackupsPage<Host: DashboardPanelsHost>: View {
         guard let next = info.nextAutomaticBackup else {
             return strings.backupNoAutomatic
         }
-        let calendar = Calendar.current
+        let presenter = host.context.presenter
+        var calendar = Calendar.current
+        calendar.timeZone = presenter.timeZone
         let day = if calendar.isDate(next, inSameDayAs: reference) {
             strings.backupToday
         } else if let tomorrow = calendar.date(byAdding: .day, value: 1, to: reference),
                   calendar.isDate(next, inSameDayAs: tomorrow) {
             strings.backupTomorrow
         } else {
-            next.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+            presenter.mediumDateText(next)
         }
-        return strings.backupNextAutomatic(day, next.formatted(
-            Date.FormatStyle(date: .omitted, time: .shortened)
-                .locale(locale)
-        ))
+        return strings.backupNextAutomatic(day, presenter.timeText(next))
     }
 
     private func load() async {

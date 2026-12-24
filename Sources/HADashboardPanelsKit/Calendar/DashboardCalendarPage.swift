@@ -272,23 +272,18 @@ public struct DashboardCalendarPage<
 
     /// "All day", "09:00 – 10:00", or the days and times of an event that spans several.
     private func timeText(of event: CalendarEvent) -> String {
-        let locale = context.presenter.language
-        var time = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar)
-        time.timeZone = calendar.timeZone
-        var dateTime = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, calendar: calendar)
-        dateTime.timeZone = calendar.timeZone
+        let presenter = context.presenter
         if event.isAllDay {
             let lastDay = calendar.date(byAdding: .day, value: -1, to: event.end) ?? event.end
             guard !calendar.isDate(event.start, inSameDayAs: lastDay) else {
                 return strings.calendarAllDay
             }
-            let date = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)
-            return "\(event.start.formatted(date)) – \(lastDay.formatted(date))"
+            return "\(presenter.mediumDateText(event.start)) – \(presenter.mediumDateText(lastDay))"
         }
         if calendar.isDate(event.start, inSameDayAs: event.end) {
-            return "\(event.start.formatted(time)) – \(event.end.formatted(time))"
+            return "\(presenter.timeText(event.start)) – \(presenter.timeText(event.end))"
         }
-        return "\(event.start.formatted(dateTime)) – \(event.end.formatted(dateTime))"
+        return "\(presenter.mediumDateTimeText(event.start)) – \(presenter.mediumDateTimeText(event.end))"
     }
 
     // MARK: - Calendars shown

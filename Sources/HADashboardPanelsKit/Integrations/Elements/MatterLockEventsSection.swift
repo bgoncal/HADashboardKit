@@ -8,8 +8,8 @@ import SwiftUI
 /// first, each with when; or that there are none. It follows the states as they change.
 struct MatterLockEventsSection: View {
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
-    @Environment(\.locale) private var locale
     @ObservedObject var states: DashboardStateStore
+    let presenter: DashboardEntityPresenter
     let lockEntityId: String
     let eventEntityIds: [String]
 
@@ -37,7 +37,7 @@ struct MatterLockEventsSection: View {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(strings.lockEvent(event.type))
-                        Text(event.date.formatted(Date.FormatStyle(date: .numeric, time: .shortened).locale(locale)))
+                        Text(presenter.numericDateTimeText(event.date))
                             .haFont(.subheadline)
                             .haTextStyle(.secondary)
                     }
@@ -67,7 +67,12 @@ extension MatterLockEventType {
     let host = DashboardIntegrationsPreviewFixtures.host()
     return NavigationStack {
         List {
-            MatterLockEventsSection(states: host.context.states, lockEntityId: "lock.front_door", eventEntityIds: [])
+            MatterLockEventsSection(
+                states: host.context.states,
+                presenter: host.context.presenter,
+                lockEntityId: "lock.front_door",
+                eventEntityIds: []
+            )
         }
     }
 }

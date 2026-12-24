@@ -8,7 +8,6 @@ import SwiftUI
 /// details.
 struct DashboardToolsStatePage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
-    @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     @ObservedObject private var states: DashboardStateStore
     /// Whether the attributes are written as YAML: the frontend's `devToolsStatesYaml`.
@@ -124,7 +123,7 @@ struct DashboardToolsStatePage<Host: DashboardSystemPagesHost>: View {
     }
 
     private func format(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))
+        host.context.presenter.dateTimeWithSecondsText(date)
     }
 }
 

@@ -229,17 +229,18 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
         guard let next = overview.nextAutomaticBackup else {
             return strings.summaryNoAutomatic
         }
-        let calendar = Calendar.current
+        let presenter = host.context.presenter
+        var calendar = Calendar.current
+        calendar.timeZone = presenter.timeZone
         let day = if calendar.isDate(next, inSameDayAs: reference) {
             strings.today
         } else if let tomorrow = calendar.date(byAdding: .day, value: 1, to: reference),
                   calendar.isDate(next, inSameDayAs: tomorrow) {
             strings.tomorrow
         } else {
-            next.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+            presenter.mediumDateText(next)
         }
-        let time = next.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
-        return strings.summaryNext(day, time)
+        return strings.summaryNext(day, presenter.timeText(next))
     }
 
     private func settingsRow(_ icon: MaterialDesignIcons, _ title: String, _ description: String) -> some View {
@@ -258,7 +259,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
 
     /// `ha-backup-overview-settings`' schedule line: when, and how many are kept.
     private func scheduleDescription(_ settings: BackupSettings) -> String {
-        let time = DashboardBackupSchedule.time(settings.time, locale: locale)
+        let time = DashboardBackupSchedule.time(settings.time, presenter: host.context.presenter)
         let when: String
         switch settings.recurrence {
         case .never, .unknown:

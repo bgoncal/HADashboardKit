@@ -21,7 +21,6 @@ public struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardPanelNow) private var now
-    @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     @State private var entry: DashboardSystemLoadState<ConfigEntry?> = .loading
     @State private var registryDevices: [ConfigDevice] = []
@@ -224,7 +223,7 @@ public struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                 Text(strings.messageReceived(
                     String(heard.id),
                     heard.message.topic,
-                    heard.time.formatted(Date.FormatStyle(date: .omitted, time: .standard).locale(locale))
+                    host.context.presenter.timeWithSecondsText(heard.time)
                 ))
                 .haFont(.system(size: 14))
                 HACodeText(formatsJSON ? heard.message.formattedPayload : heard.message.payload)

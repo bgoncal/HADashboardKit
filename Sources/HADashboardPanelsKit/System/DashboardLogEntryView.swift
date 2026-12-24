@@ -6,7 +6,6 @@ import SwiftUI
 /// happened and how often, its messages, and the exception it carried. The bar's button copies it.
 public struct DashboardLogEntryView: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.locale) private var locale
     @Environment(\.dashboardPanelNow) private var now
     @EnvironmentObject private var context: DashboardContext
     private let entry: SystemLogEntry
@@ -20,7 +19,7 @@ public struct DashboardLogEntryView: View {
     }
 
     private var timeFormat: DashboardLogTimeFormat {
-        DashboardLogTimeFormat(locale: locale, now: now ?? Date(), timeZone: context.presenter.timeZone)
+        DashboardLogTimeFormat(presenter: context.presenter, now: now ?? Date())
     }
 
     public var body: some View {

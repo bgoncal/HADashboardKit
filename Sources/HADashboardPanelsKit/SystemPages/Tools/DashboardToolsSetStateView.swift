@@ -12,7 +12,6 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     @Environment(\.haRadii) private var radii
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @ObservedObject private var states: DashboardStateStore
@@ -206,7 +205,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     }
 
     private func format(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))
+        host.context.presenter.dateTimeWithSecondsText(date)
     }
 
     /// The form as the entity is now: its state, and its attributes as YAML.

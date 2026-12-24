@@ -6,6 +6,7 @@ import SwiftUI
 struct DashboardBackupRow: View {
     @Environment(\.locale) private var locale
     let backup: BackupSummary
+    let presenter: DashboardEntityPresenter
 
     var body: some View {
         HStack {
@@ -13,7 +14,7 @@ struct DashboardBackupRow: View {
                 Text(backup.name)
                     .haTextStyle(.primary)
                 Text([
-                    backup.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
+                    presenter.mediumDateTimeText(backup.date),
                     DashboardBackupSupport.size(backup.size, locale: locale),
                 ].joined(separator: " · "))
                     .haFont(.subheadline)
@@ -37,6 +38,6 @@ struct DashboardBackupRow: View {
             date: Date(),
             locations: [BackupLocation(agentId: "backup.local", size: 412_000_000, isProtected: true)],
             isAutomatic: true
-        ))
+        ), presenter: DashboardPreviewFixtures.context.presenter)
     }
 }

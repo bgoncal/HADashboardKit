@@ -1,24 +1,18 @@
 import Foundation
+import HADashboardRuntimeKit
 
 /// When a log entry was logged, as the logs write it (`formatSystemLogTime`): the time with seconds
 /// for today, the date with it before.
 struct DashboardLogTimeFormat {
-    let locale: Locale
+    let presenter: DashboardEntityPresenter
     let now: Date
-    let timeZone: TimeZone
 
     func string(_ date: Date) -> String {
         var calendar = Calendar.current
-        calendar.timeZone = timeZone
-        let time = Date.FormatStyle(date: .omitted, time: .standard, locale: locale, timeZone: timeZone)
+        calendar.timeZone = presenter.timeZone
         if calendar.isDate(date, inSameDayAs: now) || date > now {
-            return date.formatted(time)
+            return presenter.timeWithSecondsText(date)
         }
-        return date.formatted(Date.FormatStyle(
-            date: .abbreviated,
-            time: .standard,
-            locale: locale,
-            timeZone: timeZone
-        ))
+        return presenter.dateTimeWithSecondsText(date)
     }
 }
