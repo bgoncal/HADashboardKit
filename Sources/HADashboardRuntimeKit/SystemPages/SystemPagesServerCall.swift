@@ -24,19 +24,23 @@ public struct SystemPagesServerCall: Equatable, Sendable {
     /// Whether a REST call answers plain text (a log file) rather than JSON; the host hands it
     /// back as a string.
     public var answersText: Bool
+    /// The file a REST call sends as a multipart form, instead of its JSON body.
+    public var upload: SystemPagesFileUpload?
 
     public init(
         transport: Transport,
         fields: HADashboardValue = [:],
         changesServer: Bool = false,
         isDestructive: Bool = false,
-        answersText: Bool = false
+        answersText: Bool = false,
+        upload: SystemPagesFileUpload? = nil
     ) {
         self.transport = transport
         self.fields = fields
         self.changesServer = changesServer
         self.isDestructive = isDestructive
         self.answersText = answersText
+        self.upload = upload
     }
 
     /// What tells one kind of call from another, for a host's allowlist and a preview's canned

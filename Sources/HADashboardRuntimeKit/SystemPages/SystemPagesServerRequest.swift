@@ -34,6 +34,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Signs a path of the server so that it can be opened without the user's token for a short
     /// while (`auth/sign_path`), as the frontend does before a download.
     case signPath(String, expires: Int?)
+    /// Hands the server a backup file (`POST /api/backup/upload`).
+    case uploadBackup(BackupUpload)
 
     // MARK: Core settings and logs
 
@@ -93,6 +95,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Whether the Supervisor backs up before it updates Home Assistant Core
     /// (`hassio/update/config/info`), which a preview feature's backup switch starts on.
     case supervisorUpdateConfig
+    /// Changes what the Supervisor backs up before an update (`hassio/update/config/update`).
+    case setSupervisorUpdateConfig(SupervisorUpdateSettings)
     /// How the entity ids of new entities are made (`config/entity_registry/settings/get`).
     case entityRegistrySettings
     /// Changes how the entity ids of new entities are made
@@ -150,6 +154,9 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     case supervisorMounts
     /// Mounts a storage again (`POST /mounts/<name>/reload`).
     case reloadMount(name: String)
+    /// Changes where the Supervisor keeps local backups (`POST /mounts/options`): a storage's
+    /// name, or `nil` for its own disk.
+    case setDefaultBackupMount(name: String?)
     /// The disks the data can be moved to (`GET /os/datadisk/list`).
     case dataDisks
     /// Moves the data to another disk (`POST /os/datadisk/move`): the host reboots and is away
@@ -214,6 +221,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
                 "backup/can_decrypt_on_download",
                 ["backup_id": .string(id), "agent_id": .string(agentId), "password": .string(password)]
             )
+        case let .uploadBackup(upload):
+            .uploadBackup(upload)
         // Developer tools and discovery
         case let .setState(entityId, state, attributes):
             .post("/api/states/\(entityId)", ["state": .string(state), "attributes": attributes])
@@ -310,6 +319,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .machineSupervisor("/mounts")
         case let .reloadMount(name):
             .machineSupervisor("/mounts/\(name)/reload", method: "post")
+        case let .setDefaultBackupMount(name):
+            .setDefaultBackupMount(name)
         case .dataDisks:
             .machineSupervisor("/os/datadisk/list")
         case let .moveDataDisk(device):
@@ -371,6 +382,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             ))
         case .supervisorUpdateConfig:
             .read("hassio/update/config/info")
+        case let .setSupervisorUpdateConfig(settings):
+            .write("hassio/update/config/update", settings.value)
         case .entityRegistrySettings:
             .read("config/entity_registry/settings/get")
         case let .updateEntityIdFormat(parts):
