@@ -5,20 +5,15 @@ import SwiftUI
 /// A map over the whole screen. Going through the list of who and what is on it centres it on each, and
 /// the buttons zoom it, move it or show everything again.
 struct TVMapDetailsView: View {
-    private enum Stop: Hashable {
-        case place(String)
-        case move
-        /// The map itself, while the remote moves it.
-        case map
-    }
-
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
     @Environment(\.tvDashboardStrings) private var strings
-    @FocusState private var focus: Stop?
+    /// The place in the list the remote is on.
+    @FocusState private var focusedPlace: String?
     @State private var camera = MapCameraPosition.automatic
     @State private var region: MKCoordinateRegion?
-    /// Whether the remote moves the map rather than the focus.
+    /// Whether the remote moves the map. The button that says so keeps the focus meanwhile, being all there is
+    /// to go to, and so has it still once it is done.
     @State private var isMoving = false
     /// The entity whose details are open over the map.
     @State private var openEntity: String?
@@ -34,7 +29,7 @@ struct TVMapDetailsView: View {
         TVMapView(places: places, camera: $camera, markerSize: 84)
             .onMapCameraChange(frequency: .onEnd) { region = $0.region }
             .ignoresSafeArea()
-            .overlay { mover }
+            .overlay { movingFrame }
             .overlay {
                 HStack(spacing: 0) {
                     list
@@ -46,8 +41,8 @@ struct TVMapDetailsView: View {
                 .ignoresSafeArea()
             }
             .entityDetails(of: $openEntity)
-            .onChange(of: focus) { _, focus in
-                if case let .place(id) = focus, let place = places.first(where: { $0.id == id }) {
+            .onChange(of: focusedPlace) { _, id in
+                if let place = places.first(where: { $0.id == id }) {
                     centre(on: place)
                 }
             }
@@ -80,7 +75,7 @@ struct TVMapDetailsView: View {
                         .frame(maxWidth: .infinity, minHeight: TVDashboardMetrics.rowHeight)
                     }
                     .buttonStyle(TVCardButtonStyle())
-                    .focused($focus, equals: .place(place.id))
+                    .focused($focusedPlace, equals: place.id)
                 }
             }
             .padding(.leading, TVDashboardMetrics.horizontalMargin)
@@ -109,23 +104,23 @@ struct TVMapDetailsView: View {
 
     private var buttons: some View {
         HStack(spacing: 22) {
-            button(.arrowAllIcon, strings.moveMap) {
-                isMoving = true
-                focus = .map
+            button(isMoving ? .checkIcon : .arrowAllIcon, strings.moveMap) { isMoving.toggle() }
+                .onMoveCommand(perform: isMoving ? move : nil)
+                .onExitCommand(perform: isMoving ? { isMoving = false } : nil)
+            Group {
+                button(.minusIcon, strings.zoomOut) { zoom(by: 2) }
+                button(.plusIcon, strings.zoomIn) { zoom(by: 0.5) }
+                button(.imageFilterCenterFocusIcon, context.strings.mapResetFocus) {
+                    withAnimation { camera = .automatic }
+                }
             }
-            .focused($focus, equals: .move)
-            button(.minusIcon, strings.zoomOut) { zoom(by: 2) }
-            button(.plusIcon, strings.zoomIn) { zoom(by: 0.5) }
-            button(.imageFilterCenterFocusIcon, context.strings.mapResetFocus) {
-                withAnimation { camera = .automatic }
-            }
+            .disabled(isMoving)
+            .opacity(isMoving ? 0.3 : 1)
         }
         .padding(28)
         .background(theme.color(.card).opacity(0.85), in: Capsule())
         .padding(.horizontal, TVDashboardMetrics.horizontalMargin)
         .padding(.vertical, TVDashboardMetrics.verticalMargin)
-        .disabled(isMoving)
-        .opacity(isMoving ? 0 : 1)
     }
 
     private func button(
@@ -136,16 +131,12 @@ struct TVMapDetailsView: View {
         TVRoundButton(icon: icon, label: label, size: 84, showsLabel: false, action: action)
     }
 
-    /// Takes the remote's presses while the map is being moved, until Select or Back.
-    @ViewBuilder private var mover: some View {
+    /// Says that the remote moves the map, and how to stop.
+    @ViewBuilder private var movingFrame: some View {
         if isMoving {
-            Color.clear
-                .contentShape(Rectangle())
-                .overlay {
-                    RoundedRectangle(cornerRadius: 40, style: .continuous)
-                        .strokeBorder(.white, lineWidth: TVDashboardMetrics.borderWidth)
-                        .padding(20)
-                }
+            RoundedRectangle(cornerRadius: 40, style: .continuous)
+                .strokeBorder(.white, lineWidth: TVDashboardMetrics.borderWidth)
+                .padding(20)
                 .overlay(alignment: .bottom) {
                     Text(strings.moveMapHint)
                         .font(.system(size: 27, weight: .medium))
@@ -155,18 +146,9 @@ struct TVMapDetailsView: View {
                         .background(.black.opacity(0.7), in: Capsule())
                         .padding(60)
                 }
-                .focusable()
-                .focused($focus, equals: .map)
-                .onMoveCommand(perform: move)
-                .onTapGesture(perform: stopMoving)
-                .onExitCommand(perform: stopMoving)
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
         }
-    }
-
-    private func stopMoving() {
-        isMoving = false
-        focus = .move
     }
 
     private func move(_ direction: MoveCommandDirection) {
