@@ -12,24 +12,28 @@ public struct TVDashboardView<Header: View>: View {
     @Environment(\.tvShowsCustomCards) private var showsCustomCards
 
     private let view: HADashboardView
+    private let dashboardBackground: HADashboardBackground?
     private let title: String?
     private let theme: ResolvedTheme
     private let header: Header
     private let featuredArea: TVFeaturedArea?
 
     /// - Parameters:
+    ///   - dashboardBackground: what is behind every view of the dashboard that has nothing of its own.
     ///   - title: what to call the page at its top. `nil` for one that needs no name.
     ///   - theme: the theme the app is drawn in, which the view's own replaces.
     ///   - featuredArea: the area to show under the home's summaries. `nil` for none.
     ///   - header: what goes above the dashboard and scrolls away with it.
     public init(
         view: HADashboardView,
+        dashboardBackground: HADashboardBackground? = nil,
         title: String? = nil,
         theme: ResolvedTheme,
         featuredArea: TVFeaturedArea? = nil,
         @ViewBuilder header: () -> Header = { EmptyView() }
     ) {
         self.view = view
+        self.dashboardBackground = dashboardBackground
         self.title = title
         self.theme = theme
         self.featuredArea = featuredArea
@@ -45,6 +49,7 @@ public struct TVDashboardView<Header: View>: View {
                 if let title {
                     TVCardText(text: title)
                         .font(.system(size: 57, weight: .bold))
+                        .onPage()
                 }
                 if let header = view.header?.card {
                     TVDashboardCardView(card: header)
@@ -79,7 +84,7 @@ public struct TVDashboardView<Header: View>: View {
         }
         // The focused card grows and casts a shadow past the edges of the page.
         .scrollClipDisabled()
-        .background { TVDashboardBackground() }
+        .modifier(TVPageBackground(background: view.background ?? dashboardBackground))
         .dashboardTheme(named: view.theme)
         .environment(\.dashboardTheme, theme)
     }

@@ -11,6 +11,7 @@ struct TVMessageCardView: View {
     var body: some View {
         if isPlain {
             text
+                .onPage()
         } else {
             TVPanel { text }
         }
