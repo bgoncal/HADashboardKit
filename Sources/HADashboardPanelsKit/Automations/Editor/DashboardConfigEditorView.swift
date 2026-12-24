@@ -18,7 +18,13 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @State private var naming: DashboardAutomationNaming?
     @State private var changesMode = false
     @State private var confirmsDelete = false
-    @State private var confirmsLeave = false
+    @State private var confirmsUnsaved = false
+    /// Where the user goes once the changes are saved or let go of, when that is why they are.
+    @State private var exit: DashboardAutomationExit?
+    /// The page the frontend's own editor was opened on, while it is shown instead of this one.
+    @State private var webAddress: String?
+    /// The automation the frontend's editor is on, which this one opens on again.
+    @State private var webSource: DashboardEditorSource?
     @State private var confirmsMigrate = false
     @State private var showsTraces = false
     /// What a copy of this one starts with, once asked for.
@@ -59,28 +65,26 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         // starts from it, not from what this was when the page was last drawn.
         let copy = copy
         Group {
-            switch model.phase {
-            case .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case let .failed(message):
-                HAEmptyStateView(
-                    icon: .alertCircleOutlineIcon,
-                    heading: isScript ? editor.scriptNotEditable : editor.automationNotEditable,
-                    description: message
-                ) {}
-            case .loaded:
-                content
+            if let webAddress {
+                host.webAutomationEditor(address: webAddress, onMove: webEditorMoved) {
+                    useNativeEditor()
+                }
+                .ignoresSafeArea()
+            } else {
+                native
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(model.isDirty)
+        // Without its button there is no swipe back either, which would drop the changes unasked.
+        .navigationBarBackButtonHidden(model.isDirty || webAddress != nil)
+        .interactiveDismissDisabled(webAddress != nil)
+        .toolbar(webAddress == nil ? .automatic : .hidden, for: .navigationBar, .tabBar)
         .toolbar {
             if model.isDirty {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(editor.cancel) {
-                        confirmsLeave = true
+                        askAboutChanges(before: .leave)
                     }
                 }
             }
@@ -111,7 +115,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                     model.config.icon = icon
                 }
                 if naming == .saving {
-                    Task { await model.save() }
+                    saveNow()
                 }
             }
             .modifier(host.surroundings())
@@ -140,18 +144,12 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         } message: {
             Text(editor.deleteText(title))
         }
-        .confirmationDialog(editor.unsavedTitle, isPresented: $confirmsLeave, titleVisibility: .visible) {
+        .confirmationDialog(editor.unsavedTitle, isPresented: $confirmsUnsaved, titleVisibility: .visible) {
             Button(editor.save) {
-                Task {
-                    if model.config.alias == nil {
-                        naming = .saving
-                    } else if await model.save() {
-                        dismiss()
-                    }
-                }
+                save(then: exit)
             }
             Button(editor.discard, role: .destructive) {
-                dismiss()
+                go(exit)
             }
             Button(editor.cancel, role: .cancel) {}
         } message: {
@@ -194,6 +192,23 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     }
 
     // MARK: Content
+
+    @ViewBuilder
+    private var native: some View {
+        switch model.phase {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case let .failed(message):
+            HAEmptyStateView(
+                icon: .alertCircleOutlineIcon,
+                heading: isScript ? strings.editor.scriptNotEditable : strings.editor.automationNotEditable,
+                description: message
+            ) {}
+        case .loaded:
+            content
+        }
+    }
 
     private var content: some View {
         ScrollView {
@@ -427,6 +442,18 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         } label: {
             Label(showsYAML ? editor.editUI : editor.editYAML, systemSymbol: .listBullet)
         }
+        if !isScript, host.offersWebAutomationEditor {
+            Button {
+                if model.isDirty {
+                    askAboutChanges(before: .webEditor)
+                } else {
+                    go(.webEditor)
+                }
+            } label: {
+                Label(editor.useWebEditor, systemSymbol: .globe)
+            }
+            .disabled(model.blueprintConfig != nil)
+        }
         Divider()
         if !isScript {
             Button {
@@ -450,11 +477,70 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     // MARK: Actions
 
     /// Saves, asking a new one's name first when it has none (`_promptAutomationAlias`).
-    private func save() {
+    /// - Parameter exit: where the user goes once it is saved, when they were on their way.
+    private func save(then exit: DashboardAutomationExit? = nil) {
+        self.exit = exit
         if model.id == nil, model.config.alias == nil {
             naming = .saving
         } else {
-            Task { await model.save() }
+            saveNow()
+        }
+    }
+
+    private func saveNow() {
+        Task {
+            if await model.save() {
+                go(exit)
+            }
+        }
+    }
+
+    private func askAboutChanges(before exit: DashboardAutomationExit) {
+        self.exit = exit
+        confirmsUnsaved = true
+    }
+
+    private func go(_ exit: DashboardAutomationExit?) {
+        switch exit {
+        case .leave:
+            dismiss()
+        case .webEditor:
+            let address = model.webAddress
+            webSource = AutomationsRoute(address: address).flatMap(DashboardEditorSource.init(automation:))
+            webAddress = address
+        case nil:
+            break
+        }
+    }
+
+    // MARK: The frontend's editor
+
+    private func webEditorMoved(to path: String) {
+        switch AutomationWebEditorLocation(path: path) {
+        case let .automation(route):
+            webSource = DashboardEditorSource(automation: route)
+        case .list:
+            dismiss()
+        case let .elsewhere(path):
+            useNativeEditor()
+            context.perform(.navigate(path: path))
+        case .starting:
+            break
+        }
+    }
+
+    /// Goes back to the native editor, on the automation the frontend's was on, as the server has
+    /// it now.
+    private func useNativeEditor() {
+        guard webAddress != nil else {
+            return
+        }
+        webAddress = nil
+        showsYAML = false
+        let source = webSource ?? model.source
+        Task {
+            await model.reload(source)
+            await DashboardAutomationWordsLoader.load(from: host, config: model.config.value)
         }
     }
 

@@ -81,6 +81,8 @@ public struct AutomationsEditorStrings: Sendable {
     public var editYAML = "Edit in YAML"
     /// `editor.edit_ui`.
     public var editUI = "Edit in visual editor"
+    /// Goes on in the frontend's own editor; the app's own word.
+    public var useWebEditor = "Use web editor"
     /// `picker.delete_confirm_title`.
     public var deleteAutomationTitle = "Delete automation?"
     /// `script.editor.delete_confirm_title`.

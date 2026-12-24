@@ -237,6 +237,61 @@ struct DashboardAutomationEditorModelTests {
         #expect(model.phase == .failed("Resource not found"))
     }
 
+    @Test func theFrontendsEditorOpensOnTheSameAutomation() async {
+        let server = Server()
+        let stored = model(.automation, .stored(id: "1700000000001"), server: server)
+        #expect(stored.webAddress == "/config/automation/edit/1700000000001")
+        let elsewhere = model(.automation, .readOnly(entityId: "automation.leave_home"), server: server)
+        #expect(elsewhere.webAddress == "/config/automation/show/automation.leave_home")
+        let new = model(.automation, .new(initial: nil, add: nil), server: server)
+        #expect(new.webAddress == "/config/automation/edit/new")
+        await new.load()
+        new.config.alias = "Night"
+        #expect(await new.save())
+        #expect(new.webAddress == "/config/automation/edit/1800000000000")
+    }
+
+    @Test func reloadingStartsOverFromWhatTheServerHas() async {
+        let server = Server()
+        let model = model(.automation, .new(initial: nil, add: nil), server: server)
+        await model.load()
+        model.config.alias = "Never saved"
+        model.error = "Refused"
+        // The frontend's editor saved the new one under an id of its own.
+        await model.reload(.stored(id: "1700000000001"))
+        #expect(model.phase == .loaded)
+        #expect(model.id == "1700000000001")
+        #expect(model.config.value == DashboardEditorPreviewFixtures.morningLights)
+        #expect(!model.isDirty)
+        #expect(model.error == nil)
+
+        await model.reload(.readOnly(entityId: "automation.leave_home"))
+        #expect(model.id == nil)
+        #expect(model.isReadOnly)
+
+        await model.reload(.new(initial: nil, add: nil))
+        #expect(!model.isReadOnly)
+        #expect(!model.isDirty)
+        #expect(model.webAddress == "/config/automation/edit/new")
+    }
+
+    @Test func thePagesOfAnAutomationSayWhatTheNativeEditorOpensOn() {
+        #expect(DashboardEditorSource(automation: .automationEditor(id: "17")) == .stored(id: "17"))
+        #expect(DashboardEditorSource(automation: .automationTrace(id: "17", runId: "2")) == .stored(id: "17"))
+        #expect(DashboardEditorSource(automation: .automationEditor(id: nil)) == .new(initial: nil, add: nil))
+        #expect(
+            DashboardEditorSource(automation: .automationShow(entityId: "automation.a"))
+                == .readOnly(entityId: "automation.a")
+        )
+        #expect(DashboardEditorSource(automation: .scriptEditor(id: "a")) == nil)
+        #expect(DashboardEditorSource(automation: .blueprints) == nil)
+    }
+
+    @Test func aHostWithoutAWebViewHasTheNativeEditorOnly() {
+        let host = DashboardPanelsPreviewHost(context: DashboardContext())
+        #expect(!host.offersWebAutomationEditor)
+    }
+
     @Test func deletingAsksTheServerOnce() async {
         let server = Server()
         let model = model(.script, .stored(id: "goodnight"), server: server)

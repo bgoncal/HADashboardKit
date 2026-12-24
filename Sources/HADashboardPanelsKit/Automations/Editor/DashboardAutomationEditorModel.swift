@@ -18,7 +18,8 @@ final class DashboardAutomationEditorModel: ObservableObject {
     }
 
     let kind: ConfigAutomationKind
-    let source: DashboardEditorSource
+    /// What it is open on; another one once the frontend's editor went on to it.
+    private(set) var source: DashboardEditorSource
     private let server: Server
     /// Whether a script's object id is taken, for a new script named after it.
     var isScriptIdTaken: (String) -> Bool = { _ in false }
@@ -135,6 +136,37 @@ final class DashboardAutomationEditorModel: ObservableObject {
         } else if id != nil || isReadOnly {
             await validate()
         }
+    }
+
+    /// The page of the frontend's own editor for what is edited here.
+    var webAddress: String {
+        if let id {
+            return AutomationsRoute.automationEditor(id: id).address
+        }
+        if case let .readOnly(entityId) = source {
+            return AutomationsRoute.automationShow(entityId: entityId).address
+        }
+        return AutomationsRoute.automationEditor(id: nil).address
+    }
+
+    /// Starts over from what the server has, after the frontend's editor may have changed it, or
+    /// saved a new one under an id of its own. What was being edited here is let go of.
+    func reload(_ source: DashboardEditorSource) async {
+        self.source = source
+        if case let .stored(id) = source {
+            self.id = id
+        } else {
+            id = nil
+        }
+        config = AutomationEditorConfig(kind: kind, value: .object([:]))
+        saved = config
+        readOnlyEntityId = nil
+        blueprintConfig = nil
+        isReadOnly = false
+        error = nil
+        problems = []
+        phase = .loading
+        await load()
     }
 
     /// Reads the configuration an entity runs (`automation/config`, `script/config`), which is
