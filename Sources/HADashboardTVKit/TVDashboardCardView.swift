@@ -106,6 +106,14 @@ struct TVDashboardCardView: View {
             )
         case let .distribution(distribution):
             TVDistributionCardView(card: distribution, states: states)
+        case let .calendar(calendar):
+            TVCalendarCardView(card: calendar)
+        case let .todoList(todo):
+            TVTodoListCardView(card: todo, entity: states.observable(for: todo.entity ?? ""))
+        case let .timerList(timers):
+            TVTimerListCardView(card: timers, entity: states.observable(for: timers.entity ?? ""))
+        case let .date(date):
+            TVDateCardView(card: date)
         case .clock:
             TVClockCardView()
         case let .conditional(conditional):

@@ -42,6 +42,10 @@ public enum TVDashboardPreviewFixtures {
             "friendly_name": "Kitchen", "icon": "mdi:thermometer", "device_class": "temperature",
             "unit_of_measurement": "°C",
         ]),
+        entity("todo.shopping", "4", ["friendly_name": "Shopping list", "supported_features": 127]),
+        entity("timer_list.kitchen", "3", ["friendly_name": "Kitchen timers", "supported_features": 63]),
+        entity("calendar.holidays", "off", ["friendly_name": "Holidays"]),
+        entity("calendar.family", "off", ["friendly_name": "Family"]),
         entity("sensor.heat_pump", "812.4", [
             "friendly_name": "Heat pump", "icon": "mdi:heat-pump", "device_class": "energy",
             "unit_of_measurement": "kWh",
@@ -140,6 +144,33 @@ public enum TVDashboardPreviewFixtures {
                     "entities": ["sensor.temperature"],
                 ],
                 ["type": "history-graph", "title": "Nothing recorded", "entities": ["sensor.oven"]],
+            ]],
+        ],
+    ])
+
+    /// Calendars, lists and dates. Whoever shows it says what is on them.
+    public static let listsView: HADashboardView = HADashboardParser.view(from: [
+        "type": "sections",
+        "sections": [
+            ["cards": [
+                ["type": "heading", "heading": "Kitchen", "icon": "mdi:silverware-fork-knife"],
+                [
+                    "type": "todo-list", "title": "Shopping list", "entity": "todo.shopping",
+                    "grid_options": ["columns": 9],
+                ],
+                [
+                    "type": "timer-list", "title": "Timers", "entity": "timer_list.kitchen",
+                    "grid_options": ["columns": 9],
+                ],
+                ["type": "date"],
+            ]],
+            ["cards": [["type": "calendar", "entities": ["calendar.holidays", "calendar.family"]]]],
+            ["cards": [
+                [
+                    "type": "calendar", "title": "Coming up", "initial_view": "listWeek",
+                    "entities": ["calendar.holidays", "calendar.family"],
+                ],
+                ["type": "date", "title": "In Tokyo", "date_format": "full", "time_zone": "Asia/Tokyo"],
             ]],
         ],
     ])

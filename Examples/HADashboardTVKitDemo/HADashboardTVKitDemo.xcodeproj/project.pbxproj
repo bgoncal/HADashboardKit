@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		3BFC0F9E378C815DBD592930 /* DemoHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C3996EAD97137AC8C462F8F /* DemoHost.swift */; };
+		3F7831F3FA5AF8A8A8933FB5 /* DemoLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 716CC7BA603E84451C8970D6 /* DemoLists.swift */; };
 		64A246DC1F1E9436C36CD656 /* DemoRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2609966F893652113399FF91 /* DemoRootView.swift */; };
 		78C6E46156F113FE4AECE8FA /* DemoPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9F7453681E2C8EB78947DA /* DemoPicture.swift */; };
 		B00D6D37901CA7F5FC99C73F /* HADashboardTVKitDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F46B082D62C675707FB04B6 /* HADashboardTVKitDemoApp.swift */; };
@@ -21,6 +22,7 @@
 		2609966F893652113399FF91 /* DemoRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRootView.swift; sourceTree = "<group>"; };
 		3F46B082D62C675707FB04B6 /* HADashboardTVKitDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HADashboardTVKitDemoApp.swift; sourceTree = "<group>"; };
 		6C3996EAD97137AC8C462F8F /* DemoHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHost.swift; sourceTree = "<group>"; };
+		716CC7BA603E84451C8970D6 /* DemoLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoLists.swift; sourceTree = "<group>"; };
 		730EA9CD1B1EE9802864B757 /* tvos-renderer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "tvos-renderer"; path = ../..; sourceTree = SOURCE_ROOT; };
 		8A9F7453681E2C8EB78947DA /* DemoPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPicture.swift; sourceTree = "<group>"; };
 		8ED93951E301E7F25C737449 /* DemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPage.swift; sourceTree = "<group>"; };
@@ -43,6 +45,7 @@
 			isa = PBXGroup;
 			children = (
 				6C3996EAD97137AC8C462F8F /* DemoHost.swift */,
+				716CC7BA603E84451C8970D6 /* DemoLists.swift */,
 				8ED93951E301E7F25C737449 /* DemoPage.swift */,
 				8A9F7453681E2C8EB78947DA /* DemoPicture.swift */,
 				07F038DC52CCEDBC8BBEDFA2 /* DemoRecorder.swift */,
@@ -142,6 +145,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BFC0F9E378C815DBD592930 /* DemoHost.swift in Sources */,
+				3F7831F3FA5AF8A8A8933FB5 /* DemoLists.swift in Sources */,
 				B6858FC8C600B1A26A10AD73 /* DemoPage.swift in Sources */,
 				78C6E46156F113FE4AECE8FA /* DemoPicture.swift in Sources */,
 				CA205D4B3D852A76D481DAED /* DemoRecorder.swift in Sources */,

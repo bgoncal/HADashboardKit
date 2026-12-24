@@ -45,6 +45,8 @@ television's, in the user's language.
   right move a line through time, the values at that moment are written large, and up goes to other ranges.
 - **On a floor plan the card moves the focus itself** (`TVFocusMove`). The system only looks straight ahead,
   and the elements of a picture are rarely in line with each other.
+  A press is reported after the system has moved the focus, so a card that moves it as well has to remember
+  where the last press left it, or it takes two steps for one.
 - **Pages are not lazy.** A lazy stack guesses the height of what it has not drawn, and the page then
   moves under the focus.
 - **It has no design system.** `HADesignSystemKit` is not built for tvOS. Colours come from the

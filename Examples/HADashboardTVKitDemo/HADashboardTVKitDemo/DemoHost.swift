@@ -15,9 +15,16 @@ final class DemoHost: ObservableObject {
     init() {
         context.perform = { [weak self] in self?.handle($0) }
         context.loadImageData = { DemoPicture.data(for: $0) }
+        context.todoItems = { _ in Self.stream(DemoLists.todoItems()) }
+        context.timerListTimers = { _ in Self.stream(DemoLists.timers()) }
+        context.calendarEvents = { entityId, _, _ in Self.stream(DemoLists.events(of: entityId)) }
         context.loadStateHistory = { DemoRecorder.history(of: $0, hours: $1) }
         context.loadStatisticsDuringPeriod = { DemoRecorder.statistics($0) }
         context.loadStatisticDuringPeriod = { _ in ["mean": 15.64, "change": 214.2] }
+    }
+
+    private static func stream(_ values: [HADashboardValue]) -> AsyncStream<[HADashboardValue]> {
+        AsyncStream { $0.yield(values) }
     }
 
     private func handle(_ request: DashboardActionRequest) {

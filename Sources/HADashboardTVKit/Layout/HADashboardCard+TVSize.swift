@@ -46,6 +46,9 @@ extension HADashboardCard {
 
     private var defaultTVColumns: Int {
         switch content {
+        // A month needs the screen; a list of events reads as any other list.
+        case let .calendar(calendar) where !calendar.isList:
+            return TVDashboardMetrics.columns
         case .clock, .date, .statistic:
             return Self.minimumColumns
         case .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid, .starting,

@@ -6,6 +6,7 @@ enum DemoPage: String {
     case home
     case pictures
     case graphs
+    case lists
 
     static var current: DemoPage {
         UserDefaults.standard.string(forKey: "page").flatMap(DemoPage.init) ?? .home
@@ -17,6 +18,7 @@ enum DemoPage: String {
         case .home: TVDashboardPreviewFixtures.view
         case .pictures: TVDashboardPreviewFixtures.picturesView
         case .graphs: TVDashboardPreviewFixtures.graphsView
+        case .lists: TVDashboardPreviewFixtures.listsView
         }
     }
 }

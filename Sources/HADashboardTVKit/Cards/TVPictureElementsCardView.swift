@@ -10,6 +10,8 @@ struct TVPictureElementsCardView: View {
     @ObservedObject private var states: DashboardStateStore
     @State private var picture: UIImage?
     @FocusState private var focused: HADashboardElement.ID?
+    /// Where the last press left the remote.
+    @State private var resting: HADashboardElement.ID?
     /// Where each element is on the picture.
     @State private var frames: [HADashboardElement.ID: CGRect] = [:]
 
@@ -66,6 +68,11 @@ struct TVPictureElementsCardView: View {
             }
         }
         .focusSection()
+        .onChange(of: focused) { previous, focused in
+            if previous == nil {
+                resting = focused
+            }
+        }
         .serverPicture(
             source,
             refreshedEvery: card.cameraImage == nil ? nil : Self.cameraInterval,
@@ -76,6 +83,12 @@ struct TVPictureElementsCardView: View {
     private func move(_ direction: MoveCommandDirection) {
         // Only those on the picture now: one that was hidden has left its frame behind.
         let shown = Set(elements.filter(\.isStop).map(\.id))
+        // The system moves the focus before it says which way the press was: one that is not where the
+        // last press left it has already gone to something straight ahead.
+        guard focused == resting else {
+            resting = focused
+            return
+        }
         guard let current = focused,
               let next = TVFocusMove.next(
                   from: current,
@@ -85,6 +98,7 @@ struct TVPictureElementsCardView: View {
             return
         }
         focused = next
+        resting = next
     }
 
     private var elements: [HADashboardElement] {
