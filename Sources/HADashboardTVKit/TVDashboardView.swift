@@ -11,6 +11,9 @@ public struct TVDashboardView<Header: View>: View {
     @Environment(\.tvDashboardStrings) private var strings
     @Environment(\.tvShowsCustomCards) private var showsCustomCards
 
+    /// The periods the energy cards of this view share.
+    @StateObject private var energy = TVEnergyCollections()
+
     private let view: HADashboardView
     private let dashboardBackground: HADashboardBackground?
     private let title: String?
@@ -86,6 +89,7 @@ public struct TVDashboardView<Header: View>: View {
         // The focused card grows and casts a shadow past the edges of the page.
         .scrollClipDisabled()
         .modifier(TVPageBackground(background: view.background ?? dashboardBackground))
+        .environment(\.tvEnergyCollections, energy)
         .dashboardTheme(named: view.theme)
         .environment(\.dashboardTheme, theme)
     }

@@ -47,6 +47,11 @@ television's, in the user's language.
   rather than on a card (`onPage()`) is then light. Gradients and colours are drawn as they are.
 - **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
   What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
+- **The energy cards of a page share a period** (`TVEnergyCollections`, one collection for each
+  `collection_key`), which the `energy-date-selection` card moves. A collection reads the statistics once for
+  all of its cards, and again every five minutes. What the cards say is worked out by the shared runtime; the
+  flow diagrams are `EnergySankey` (`EnergySankey.energy`, `.resource`, `.power` and `.flow` for the six cards),
+  which any other renderer can draw too, and the power profile is `EnergyPowerProfile`.
 - **A graph is one stop.** Every graph card makes a `TVGraph` of what the server answers and hands it to
   `TVGraphCard`, which draws it and opens it over the whole screen (`TVGraphDetailsView`): there left and
   right move a line through time, the values at that moment are written large, and up goes to other ranges.

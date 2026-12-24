@@ -119,7 +119,7 @@ struct TVGraphDetailsView: View {
                     TVGraphReading(
                         name: series.name,
                         color: series.color,
-                        value: series.value(at: date, kind: plot.kind).map { text($0, unit: plot.unit) }
+                        value: series.value(at: date, kind: plot.kind).map { text($0, of: plot) }
                     )
                 }
             }
@@ -129,9 +129,9 @@ struct TVGraphDetailsView: View {
         }
     }
 
-    private func text(_ value: Double, unit: String?) -> String {
-        let number = context.presenter.format(value)
-        guard let unit else {
+    private func text(_ value: Double, of plot: TVGraph.Plot) -> String {
+        let number = context.presenter.format(value, fractionDigits: plot.fractionDigits)
+        guard let unit = plot.unit else {
             return number
         }
         return unit == "%" ? "\(number)%" : "\(number) \(unit)"
@@ -152,7 +152,9 @@ struct TVGraphDetailsView: View {
         switch direction {
         case .left: marker = graph.moment(marker ?? graph.start, movedBy: -1)
         case .right: marker = graph.moment(marker ?? graph.start, movedBy: 1)
-        case .up: focus = .range(range)
+        // The energy cards have one period for all of them, and none to go up to.
+        case .up where !ranges.isEmpty: focus = .range(range)
+        case .up: break
         case .down: break
         @unknown default: break
         }

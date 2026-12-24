@@ -8,6 +8,9 @@ extension HADashboardCard {
         switch (content, gridOptions.columns) {
         case (.heading, _), (_, .full):
             return TVDashboardMetrics.columns
+        case let (.energy(energy), _) where energy.kind == .energyDateSelection:
+            // A row of buttons, which needs the whole of it.
+            return TVDashboardMetrics.columns
         case let (.conditional(conditional), nil):
             return conditional.card.tvColumns
         case let (_, .count(count)):
@@ -57,6 +60,8 @@ extension HADashboardCard {
         // A month needs the screen; a list of events reads as any other list.
         case let .calendar(calendar) where !calendar.isList:
             return TVDashboardMetrics.columns
+        case let .energy(energy):
+            return energy.kind.tvColumns
         case .clock, .date, .statistic:
             return Self.minimumColumns
         case .entityFilter, .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid,

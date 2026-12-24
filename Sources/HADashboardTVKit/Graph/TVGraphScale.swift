@@ -13,6 +13,12 @@ enum TVGraphScale {
             (low, high) = (min(low, 0), max(high, 0))
         case .steps, .lines:
             break
+        case .flows:
+            // The bands are piled up already, and the values in them are not where they are drawn.
+            let drawn = plot.series.flatMap { series in
+                series.bands.isEmpty ? series.points.map(\.value) : series.bands.flatMap { [$0.low, $0.high] }
+            }
+            (low, high) = (min(drawn.min() ?? 0, 0), max(drawn.max() ?? 0, 0))
         }
         let room = (high - low) * headroom
         if high > low {
@@ -33,6 +39,15 @@ enum TVGraphScale {
             low = values.filter { $0 > 0 }.min() ?? 1
         }
         return low < high ? low ... high : low ... (low + 1)
+    }
+
+    /// How many decimals it takes to tell the values on the scale apart.
+    static func fractionDigits(of domain: ClosedRange<Double>) -> Int {
+        switch domain.upperBound - domain.lowerBound {
+        case ..<0.05: 3
+        case ..<0.5: 2
+        default: 1
+        }
     }
 
     /// Whether the scale can be logarithmic: nothing at zero or under it has a place on one.
