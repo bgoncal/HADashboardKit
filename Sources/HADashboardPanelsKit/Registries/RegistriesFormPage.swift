@@ -110,7 +110,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button {
                 Task { await send() }
             } label: {
@@ -119,8 +119,6 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
             }
             .buttonStyle(.primaryButton)
             .disabled(isSending || !canSave)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

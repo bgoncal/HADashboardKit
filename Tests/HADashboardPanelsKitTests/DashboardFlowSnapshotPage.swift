@@ -17,10 +17,20 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
     case repair
     case addIntegration
     case createHelper
+    /// A form on an iPad, whose button bar reaches both edges.
+    case wideForm
+    /// A flow opened from a list: the back button leaves it, with no close button beside it.
+    case pushedForm
+    /// The last step of a flow opened from a list, which only its own button leaves.
+    case pushedCreateEntry
 
     /// Taller than a phone for the form, so the whole of it is drawn.
     var size: CGSize {
-        self == .form ? CGSize(width: 402, height: 1300) : PanelSnapshotRenderer.phone
+        switch self {
+        case .form: CGSize(width: 402, height: 1300)
+        case .wideForm: PanelSnapshotRenderer.tablet
+        default: PanelSnapshotRenderer.phone
+        }
     }
 
     @MainActor
@@ -29,7 +39,7 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
         let host = DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context)
         NavigationStack {
             switch self {
-            case .form:
+            case .form, .wideForm:
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: "mqtt"))
             case .menu:
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: "zha"))
@@ -67,8 +77,22 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
                 DashboardAddIntegrationPage(host: host)
             case .createHelper:
                 DashboardCreateHelperPage(host: host)
+            case .pushedForm:
+                pushed(host: host, handler: "mqtt")
+            case .pushedCreateEntry:
+                pushed(host: host, handler: "sun")
             }
         }
         .environmentObject(host.context)
+    }
+
+    /// The flow on top of the list it was picked from.
+    @MainActor
+    private func pushed(host: DashboardPanelsPreviewHost, handler: String) -> some View {
+        Color.clear
+            .navigationTitle("Select brand")
+            .navigationDestination(isPresented: .constant(true)) {
+                DashboardDataEntryFlowPage(host: host, start: .config(handler: handler), isPushed: true)
+            }
     }
 }

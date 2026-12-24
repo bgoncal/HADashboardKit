@@ -60,7 +60,7 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Group {
                 if run.status == nil {
                     Button {
@@ -82,8 +82,6 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                     .buttonStyle(.secondaryButton)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle("\(strings.reconfigureHeading): \(device.displayName)")
         .navigationBarTitleDisplayMode(.inline)

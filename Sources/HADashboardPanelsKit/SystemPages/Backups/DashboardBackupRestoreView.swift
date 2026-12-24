@@ -60,7 +60,7 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if failure == nil, step == .confirm || step == .encryption {
                 Button {
                     Task {
@@ -71,8 +71,6 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.negativeButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.restoreDialogTitle)

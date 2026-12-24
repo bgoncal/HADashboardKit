@@ -89,7 +89,7 @@ public struct DashboardHTTPPendingConfigView<Host: DashboardSystemPagesHost>: Vi
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 if isReverted {
                     Button {
@@ -120,8 +120,6 @@ public struct DashboardHTTPPendingConfigView<Host: DashboardSystemPagesHost>: Vi
                     .disabled(busy != nil)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
     }
 

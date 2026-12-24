@@ -5,24 +5,30 @@ import SwiftUI
 /// set up with a flow pushes the flow; the ones the frontend creates with forms of its own
 /// (toggles, counters, timers…) have no native version yet, which the host is asked to say.
 ///
-/// It is shown in a navigation stack of its own, in a sheet.
+/// It is shown in a navigation stack of its own, in a sheet, or pushed on one.
 public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @StateObject private var model = DashboardIntegrationPickerModel()
     @State private var query = ""
     @State private var flow: DataEntryFlowStart?
+    private let isPushed: Bool
     private let onFinish: (DataEntryFlowStep?) -> Void
     private let onFormHelper: ((IntegrationDescription) -> Bool)?
 
-    /// - Parameter onFormHelper: Told the helper picked when it is one the frontend creates with a
-    ///   form of its own; `true` when the caller shows that form.
+    /// - Parameters:
+    ///   - isPushed: Whether the page is pushed on a stack, whose back button then leaves it.
+    ///   - onFormHelper: Told the helper picked when it is one the frontend creates with a form of
+    ///     its own; `true` when the caller shows that form.
     public init(
         host: Host,
+        isPushed: Bool = false,
         onFormHelper: ((IntegrationDescription) -> Bool)? = nil,
         onFinish: @escaping (DataEntryFlowStep?) -> Void = { _ in }
     ) {
         self.host = host
+        self.isPushed = isPushed
         self.onFormHelper = onFormHelper
         self.onFinish = onFinish
     }
@@ -64,15 +70,15 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
         .navigationTitle(flowStrings.createHelper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                CloseButton()
+            if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton()
+                }
             }
         }
         .navigationDestination(isPresented: Binding(get: { flow != nil }, set: { if !$0 { flow = nil } })) {
             if let flow {
-                DashboardDataEntryFlowPage(host: host, start: flow) { ended in
-                    onFinish(ended)
-                }
+                DashboardDataEntryFlowPage(host: host, start: flow, isPushed: true, onFinish: finish)
                 .modifier(host.surroundings())
             }
         }
@@ -80,6 +86,14 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
             if model.descriptions == nil {
                 await model.load(.helper) { await host.dataEntryFlow($0) }
             }
+        }
+    }
+
+    /// The flow pushed from the page was closed: the page goes with one that is done.
+    private func finish(_ ended: DataEntryFlowStep?) {
+        onFinish(ended)
+        if ended != nil {
+            dismiss()
         }
     }
 }

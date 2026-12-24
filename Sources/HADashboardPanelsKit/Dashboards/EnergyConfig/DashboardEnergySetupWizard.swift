@@ -53,7 +53,7 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
                         onRemove: { removing = $0 }
                     )
                 }
-                .safeAreaInset(edge: .bottom) {
+                .dashboardBottomButtons {
                     buttons(document)
                 }
             } else if let failure = model.failure {
@@ -95,8 +95,6 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
             }
             .buttonStyle(.primaryButton)
         }
-        .padding(DesignSystem.Spaces.two)
-        .background(.bar)
     }
 }
 

@@ -45,7 +45,7 @@ public struct DashboardNewOverviewSheet: View {
                 .padding(DesignSystem.Spaces.three)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .safeAreaInset(edge: .bottom) {
+            .dashboardBottomButtons {
                 Button {
                     dismiss()
                 } label: {
@@ -53,8 +53,6 @@ public struct DashboardNewOverviewSheet: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
             .navigationTitle(strings.newOverviewTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -64,6 +62,7 @@ public struct DashboardNewOverviewSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         // `prevent-scrim-close`: it is closed with one of its buttons.
         .interactiveDismissDisabled()
         .onDisappear(perform: onDismiss)

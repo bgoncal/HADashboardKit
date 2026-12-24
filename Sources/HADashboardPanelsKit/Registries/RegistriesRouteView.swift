@@ -11,7 +11,7 @@ public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
 
     /// - Parameter isPushed: Whether the page is pushed on a stack, as the app's router does:
     ///   an editor then leaves by the stack's back button. `false` for the root of a sheet's
-    ///   stack, where an editor draws its own "Cancel".
+    ///   stack, where an editor draws its own close button.
     public init(route: RegistriesRoute, host: Host, isPushed: Bool = true) {
         self.route = route
         self.host = host
@@ -60,14 +60,14 @@ public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
             AnyView(RegistriesIntegrationPage(host: host, domain: domain))
         case let .addIntegration(domain, _):
             if let domain {
-                AnyView(DashboardDataEntryFlowPage(host: host, start: .config(handler: domain)))
+                AnyView(DashboardDataEntryFlowPage(host: host, start: .config(handler: domain), isPushed: isPushed))
             } else {
-                AnyView(DashboardAddIntegrationPage(host: host))
+                AnyView(DashboardAddIntegrationPage(host: host, isPushed: isPushed))
             }
         case .applicationCredentials:
             AnyView(RegistriesApplicationCredentialsPage(host: host))
         case let .addHelper(domain):
-            AnyView(RegistriesHelpersAddPage(host: host, domain: domain))
+            AnyView(RegistriesHelpersAddPage(host: host, domain: domain, isPushed: isPushed))
         case let .entitySettings(entityId):
             AnyView(RegistriesEntitySettingsPage(host: host, entityId: entityId))
         case let .entityLabels(entityId):

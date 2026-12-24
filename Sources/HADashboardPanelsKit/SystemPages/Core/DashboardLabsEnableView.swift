@@ -38,7 +38,7 @@ struct DashboardLabsEnableView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button {
                 onConfirm(createBackup)
                 dismiss()
@@ -47,8 +47,6 @@ struct DashboardLabsEnableView<Host: DashboardSystemPagesHost>: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primaryButton)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.labsEnableTitle)
         .navigationBarTitleDisplayMode(.inline)

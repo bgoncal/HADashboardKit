@@ -65,7 +65,7 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
                 HAAlertView(strings.refreshNodeValuesRefreshRequested(name), alertType: .success)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .idle {
                 Button {
                     Task {
@@ -76,8 +76,6 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.refreshNodeValuesTitle)

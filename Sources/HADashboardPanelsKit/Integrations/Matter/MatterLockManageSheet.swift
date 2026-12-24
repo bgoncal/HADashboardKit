@@ -96,7 +96,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if lock.supportsUserManagement, lock.supportsPin {
                 Button {
                     edited = nil
@@ -106,8 +106,6 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
     }

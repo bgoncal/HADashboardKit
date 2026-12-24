@@ -109,7 +109,7 @@ public struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             actions
         }
         .navigationTitle(deviceId != nil ? strings.removeNodeTitle : strings.commonRemoveNode)
@@ -174,8 +174,6 @@ public struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
                 .buttonStyle(.secondaryButton)
             }
         }
-        .padding(DesignSystem.Spaces.two)
-        .background(.bar)
     }
 
     /// `_start`: a device that is dead is offered its removal by force; one that answers, the

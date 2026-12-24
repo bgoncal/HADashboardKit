@@ -126,7 +126,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 Button {
                     leave(for: .refresh)
@@ -151,8 +151,6 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 .buttonStyle(.primaryButton)
                 .disabled(entityId.isEmpty || !draft.isValid || isSaving)
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.statesSetState)
         .navigationBarTitleDisplayMode(.inline)

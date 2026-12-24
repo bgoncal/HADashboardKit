@@ -56,7 +56,7 @@ public struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if let parameters {
                 bar(strings.openCommissioningWindowCopyCode) {
                     UIPasteboard.general.string = parameters.setupManualCode
@@ -84,8 +84,6 @@ public struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.primaryButton)
-        .padding(DesignSystem.Spaces.two)
-        .background(.bar)
     }
 
     private func open() async {

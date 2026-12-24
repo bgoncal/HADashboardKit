@@ -16,7 +16,7 @@ public struct MatterRouteView<Host: DashboardIntegrationsHost>: View {
         case .dashboard:
             MatterDashboardPage(host: host)
         case .add:
-            MatterAddDeviceSheet(host: host)
+            MatterAddDeviceSheet(host: host, isPushed: true)
         case .options:
             MatterOptionsPage(host: host)
         case .visualization:

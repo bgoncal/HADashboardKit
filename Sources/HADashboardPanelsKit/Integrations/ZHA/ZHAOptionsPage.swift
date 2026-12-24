@@ -77,7 +77,7 @@ public struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
+                .dashboardBottomButtons {
                     HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
                         Task {
                             await save()
@@ -85,8 +85,6 @@ public struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
                     }
                     .disabled(saveState == .inProgress)
                     .frame(maxWidth: .infinity)
-                    .padding(DesignSystem.Spaces.two)
-                    .background(.bar)
                 }
             }
         }

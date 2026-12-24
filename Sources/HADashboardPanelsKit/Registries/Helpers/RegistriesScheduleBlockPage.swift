@@ -72,7 +72,7 @@ struct RegistriesScheduleBlockPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button {
                 if let applied = draft.applied(to: week, replacing: source) {
                     onChange(applied)
@@ -84,8 +84,6 @@ struct RegistriesScheduleBlockPage: View {
             }
             .buttonStyle(.primaryButton)
             .disabled(!draft.isValid(in: week, replacing: source))
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(source == nil ? words.scheduleNewBlock : words.scheduleEditBlock)
         .navigationBarTitleDisplayMode(.inline)

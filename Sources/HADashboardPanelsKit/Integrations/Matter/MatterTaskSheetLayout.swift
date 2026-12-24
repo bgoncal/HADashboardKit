@@ -36,15 +36,13 @@ struct MatterTaskSheetLayout<Result: View>: View {
                 result
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .idle {
                 Button(action: onStart) {
                     Text(start)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(title)

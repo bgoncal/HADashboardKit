@@ -59,7 +59,7 @@ public struct ZWaveJSReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .idle {
                 Button {
                     status = .started
@@ -69,8 +69,6 @@ public struct ZWaveJSReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.reinterviewNodeTitle)

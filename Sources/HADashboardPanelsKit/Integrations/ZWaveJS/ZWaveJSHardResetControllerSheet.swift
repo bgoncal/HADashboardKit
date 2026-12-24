@@ -55,7 +55,7 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .notStarted {
                 Button {
                     // The frontend's second question has no title: its text is the question.
@@ -70,8 +70,6 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.negativeButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(title)

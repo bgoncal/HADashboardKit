@@ -57,7 +57,7 @@ struct DashboardStatisticsFixView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 if canDelete {
                     Button {
@@ -92,8 +92,6 @@ struct DashboardStatisticsFixView<Host: DashboardSystemPagesHost>: View {
                     .buttonStyle(.primaryButton)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

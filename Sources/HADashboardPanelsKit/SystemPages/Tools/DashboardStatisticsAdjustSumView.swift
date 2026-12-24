@@ -70,10 +70,8 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             footer
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
         }
         .navigationTitle(strings.statisticsAdjustTitle)
         .navigationBarTitleDisplayMode(.inline)

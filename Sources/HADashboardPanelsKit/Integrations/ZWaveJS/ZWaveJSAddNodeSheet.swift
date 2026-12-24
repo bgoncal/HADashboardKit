@@ -30,6 +30,7 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
     private let entryId: String
     private let longRangeSupported: Bool
     private let inclusionOngoing: Bool
+    private let isPushed: Bool
     @State private var flow = ZWaveJSAddNodeFlow()
     @State private var run: Run?
     @State private var runs = 0
@@ -43,8 +44,16 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
     /// - Parameters:
     ///   - longRangeSupported: whether the controller supports Z-Wave Long Range.
     ///   - inclusionOngoing: the controller is already including: the search is shown at once.
-    public init(host: Host, entryId: String, longRangeSupported: Bool = false, inclusionOngoing: Bool = false) {
+    ///   - isPushed: whether the page is pushed on a stack, whose back button then leaves it.
+    public init(
+        host: Host,
+        entryId: String,
+        longRangeSupported: Bool = false,
+        inclusionOngoing: Bool = false,
+        isPushed: Bool = false
+    ) {
         self.host = host
+        self.isPushed = isPushed
         self.entryId = entryId
         self.longRangeSupported = longRangeSupported
         self.inclusionOngoing = inclusionOngoing
@@ -58,7 +67,7 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         IntegrationPageScroll {
             content
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if let action = primaryAction {
                 Button(action: action.run) {
                     Text(action.title)
@@ -66,20 +75,22 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                 }
                 .buttonStyle(.primaryButton)
                 .disabled(action.isDisabled)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.addNodeTitle(for: flow.stage))
         .navigationBarTitleDisplayMode(.inline)
+        // Between the steps the page has its own way back.
+        .navigationBarBackButtonHidden(isPushed && goesBack)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                if flow.closesFromBar || !ZWaveJSAddNodeStage.backButtonStages.contains(flow.stage) {
-                    CloseButton()
-                } else {
+            if goesBack {
+                ToolbarItem(placement: .cancellationAction) {
                     Button(integrationsStrings.back) {
                         back()
                     }
+                }
+            } else if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton()
                 }
             }
         }
@@ -96,6 +107,11 @@ public struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                 stopInclusion()
             }
         }
+    }
+
+    /// Whether the stage goes back to the one before it rather than out of the page.
+    private var goesBack: Bool {
+        !flow.closesFromBar && ZWaveJSAddNodeStage.backButtonStages.contains(flow.stage)
     }
 
     // MARK: Steps

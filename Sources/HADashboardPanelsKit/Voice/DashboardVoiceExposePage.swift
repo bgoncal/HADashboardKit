@@ -99,7 +99,7 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
         .refreshable {
             await load()
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if isSelecting, !selected.isEmpty {
                 HStack(spacing: DesignSystem.Spaces.two) {
                     Button(strings.expose) {
@@ -111,9 +111,6 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
                     }
                     .buttonStyle(.secondaryButton)
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity)
-                .background(.bar)
             }
         }
         .toolbar {

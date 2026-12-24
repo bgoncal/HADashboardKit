@@ -24,7 +24,7 @@ struct RegistriesScheduleCopyPage: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button {
                 onCopy(targets)
                 dismiss()
@@ -34,8 +34,6 @@ struct RegistriesScheduleCopyPage: View {
             }
             .buttonStyle(.primaryButton)
             .disabled(targets.isEmpty)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(words.scheduleCopyDayTitle(RegistriesScheduleWords.name(of: day, locale: locale)))
         .navigationBarTitleDisplayMode(.inline)

@@ -80,7 +80,7 @@ public struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>:
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .ready || status == .started {
                 Button {
                     Task {
@@ -93,8 +93,6 @@ public struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>:
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.rebuildNetworkRoutesTitle)

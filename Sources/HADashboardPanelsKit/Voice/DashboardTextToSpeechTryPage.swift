@@ -34,13 +34,11 @@ struct DashboardTextToSpeechTryPage<Host: DashboardVoiceHost>: View {
             }
             .padding(DesignSystem.Spaces.two)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HAProgressButton(strings.tryPlay, icon: .playCircleOutlineIcon, state: isLoading ? .inProgress : .idle) {
                 Task { await play() }
             }
             .disabled(message.isEmpty || isLoading)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.tryHeader)
         .navigationBarTitleDisplayMode(.inline)

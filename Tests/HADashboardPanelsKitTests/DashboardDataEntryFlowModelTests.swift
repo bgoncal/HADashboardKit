@@ -13,6 +13,11 @@ struct DashboardDataEntryFlowModelTests {
         var steps: [HADashboardValue]
         var refusal: String?
 
+        /// The requests that stopped a flow.
+        var stops: [DataEntryFlowServerRequest] {
+            requests.filter { if case .delete = $0 { true } else { false } }
+        }
+
         init(_ steps: [HADashboardValue]) {
             self.steps = steps
         }
@@ -115,6 +120,60 @@ struct DashboardDataEntryFlowModelTests {
         await finished.begin()
         await finished.leave()
         #expect(!done.requests.contains(.delete(type: .configFlow, flowId: "f2")))
+    }
+
+    @Test func aFlowThatWasAlreadyThereIsLeftForLater() async {
+        let server = Server([Self.form])
+        let model = DashboardDataEntryFlowModel(
+            start: .resume(type: .configFlow, flowId: "f1", handler: "demo"),
+            send: server.send
+        )
+        await model.begin()
+        #expect(model.step?.flowId == "f1")
+        await model.leave()
+        #expect(!server.requests.contains(.delete(type: .configFlow, flowId: "f1")))
+    }
+
+    /// The stack's back button and a swipe on the sheet close nothing: the page is just gone.
+    @Test func aPageThatGoesAwayStopsItsFlowOnce() async {
+        let server = Server([Self.form])
+        var model: DashboardDataEntryFlowModel? = DashboardDataEntryFlowModel(
+            start: .config(handler: "demo"),
+            send: server.send
+        )
+        await model?.begin()
+        #expect(model?.step?.flowId == "f1")
+        model = nil
+        await Self.settle()
+        #expect(server.stops == [.delete(type: .configFlow, flowId: "f1")])
+    }
+
+    @Test func aPageThatGoesAwayStopsNothingMoreOnceLeftOrDone() async {
+        let left = Server([Self.form])
+        var model: DashboardDataEntryFlowModel? = DashboardDataEntryFlowModel(
+            start: .config(handler: "demo"),
+            send: left.send
+        )
+        await model?.begin()
+        await model?.leave()
+        model = nil
+        await Self.settle()
+        #expect(left.stops == [.delete(type: .configFlow, flowId: "f1")])
+
+        let done = Server([["type": "create_entry", "flow_id": "f1", "handler": "demo"]])
+        model = DashboardDataEntryFlowModel(start: .config(handler: "demo"), send: done.send)
+        await model?.begin()
+        #expect(model?.isDone == true)
+        model = nil
+        await Self.settle()
+        #expect(done.stops.isEmpty)
+    }
+
+    /// Lets the tasks already started on the main actor run.
+    private static func settle() async {
+        for _ in 0..<20 {
+            await Task.yield()
+        }
     }
 
     @Test func onlyThisFlowsEventsRefreshIt() async {

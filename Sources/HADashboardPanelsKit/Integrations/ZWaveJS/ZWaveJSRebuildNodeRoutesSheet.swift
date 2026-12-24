@@ -58,7 +58,7 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
                 HAAlertView(strings.rebuildNodeRoutesRoutesRebuildInProgress, alertType: .warning)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if status == .idle {
                 Button {
                     Task {
@@ -69,8 +69,6 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(strings.rebuildNodeRoutesTitle)

@@ -29,6 +29,9 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     public private(set) var start: DataEntryFlowStart
     private let send: (DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
     private var loadedTranslations: Set<String> = []
+    /// Stops the flow when the page goes away without closing it: by the stack's back button, or
+    /// with its sheet swiped away.
+    private let unfinished: UnfinishedDataEntryFlow
 
     /// - Parameter send: How the server is asked: the host's `dataEntryFlow(_:)`.
     public init(
@@ -37,6 +40,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     ) {
         self.start = start
         self.send = send
+        self.unfinished = UnfinishedDataEntryFlow(send: send)
         self.words = DataEntryFlowWords(start: start, translations: [:])
     }
 
@@ -92,12 +96,25 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     }
 
     /// Stops the flow on the server when it is left before it is done, as closing the frontend's
-    /// dialog does.
+    /// dialog does: only a flow this model started. One that was already there (a discovered
+    /// device's) stays, to be set up later.
     public func leave() async {
-        guard let step, !isDone, !step.flowId.isEmpty else {
+        guard let request = unfinished.request else {
             return
         }
-        _ = await send(.delete(type: start.type, flowId: step.flowId))
+        unfinished.request = nil
+        _ = await send(request)
+    }
+
+    /// What stops the flow on a step, `nil` when it isn't to be stopped.
+    private func stopRequest(on step: DataEntryFlowStep) -> DataEntryFlowServerRequest? {
+        if case .resume = start {
+            return nil
+        }
+        guard step.type != .createEntry, step.type != .abort, !step.flowId.isEmpty else {
+            return nil
+        }
+        return .delete(type: start.type, flowId: step.flowId)
     }
 
     /// Whether an event of the server's (`data_entry_flow_progressed`) is about this flow.
@@ -133,10 +150,13 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
                next.type != .unknown {
                 // The flow handed over to another, which goes on in its place.
                 start = .resume(type: next.type, flowId: next.flowId, handler: step.handler)
+                unfinished.request = nil
                 words = DataEntryFlowWords(start: start, translations: words.translations)
                 await show(send(.fetch(type: next.type, flowId: next.flowId)))
                 return
             }
+            // Before the words are read: the page may go away meanwhile.
+            unfinished.request = stopRequest(on: step)
             await loadTranslations(for: words.domain(of: step))
             if step.type == .form, self.step?.stepId != step.stepId || self.step?.flowId != step.flowId {
                 data = HADashboardFormField.initialData(for: step.dataSchema)

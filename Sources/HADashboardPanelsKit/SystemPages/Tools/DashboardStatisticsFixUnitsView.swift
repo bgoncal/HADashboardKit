@@ -55,7 +55,7 @@ struct DashboardStatisticsFixUnitsView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 Button {
                     dismiss()
@@ -80,8 +80,6 @@ struct DashboardStatisticsFixUnitsView<Host: DashboardSystemPagesHost>: View {
                 .buttonStyle(.primaryButton)
                 .disabled(isFixing || action == nil)
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.statisticsFixUnitsTitle)
         .navigationBarTitleDisplayMode(.inline)

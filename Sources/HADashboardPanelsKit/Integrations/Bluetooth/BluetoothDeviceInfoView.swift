@@ -61,7 +61,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.one) {
                 Button(strings.copyToClipboard) {
                     UIPasteboard.general.string = BluetoothDeviceInfoText.json(advertisement.value)
@@ -76,8 +76,6 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                     .buttonStyle(.haCompact())
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.deviceInformation)
         .navigationBarTitleDisplayMode(.inline)

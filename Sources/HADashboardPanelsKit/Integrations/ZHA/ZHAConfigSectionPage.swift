@@ -42,7 +42,7 @@ public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                             label: { field, _ in word(field.name) ?? field.name }
                         )
                     }
-                    .safeAreaInset(edge: .bottom) {
+                    .dashboardBottomButtons {
                         HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
                             Task {
                                 await save(configuration)
@@ -50,8 +50,6 @@ public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         }
                         .disabled(saveState == .inProgress)
                         .frame(maxWidth: .infinity)
-                        .padding(DesignSystem.Spaces.two)
-                        .background(.bar)
                     }
                 } else {
                     HAEmptyStateView(icon: .tuneIcon, description: integrationsStrings.failedToLoad) {}

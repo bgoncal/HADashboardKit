@@ -81,7 +81,7 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                 .background(FrontendColors.primaryBackgroundColor.color)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if let shown, !shown.failed.isEmpty, host.context.hass.user?.isAdmin == true {
                 Button {
                     openIntegrations()
@@ -90,9 +90,6 @@ public struct DashboardStartupProgressPage<Host: DashboardPanelsHost>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondaryButton)
-                .padding(DesignSystem.Spaces.two)
-                .haThemedText()
-                .background(FrontendColors.primaryBackgroundColor.color)
             }
         }
         .navigationTitle(strings.startup.details)

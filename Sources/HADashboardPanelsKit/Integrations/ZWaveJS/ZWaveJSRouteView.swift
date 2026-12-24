@@ -22,7 +22,7 @@ public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
         case let .dashboard(configEntry):
             ZWaveJSDashboardPage(host: host, entryId: configEntry)
         case let .add(configEntry):
-            ZWaveJSAddNodeSheet(host: host, entryId: configEntry)
+            ZWaveJSAddNodeSheet(host: host, entryId: configEntry, isPushed: true)
         case let .statistics(configEntry):
             ZWaveJSControllerStatisticsPage(host: host, entryId: configEntry)
         case let .logs(configEntry):

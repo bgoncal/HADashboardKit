@@ -9,7 +9,7 @@ extension View {
         isDestructive: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
-        safeAreaInset(edge: .bottom) {
+        dashboardBottomButtons {
             Group {
                 if isDestructive {
                     Button(action: action) {
@@ -24,8 +24,6 @@ extension View {
                 }
             }
             .disabled(isDisabled)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
     }
 }

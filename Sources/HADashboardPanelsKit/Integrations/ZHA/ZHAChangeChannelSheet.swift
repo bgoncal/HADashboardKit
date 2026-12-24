@@ -45,7 +45,7 @@ struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
             )
             .disabled(isMigrating)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HAProgressButton(strings.changeChannelDialogChangeChannel, state: isMigrating ? .inProgress : .idle) {
                 Task {
                     await change()
@@ -53,8 +53,6 @@ struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
             }
             .disabled(isMigrating)
             .frame(maxWidth: .infinity)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.changeChannelDialogTitle)
         .navigationBarTitleDisplayMode(.inline)

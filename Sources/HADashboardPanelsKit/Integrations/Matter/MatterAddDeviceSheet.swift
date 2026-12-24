@@ -2,8 +2,8 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The dialog that adds a Matter device (`dialog-matter-add-device` with its steps in
-/// `matter-add-device/`), in a sheet with a navigation stack of its own: whether the device is new
-/// or already in another controller; for one in another controller, which (Google Home, Apple
+/// `matter-add-device/`), in a sheet with a navigation stack of its own or pushed on one: whether the
+/// device is new or already in another controller; for one in another controller, which (Google Home, Apple
 /// Home, another), how to share it from there, and the setup code that controller gives, with
 /// which the device is commissioned on the network; then that it is being added.
 ///
@@ -20,9 +20,13 @@ public struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     @State private var step = MatterAddDeviceStep.main
     @State private var code = ""
     @State private var error: String?
+    private let isPushed: Bool
 
-    public init(host: Host) {
+    /// - Parameter isPushed: Whether the page is pushed on a stack, whose back button then leaves
+    ///   it.
+    public init(host: Host, isPushed: Bool = false) {
         self.host = host
+        self.isPushed = isPushed
     }
 
     private var strings: DashboardMatterStrings {
@@ -33,7 +37,7 @@ public struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         IntegrationPageScroll {
             content
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if step.takesCode {
                 bar(strings.addDeviceAddDevice, isDisabled: code.isEmpty) {
                     Task {
@@ -52,14 +56,18 @@ public struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        // Between the steps the page has its own way back.
+        .navigationBarBackButtonHidden(isPushed && step.back != nil)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                if let back = step.back {
+            if let back = step.back {
+                ToolbarItem(placement: .cancellationAction) {
                     Button(integrationsStrings.back) {
                         code = ""
                         step = back
                     }
-                } else {
+                }
+            } else if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
                     CloseButton()
                 }
             }
@@ -178,8 +186,6 @@ public struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         }
         .buttonStyle(.primaryButton)
         .disabled(isDisabled)
-        .padding(DesignSystem.Spaces.two)
-        .background(.bar)
     }
 
     /// As the frontend: the device is commissioned on the network only (it is already on one),

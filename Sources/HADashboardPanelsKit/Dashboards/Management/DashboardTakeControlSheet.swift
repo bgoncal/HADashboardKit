@@ -79,7 +79,7 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
                 .padding(DesignSystem.Spaces.two)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .safeAreaInset(edge: .bottom) {
+            .dashboardBottomButtons {
                 if mode != .yaml {
                     Button {
                         Task {
@@ -91,8 +91,6 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
                     }
                     .buttonStyle(.primaryButton)
                     .disabled(isSaving)
-                    .padding(DesignSystem.Spaces.two)
-                    .background(.bar)
                 }
             }
             .navigationTitle(strings.takeControlHeader)
@@ -110,6 +108,7 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     private func save() async {

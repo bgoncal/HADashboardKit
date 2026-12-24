@@ -48,7 +48,7 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button {
                 Task {
                     await download()
@@ -59,8 +59,6 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
             }
             .buttonStyle(.primaryButton)
             .disabled(key.isEmpty || isChecking)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.downloadTitle)
         .navigationBarTitleDisplayMode(.inline)

@@ -81,7 +81,7 @@ struct DashboardStatisticsClearRangeView<Host: DashboardSystemPagesHost>: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 Button {
                     dismiss()
@@ -107,8 +107,6 @@ struct DashboardStatisticsClearRangeView<Host: DashboardSystemPagesHost>: View {
                 .buttonStyle(.negativeButton)
                 .disabled(isBusy || !isValid || !hasData)
             }
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.statisticsClearRangeTitle)
         .navigationBarTitleDisplayMode(.inline)

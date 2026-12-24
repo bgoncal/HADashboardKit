@@ -56,14 +56,12 @@ struct DashboardCloudAlreadyConnectedView: View {
             .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             Button(action: onLogInHere) {
                 Text(cloud.alreadyConnectedLogInHere)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primaryButton(fill: .haErrorColor))
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(cloud.alreadyConnectedHeading)
         .navigationBarTitleDisplayMode(.inline)

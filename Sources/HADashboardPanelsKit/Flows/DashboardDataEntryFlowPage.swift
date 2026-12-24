@@ -6,8 +6,9 @@ import SwiftUI
 /// `step-flow-create-entry` and `step-flow-abort`: under the system's bar, the step's title in it,
 /// its description, its form or its choices, and the button that answers it at the bottom.
 ///
-/// It is shown in a navigation stack of its own, in a sheet. Leaving it before the flow is done
-/// stops the flow on the server; `onFinish` is told how it ended.
+/// It is shown in a navigation stack of its own, in a sheet, or pushed on one, where the stack's
+/// back button takes the place of the close button. Leaving it before the flow is done stops the
+/// flow on the server; `onFinish` is told how it ended.
 public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -16,12 +17,22 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
     @ObservedObject private var host: Host
     @StateObject private var model: DashboardDataEntryFlowModel
     @State private var sources = DashboardSelectorSources()
+    private let isPushed: Bool
     private let onFinish: (DataEntryFlowStep?) -> Void
 
-    /// - Parameter onFinish: Called once the page is left, with the step the flow ended on when it
-    ///   is done (`create_entry` or `abort`), `nil` when it was left before.
-    public init(host: Host, start: DataEntryFlowStart, onFinish: @escaping (DataEntryFlowStep?) -> Void = { _ in }) {
+    /// - Parameters:
+    ///   - isPushed: Whether the page is pushed on a stack, whose back button then leaves it.
+    ///   - onFinish: Called once the page is closed, with the step the flow ended on when it is
+    ///     done (`create_entry` or `abort`), `nil` when it was closed before. Going back from an
+    ///     unfinished flow doesn't call it.
+    public init(
+        host: Host,
+        start: DataEntryFlowStart,
+        isPushed: Bool = false,
+        onFinish: @escaping (DataEntryFlowStep?) -> Void = { _ in }
+    ) {
         self.host = host
+        self.isPushed = isPushed
         _model = StateObject(wrappedValue: DashboardDataEntryFlowModel(start: start) { request in
             await host.dataEntryFlow(request)
         })
@@ -29,8 +40,9 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
     }
 
     /// A page driven by a model of the caller's, for previews and tests.
-    init(host: Host, model: DashboardDataEntryFlowModel) {
+    init(host: Host, model: DashboardDataEntryFlowModel, isPushed: Bool = false) {
         self.host = host
+        self.isPushed = isPushed
         _model = StateObject(wrappedValue: model)
         self.onFinish = { _ in }
     }
@@ -56,7 +68,7 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             if let step = model.step, let action = primaryAction(step) {
                 Button {
                     action.run()
@@ -66,17 +78,19 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
                 }
                 .buttonStyle(.primaryButton)
                 .disabled(model.isSending)
-                .padding(DesignSystem.Spaces.two)
-                .background(.bar)
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        // A flow that is done has nothing to go back to: the button at the bottom ends it.
+        .navigationBarBackButtonHidden(isPushed && model.isDone)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                // The system's close mark, whether the flow is done or left unfinished.
-                CloseButton(alternativeAction: close)
-                    .accessibilityLabel(model.isDone ? flow.close : flow.cancel)
+            if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    // The system's close mark, whether the flow is done or left unfinished.
+                    CloseButton(alternativeAction: close)
+                        .accessibilityLabel(model.isDone ? flow.close : flow.cancel)
+                }
             }
         }
         .interactiveDismissDisabled(model.isSending)

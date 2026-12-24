@@ -36,7 +36,7 @@ public struct ZHAAddGroupPage<Host: DashboardIntegrationsHost>: View {
                 selection: $selection
             )
         }
-        .safeAreaInset(edge: .bottom) {
+        .dashboardBottomButtons {
             HAProgressButton(strings.groupsCreate, state: isCreating ? .inProgress : .idle) {
                 Task {
                     await create()
@@ -44,8 +44,6 @@ public struct ZHAAddGroupPage<Host: DashboardIntegrationsHost>: View {
             }
             .disabled(name.isEmpty || isCreating)
             .frame(maxWidth: .infinity)
-            .padding(DesignSystem.Spaces.two)
-            .background(.bar)
         }
         .navigationTitle(strings.groupsCreateGroup)
         .navigationBarTitleDisplayMode(.inline)
