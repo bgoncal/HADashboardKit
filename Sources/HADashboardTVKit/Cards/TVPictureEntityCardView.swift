@@ -63,7 +63,7 @@ struct TVPictureEntityCardView: View {
         if let camera {
             return .camera(entityId: camera)
         }
-        return (card.image ?? entity.entity?.attributes.dictionary["entity_picture"] as? String)
+        return (card.imageSource?.source ?? entity.entity?.attributes.dictionary["entity_picture"] as? String)
             .map(DashboardImageSource.serverPath)
     }
 }
