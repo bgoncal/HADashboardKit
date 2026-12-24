@@ -43,8 +43,9 @@ television's, in the user's language.
 - **The area the television is in** can be given to the home (`TVFeaturedArea`), which shows it under the
   summaries in two rows at most, from each kind of thing in turn.
 - **A page has the frontend's background behind it** (`TVPageBackground`): the view's own, the dashboard's, or
-  the theme's. A picture is blurred at the top, has a black layer over it on every theme, and what is written on the page itself
-  rather than on a card (`onPage()`) is then light. Gradients and colours are drawn as they are.
+  the theme's. A picture is blurred at the top (`TVBlurredBackgroundView`) and has a black layer over it on
+  every theme, and what is written on the page itself rather than on a card (`onPage()`) is then light.
+  Gradients and colours are drawn as they are.
 - **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
   What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
 - **A graph is one stop.** Every graph card makes a `TVGraph` of what the server answers and hands it to
