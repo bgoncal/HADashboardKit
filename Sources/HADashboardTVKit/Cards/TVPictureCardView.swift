@@ -17,7 +17,7 @@ struct TVPictureCardView: View {
     }
 
     var body: some View {
-        let path = entity.entity?.attributes.dictionary["entity_picture"] as? String ?? card.image
+        let path = entity.entity?.attributes.dictionary["entity_picture"] as? String ?? card.imageSource?.source
         Button {
             context.run(card.tapAction)
         } label: {
