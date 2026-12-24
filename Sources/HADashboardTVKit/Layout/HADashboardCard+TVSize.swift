@@ -48,7 +48,9 @@ extension HADashboardCard {
         switch content {
         case .clock, .date, .statistic:
             return Self.minimumColumns
-        case .markdown, .emptyState, .verticalStack, .horizontalStack, .grid, .starting, .recoveryMode, .glance:
+        case .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid, .starting,
+             .recoveryMode,
+             .glance:
             return TVDashboardMetrics.columns
         default:
             return isTile ? Self.minimumColumns : TVDashboardMetrics.sectionColumns

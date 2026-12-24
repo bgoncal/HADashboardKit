@@ -68,5 +68,34 @@ public enum TVDashboardPreviewFixtures {
             ]],
         ],
     ])
+
+    /// Every kind of card with a picture. Whoever shows it says what the pictures are.
+    public static let picturesView: HADashboardView = HADashboardParser.view(from: [
+        "type": "sections",
+        "sections": [
+            ["cards": [
+                ["type": "heading", "heading": "Outside", "icon": "mdi:home-outline"],
+                [
+                    "type": "picture-glance", "title": "Front door", "image": "/local/porch.png",
+                    "entities": ["lock.front_door", "light.ceiling", "cover.blinds", "sensor.temperature"],
+                ],
+                ["type": "picture", "image": "/local/hills.png", "alt_text": "Hills"],
+            ]],
+            ["cards": [
+                ["type": "heading", "heading": "Ground floor", "icon": "mdi:floor-plan"],
+                ["type": "picture-elements", "image": "/local/floorplan.png", "elements": [
+                    ["type": "state-icon", "entity": "light.ceiling", "style": ["top": "30%", "left": "25%"]],
+                    ["type": "state-icon", "entity": "light.floor_lamp", "style": ["top": "2%", "left": "60%"]],
+                    ["type": "state-label", "entity": "sensor.temperature", "style": ["top": "60%", "left": "70%"]],
+                    ["type": "state-icon", "entity": "lock.front_door", "style": ["top": "88%", "left": "45%"]],
+                    ["type": "icon", "icon": "mdi:compass", "style": ["top": "10%", "left": "94%"]],
+                    [
+                        "type": "action-button", "title": "All off", "action": "light.turn_off",
+                        "style": ["top": "90%", "left": "90%"],
+                    ],
+                ]],
+            ]],
+        ],
+    ])
 }
 #endif

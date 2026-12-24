@@ -10,10 +10,11 @@ final class DemoHost: ObservableObject {
     @Published var message: String?
 
     let context = TVDashboardPreviewFixtures.context
-    let view = TVDashboardPreviewFixtures.view
+    let view = DemoPage.current.view
 
     init() {
         context.perform = { [weak self] in self?.handle($0) }
+        context.loadImageData = { DemoPicture.data(for: $0) }
     }
 
     private func handle(_ request: DashboardActionRequest) {

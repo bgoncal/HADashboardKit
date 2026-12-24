@@ -56,6 +56,16 @@ struct TVDashboardCardView: View {
             TVMediaCardView(card: media, entity: states.observable(for: media.entity))
         case let .pictureEntity(picture):
             TVPictureEntityCardView(card: picture, entity: states.observable(for: picture.entity))
+        case let .picture(picture):
+            TVPictureCardView(card: picture, entity: states.observable(for: picture.imageEntity ?? ""))
+        case let .pictureGlance(glance):
+            TVPictureGlanceCardView(
+                card: glance,
+                entity: states.observable(for: glance.entity ?? ""),
+                imageEntity: states.observable(for: glance.imageEntity ?? "")
+            )
+        case let .pictureElements(picture):
+            TVPictureElementsCardView(card: picture, states: states)
         case let .area(area):
             let registered = context.hass.area(area.area)
             TVAreaCardView(

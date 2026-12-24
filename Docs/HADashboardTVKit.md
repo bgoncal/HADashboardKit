@@ -38,6 +38,10 @@ television's, in the user's language.
   narrow screen, as the home has its summaries, shows it there. Any other sidebar comes last.
 - **A card that only shows something takes focus too.** A page scrolls to whatever has it, so what
   could not take it might never come on screen.
+- **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
+  What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
+- **On a floor plan the card moves the focus itself** (`TVFocusMove`). The system only looks straight ahead,
+  and the elements of a picture are rarely in line with each other.
 - **Pages are not lazy.** A lazy stack guesses the height of what it has not drawn, and the page then
   moves under the focus.
 - **It has no design system.** `HADesignSystemKit` is not built for tvOS. Colours come from the

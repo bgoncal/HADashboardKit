@@ -23,6 +23,13 @@ enum TVDashboardMetrics {
     static let iconSize: CGFloat = 44
     static let iconCircle: CGFloat = 68
     static let focusedScale: CGFloat = 1.06
+    /// The same for a card with a border, which is mostly a large one.
+    static let borderedScale: CGFloat = 1.03
+    static let borderWidth: CGFloat = 5
+    /// The tallest a picture is drawn, so that all of it is on the screen at once.
+    static let maximumPictureHeight: CGFloat = 860
+    /// How many points of the television a CSS pixel is: what a browser draws in 56 is a row of 116.
+    static let pointsPerPixel: CGFloat = 2
 
     /// The height of a card that asks for a number of rows, the gaps between them included.
     static func height(rows: Int) -> CGFloat {

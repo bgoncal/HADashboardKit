@@ -11,19 +11,20 @@ struct TVCardSurface<Label: View>: View {
     let isPressed: Bool
     let fill: Color?
     let cornerRadius: CGFloat
+    var focus = TVCardFocus.light
 
     var body: some View {
         label
-            .environment(\.isCardFocused, isFocused)
+            .environment(\.isCardFocused, isLight)
             .background(
-                isFocused ? Color.white : fill ?? theme.color(.card),
+                isLight ? Color.white : fill ?? theme.color(.card),
                 in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             )
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             // What fills its card with a picture has no background to turn light.
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(isFocused ? 1 : 0), lineWidth: 5)
+                    .strokeBorder(.white.opacity(isFocused ? 1 : 0), lineWidth: TVDashboardMetrics.borderWidth)
             }
             .scaleEffect(scale)
             .shadow(color: .black.opacity(isFocused ? 0.45 : 0), radius: 24, y: 16)
@@ -35,7 +36,11 @@ struct TVCardSurface<Label: View>: View {
         guard isFocused, !reduceMotion else {
             return 1
         }
-        return isPressed ? 1 : TVDashboardMetrics.focusedScale
+        return isPressed ? 1 : focus == .light ? TVDashboardMetrics.focusedScale : TVDashboardMetrics.borderedScale
+    }
+
+    private var isLight: Bool {
+        isFocused && focus == .light
     }
 }
 
