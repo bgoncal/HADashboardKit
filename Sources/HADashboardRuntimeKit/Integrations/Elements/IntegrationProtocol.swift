@@ -14,6 +14,16 @@ public enum IntegrationProtocol: String, CaseIterable, Sendable {
         self = domain.flatMap(Self.init(rawValue:)) ?? .unknown
     }
 
+    /// The protocol a standard of a brand's devices (`iot_standards`) is added through
+    /// (`standardToDomain`).
+    public init(standard: String) {
+        switch standard {
+        case "zigbee": self = .zha
+        case "zwave": self = .zwaveJS
+        default: self.init(domain: standard)
+        }
+    }
+
     /// The protocols the frontend lists, without ``unknown``.
     public static let offered: [IntegrationProtocol] = [.zha, .zwaveJS, .matter]
 

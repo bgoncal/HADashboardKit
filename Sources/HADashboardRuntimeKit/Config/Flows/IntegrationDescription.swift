@@ -61,9 +61,72 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
         )
     }
 
-    /// Whether it is a brand grouping several integrations rather than one.
+    /// Whether it is a brand rather than an integration: it groups several, or its devices are
+    /// added through a standard.
     public var isBrand: Bool {
-        !integrations.isEmpty
+        type == nil && (!integrations.isEmpty || !iotStandards.isEmpty)
+    }
+
+    /// Whether the list shows it without a search. An integration set up in YAML is only found by
+    /// searching, and hardware sets itself up.
+    public var isListed: Bool {
+        type != .hardware && (hasConfigFlow || !iotStandards.isEmpty || supportedBy != nil)
+    }
+
+    /// The rows of its page, in the frontend's order: the standards its devices speak, a brand's
+    /// integrations with those that have a flow first, and for an integration its own set-up.
+    public var pageRows: [IntegrationPageRow] {
+        var rows = iotStandards
+            .map(IntegrationProtocol.init(standard:))
+            .filter { $0 != .unknown }
+            .map(IntegrationPageRow.addDevice)
+        let children = integrations.filter { $0.type != .hardware }
+        rows += children.filter(\.hasConfigFlow).map(IntegrationPageRow.integration)
+        rows += children.filter { !$0.hasConfigFlow }.map(IntegrationPageRow.integration)
+        let own = IntegrationProtocol(domain: domain)
+        if own != .unknown, !rows.contains(.addDevice(own)) {
+            rows.append(.addDevice(own))
+        }
+        if hasConfigFlow {
+            rows.append(.setUp(self))
+        }
+        return rows
+    }
+
+    /// The integrations whose discovered devices its page shows.
+    public var flowDomains: Set<String> {
+        guard !integrations.isEmpty else {
+            return [domain]
+        }
+        // HomeKit devices are not Apple's, though Apple's brand lists the integration.
+        return Set(integrations.map(\.domain)).subtracting(domain == "apple" ? ["homekit_controller"] : [])
+    }
+
+    /// The same with its integrations taken from `others` where a custom one is among them.
+    func replacingIntegrations(with others: [String: IntegrationDescription]) -> IntegrationDescription {
+        guard integrations.contains(where: { others[$0.domain]?.isCustom == true }) else {
+            return self
+        }
+        return IntegrationDescription(
+            domain: domain,
+            name: name,
+            hasConfigFlow: hasConfigFlow,
+            type: type,
+            supportedBy: supportedBy,
+            integrations: integrations
+                .map { child in others[child.domain].flatMap { $0.isCustom ? $0 : nil } ?? child }
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
+            iotStandards: iotStandards,
+            isSingleConfigEntry: isSingleConfigEntry,
+            isCustom: isCustom
+        )
+    }
+
+    /// Whether its name or its domain starts with the query.
+    func starts(with query: String) -> Bool {
+        [name, domain].contains {
+            $0.range(of: query, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil
+        }
     }
 
     /// Whether a search finds it: in its name or its domain, or in one of its integrations'.
