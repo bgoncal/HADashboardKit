@@ -13,9 +13,11 @@
 		B00D6D37901CA7F5FC99C73F /* HADashboardTVKitDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F46B082D62C675707FB04B6 /* HADashboardTVKitDemoApp.swift */; };
 		B6858FC8C600B1A26A10AD73 /* DemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED93951E301E7F25C737449 /* DemoPage.swift */; };
 		C87A96727336468231FDC70B /* HADashboardTVKit in Frameworks */ = {isa = PBXBuildFile; productRef = 121528BDEDA2EA07E3462953 /* HADashboardTVKit */; };
+		CA205D4B3D852A76D481DAED /* DemoRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F038DC52CCEDBC8BBEDFA2 /* DemoRecorder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		07F038DC52CCEDBC8BBEDFA2 /* DemoRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecorder.swift; sourceTree = "<group>"; };
 		2609966F893652113399FF91 /* DemoRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRootView.swift; sourceTree = "<group>"; };
 		3F46B082D62C675707FB04B6 /* HADashboardTVKitDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HADashboardTVKitDemoApp.swift; sourceTree = "<group>"; };
 		6C3996EAD97137AC8C462F8F /* DemoHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHost.swift; sourceTree = "<group>"; };
@@ -43,6 +45,7 @@
 				6C3996EAD97137AC8C462F8F /* DemoHost.swift */,
 				8ED93951E301E7F25C737449 /* DemoPage.swift */,
 				8A9F7453681E2C8EB78947DA /* DemoPicture.swift */,
+				07F038DC52CCEDBC8BBEDFA2 /* DemoRecorder.swift */,
 				2609966F893652113399FF91 /* DemoRootView.swift */,
 				3F46B082D62C675707FB04B6 /* HADashboardTVKitDemoApp.swift */,
 			);
@@ -141,6 +144,7 @@
 				3BFC0F9E378C815DBD592930 /* DemoHost.swift in Sources */,
 				B6858FC8C600B1A26A10AD73 /* DemoPage.swift in Sources */,
 				78C6E46156F113FE4AECE8FA /* DemoPicture.swift in Sources */,
+				CA205D4B3D852A76D481DAED /* DemoRecorder.swift in Sources */,
 				64A246DC1F1E9436C36CD656 /* DemoRootView.swift in Sources */,
 				B00D6D37901CA7F5FC99C73F /* HADashboardTVKitDemoApp.swift in Sources */,
 			);

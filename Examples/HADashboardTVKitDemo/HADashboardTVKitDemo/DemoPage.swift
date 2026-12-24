@@ -5,6 +5,7 @@ import HADashboardTVKit
 enum DemoPage: String {
     case home
     case pictures
+    case graphs
 
     static var current: DemoPage {
         UserDefaults.standard.string(forKey: "page").flatMap(DemoPage.init) ?? .home
@@ -15,6 +16,7 @@ enum DemoPage: String {
         switch self {
         case .home: TVDashboardPreviewFixtures.view
         case .pictures: TVDashboardPreviewFixtures.picturesView
+        case .graphs: TVDashboardPreviewFixtures.graphsView
         }
     }
 }

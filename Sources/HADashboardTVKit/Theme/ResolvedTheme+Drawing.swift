@@ -29,5 +29,12 @@ extension ResolvedTheme {
         }
         return (color(of: "\(name)-color") ?? color(css: name)).map(Color.init)
     }
+
+    /// The colour of a graph's lines and bars by their place, the frontend's `--color-1` and on.
+    func graphColor(_ index: Int) -> Color {
+        color(of: "color-\(index % Self.graphColorCount + 1)").map(Color.init) ?? .blue
+    }
+
+    private static let graphColorCount = 54
 }
 #endif

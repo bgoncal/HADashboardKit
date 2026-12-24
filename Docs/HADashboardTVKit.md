@@ -40,6 +40,9 @@ television's, in the user's language.
   could not take it might never come on screen.
 - **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
   What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
+- **A graph is one stop.** Every graph card makes a `TVGraph` of what the server answers and hands it to
+  `TVGraphCard`, which draws it and opens it over the whole screen (`TVGraphDetailsView`): there left and
+  right move a line through time, the values at that moment are written large, and up goes to other ranges.
 - **On a floor plan the card moves the focus itself** (`TVFocusMove`). The system only looks straight ahead,
   and the elements of a picture are rarely in line with each other.
 - **Pages are not lazy.** A lazy stack guesses the height of what it has not drawn, and the page then

@@ -38,7 +38,20 @@ public enum TVDashboardPreviewFixtures {
             "friendly_name": "Temperature", "icon": "mdi:thermometer", "device_class": "temperature",
             "unit_of_measurement": "°C",
         ]),
-    ]
+        entity("sensor.kitchen", "19.1", [
+            "friendly_name": "Kitchen", "icon": "mdi:thermometer", "device_class": "temperature",
+            "unit_of_measurement": "°C",
+        ]),
+        entity("sensor.heat_pump", "812.4", [
+            "friendly_name": "Heat pump", "icon": "mdi:heat-pump", "device_class": "energy",
+            "unit_of_measurement": "kWh",
+        ]),
+    ] + ["oven": "820", "washer": "0.46", "fridge": "210"].sorted { $0.key < $1.key }.map { name, power in
+        entity("sensor.\(name)", power, [
+            "friendly_name": name.capitalized, "icon": "mdi:flash", "device_class": "power",
+            "unit_of_measurement": name == "washer" ? "kW" : "W",
+        ])
+    }
 
     public static let context: DashboardContext = {
         // Which icon an entity has is its host's to say: here, the one written on it.
@@ -94,6 +107,39 @@ public enum TVDashboardPreviewFixtures {
                         "style": ["top": "90%", "left": "90%"],
                     ],
                 ]],
+            ]],
+        ],
+    ])
+
+    /// Every kind of graph. Whoever shows it says what the server recorded.
+    public static let graphsView: HADashboardView = HADashboardParser.view(from: [
+        "type": "sections",
+        "sections": [
+            ["cards": [
+                ["type": "heading", "heading": "Climate and power", "icon": "mdi:chart-line"],
+                [
+                    "type": "history-graph", "title": "Last 24 hours",
+                    "entities": ["sensor.temperature", "sensor.kitchen", "lock.front_door", "climate.living_room"],
+                ],
+                [
+                    "type": "statistics-graph", "title": "Heat pump, this week", "days_to_show": 7,
+                    "period": "day", "chart_type": "bar", "stat_types": ["change"], "entities": ["sensor.heat_pump"],
+                ],
+                ["type": "statistic", "entity": "sensor.temperature", "stat_type": "mean"],
+                ["type": "statistic", "entity": "sensor.heat_pump", "stat_type": "change", "name": "Heat pump"],
+                [
+                    "type": "distribution", "title": "Power right now",
+                    "entities": ["sensor.oven", "sensor.washer", "sensor.fridge"],
+                ],
+                [
+                    "type": "statistics-graph",
+                    "title": "Range",
+                    "days_to_show": 30,
+                    "period": "day",
+                    "stat_types": ["mean", "min", "max"],
+                    "entities": ["sensor.temperature"],
+                ],
+                ["type": "history-graph", "title": "Nothing recorded", "entities": ["sensor.oven"]],
             ]],
         ],
     ])

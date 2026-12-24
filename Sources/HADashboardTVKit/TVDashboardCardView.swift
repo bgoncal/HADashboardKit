@@ -94,6 +94,18 @@ struct TVDashboardCardView: View {
             )
         case let .toggleGroup(group):
             TVToggleGroupCardView(card: group, states: states)
+        case let .historyGraph(graph):
+            TVHistoryGraphCardView(card: graph)
+        case let .statisticsGraph(graph):
+            TVStatisticsGraphCardView(card: graph)
+        case let .statistic(statistic):
+            TVStatisticCardView(
+                card: statistic,
+                config: card.raw,
+                entity: states.observable(for: statistic.entity)
+            )
+        case let .distribution(distribution):
+            TVDistributionCardView(card: distribution, states: states)
         case .clock:
             TVClockCardView()
         case let .conditional(conditional):

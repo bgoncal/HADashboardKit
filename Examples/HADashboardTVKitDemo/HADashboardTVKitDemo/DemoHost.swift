@@ -15,6 +15,9 @@ final class DemoHost: ObservableObject {
     init() {
         context.perform = { [weak self] in self?.handle($0) }
         context.loadImageData = { DemoPicture.data(for: $0) }
+        context.loadStateHistory = { DemoRecorder.history(of: $0, hours: $1) }
+        context.loadStatisticsDuringPeriod = { DemoRecorder.statistics($0) }
+        context.loadStatisticDuringPeriod = { _ in ["mean": 15.64, "change": 214.2] }
     }
 
     private func handle(_ request: DashboardActionRequest) {
