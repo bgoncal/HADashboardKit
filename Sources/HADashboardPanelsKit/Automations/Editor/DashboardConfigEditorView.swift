@@ -13,6 +13,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @ObservedObject private var host: Host
     @StateObject private var model: DashboardAutomationEditorModel
     private let add: AutomationsAddElement?
+    /// Whether it is pushed on a stack rather than the root of a sheet.
+    private let isPushed: Bool
     @State private var showsYAML = false
     /// Why the name is being asked, while it is.
     @State private var naming: DashboardAutomationNaming?
@@ -31,8 +33,9 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @State private var copy: HADashboardValue?
     @State private var showsCopy = false
 
-    init(host: Host, kind: ConfigAutomationKind, source: DashboardEditorSource) {
+    init(host: Host, kind: ConfigAutomationKind, source: DashboardEditorSource, isPushed: Bool = true) {
         self.host = host
+        self.isPushed = isPushed
         _model = StateObject(wrappedValue: DashboardAutomationEditorModel(kind: kind, source: source) { request in
             await host.automations(request)
         })
@@ -77,7 +80,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         // Without its button there is no swipe back either, which would drop the changes unasked.
         .navigationBarBackButtonHidden(model.isDirty || webAddress != nil)
-        .interactiveDismissDisabled(webAddress != nil)
+        .interactiveDismissDisabled(model.isDirty || webAddress != nil)
         .toolbar(webAddress == nil ? .automatic : .hidden, for: .navigationBar, .tabBar)
         .toolbar {
             if model.isDirty {
@@ -85,6 +88,10 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                     Button(editor.cancel) {
                         askAboutChanges(before: .leave)
                     }
+                }
+            } else if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton()
                 }
             }
             ToolbarItem(placement: .confirmationAction) {

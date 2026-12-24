@@ -7,16 +7,21 @@ import SwiftUI
 public struct DashboardScriptEditorPage<Host: DashboardAutomationsHost>: View {
     @ObservedObject private var host: Host
     private let source: DashboardEditorSource
+    private let isPushed: Bool
 
-    /// - Parameter isExpanded: the frontend's `?expanded=1`, which unfolds every row; the rows
-    ///   here open on a screen of their own, so there is nothing to unfold.
-    public init(host: Host, source: DashboardEditorSource, isExpanded: Bool = false) {
+    /// - Parameters:
+    ///   - isExpanded: the frontend's `?expanded=1`, which unfolds every row; the rows here open on
+    ///     a screen of their own, so there is nothing to unfold.
+    ///   - isPushed: whether it is pushed on a stack. At the root of a sheet it is not, and is given
+    ///     a close button.
+    public init(host: Host, source: DashboardEditorSource, isExpanded: Bool = false, isPushed: Bool = true) {
         self.host = host
         self.source = source
+        self.isPushed = isPushed
     }
 
     public var body: some View {
-        DashboardConfigEditorView(host: host, kind: .script, source: source)
+        DashboardConfigEditorView(host: host, kind: .script, source: source, isPushed: isPushed)
     }
 }
 

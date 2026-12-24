@@ -11,9 +11,11 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case automationBlueprint
     case automationReadOnly
     case automationMissing
+    case automationInSheet
     case scriptEditor
     case sceneEditor
     case sceneNew
+    case sceneInSheet
     case triggerState
     case triggerPlatform
     case triggerUnknown
@@ -50,12 +52,20 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
                 stack(AutomationsRouteView(route: .automationShow(entityId: "automation.leave_home"), host: host))
             case .automationMissing:
                 stack(AutomationsRouteView(route: .automationEditor(id: "missing"), host: host))
+            case .automationInSheet:
+                stack(AutomationsRouteView(
+                    route: .automationEditor(id: "1700000000001"),
+                    host: host,
+                    isPushed: false
+                ))
             case .scriptEditor:
                 stack(AutomationsRouteView(route: .scriptEditor(id: "goodnight"), host: host))
             case .sceneEditor:
                 stack(AutomationsRouteView(route: .sceneEditor(id: "1700000000010"), host: host))
             case .sceneNew:
                 stack(AutomationsRouteView(route: .sceneEditor(id: nil), host: host))
+            case .sceneInSheet:
+                stack(AutomationsRouteView(route: .sceneEditor(id: "1700000000010"), host: host, isPushed: false))
             case .triggerState:
                 element(host, .trigger, config["triggers"]?.arrayValue?[1])
             case .triggerPlatform:

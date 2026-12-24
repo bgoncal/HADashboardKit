@@ -10,14 +10,24 @@ public struct AutomationsRouteView<Host: DashboardAutomationsHost>: View {
     @ObservedObject private var host: Host
     private let route: AutomationsRoute
     private let initialConfig: HADashboardValue?
+    private let isPushed: Bool
 
-    /// - Parameter initialConfig: what a new automation, script or scene starts with, when it is
-    ///   made from another (a duplicate, a blueprint): what the frontend keeps in memory between
-    ///   two pages, and no address says.
-    public init(route: AutomationsRoute, host: Host, initialConfig: HADashboardValue? = nil) {
+    /// - Parameters:
+    ///   - initialConfig: what a new automation, script or scene starts with, when it is made from
+    ///     another (a duplicate, a blueprint): what the frontend keeps in memory between two pages,
+    ///     and no address says.
+    ///   - isPushed: whether the page is pushed on a stack. At the root of a sheet it is not, and an
+    ///     editor draws its own way out, as it asks before what was changed is lost.
+    public init(
+        route: AutomationsRoute,
+        host: Host,
+        initialConfig: HADashboardValue? = nil,
+        isPushed: Bool = true
+    ) {
         self.route = route
         self.host = host
         self.initialConfig = initialConfig
+        self.isPushed = isPushed
     }
 
     public var body: some View {
@@ -27,7 +37,8 @@ public struct AutomationsRouteView<Host: DashboardAutomationsHost>: View {
                 DashboardAutomationEditorPage(
                     host: host,
                     source: id.map { .stored(id: $0) } ?? .new(initial: initialConfig, add: add),
-                    isExpanded: isExpanded
+                    isExpanded: isExpanded,
+                    isPushed: isPushed
                 )
             case let .automationShow(entityId):
                 DashboardAutomationEditorPage(host: host, source: .readOnly(entityId: entityId))
@@ -37,14 +48,15 @@ public struct AutomationsRouteView<Host: DashboardAutomationsHost>: View {
                 DashboardScriptEditorPage(
                     host: host,
                     source: id.map { .stored(id: $0) } ?? .new(initial: initialConfig, add: add),
-                    isExpanded: isExpanded
+                    isExpanded: isExpanded,
+                    isPushed: isPushed
                 )
             case let .scriptShow(entityId):
                 DashboardScriptEditorPage(host: host, source: .readOnly(entityId: entityId))
             case let .scriptTrace(id, runId):
                 DashboardTracePage(host: host, domain: .script, itemId: id, runId: runId)
             case let .sceneEditor(id):
-                DashboardSceneEditorPage(host: host, sceneId: id, initialConfig: initialConfig)
+                DashboardSceneEditorPage(host: host, sceneId: id, initialConfig: initialConfig, isPushed: isPushed)
             case .blueprints:
                 DashboardBlueprintsPage(host: host)
             case let .blueprintImport(url):

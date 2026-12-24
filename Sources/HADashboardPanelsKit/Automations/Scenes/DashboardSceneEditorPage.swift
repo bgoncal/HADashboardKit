@@ -13,15 +13,20 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     @StateObject private var model: DashboardSceneEditorModel
+    private let isPushed: Bool
     @State private var confirmsDelete = false
     @State private var confirmsLeave = false
     @State private var confirmsLive = false
     @State private var copy: HADashboardValue?
     @State private var showsCopy = false
 
-    /// - Parameter initialConfig: what a new scene starts with, when it is a copy of another.
-    public init(host: Host, sceneId: String?, initialConfig: HADashboardValue? = nil) {
+    /// - Parameters:
+    ///   - initialConfig: what a new scene starts with, when it is a copy of another.
+    ///   - isPushed: whether it is pushed on a stack. At the root of a sheet it is not, and is given
+    ///     a close button.
+    public init(host: Host, sceneId: String?, initialConfig: HADashboardValue? = nil, isPushed: Bool = true) {
         self.host = host
+        self.isPushed = isPushed
         _model = StateObject(wrappedValue: DashboardSceneEditorModel(
             sceneId: sceneId,
             initialConfig: initialConfig
@@ -64,12 +69,17 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(model.isDirty)
+        .interactiveDismissDisabled(model.isDirty)
         .toolbar {
             if model.isDirty {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(editor.cancel) {
                         confirmsLeave = true
                     }
+                }
+            } else if !isPushed {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton()
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
