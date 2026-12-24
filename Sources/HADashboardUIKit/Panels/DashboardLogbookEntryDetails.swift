@@ -41,6 +41,7 @@ public struct DashboardLogbookEntryDetails: View {
                             }
                         }
                 }
+                .haSoftTopEdge()
             }
         }
         .task {

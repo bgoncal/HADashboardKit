@@ -83,7 +83,7 @@ public struct DashboardLogbookPage<
                     )
                 })
                 .navigationTitle(title)
-                .dashboardBarStyle(isSolid: true)
+                .dashboardBarStyle()
                 .toolbar {
                     barItems
                     menuItems

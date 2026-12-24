@@ -77,6 +77,7 @@ struct DashboardHistorySourcesSheet: View {
                 DashboardTargetPicker(context: context, excluded: Set(target.items)) { target.add($0) }
             }
         }
+        .haSoftTopEdge()
     }
 
     /// One kind of what is picked, under its name and how many there are.

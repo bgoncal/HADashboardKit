@@ -88,7 +88,7 @@ public struct DashboardHistoryPage<
                     )
                 })
                 .navigationTitle(title)
-                .dashboardBarStyle(isSolid: true)
+                .dashboardBarStyle()
                 .toolbar {
                     barItems
                     menuItems

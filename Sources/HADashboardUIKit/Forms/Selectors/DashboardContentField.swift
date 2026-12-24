@@ -144,6 +144,7 @@ struct DashboardContentField: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .haSystemText()
     }
 

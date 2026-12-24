@@ -63,6 +63,7 @@ struct DashboardAutomationRenameSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     @ViewBuilder

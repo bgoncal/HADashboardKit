@@ -61,6 +61,7 @@ struct DashboardRawEditorSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .interactiveDismissDisabled(isDirty || isSaving)
         .onChange(of: session.document) { document in
             // It is another one than was written: somebody else's was taken instead, as was asked for.

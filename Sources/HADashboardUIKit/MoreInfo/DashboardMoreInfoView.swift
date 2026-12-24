@@ -47,6 +47,7 @@ public struct DashboardMoreInfoView: View {
                     Self.screen(for: destination, states: context.states)
                 }
         }
+        .haSoftTopEdge()
         .environment(\.dashboardMoreInfoPush) { path.append($0) }
         // On a screen behind one of the bar's buttons (history, settings, details…) a drag
         // is for the screen: it scrolls, or goes back. Only the details themselves are

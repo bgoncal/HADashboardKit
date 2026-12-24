@@ -65,6 +65,7 @@ public struct DashboardMediaPlayerJoinSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .onAppear {
             guard !hasStarted else {
                 return

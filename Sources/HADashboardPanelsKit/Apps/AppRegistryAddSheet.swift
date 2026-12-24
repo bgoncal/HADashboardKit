@@ -66,6 +66,7 @@ struct AppRegistryAddSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         // `preventScrimClose`: what was typed is not lost to a swipe.
         .interactiveDismissDisabled(isAdding || login != ContainerRegistryLogin())
     }

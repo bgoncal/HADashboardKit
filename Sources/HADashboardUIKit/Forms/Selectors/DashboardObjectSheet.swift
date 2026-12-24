@@ -58,6 +58,7 @@ struct DashboardObjectSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .haSystemText()
     }
 }

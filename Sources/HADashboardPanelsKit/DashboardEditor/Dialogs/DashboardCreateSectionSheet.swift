@@ -66,6 +66,7 @@ struct DashboardCreateSectionSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     private func text(_ key: String) -> some View {

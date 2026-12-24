@@ -41,6 +41,7 @@ struct RegistriesScheduleEditor: View {
             NavigationStack {
                 RegistriesScheduleBlockPage(week: week, source: target.source) { week = $0 }
             }
+            .haSoftTopEdge()
         }
         .sheet(item: $copying) { day in
             NavigationStack {
@@ -48,6 +49,7 @@ struct RegistriesScheduleEditor: View {
                     week = week.copying(day, to: targets)
                 }
             }
+            .haSoftTopEdge()
         }
     }
 

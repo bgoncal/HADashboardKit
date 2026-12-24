@@ -90,6 +90,7 @@ struct DashboardEditProfileSheet<Host: DashboardRegistriesHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .onChange(of: editor) { _ in
             error = nil
         }

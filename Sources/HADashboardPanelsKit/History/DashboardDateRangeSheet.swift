@@ -108,6 +108,7 @@ struct DashboardDateRangeSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     /// The day from one time to the other; an end not after the start is on the next day.

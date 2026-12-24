@@ -39,6 +39,7 @@ struct DashboardActionPicker: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 }
 

@@ -94,6 +94,7 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .onAppear {
             guard !hasStarted else {
                 return

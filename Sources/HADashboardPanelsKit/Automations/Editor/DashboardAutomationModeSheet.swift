@@ -49,6 +49,7 @@ struct DashboardAutomationModeSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     @ViewBuilder

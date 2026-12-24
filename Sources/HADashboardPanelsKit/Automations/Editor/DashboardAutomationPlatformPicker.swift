@@ -63,6 +63,7 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
                 await load()
             }
         }
+        .haSoftTopEdge()
     }
 
     /// What a new trigger or condition of an integration starts as: its name, and its options'

@@ -35,6 +35,7 @@ struct AppUninstallSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .presentationDetents([.medium])
     }
 }

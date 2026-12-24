@@ -63,6 +63,7 @@ struct DashboardEnergyRangeSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 }
 

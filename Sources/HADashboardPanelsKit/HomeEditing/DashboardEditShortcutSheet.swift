@@ -90,6 +90,7 @@ public struct DashboardEditShortcutSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     /// The pages as the picker lists them: by what they are called, with their address under, below

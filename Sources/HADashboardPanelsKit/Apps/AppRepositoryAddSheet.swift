@@ -49,6 +49,7 @@ struct AppRepositoryAddSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .interactiveDismissDisabled(isAdding)
         .presentationDetents([.medium])
     }

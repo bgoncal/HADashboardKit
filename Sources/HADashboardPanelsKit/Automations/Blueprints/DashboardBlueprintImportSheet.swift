@@ -67,6 +67,7 @@ struct DashboardBlueprintImportSheet<Host: DashboardAutomationsHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 
     @ViewBuilder

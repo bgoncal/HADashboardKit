@@ -35,6 +35,7 @@ struct DashboardEditorDialog<Content: View>: View {
                     }
                 }
         }
+        .haSoftTopEdge()
         .environment(\.dashboardSelectorViews, .dashboardConfig)
         .environment(\.dashboardSelectorSources, sources)
         .task {

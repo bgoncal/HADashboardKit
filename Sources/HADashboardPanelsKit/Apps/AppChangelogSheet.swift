@@ -20,6 +20,7 @@ struct AppChangelogSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 }
 

@@ -93,6 +93,7 @@ struct DashboardMoreInfoLightColorSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .haDialogSheet()
     }
 

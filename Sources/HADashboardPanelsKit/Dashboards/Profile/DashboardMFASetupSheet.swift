@@ -79,6 +79,7 @@ public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .task {
             await start()
         }

@@ -56,6 +56,7 @@ struct DashboardLogsDownloadSheet<Host: DashboardSystemPagesHost>: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .presentationDetents([.medium])
     }
 

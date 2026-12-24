@@ -48,6 +48,7 @@ struct DashboardSirenControlsSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .presentationDetents([.medium, .large])
         .haDialogSheet()
     }

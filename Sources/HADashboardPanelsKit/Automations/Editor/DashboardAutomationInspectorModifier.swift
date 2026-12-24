@@ -30,6 +30,7 @@ struct DashboardAutomationInspectorModifier<Editor: View>: ViewModifier {
                     NavigationStack {
                         blockEditor
                     }
+                    .haSoftTopEdge()
                     .id(focus.block?.id)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)

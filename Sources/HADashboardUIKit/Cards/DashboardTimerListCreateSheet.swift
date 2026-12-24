@@ -51,6 +51,7 @@ struct DashboardTimerListCreateSheet: View {
                 }
             }
         }
+        .haSoftTopEdge()
         .presentationDetents([.medium])
     }
 }
