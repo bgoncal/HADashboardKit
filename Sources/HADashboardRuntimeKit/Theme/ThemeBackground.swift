@@ -9,19 +9,28 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
     public var layers: [ThemeBackgroundLayer]
     /// How much of it shows over the page, 0 to 1.
     public var opacity: Double
+    /// Whether the layers stay where they are while the page scrolls over them, rather than being
+    /// laid out over all of the page and scrolling with it.
+    public var isFixed: Bool
 
-    public init(color: ThemeColor? = nil, layers: [ThemeBackgroundLayer] = [], opacity: Double = 1) {
+    public init(
+        color: ThemeColor? = nil,
+        layers: [ThemeBackgroundLayer] = [],
+        opacity: Double = 1,
+        isFixed: Bool = false
+    ) {
         self.color = color
         self.layers = layers
         self.opacity = opacity
+        self.isFixed = isFixed
     }
 
     /// Reads a `background` value with its `var()`s already followed: comma-separated layers, each
     /// a `url()`, a gradient or nothing, with its position, size, repeat and attachment in any
     /// order, and a colour in the last. `nil` when any of it cannot be read.
     ///
-    /// Whether it scrolls (`fixed`, `scroll`) is read and left out: a native page's background
-    /// always stays where it is.
+    /// One layer that is `fixed` fixes them all, as in the frontend, which looks for the word
+    /// anywhere in the value.
     public init?(css: String) {
         let parts = ThemeCSSList.split(css, at: ",")
         guard !parts.isEmpty else {
@@ -29,6 +38,7 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
         }
         var color: ThemeColor?
         var layers: [ThemeBackgroundLayer] = []
+        var isFixed = false
         for (index, part) in parts.enumerated() {
             guard let read = Self.layer(part) else {
                 return nil
@@ -43,8 +53,9 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
             if let layer = read.layer {
                 layers.append(layer)
             }
+            isFixed = isFixed || read.isFixed
         }
-        self.init(color: color, layers: layers)
+        self.init(color: color, layers: layers, isFixed: isFixed)
     }
 
     /// Reads what a dashboard or a view is configured with: the CSS it was written as, or a
@@ -80,7 +91,8 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
                 repeats: config.repeat == .repeat
             )],
             // The frontend ignores a zero, which would hide the picture it was set for.
-            opacity: config.opacity.flatMap { $0 > 0 ? min($0 / 100, 1) : nil } ?? 1
+            opacity: config.opacity.flatMap { $0 > 0 ? min($0 / 100, 1) : nil } ?? 1,
+            isFixed: config.attachment == .fixed
         )
     }
 
@@ -88,10 +100,18 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
 
     private static let mediaSourcePrefix = "media-source://"
 
-    private static func layer(_ text: String) -> (layer: ThemeBackgroundLayer?, color: ThemeColor?)? {
+    /// What one of the comma-separated parts says.
+    private struct Part {
+        var layer: ThemeBackgroundLayer?
+        var color: ThemeColor?
+        var isFixed: Bool
+    }
+
+    private static func layer(_ text: String) -> Part? {
         var content: ThemeBackgroundLayer.Content?
         var color: ThemeColor?
         var repeats = true
+        var isFixed = false
         var position: [String] = []
         var size: [String] = []
         var isAfterSlash = false
@@ -106,7 +126,8 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
                 isAfterSlash = true
             case "no-repeat": repeats = false
             case "repeat", "repeat-x", "repeat-y", "space", "round": repeats = true
-            case "fixed", "scroll", "local", "border-box", "padding-box", "content-box", "none": break
+            case "fixed": isFixed = true
+            case "scroll", "local", "border-box", "padding-box", "content-box", "none": break
             case "auto", "cover", "contain":
                 guard isAfterSlash else {
                     return nil
@@ -133,7 +154,7 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
         }
         guard let content else {
             // A colour, or `none`.
-            return (nil, color)
+            return Part(color: color, isFixed: isFixed)
         }
         var layer = ThemeBackgroundLayer(content: content, repeats: repeats)
         if !position.isEmpty {
@@ -148,7 +169,7 @@ public struct ThemeBackground: Equatable, Hashable, Sendable {
             }
             layer.size = read
         }
-        return (layer, color)
+        return Part(layer: layer, color: color, isFixed: isFixed)
     }
 
     private static func words(of text: String) -> [String] {

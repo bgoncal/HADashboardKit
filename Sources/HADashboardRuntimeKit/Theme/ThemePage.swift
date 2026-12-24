@@ -13,6 +13,8 @@ public struct ThemePage: Equatable, Hashable, Sendable {
     public let layers: [ThemeBackgroundLayer]
     /// How much of them shows over the page, 0 to 1.
     public let opacity: Double
+    /// Whether they stay where they are while the page scrolls over them.
+    public let isFixed: Bool
     /// Whether there is a background that could not be read: the page is then drawn in
     /// ``fallbackColor``.
     public let isUnreadable: Bool
@@ -36,6 +38,7 @@ public struct ThemePage: Equatable, Hashable, Sendable {
         self.fallbackColor = theme.pageColorWithoutBackground(over: color)
         self.layers = read?.layers ?? []
         self.opacity = read?.opacity ?? 1
+        self.isFixed = read?.isFixed ?? false
         self.isUnreadable = isDeclared && read == nil
     }
 

@@ -150,6 +150,7 @@ public struct DashboardEnergyPage<
                     }
                 }
                 .padding(DesignSystem.Spaces.one)
+                .haPageBackgroundContent()
             }
             .refreshable {
                 await load()

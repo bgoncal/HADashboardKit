@@ -76,6 +76,7 @@ public struct DashboardViewScreen: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .haPageBackgroundContent()
             }
         }
         // What is drawn was saved from the last launch, and the server has yet to answer: it is

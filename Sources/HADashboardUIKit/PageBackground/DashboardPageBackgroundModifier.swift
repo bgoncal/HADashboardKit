@@ -6,17 +6,30 @@ struct DashboardPageBackgroundModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     /// The pictures being asked for, or that were and could not be had, are not in it.
     @State private var loaded: [String: DashboardPagePicture] = [:]
+    /// Which pictures the image entities among them have now.
+    @State private var versions: [String: String] = [:]
 
     let background: HADashboardBackground?
     let context: DashboardContext
 
+    private struct Wanted: Equatable {
+        let addresses: [String]
+        let versions: [String: String]
+    }
+
     func body(content: Content) -> some View {
         let page = page
+        let addresses = page?.pictures ?? []
         content
             // What a page without any of it is drawn in follows the theme by itself, as it always has.
             .haPageBackground(page.map { page in HAPageBackground(page, picture: picture) } ?? .plain)
-            .task(id: page?.pictures ?? []) {
-                await load(page?.pictures ?? [])
+            .onReceive(DashboardPagePictures.versions(of: addresses, context: context)) { latest in
+                if latest != versions {
+                    versions = latest
+                }
+            }
+            .task(id: Wanted(addresses: addresses, versions: versions)) {
+                await load(addresses)
             }
     }
 

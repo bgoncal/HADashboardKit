@@ -33,6 +33,16 @@ struct ThemePageTests {
         #expect(!page.isUnreadable)
     }
 
+    @Test func whatIsFixedStaysWhereItIs() throws {
+        let fixed = Self.theme(["lovelace-background": "url(/a.png) fixed"])
+
+        #expect(ThemePage(theme: fixed).isFixed)
+        #expect(!ThemePage(theme: Self.theme(["lovelace-background": "url(/a.png)"])).isFixed)
+        #expect(!ThemePage(theme: .light).isFixed)
+        // The view's own is the one that counts.
+        #expect(!ThemePage(theme: fixed, background: try Self.config(["image": "/b.png"])).isFixed)
+    }
+
     @Test func theThemesIsBehindAViewWithoutOne() {
         #expect(ThemePage(theme: Self.theme(["lovelace-background": "url(/a.png)"])).pictures == ["/a.png"])
         #expect(ThemePage(theme: Self.theme(["ha-panel-background": "url(/b.png)"])).pictures == ["/b.png"])

@@ -30,7 +30,8 @@ extension HAPageBackground {
         self.init(
             color: Color(isMissing ? page.fallbackColor : page.color),
             layers: layers,
-            opacity: page.opacity
+            opacity: page.opacity,
+            isFixed: page.isFixed
         )
     }
 }

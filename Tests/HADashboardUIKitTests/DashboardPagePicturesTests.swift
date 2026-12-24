@@ -1,4 +1,5 @@
 @testable import HADashboardUIKit
+import HAKit
 import Testing
 import UIKit
 
@@ -91,5 +92,107 @@ struct DashboardPagePicturesTests {
 
         #expect(await pictures.load("/a.png", context: context) == nil)
         #expect(pictures.picture(at: "/a.png") == nil)
+    }
+
+    // MARK: - Image entities
+
+    private static let imageEntity = "media-source://image/image.doorbell"
+
+    private static func show(_ state: String, token: String, in context: DashboardContext) throws {
+        let entity = try HAEntity(
+            entityId: "image.doorbell",
+            state: state,
+            lastChanged: .distantPast,
+            lastUpdated: .distantPast,
+            attributes: ["entity_picture": "/api/image_proxy/image.doorbell?token=\(token)"],
+            context: .init(id: "", userId: nil, parentId: nil)
+        )
+        context.states.update(HACachedStates(entitiesDictionary: [entity.entityId: entity]))
+    }
+
+    /// The frontend asks again when the entity's state or its picture's address is another.
+    @Test(arguments: [("09:30", "1"), ("08:00", "2")])
+    func anImageEntitysIsFetchedAgainWhenItHasAnother(state: String, token: String) async throws {
+        let (context, requests) = Self.context()
+        let pictures = DashboardPagePictures()
+        try Self.show("08:00", token: "1", in: context)
+
+        _ = await pictures.load(Self.imageEntity, context: context)
+        _ = await pictures.load(Self.imageEntity, context: context)
+        #expect(requests.server == [.serverPath("/api/image_proxy/image.doorbell?token=1")])
+
+        try Self.show(state, token: token, in: context)
+        _ = await pictures.load(Self.imageEntity, context: context)
+        #expect(requests.server.count == 2)
+        #expect(requests.server.last == .serverPath("/api/image_proxy/image.doorbell?token=\(token)"))
+    }
+
+    @Test func theOneBeforeStaysWhileTheLatestCannotBeHad() async throws {
+        let (context, _) = Self.context()
+        let pictures = DashboardPagePictures()
+        try Self.show("08:00", token: "1", in: context)
+        let first = await pictures.load(Self.imageEntity, context: context)
+        try #require(first != nil)
+
+        try Self.show("09:30", token: "2", in: context)
+        context.loadImageData = { _ in nil }
+        let second = await pictures.load(Self.imageEntity, context: context)
+
+        #expect(second?.image === first?.image)
+        #expect(pictures.picture(at: Self.imageEntity)?.image === first?.image)
+    }
+
+    /// An answer that comes after the entity has moved on does not replace the newer picture.
+    @Test func aLateAnswerDoesNotReplaceANewerPicture() async throws {
+        let (context, _) = Self.context()
+        let pictures = DashboardPagePictures()
+        try Self.show("08:00", token: "1", in: context)
+        _ = await pictures.load(Self.imageEntity, context: context)
+        var newer: DashboardPagePicture?
+        try Self.show("08:30", token: "2", in: context)
+        context.loadImageData = { [weak context] _ in
+            guard let context else {
+                return nil
+            }
+            // While this one is on its way the entity gets another, which is there first.
+            context.loadImageData = { _ in Self.picture }
+            try? Self.show("09:00", token: "3", in: context)
+            newer = await pictures.load(Self.imageEntity, context: context)
+            return Self.picture
+        }
+
+        let late = await pictures.load(Self.imageEntity, context: context)
+
+        try #require(newer != nil)
+        #expect(late?.image === newer?.image)
+        #expect(pictures.picture(at: Self.imageEntity)?.image === newer?.image)
+    }
+
+    @Test func whoeverDrawsThemIsToldOfEachChange() throws {
+        let (context, _) = Self.context()
+        try Self.show("08:00", token: "1", in: context)
+        var told: [[String: String]] = []
+        let following = DashboardPagePictures
+            .versions(of: ["/local/a.png", Self.imageEntity], context: context)
+            .sink { told.append($0) }
+        defer { following.cancel() }
+
+        try Self.show("08:00", token: "1", in: context)
+        try Self.show("09:30", token: "1", in: context)
+
+        #expect(told.count == 2)
+        #expect(told.allSatisfy { Array($0.keys) == [Self.imageEntity] })
+        #expect(told.first != told.last)
+    }
+
+    /// A page without image entities is told once that there are none.
+    @Test func otherPicturesHaveNoVersion() {
+        let (context, _) = Self.context()
+        var told: [[String: String]] = []
+        let following = DashboardPagePictures.versions(of: ["/local/a.png"], context: context).sink { told.append($0) }
+        defer { following.cancel() }
+
+        #expect(told == [[:]])
+        #expect(DashboardPagePictures.version(of: "/local/a.png", context: context) == nil)
     }
 }

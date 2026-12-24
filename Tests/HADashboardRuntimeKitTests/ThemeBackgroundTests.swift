@@ -23,7 +23,10 @@ struct ThemeBackgroundTests {
         "fixed no-repeat url('/local/wall.jpg') 50% 50% / cover",
     ])
     func aPictureThatCoversThePage(css: String) {
-        #expect(ThemeBackground(css: css) == ThemeBackground(layers: [Self.picture("/local/wall.jpg")]))
+        #expect(ThemeBackground(css: css) == ThemeBackground(
+            layers: [Self.picture("/local/wall.jpg")],
+            isFixed: true
+        ))
     }
 
     /// Without a word about it a picture is its own size, in the corner, over and over.
@@ -45,6 +48,19 @@ struct ThemeBackgroundTests {
             ThemeBackground(css: "url(/a.png) \(css) no-repeat")?.layers.first?.position
                 == ThemeBackgroundPosition(x: x, y: y)
         )
+    }
+
+    /// Unless it says it is fixed, it scrolls with the page.
+    @Test(arguments: [
+        ("url(/a.png)", false),
+        ("url(/a.png) scroll", false),
+        ("url(/a.png) local", false),
+        ("url(/a.png) fixed", true),
+        ("url(/a.png), fixed url(/b.png)", true),
+        ("fixed linear-gradient(red, blue), url(/b.png)", true),
+    ])
+    func whetherItScrolls(css: String, isFixed: Bool) {
+        #expect(ThemeBackground(css: css)?.isFixed == isFixed)
     }
 
     @Test func aColour() {
@@ -98,6 +114,15 @@ struct ThemeBackgroundTests {
             )],
             opacity: 0.4
         ))
+    }
+
+    @Test(arguments: [("fixed", true), ("scroll", false), ("sticky", false)])
+    func aConfiguredPictureIsFixedOnlyWhenItSaysSo(attachment: String, isFixed: Bool) throws {
+        let config = try Self.config(["image": "/local/a.png", "attachment": .string(attachment)])
+        let plain = try Self.config(["image": "/local/a.png"])
+
+        #expect(ThemeBackground(config: config, theme: .light)?.isFixed == isFixed)
+        #expect(ThemeBackground(config: plain, theme: .light)?.isFixed == false)
     }
 
     /// The frontend leaves a zero out: a picture set to nothing is drawn in full.

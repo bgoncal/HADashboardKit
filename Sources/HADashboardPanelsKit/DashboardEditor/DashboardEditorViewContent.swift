@@ -16,6 +16,7 @@ struct DashboardEditorViewContent: View {
             GeometryReader { proxy in
                 ScrollView {
                     layout(value, view: view, width: proxy.size.width)
+                        .haPageBackgroundContent()
                 }
             }
             .haThemedText()
