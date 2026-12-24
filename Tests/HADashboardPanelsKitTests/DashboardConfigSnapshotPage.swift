@@ -10,6 +10,7 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
     case area
     case devices
     case device
+    case deviceActivity
     case entities
     case integrations
     case integration
@@ -40,6 +41,20 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
                 DashboardDevicesPage(host: host)
             case .device:
                 DashboardDevicePage(host: host, deviceId: "ceiling_light")
+            case .deviceActivity:
+                // At a fixed time: the page's own is of the last day.
+                let now = Date(timeIntervalSince1970: 1_780_000_000)
+                List {
+                    DashboardDeviceActivitySection(
+                        deviceId: "ceiling_light",
+                        events: DashboardPanelsPreviewFixtures.logbook(
+                            of: ["light.ceiling"],
+                            in: DateInterval(start: now.addingTimeInterval(-86400), end: now)
+                        ),
+                        now: now
+                    ) { _ in }
+                    DashboardDeviceActivitySection(deviceId: "floor_lamp", events: [], now: now) { _ in }
+                }
             case .entities:
                 DashboardEntitiesPage(host: host)
             case .integrations:

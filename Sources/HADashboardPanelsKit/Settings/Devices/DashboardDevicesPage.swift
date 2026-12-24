@@ -6,12 +6,14 @@ import SwiftUI
 /// filtered and grouped as the frontend's table allows on a phone. A device pushes its page.
 public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.registriesStrings) private var registriesStrings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     @State private var registries: ConfigRegistries?
     @State private var hasFailed = false
     @State private var query = ""
     @State private var showsDisabled = false
+    @State private var isAdding = false
     @State private var grouping = DevicesTableGrouping.none
     /// Only the devices of one integration, as the integration's page opens the devices.
     private let integration: String?
@@ -35,6 +37,11 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
         .navigationTitle(strings.config.devicesTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if context.hass.user?.isAdmin == true {
+                    addButton
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 menu
             }
@@ -84,6 +91,22 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
         .searchable(text: $query, prompt: strings.config.devicesSearch(table.rows.count))
         .refreshable {
             await load()
+        }
+    }
+
+    private var addButton: some View {
+        Button {
+            isAdding = true
+        } label: {
+            Label(registriesStrings.devices.addDevice, systemSymbol: .plus)
+        }
+        .sheet(isPresented: $isAdding) {
+            NavigationStack {
+                DashboardAddIntegrationPage(host: host) { _ in
+                    Task { await load() }
+                }
+            }
+            .modifier(host.surroundings())
         }
     }
 

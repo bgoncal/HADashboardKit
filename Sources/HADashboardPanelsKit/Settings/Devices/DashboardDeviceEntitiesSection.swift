@@ -2,33 +2,35 @@ import HADashboardUIKit
 import SwiftUI
 
 /// One card of a device's entities (`ha-device-entities-card`): the enabled ones with their
-/// state, hidden ones said to be, and the disabled ones behind a "+2 disabled entities" row.
+/// state or their switch, hidden ones said to be, and the disabled ones behind a
+/// "+2 disabled entities" row, which a device that is disabled itself has open.
 struct DashboardDeviceEntitiesSection: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @EnvironmentObject private var context: DashboardContext
     let title: String
-    let entities: [ConfigEntity]
-    @State private var showsDisabled = false
+    let list: DeviceEntityList
+    @State private var showsDisabled: Bool
+
+    init(title: String, entities: [ConfigEntity], deviceName: String, showsDisabled: Bool = false) {
+        self.title = title
+        self.list = DeviceEntityList(entities: entities, deviceName: deviceName)
+        self._showsDisabled = State(initialValue: showsDisabled)
+    }
 
     var body: some View {
-        let enabled = entities.filter { $0.disabledBy == nil }
-        let disabled = entities.filter { $0.disabledBy != nil }
         Section(title) {
-            ForEach(enabled) { entity in
-                DashboardEntityStateRow(entityId: entity.entityId, fallbackName: entity.name ?? entity.originalName)
-                    .badge(entity.isHidden ? Text(strings.config.entityHidden) : nil)
+            ForEach(list.enabled) { item in
+                row(item, name: item.entity.isHidden ? "\(item.name) (\(strings.config.entityHidden))" : item.name)
             }
-            if !disabled.isEmpty {
+            if !list.disabled.isEmpty {
                 if showsDisabled {
-                    ForEach(disabled) { entity in
-                        DashboardEntityStateRow(
-                            entityId: entity.entityId,
-                            fallbackName: entity.name ?? entity.originalName
-                        )
+                    ForEach(list.disabled) { item in
+                        row(item, name: item.name)
                     }
                 }
                 Button(
                     showsDisabled ? strings.config.entitiesShowLess : strings.config
-                        .entitiesDisabled(disabled.count)
+                        .entitiesDisabled(list.disabled.count)
                 ) {
                     withAnimation {
                         showsDisabled.toggle()
@@ -36,6 +38,10 @@ struct DashboardDeviceEntitiesSection: View {
                 }
             }
         }
+    }
+
+    private func row(_ item: DeviceEntityList.Item, name: String) -> some View {
+        DashboardDeviceEntityRow(entity: context.states.observable(for: item.entity.entityId), name: name)
     }
 }
 
@@ -51,7 +57,8 @@ struct DashboardDeviceEntitiesSection: View {
                     platform: "hue",
                     disabledBy: .integration
                 ),
-            ]
+            ],
+            deviceName: "Ceiling light"
         )
     }
     .environmentObject(DashboardConfigPreviewFixtures.context)
