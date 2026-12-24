@@ -24,18 +24,8 @@ struct DashboardEntityFilterCardView: View {
             context: context.conditionContext(viewColumns: viewColumns)
         )
         if !entities.isEmpty || card.showsEmpty != false {
-            DashboardCardView(card: Self.innerCard(card.card, entities: entities))
+            DashboardCardView(card: EntityFilterRules.innerCard(card.card, entities: entities))
         }
-    }
-
-    /// The card shown, with the entities that passed in place of whatever it had.
-    static func innerCard(_ card: HADashboardValue?, entities: [HADashboardValue]) -> HADashboardCard {
-        var configuration = card?.objectValue ?? [:]
-        if configuration["type"] == nil {
-            configuration["type"] = "entities"
-        }
-        configuration["entities"] = .array(entities)
-        return HADashboardParser.card(from: .object(configuration))
     }
 }
 

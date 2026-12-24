@@ -16,9 +16,14 @@ struct TVPanel<Content: View>: View {
         content
             .padding(TVDashboardMetrics.cardPadding)
             .frame(maxWidth: .infinity, minHeight: TVDashboardMetrics.rowHeight, alignment: .leading)
-            .background(theme.color(.card), in: shape)
+            .background { TVCardBackground() }
             // An outline rather than the lift of a card that does something when it is selected.
-            .overlay { shape.strokeBorder(.white.opacity(isFocused ? 0.8 : 0), lineWidth: 4) }
+            .overlay { shape.strokeBorder(theme.focusFill.opacity(isFocused ? 0.8 : 0), lineWidth: 4) }
+            // On a light theme the outline is as white as the card, and it is lifted instead.
+            // One shadow for all of it, not one inside it for each thing on it.
+            .compositingGroup()
+            .shadow(color: .black.opacity(isFocused && !theme.isDark ? 0.35 : 0), radius: 24, y: 12)
+            .scaleEffect(isFocused && !theme.isDark ? TVDashboardMetrics.borderedScale : 1)
             .focusable()
             .focused($isFocused)
             .accessibilityElement(children: .combine)

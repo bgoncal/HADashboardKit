@@ -29,5 +29,28 @@ extension ResolvedTheme {
         }
         return (color(of: "\(name)-color") ?? color(css: name)).map(Color.init)
     }
+
+    /// What the remote is on: white, on a light theme too, where it is the size and the shadow of it that
+    /// tell it from the cards around it.
+    var focusFill: Color {
+        .white
+    }
+
+    /// Text and icons on what the remote is on.
+    var focusText: Color {
+        .black
+    }
+
+    /// The line that says which moment of a graph is read, which has to be seen over whatever is drawn.
+    var marker: Color {
+        isDark ? .white : color(.primaryText)
+    }
+
+    /// The colour of a graph's lines and bars by their place, the frontend's `--color-1` and on.
+    func graphColor(_ index: Int) -> Color {
+        color(of: "color-\(index % Self.graphColorCount + 1)").map(Color.init) ?? .blue
+    }
+
+    private static let graphColorCount = 54
 }
 #endif

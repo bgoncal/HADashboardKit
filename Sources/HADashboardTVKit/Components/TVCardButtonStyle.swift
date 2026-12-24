@@ -9,9 +9,10 @@ struct TVCardButtonStyle: ButtonStyle {
     /// The card's own colour at rest. `nil` for the theme's.
     var fill: Color?
     var cornerRadius = TVDashboardMetrics.cornerRadius
+    var focus = TVCardFocus.light
 
     func makeBody(configuration: Configuration) -> some View {
-        TVCardButtonBody(configuration: configuration, fill: fill, cornerRadius: cornerRadius)
+        TVCardButtonBody(configuration: configuration, fill: fill, cornerRadius: cornerRadius, focus: focus)
     }
 }
 

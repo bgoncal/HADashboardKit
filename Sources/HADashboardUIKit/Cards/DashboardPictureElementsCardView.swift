@@ -49,10 +49,7 @@ struct DashboardPictureElementsCardView: View {
                     .aspectRatio(16 / 9, contentMode: .fit)
             }
         } elements: {
-            ForEach(Self.visible(
-                card.elements,
-                context: context.conditionContext(viewColumns: viewColumns)
-            )) { element in
+            ForEach(card.elements.visible(in: context.conditionContext(viewColumns: viewColumns))) { element in
                 DashboardPictureElementView(element: element, states: states)
                     .haPictureElementPlacement(Self.placement(PictureElementStyle(element.style)))
             }
@@ -71,20 +68,6 @@ struct DashboardPictureElementsCardView: View {
                 }
                 try? await Task.sleep(for: Self.refreshInterval)
             }
-        }
-    }
-
-    /// The elements shown: each but the conditional ones, and the elements of those whose
-    /// conditions hold, in their place.
-    static func visible(
-        _ elements: [HADashboardElement],
-        context: HADashboardConditionContext
-    ) -> [HADashboardElement] {
-        elements.flatMap { element -> [HADashboardElement] in
-            guard element.kind == .conditional else {
-                return [element]
-            }
-            return element.conditions.areMet(in: context) ? visible(element.elements, context: context) : []
         }
     }
 

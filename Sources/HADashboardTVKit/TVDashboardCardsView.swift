@@ -7,6 +7,8 @@ struct TVDashboardCardsView: View {
     @Environment(\.tvShowsCustomCards) private var showsCustomCards
 
     let cards: [HADashboardCard]
+    /// Whether they are the one card of a page, which has the whole screen.
+    var isPanel = false
 
     var body: some View {
         TVDashboardGrid {
@@ -26,8 +28,10 @@ struct TVDashboardCardsView: View {
 
     private func cell(_ card: HADashboardCard) -> some View {
         TVDashboardCardView(card: card)
+            // Said again for the cards of a stack, which share the screen.
+            .environment(\.tvIsPanel, isPanel)
             .frame(minHeight: card.tvRows.map(TVDashboardMetrics.height(rows:)))
-            .layoutValue(key: TVDashboardGrid.Span.self, value: card.tvColumns)
+            .layoutValue(key: TVDashboardGrid.Span.self, value: isPanel ? TVDashboardMetrics.columns : card.tvColumns)
     }
 }
 

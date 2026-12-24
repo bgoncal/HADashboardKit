@@ -4,6 +4,7 @@
 enum ThemeVariable: String, CaseIterable {
     case background = "primary-background-color"
     case card = "card-background-color"
+    case divider = "divider-color"
     case primaryText = "primary-text-color"
     case secondaryText = "secondary-text-color"
     case primary = "primary-color"
