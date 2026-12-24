@@ -26,11 +26,11 @@ struct TVPill: View {
             }
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(isFocused ? .black : theme.color(isSelected ? .primaryText : .secondaryText))
+            .foregroundStyle(isFocused ? theme.focusText : theme.color(isSelected ? .primaryText : .secondaryText))
             .padding(.horizontal, 30)
             .frame(height: 62)
             .background(
-                isFocused ? .white : theme.color(.primaryText).opacity(isSelected ? 0.24 : 0.1),
+                isFocused ? theme.focusFill : theme.color(.primaryText).opacity(isSelected ? 0.24 : 0.1),
                 in: Capsule()
             )
             .scaleEffect(isFocused ? 1.08 : 1)

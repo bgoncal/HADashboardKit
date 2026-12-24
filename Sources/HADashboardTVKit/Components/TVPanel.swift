@@ -16,9 +16,9 @@ struct TVPanel<Content: View>: View {
         content
             .padding(TVDashboardMetrics.cardPadding)
             .frame(maxWidth: .infinity, minHeight: TVDashboardMetrics.rowHeight, alignment: .leading)
-            .background(theme.color(.card), in: shape)
+            .background { TVCardBackground() }
             // An outline rather than the lift of a card that does something when it is selected.
-            .overlay { shape.strokeBorder(.white.opacity(isFocused ? 0.8 : 0), lineWidth: 4) }
+            .overlay { shape.strokeBorder(theme.focusFill.opacity(isFocused ? 0.8 : 0), lineWidth: 4) }
             .focusable()
             .focused($isFocused)
             .accessibilityElement(children: .combine)

@@ -11,7 +11,7 @@ struct TVCardIcon: View {
 
     var body: some View {
         MaterialIcon(icon: icon, size: size)
-            .foregroundStyle(isFocused ? .black : theme.color(.primaryText))
+            .foregroundStyle(isFocused ? theme.focusText : theme.color(.primaryText))
     }
 }
 

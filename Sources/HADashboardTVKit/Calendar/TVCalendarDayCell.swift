@@ -19,7 +19,7 @@ struct TVCalendarDayCell: View {
             VStack(spacing: 10) {
                 Text(verbatim: "\(number)")
                     .font(.system(size: 31, weight: isToday || isFocused ? .bold : .medium))
-                    .foregroundStyle(isFocused ? .black : theme.color(isToday ? .primary : .primaryText))
+                    .foregroundStyle(isFocused ? theme.focusText : theme.color(isToday ? .primary : .primaryText))
                 HStack(spacing: 8) {
                     ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
                         Circle()
@@ -32,7 +32,7 @@ struct TVCalendarDayCell: View {
             .frame(maxWidth: .infinity)
             .frame(height: 104)
             .background(
-                isFocused ? .white : theme.color(.primaryText).opacity(0.05),
+                isFocused ? theme.focusFill : theme.color(.primaryText).opacity(0.05),
                 in: RoundedRectangle(cornerRadius: 18, style: .continuous)
             )
             .opacity(isOutside && !isFocused ? 0.4 : 1)

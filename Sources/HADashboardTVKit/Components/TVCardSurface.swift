@@ -16,15 +16,12 @@ struct TVCardSurface<Label: View>: View {
     var body: some View {
         label
             .environment(\.isCardFocused, isLight)
-            .background(
-                isLight ? Color.white : fill ?? theme.color(.card),
-                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
+            .background { TVCardBackground(fill: isLight ? theme.focusFill : fill, cornerRadius: cornerRadius) }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             // What fills its card with a picture has no background to turn light.
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(isFocused ? 1 : 0), lineWidth: TVDashboardMetrics.borderWidth)
+                    .strokeBorder(theme.focusFill.opacity(isFocused ? 1 : 0), lineWidth: TVDashboardMetrics.borderWidth)
             }
             .scaleEffect(scale)
             .shadow(color: .black.opacity(isFocused ? 0.45 : 0), radius: 24, y: 16)
