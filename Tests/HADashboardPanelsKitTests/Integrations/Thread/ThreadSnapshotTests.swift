@@ -34,6 +34,18 @@ struct ThreadSnapshotTests {
         )
     }
 
+    @Test func dashboardWithoutAPreferredNetwork() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        _ = await host.integrations(.thread(.deleteDataset(datasetId: "01THREADHOME")))
+        await IntegrationsSnapshot.assert(
+            view(ThreadDashboardPage(host: host), host: host),
+            suite: "ThreadSnapshotTests",
+            named: "dashboard-no-preferred",
+            size: CGSize(width: 402, height: 1500),
+            settle: 1
+        )
+    }
+
     @Test func networkInfo() async {
         let host = DashboardIntegrationsPreviewFixtures.host()
         await IntegrationsSnapshot.assert(

@@ -23,6 +23,7 @@ public struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
+    @Environment(\.openURL) private var openURL
     @ObservedObject private var host: Host
     private let configEntryId: String?
     @State private var datasets: DashboardSystemLoadState<[ThreadDataset]> = .loading
@@ -126,6 +127,11 @@ public struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
             } else {
                 HAGroupedList {
                     HAGroupedListNote(strings.noPreferredNetwork)
+                    if let url = URL(string: "https://www.home-assistant.io/integrations/thread") {
+                        HAListItemButton(headline: strings.moreInfo, endIcon: .openInNewIcon) {
+                            openURL(url)
+                        }
+                    }
                 }
             }
             if !networks.others.isEmpty {
@@ -204,7 +210,9 @@ public struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
         let isDefault = network.dataset.map { router.extendedAddress == $0.preferredExtendedAddress } ?? false
         let canBeDefault = network.dataset != nil
         HStack(spacing: DesignSystem.Spaces.one) {
-            DashboardIntegrationIcon(domain: router.brand ?? "thread", size: 28)
+            if let brand = router.brand {
+                DashboardIntegrationIcon(domain: brand, size: 28)
+            }
             HAListItemText(
                 headline: router.displayName,
                 supportingText: [
