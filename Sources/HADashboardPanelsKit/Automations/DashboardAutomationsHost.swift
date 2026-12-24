@@ -20,8 +20,9 @@ public protocol DashboardAutomationsHost: DashboardPanelsHost {
     /// Whether the user can go on in the frontend's own automation editor
     /// (``webAutomationEditor(address:onMove:onUseNativeEditor:)``).
     var offersWebAutomationEditor: Bool { get }
-    /// The frontend's own automation editor, drawn edge to edge in the place of the native one:
-    /// the frontend keeps clear of the safe areas itself.
+    /// The frontend's own automation editor, drawn in the place of the native one with no bar over
+    /// it. The host lets the page run edge to edge: the frontend keeps clear of the safe areas
+    /// itself.
     /// - Parameters:
     ///   - address: the page it opens on.
     ///   - onMove: called with the path of every page the frontend goes to.

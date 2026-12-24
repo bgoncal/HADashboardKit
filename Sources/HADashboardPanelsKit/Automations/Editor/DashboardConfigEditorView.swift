@@ -69,7 +69,6 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 host.webAutomationEditor(address: webAddress, onMove: webEditorMoved) {
                     useNativeEditor()
                 }
-                .ignoresSafeArea()
             } else {
                 native
             }
@@ -516,6 +515,10 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     // MARK: The frontend's editor
 
     private func webEditorMoved(to path: String) {
+        // What it still says while it is taken down is no place to go.
+        guard webAddress != nil else {
+            return
+        }
         switch AutomationWebEditorLocation(path: path) {
         case let .automation(route):
             webSource = DashboardEditorSource(automation: route)
