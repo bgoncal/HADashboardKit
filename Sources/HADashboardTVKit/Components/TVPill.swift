@@ -26,14 +26,16 @@ struct TVPill: View {
             }
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(isFocused ? .black : theme.color(isSelected ? .primaryText : .secondaryText))
+            .foregroundStyle(isFocused ? theme.focusText : theme.color(isSelected ? .primaryText : .secondaryText))
             .padding(.horizontal, 30)
             .frame(height: 62)
             .background(
-                isFocused ? .white : theme.color(.primaryText).opacity(isSelected ? 0.24 : 0.1),
+                isFocused ? theme.focusFill : theme.color(.primaryText).opacity(isSelected ? 0.24 : 0.1),
                 in: Capsule()
             )
             .scaleEffect(isFocused ? 1.08 : 1)
+            .compositingGroup()
+            .shadow(color: .black.opacity(isFocused ? 0.35 : 0), radius: 16, y: 8)
         }
         .buttonStyle(TVPlainButtonStyle())
         .focused($isFocused)

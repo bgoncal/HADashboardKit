@@ -44,10 +44,7 @@ struct TVCalendarMonthView: View {
             .focusSection()
         }
         .padding(28)
-        .background(
-            theme.color(.card),
-            in: RoundedRectangle(cornerRadius: TVDashboardMetrics.cornerRadius, style: .continuous)
-        )
+        .background { TVCardBackground() }
         .onChange(of: focusedDay) { previous, focused in
             guard let focused else {
                 return

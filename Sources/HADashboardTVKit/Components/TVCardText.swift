@@ -16,7 +16,7 @@ struct TVCardText: View {
 
     private var color: Color {
         if isFocused {
-            return isSecondary ? .black.opacity(0.6) : .black
+            return theme.focusText.opacity(isSecondary ? 0.6 : 1)
         }
         return theme.color(isSecondary ? .secondaryText : .primaryText)
     }

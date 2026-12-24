@@ -89,10 +89,7 @@ struct TVTodoListCardView: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            theme.color(.card),
-            in: RoundedRectangle(cornerRadius: TVDashboardMetrics.cornerRadius, style: .continuous)
-        )
+        .background { TVCardBackground() }
         .focusSection()
         .alert(strings.addItem, isPresented: $isAdding) {
             TextField(strings.addItem, text: $newItem)

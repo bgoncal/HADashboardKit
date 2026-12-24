@@ -15,20 +15,24 @@ public struct TVDashboardView<Header: View>: View {
     private let title: String?
     private let theme: ResolvedTheme
     private let header: Header
+    private let featuredArea: TVFeaturedArea?
 
     /// - Parameters:
     ///   - title: what to call the page at its top. `nil` for one that needs no name.
     ///   - theme: the theme the app is drawn in, which the view's own replaces.
+    ///   - featuredArea: the area to show under the home's summaries. `nil` for none.
     ///   - header: what goes above the dashboard and scrolls away with it.
     public init(
         view: HADashboardView,
         title: String? = nil,
         theme: ResolvedTheme,
+        featuredArea: TVFeaturedArea? = nil,
         @ViewBuilder header: () -> Header = { EmptyView() }
     ) {
         self.view = view
         self.title = title
         self.theme = theme
+        self.featuredArea = featuredArea
         self.header = header()
     }
 
@@ -48,8 +52,16 @@ public struct TVDashboardView<Header: View>: View {
                 if !badges.isEmpty {
                     TVDashboardBadgesView(badges: badges)
                 }
+                let sections = sections
+                let summaries = sections.last { $0.cards.contains(where: \.isHomeSummary) }?.id
+                if summaries == nil {
+                    featured
+                }
                 ForEach(sections) { section in
                     TVDashboardSectionView(section: section)
+                    if section.id == summaries {
+                        featured
+                    }
                 }
                 if !view.cards.isEmpty {
                     // A panel is its first card alone, on the whole screen.
@@ -70,6 +82,15 @@ public struct TVDashboardView<Header: View>: View {
         .background { TVDashboardBackground() }
         .dashboardTheme(named: view.theme)
         .environment(\.dashboardTheme, theme)
+    }
+
+    @ViewBuilder private var featured: some View {
+        let cards = featuredArea?.cards(
+            in: context.conditionContext(viewColumns: TVDashboardMetrics.viewColumns)
+        ) ?? []
+        if !cards.isEmpty {
+            TVDashboardCardsView(cards: cards)
+        }
     }
 
     /// Whether the page would be empty for want of the custom cards that were left out.

@@ -38,6 +38,10 @@ television's, in the user's language.
   narrow screen, as the home has its summaries, shows it there. Any other sidebar comes last.
 - **A card that only shows something takes focus too.** A page scrolls to whatever has it, so what
   could not take it might never come on screen.
+- **What has focus is white, on a light theme too**, where it is told by its size and its shadow. Cards of a
+  light theme have a thin line around them (`TVCardBackground`), being nearly the colour of the page.
+- **The area the television is in** can be given to the home (`TVFeaturedArea`), which shows it under the
+  summaries in two rows at most, from each kind of thing in turn.
 - **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
   What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
 - **A graph is one stop.** Every graph card makes a `TVGraph` of what the server answers and hands it to

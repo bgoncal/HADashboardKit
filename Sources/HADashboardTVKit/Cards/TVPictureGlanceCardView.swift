@@ -6,6 +6,7 @@ import SwiftUI
 struct TVPictureGlanceCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dashboardTheme) private var theme
     @ObservedObject private var entity: DashboardEntityObservable
     @ObservedObject private var imageEntity: DashboardEntityObservable
     @FocusState private var isPictureFocused: Bool
@@ -47,10 +48,15 @@ struct TVPictureGlanceCardView: View {
         }
         .overlay {
             shape
-                .strokeBorder(.white.opacity(isPictureFocused ? 1 : 0), lineWidth: TVDashboardMetrics.borderWidth)
+                .strokeBorder(
+                    theme.focusFill.opacity(isPictureFocused ? 1 : 0),
+                    lineWidth: TVDashboardMetrics.borderWidth
+                )
                 .allowsHitTesting(false)
         }
         .scaleEffect(isPictureFocused && !reduceMotion ? TVDashboardMetrics.borderedScale : 1)
+        // One shadow for all of it, not one inside it for each thing on it.
+        .compositingGroup()
         .shadow(color: .black.opacity(isPictureFocused ? 0.45 : 0), radius: 24, y: 16)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isPictureFocused)
         .serverPicture(
