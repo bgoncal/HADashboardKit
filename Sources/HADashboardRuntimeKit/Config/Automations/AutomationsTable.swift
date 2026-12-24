@@ -51,8 +51,14 @@ public struct AutomationsTable: Equatable, Sendable {
     }
 
     /// The rows a search leaves, a group for each category in the order given, then those in none.
-    public func groups(matching query: String, categories: [ConfigCategory]) -> [AutomationsTableGroup] {
-        let rows = rows.filter { $0.matches(query) }
+    /// - Parameter entityIds: the only entities to list, as those that use a blueprint; every one
+    ///   when `nil`.
+    public func groups(
+        matching query: String,
+        categories: [ConfigCategory],
+        among entityIds: Set<String>? = nil
+    ) -> [AutomationsTableGroup] {
+        let rows = rows.filter { $0.matches(query) && entityIds?.contains($0.entityId) ?? true }
         let known = Set(categories.map(\.categoryId))
         var groups = categories.compactMap { category -> AutomationsTableGroup? in
             let inCategory = rows.filter { $0.categoryId == category.categoryId }

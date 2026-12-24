@@ -98,6 +98,23 @@ public struct AutomationsBlueprintStrings: Sendable {
     /// What the list says when the blueprints could not be read.
     public var loadFailed = "The blueprints could not be loaded."
 
+    // MARK: Creating (`automation.dialog_new.*`, `script.dialog_new.*`)
+
+    /// `automation.dialog_new.create_empty`.
+    public var createEmptyAutomation = "Create new automation"
+    /// `automation.dialog_new.create_empty_description`.
+    public var createEmptyAutomationDescription = "Start with an empty automation from scratch"
+    /// `script.dialog_new.create_empty`.
+    public var createEmptyScript = "Create new script"
+    /// `script.dialog_new.create_empty_description`.
+    public var createEmptyScriptDescription = "Start with an empty script from scratch"
+    /// `automation.dialog_new.create_blueprint`.
+    public var createFromBlueprint = "Create from blueprint"
+    /// `automation.dialog_new.create_blueprint_description`.
+    public var createFromBlueprintDescription = "Discover community blueprints"
+    /// `automation.dialog_new.no_blueprints_match_search`.
+    public var noMatchingBlueprints = "No matching blueprints"
+
     // MARK: Import (`blueprint.add.*`)
 
     /// `blueprint.add.header`.

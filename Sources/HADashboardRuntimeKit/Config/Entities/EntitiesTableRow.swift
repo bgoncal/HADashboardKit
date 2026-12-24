@@ -10,6 +10,11 @@ public struct EntitiesTableRow: Identifiable, Equatable, Sendable {
     public let name: String
     public let deviceName: String?
     public let areaName: String?
+    /// The device's name with its area when another device has the same one, which tells their
+    /// groups apart.
+    public let deviceFullName: String?
+    /// What kind of entity it is, by name.
+    public let domainName: String
     /// The integration that provides it, by name.
     public let integrationName: String
     public let isDisabled: Bool
@@ -28,6 +33,8 @@ public struct EntitiesTableRow: Identifiable, Equatable, Sendable {
         name: String,
         deviceName: String? = nil,
         areaName: String? = nil,
+        deviceFullName: String? = nil,
+        domainName: String = "",
         integrationName: String,
         isDisabled: Bool = false,
         isHidden: Bool = false,
@@ -40,6 +47,8 @@ public struct EntitiesTableRow: Identifiable, Equatable, Sendable {
         self.name = name
         self.deviceName = deviceName
         self.areaName = areaName
+        self.deviceFullName = deviceFullName ?? deviceName
+        self.domainName = domainName
         self.integrationName = integrationName
         self.isDisabled = isDisabled
         self.isHidden = isHidden

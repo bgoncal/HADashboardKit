@@ -432,6 +432,8 @@ public enum DashboardConfigPreviewFixtures {
             ["automation": ["automation.leave_home"], "script": ["script.coffee"]]
         case (.device, "ceiling_light"):
             ["automation": ["automation.morning_lights"], "scene": ["scene.movie_night"]]
+        case (.automationBlueprint, "homeassistant/motion_light.yaml"):
+            ["automation": ["automation.morning_lights"]]
         default:
             [:]
         }

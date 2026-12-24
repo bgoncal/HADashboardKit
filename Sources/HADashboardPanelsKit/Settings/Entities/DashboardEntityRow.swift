@@ -8,6 +8,8 @@ struct DashboardEntityRow: View {
     let row: EntitiesTableRow
     /// What the status column says, `nil` for an available entity.
     let status: String?
+    /// Whether the row says its device, which the title of its group can say instead.
+    var showsDevice = true
 
     var body: some View {
         let entity = context.states.entity(row.entityId)
@@ -15,9 +17,9 @@ struct DashboardEntityRow: View {
             title: row.name,
             lines: [
                 row.entityId,
-                [row.deviceName ?? row.integrationName, row.areaName].compactMap { $0 }
+                [showsDevice ? row.deviceName ?? row.integrationName : nil, row.areaName].compactMap { $0 }
                     .joined(separator: DashboardEntityPresenter.separator),
-            ],
+            ].filter { !$0.isEmpty },
             isDimmed: row.isDisabled || row.isUnavailable
         ) {
             DashboardConfigIcon(icon: context.presenter.icon(entityId: row.entityId, entity: entity))

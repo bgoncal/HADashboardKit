@@ -28,6 +28,7 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case traceTimeline
     case traceLogbook
     case traceConfig
+    case createSheet
     case blueprints
     case blueprintImport
     case blueprint
@@ -89,6 +90,8 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
                 trace(host, .logbook)
             case .traceConfig:
                 trace(host, .config)
+            case .createSheet:
+                DashboardAutomationCreateSheet(host: host, domain: .automation) { _ in }
             case .blueprints:
                 stack(AutomationsRouteView(route: .blueprints, host: host))
             case .blueprintImport:

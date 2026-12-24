@@ -2,9 +2,9 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The entities page of Home Assistant's settings (`ha-config-entities`), drawn the way the app's
-/// settings are: every entity, the disabled ones too, searched and filtered by status as the
-/// frontend's table allows on a phone, the enabled ones to begin with. An entity pushes its
-/// settings.
+/// settings are: every entity, the disabled ones too, searched, filtered by status and grouped as
+/// the frontend's table allows on a phone, the enabled ones by device to begin with. An entity
+/// pushes its settings.
 public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -13,12 +13,16 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
     @State private var hasFailed = false
     @State private var query = ""
     @State private var status = EntityStatusFilter.defaultSelection
+    @State private var grouping = EntitiesTableGrouping.device
     /// Only the entities of one integration's entry, as an integration's page opens them.
     private let configEntryId: String?
+    /// Only the entities of one integration, by its domain, as its page opens all of them.
+    private let integration: String?
 
-    public init(host: Host, configEntryId: String? = nil) {
+    public init(host: Host, configEntryId: String? = nil, integration: String? = nil) {
         self.host = host
         self.configEntryId = configEntryId
+        self.integration = integration
     }
 
     public var body: some View {
@@ -51,6 +55,14 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
                             ))
                         }
                     }
+                    Menu(grouping == .none ? strings.config.dontGroup : strings.config.groupBy(title(of: grouping))) {
+                        ForEach(EntitiesTableGrouping.allCases, id: \.self) { option in
+                            DashboardConfigMenuCheck(title: title(of: option), isOn: Binding(
+                                get: { grouping == option },
+                                set: { _ in grouping = option }
+                            ))
+                        }
+                    }
                 } label: {
                     Label(strings.config.filters, systemSymbol: .line3HorizontalDecrease)
                 }
@@ -62,17 +74,18 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
     }
 
     private func table(_ registries: ConfigRegistries) -> EntitiesTable {
-        let scoped = configEntryId.map { entryId in
+        let entryIds: Set<String>? = configEntryId.map { [$0] } ?? integration.map { registries.entryIds(of: $0) }
+        let scoped = entryIds.map { entryIds in
             ConfigRegistries(
                 devices: registries.devices,
-                entities: registries.entities.filter { $0.configEntryId == entryId },
+                entities: registries.entities.filter { $0.configEntryId.map(entryIds.contains) ?? false },
                 configEntries: registries.configEntries
             )
         } ?? registries
         return EntitiesTable(
             registries: scoped,
             hass: context.hass,
-            stateIds: configEntryId == nil ? context.hass.entityIds : [],
+            stateIds: entryIds == nil ? context.hass.entityIds : [],
             state: context.states.entity,
             name: { entityId, entity in context.presenter.name(entityId: entityId, entity: entity) },
             integrationName: context.presenter.integrationName
@@ -82,26 +95,56 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
     private func list(_ table: EntitiesTable) -> some View {
         let rows = table.rows(matching: query, status: status)
         return HAInsetList {
-            Section {
-                if rows.isEmpty {
+            if rows.isEmpty {
+                Section {
                     DashboardConfigEmptyRow(
                         text: query.isEmpty ? strings.config.entitiesNoEntities : strings.config
                             .noResults
                     )
                 }
-                ForEach(rows) { row in
-                    NavigationLink {
-                        DashboardMoreInfoSettingsScreen(entityId: row.entityId)
-                            .modifier(host.surroundings())
-                    } label: {
-                        DashboardEntityRow(row: row, status: row.status.map(title(of:)))
-                    }
+            } else {
+                ForEach(EntitiesTable.groups(of: rows, by: grouping, statusName: title(of:))) { group in
+                    section(group)
                 }
             }
         }
         .searchable(text: $query, prompt: strings.config.entitiesSearch(table.rows.count))
         .refreshable {
             await load()
+        }
+    }
+
+    private func section(_ group: TableGroup<EntitiesTableRow>) -> some View {
+        Section {
+            ForEach(group.rows) { row in
+                NavigationLink {
+                    DashboardMoreInfoSettingsScreen(entityId: row.entityId)
+                        .modifier(host.surroundings())
+                } label: {
+                    DashboardEntityRow(
+                        row: row,
+                        status: row.status.map(title(of:)),
+                        showsDevice: grouping != .device || group.title == nil
+                    )
+                }
+            }
+        } header: {
+            if grouping != .none {
+                Text(group.title ?? strings.config.ungrouped)
+            }
+        }
+    }
+
+    private func title(of grouping: EntitiesTableGrouping) -> String {
+        switch grouping {
+        case .none: strings.config.dontGroup
+        case .device: strings.config.columnDevice
+        case .area: strings.config.columnArea
+        case .integration: strings.config.columnIntegration
+        case .domain: strings.config.columnDomain
+        case .availability: strings.config.columnAvailability
+        case .visibility: strings.config.columnVisibility
+        case .enabled: strings.config.statusEnabled
         }
     }
 

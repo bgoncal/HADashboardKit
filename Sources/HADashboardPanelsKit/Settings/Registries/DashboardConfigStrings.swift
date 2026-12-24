@@ -44,6 +44,7 @@ public struct DashboardConfigStrings {
     public var status = "Status"
     /// "Group by %@"
     public var groupBy: (String) -> String = { "Group by \($0)" }
+    public var sortBy: (String) -> String = { "Sort by \($0)" }
     public var dontGroup = "Don't group"
     public var ungrouped = "Ungrouped"
     public var columnArea = "Area"
@@ -51,6 +52,8 @@ public struct DashboardConfigStrings {
     public var columnManufacturer = "Manufacturer"
     public var columnDevice = "Device"
     public var columnDomain = "Domain"
+    public var columnAvailability = "Availability"
+    public var columnVisibility = "Visibility"
     public var statusDisabled = "Disabled"
     public var statusEnabled = "Enabled"
     public var statusHidden = "Hidden"

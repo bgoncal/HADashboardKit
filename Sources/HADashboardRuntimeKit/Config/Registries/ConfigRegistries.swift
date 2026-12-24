@@ -31,6 +31,11 @@ public struct ConfigRegistries: Equatable, Sendable {
         return device.orderedConfigEntries.compactMap { entry($0)?.domain }.filter { seen.insert($0).inserted }
     }
 
+    /// The entries of an integration, by their ids.
+    public func entryIds(of domain: String) -> Set<String> {
+        Set(configEntries.filter { $0.domain == domain }.map(\.entryId))
+    }
+
     /// A device's entities, the disabled ones among them.
     public func entities(ofDevice deviceId: String) -> [ConfigEntity] {
         entities.filter { $0.deviceId == deviceId }

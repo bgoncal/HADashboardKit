@@ -75,19 +75,35 @@ struct DashboardConfigEntrySection<Host: DashboardPanelsHost>: View {
                     .haTextStyle(.secondary)
             }
             ForEach(devices) { device in
-                DashboardDeviceLink(host: host, device: device, registries: registries)
+                DashboardDeviceLink(
+                    host: host,
+                    device: device,
+                    registries: registries,
+                    details: details(of: device, entities: entities)
+                )
             }
             if !entities.isEmpty {
                 NavigationLink {
                     DashboardEntitiesPage(host: host, configEntryId: entry.entryId)
                         .modifier(host.surroundings())
                 } label: {
-                    Label(strings.config.countEntities(entities.count), systemSymbol: .squareStack3dUp)
+                    Label(strings.config.countEntities(entities.count), systemSymbol: .listBullet)
                 }
             }
         } header: {
             Text(entry.title)
         }
+    }
+
+    /// The device's area, what it is, and how many of the entry's entities it has
+    /// (`ha-config-entry-device-row`).
+    private func details(of device: ConfigDevice, entities: [ConfigEntity]) -> [String] {
+        let count = entities.filter { $0.deviceId == device.id }.count
+        return [
+            host.context.hass.area(device.areaId)?.name,
+            device.modelName ?? device.swVersion ?? device.manufacturer,
+            count > 0 ? strings.config.countEntities(count) : nil,
+        ].compactMap { $0 }
     }
 }
 

@@ -14,7 +14,9 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
     case entities
     case integrations
     case integration
+    case integrationTotals
     case automations
+    case automationsOfBlueprint
     case automation
     case scenes
     case scripts
@@ -63,8 +65,36 @@ enum DashboardConfigSnapshotPage: String, CaseIterable {
                 DashboardIntegrationsPage(host: host)
             case .integration:
                 DashboardIntegrationPage(host: host, domain: "zha")
+            case .integrationTotals:
+                HAInsetList {
+                    DashboardIntegrationTotalsSection(
+                        host: host,
+                        domain: "hue",
+                        registries: ConfigRegistries(
+                            devices: [
+                                ConfigDevice(id: "lamp", name: "Lamp", configEntries: ["hue"]),
+                                ConfigDevice(id: "plug", name: "Plug", configEntries: ["hue2"]),
+                                ConfigDevice(id: "scenes", name: "Scenes", configEntries: ["hue2"], isService: true),
+                            ],
+                            entities: [
+                                ConfigEntity(entityId: "light.lamp", platform: "hue", configEntryId: "hue"),
+                                ConfigEntity(entityId: "switch.plug", platform: "hue", configEntryId: "hue2"),
+                            ],
+                            configEntries: [
+                                ConfigEntry(entryId: "hue", domain: "hue", title: "Hue"),
+                                ConfigEntry(entryId: "hue2", domain: "hue", title: "Hue upstairs"),
+                            ]
+                        )
+                    )
+                }
             case .automations:
                 DashboardAutomationsPage(host: host, kind: .automation)
+            case .automationsOfBlueprint:
+                DashboardAutomationsPage(
+                    host: host,
+                    kind: .automation,
+                    blueprint: "homeassistant/motion_light.yaml"
+                )
             case .automation:
                 DashboardAutomationDetailPage(host: host, entityId: "automation.morning_lights")
             case .scenes:

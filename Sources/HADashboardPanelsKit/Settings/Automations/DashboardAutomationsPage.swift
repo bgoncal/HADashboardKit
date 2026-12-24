@@ -5,9 +5,12 @@ import SwiftUI
 /// `ha-scene-dashboard`, `ha-script-picker`), drawn the way the app's settings are: each with when
 /// it last ran, grouped by category, an automation with its switch, a scene with Activate and a
 /// script with Run. A row pushes a read-only page about it, which leads to its editor; the bar's
-/// plus creates one, in the editor at its address.
+/// plus creates one, from scratch or from a blueprint. Opened from a blueprint, it lists what uses the
+/// blueprint until that filter is cleared (`ha-filter-blueprints`).
 public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dashboardAutomationsStrings) private var automationsStrings
+    @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     /// The states as they are: a row's switch and when it last ran follow them.
@@ -19,11 +22,19 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     /// The server's version, which says what documentation to open.
     @State private var version: String?
     @State private var query = ""
+    /// The path of the blueprint whose users alone are listed.
+    @State private var blueprint: String?
+    @State private var blueprintName: String?
+    /// The entities that use the blueprint, once read.
+    @State private var blueprintUsers: Set<String> = []
+    @State private var isCreating = false
 
-    public init(host: Host, kind: ConfigAutomationKind) {
+    /// - Parameter blueprint: the path of a blueprint, to list what uses it.
+    public init(host: Host, kind: ConfigAutomationKind, blueprint: String? = nil) {
         self.host = host
         self.states = host.context.states
         self.kind = kind
+        _blueprint = State(initialValue: blueprint)
     }
 
     private var title: String {
@@ -55,7 +66,9 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                DashboardAutomationCreateButton(host: host, kind: kind)
+                DashboardAutomationCreateButton(host: host, kind: kind) {
+                    isCreating = true
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
@@ -66,19 +79,27 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
+        .modifier(DashboardAutomationCreation(host: host, kind: kind, isPresented: $isCreating))
         .task(id: kind) {
             await load()
         }
     }
 
     private func list(_ table: AutomationsTable) -> some View {
-        let groups = table.groups(matching: query, categories: categories)
+        let groups = table.groups(
+            matching: query,
+            categories: categories,
+            among: blueprint == nil ? nil : blueprintUsers
+        )
         let search = switch kind {
         case .automation: strings.config.automationsSearch(table.rows.count)
         case .scene: strings.config.scenesSearch(table.rows.count)
         case .script: strings.config.scriptsSearch(table.rows.count)
         }
         return HAInsetList {
+            if let blueprint {
+                blueprintFilter(blueprint)
+            }
             if table.rows.isEmpty {
                 DashboardAutomationsEmptyView(kind: kind, version: version)
                     .listRowBackground(Color.clear)
@@ -123,7 +144,41 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         }
     }
 
+    /// The blueprint the list is filtered by, with the way to list everything again.
+    private func blueprintFilter(_ path: String) -> some View {
+        Section(automationsStrings.blueprints.title) {
+            HStack {
+                Text(blueprintName ?? path)
+                Spacer(minLength: DesignSystem.Spaces.one)
+                Button {
+                    blueprint = nil
+                } label: {
+                    Label(pagesStrings.core.clearFilters, systemSymbol: .xmarkCircleFill)
+                        .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.haBorderless)
+                .tint(Color(uiColor: .tertiaryLabel))
+            }
+        }
+    }
+
+    /// What uses the blueprint (`search/related`), and what the blueprint is called. Without an
+    /// answer nothing is listed, as if nothing used it, rather than everything.
+    private func loadBlueprint() async {
+        guard let path = blueprint, let domain = AutomationsItemDomain(rawValue: kind.rawValue) else {
+            return
+        }
+        let type: RelatedItemType = kind == .script ? .scriptBlueprint : .automationBlueprint
+        let related = await host.config(.related(type, id: path), RelatedItems.init(value:))
+        blueprintUsers = Set(related?[kind == .script ? .script : .automation] ?? [])
+        if let host = host as? any DashboardAutomationsHost,
+           case let .success(value) = await host.automations(.blueprints(domain: domain)) {
+            blueprintName = Blueprint.list(from: value, domain: domain).first { $0.path == path }?.name
+        }
+    }
+
     private func load() async {
+        await loadBlueprint()
         let loaded = await ConfigRegistries.load(from: host)
         let loadedCategories = await host.config(.categories(scope: kind.categoryScope), ConfigCategory.list(from:))
         hasFailed = loaded == nil

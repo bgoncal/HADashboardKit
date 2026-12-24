@@ -184,6 +184,56 @@ struct ConfigTablesTests {
         ])
     }
 
+    @Test func theEntitiesTableGroupsByAColumnWithTheUngroupedLast() {
+        let table = EntitiesTable(
+            registries: registries,
+            hass: hass,
+            stateIds: hass.entityIds,
+            state: entity,
+            name: { entityId, _ in entityId },
+            integrationName: { $0.capitalized }
+        )
+        func groups(_ grouping: EntitiesTableGrouping) -> [TableGroup<EntitiesTableRow>] {
+            EntitiesTable.groups(of: table.rows, by: grouping) { $0.rawValue }
+        }
+        let byDevice = groups(.device)
+        #expect(byDevice.first { $0.title == "Lamp" }?.rows.contains { $0.entityId == "light.lamp" } == true)
+        #expect(byDevice.last?.title == nil)
+        #expect(byDevice.last?.rows.contains { $0.entityId == "sun.sun" } == true)
+        #expect(groups(.none).map(\.title) == [nil])
+        #expect(groups(.none).first?.rows == table.rows)
+        #expect(groups(.area).contains { $0.title == "Kitchen" })
+        #expect(groups(.integration).contains { $0.title == "Hue" })
+        #expect(groups(.domain).contains { $0.title == "Light" })
+        #expect(groups(.availability).map(\.title) == ["available", "unavailable"])
+        #expect(groups(.visibility).map(\.title) == ["hidden", "visible"])
+        #expect(groups(.enabled).map(\.title) == ["disabled", "enabled"])
+        for grouping in EntitiesTableGrouping.allCases {
+            #expect(groups(grouping).flatMap(\.rows).count == table.rows.count, "\(grouping)")
+        }
+        #expect(EntitiesTableGrouping.allCases.map(\.rawValue) == [
+            "none", "device", "area", "integration", "domain", "availability", "visibility", "enabled",
+        ])
+    }
+
+    @Test func devicesOfOneNameAreGroupedApartByTheirArea() {
+        let row = EntitiesTableRow(entityId: "light.a", name: "A", deviceName: "Lamp", integrationName: "Hue")
+        let other = EntitiesTableRow(
+            entityId: "light.b",
+            name: "B",
+            deviceName: "Lamp",
+            deviceFullName: "Lamp (Kitchen)",
+            integrationName: "Hue"
+        )
+        let groups = EntitiesTable.groups(of: [row, other], by: .device) { $0.rawValue }
+        #expect(groups.map(\.title) == ["Lamp", "Lamp (Kitchen)"])
+    }
+
+    @Test func anIntegrationKnowsItsEntries() {
+        #expect(registries.entryIds(of: "shelly") == ["shelly", "shelly2"])
+        #expect(registries.entryIds(of: "zha").isEmpty)
+    }
+
     @Test func theIntegrationsPageCountsAndSaysWhatNeedsAttention() {
         let overview = IntegrationsOverview(registries: registries) { $0.capitalized }
         #expect(overview.configured.map(\.domain) == ["hue", "met", "shelly", "template"])
@@ -234,6 +284,11 @@ struct ConfigTablesTests {
                 .map { $0.rows.map(\.entityId) } == [["automation.leaving"]]
         )
 
+        #expect(
+            table.groups(matching: "", categories: [], among: ["automation.leaving", "automation.gone"])
+                .map { $0.rows.map(\.entityId) } == [["automation.leaving"]]
+        )
+        #expect(table.groups(matching: "", categories: [], among: []).isEmpty)
         let scenes = AutomationsTable(kind: .scene, registries: registries, hass: hass) { $0 }
         #expect(scenes.rows.map(\.lastTriggered) == [Date(timeIntervalSince1970: 1_780_300_800)])
         #expect(scenes.rows.map(\.isEnabled) == [true])

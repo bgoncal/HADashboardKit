@@ -95,6 +95,14 @@ public struct Blueprint: Identifiable, Equatable, Sendable {
         BlueprintSourceType(sourceURL: sourceURL)
     }
 
+    /// Whether every word of a search is in what the blueprint is called, what it says of itself or
+    /// its author, as the frontend's dialog searches them; every blueprint for an empty search.
+    public func matches(_ query: String) -> Bool {
+        query.split(whereSeparator: \.isWhitespace).allSatisfy { word in
+            [name, description, author].contains { $0?.localizedStandardContains(word) == true }
+        }
+    }
+
     /// Every input the blueprint asks for, those of its sections among them.
     public var inputs: [BlueprintInput] {
         entries.flatMap(\.inputs)

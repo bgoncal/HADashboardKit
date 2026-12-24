@@ -245,6 +245,17 @@ struct BlueprintTests {
         #expect(!BlueprintImportResult.isTrusted(url: "not an address"))
     }
 
+    @Test func aSearchReadsTheNameTheDescriptionAndTheAuthor() {
+        let blueprint = Blueprint(
+            path: "a.yaml", domain: .automation, name: "Motion light", description: "Turns a lamp on", author: "Alice"
+        )
+        #expect(blueprint.matches(""))
+        #expect(blueprint.matches("light lamp"))
+        #expect(blueprint.matches("alice"))
+        #expect(!blueprint.matches("light bob"))
+        #expect(!Blueprint(path: "a.yaml", domain: .automation, name: "Motion light").matches("yaml"))
+    }
+
     @Test func theWordsFollowTheDomainAndTheSource() throws {
         let strings = AutomationsBlueprintStrings()
         #expect(strings.type(.automation) == "Automation")

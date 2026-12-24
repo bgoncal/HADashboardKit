@@ -5,7 +5,7 @@ import SwiftUI
 /// advertisement the scanners hear, as it comes, grouped by the scanner that heard it as the
 /// frontend's table is by default, by address; each with its name, the device the registry has
 /// for it, when it was heard and its RSSI. The system's search filters by what the table's
-/// columns say; a row opens the advertisement's data.
+/// columns say, and the menu sorts and groups by them; a row opens the advertisement's data.
 public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @Environment(\.dashboardPanelNow) private var now
@@ -14,6 +14,7 @@ public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>
     @StateObject private var model = BluetoothPanelModel()
     @State private var search: String
     @State private var shown: BluetoothAdvertisement?
+    @State private var arrangement = TableArrangement(sort: Column.address, group: .source)
 
     /// - Parameter address: what the table is searched for when the page opens (`?address=`).
     public init(host: Host, address: String? = nil) {
@@ -25,17 +26,20 @@ public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>
         allStrings.bluetooth
     }
 
-    private struct SourceGroup: Identifiable {
-        let id: String
-        let name: String
-        let rows: [BluetoothAdvertisement]
+    private enum Column {
+        case address
+        case name
+        case device
+        case source
+        case updated
+        case rssi
     }
 
     private func sourceName(_ source: String) -> String {
         model.sourceName(of: source) { host.context.hass.area($0)?.name }
     }
 
-    private var groups: [SourceGroup] {
+    private var groups: [TableGroup<BluetoothAdvertisement>] {
         let text = search.trimmingCharacters(in: .whitespaces).lowercased()
         let rows = model.advertisements.list.filter { row in
             guard !text.isEmpty else {
@@ -44,9 +48,29 @@ public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>
             return [row.address, row.name, model.deviceName(of: row.address) ?? "", sourceName(row.source), row.source]
                 .contains { $0.lowercased().contains(text) }
         }
-        return Dictionary(grouping: rows, by: \.source)
-            .map { SourceGroup(id: $0.key, name: sourceName($0.key), rows: $0.value.sorted { $0.address < $1.address }) }
-            .sorted { ($0.name, $0.id) < ($1.name, $1.id) }
+        return arrangement.groups(of: rows, value: value(of:in:))
+    }
+
+    private func title(of column: Column) -> String {
+        switch column {
+        case .address: strings.address
+        case .name: strings.name
+        case .device: strings.device
+        case .source: strings.source
+        case .updated: strings.updated
+        case .rssi: strings.rssi
+        }
+    }
+
+    private func value(of row: BluetoothAdvertisement, in column: Column) -> TableValue? {
+        switch column {
+        case .address: .text(row.address)
+        case .name: .text(row.name)
+        case .device: model.deviceName(of: row.address).map { .text($0) }
+        case .source: .text(sourceName(row.source))
+        case .updated: .number(row.date.timeIntervalSince1970)
+        case .rssi: .number(Double(row.rssi))
+        }
     }
 
     public var body: some View {
@@ -57,7 +81,7 @@ public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>
                     HAEmptyStateView(icon: .broadcastIcon, description: strings.noAdvertisementsFound)
                 }
                 ForEach(groups) { group in
-                    HAGroupedList(header: group.name) {
+                    HAGroupedList(header: group.title) {
                         ForEach(group.rows) { row in
                             BluetoothMonitorRow(
                                 address: row.address,
@@ -78,6 +102,16 @@ public struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>
         .searchable(text: $search, prompt: allStrings.search)
         .navigationTitle(strings.advertisements)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                DashboardTableMenu(
+                    arrangement: $arrangement,
+                    sortable: [.address, .name, .device, .source, .updated, .rssi],
+                    groupable: [.source],
+                    title: title(of:)
+                )
+            }
+        }
         .sheet(item: $shown) { advertisement in
             NavigationStack {
                 BluetoothDeviceInfoView(

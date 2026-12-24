@@ -66,6 +66,10 @@ public struct DashboardIntegrationPage<Host: DashboardPanelsHost>: View {
                     DashboardConfigEmptyRow(text: strings.config.integrationNoEntries)
                 }
             }
+            if entries.count > 1 {
+                // With a single entry, its own section says the same.
+                DashboardIntegrationTotalsSection(host: host, domain: domain, registries: registries)
+            }
             ForEach(entries) { entry in
                 DashboardConfigEntrySection(host: host, entry: entry, registries: registries)
             }
