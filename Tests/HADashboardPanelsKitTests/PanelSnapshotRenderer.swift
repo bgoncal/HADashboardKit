@@ -16,6 +16,9 @@ enum PanelSnapshotRenderer {
     /// Two pixels a point: enough to read the references, at half the size of the device's three.
     static let scale: CGFloat = 2
 
+    /// An iPad's screen on its side, in points, for what a page shows beside itself there.
+    static let tablet = CGSize(width: 1180, height: 820)
+
     /// - Parameter isReceiving: Whether the page's host still has something to send it.
     static func image(
         of view: some View,
@@ -26,6 +29,10 @@ enum PanelSnapshotRenderer {
         let controller = UIHostingController(rootView: view)
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
         window.overrideUserInterfaceStyle = style
+        // The window is on a phone whatever its size.
+        if size == tablet {
+            window.traitOverrides.horizontalSizeClass = .regular
+        }
         window.rootViewController = controller
         window.isHidden = false
         defer {

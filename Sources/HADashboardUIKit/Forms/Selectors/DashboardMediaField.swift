@@ -7,7 +7,7 @@ struct DashboardMediaField: View {
     let request: DashboardSelectorRequest
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             HAInput(
                 label: request.label,
                 text: Binding(

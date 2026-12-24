@@ -20,7 +20,7 @@ struct DashboardPeriodField: View {
             )
         } else {
             let offered = offered(with: picked)
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HASelect(
                     label: request.markedLabel,
                     options: offered.map {

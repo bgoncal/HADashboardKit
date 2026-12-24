@@ -33,8 +33,8 @@ struct DashboardActionField: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HASelect(label: request.markedLabel, options: choices, selection: Binding(
                     get: { value?["action"]?.stringValue == nil ? Self.defaultId : type?.rawValue ?? Self.defaultId },
                     set: pick

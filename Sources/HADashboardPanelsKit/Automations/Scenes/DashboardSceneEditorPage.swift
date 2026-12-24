@@ -6,9 +6,11 @@ import SwiftUI
 /// and `/config/scene/edit/new`. The scene's name and icon, then its devices and the entities
 /// added on their own, each with the state the scene puts it in. In Review Mode they can be
 /// removed; Live Edit applies the scene to the home, where devices and entities are added and
-/// changed from their own details, and saving keeps what they are then.
+/// changed from their own details, and saving keeps what they are then. It is drawn as the
+/// automation editor is (`DashboardAutomationEditorStyle`).
 public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var style
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
@@ -63,7 +65,10 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
             case let .failed(message):
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, heading: words.notEditable, description: message) {}
             case .loaded:
-                content
+                switch style {
+                case .platform: platformContent
+                case .homeAssistant: frontendContent
+                }
             }
         }
         .navigationTitle(title)
@@ -138,6 +143,7 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
         .navigationDestination(isPresented: $showsCopy) {
             DashboardSceneEditorPage(host: host, sceneId: nil, initialConfig: copy)
                 .modifier(host.surroundings())
+                .environment(\.dashboardAutomationEditorStyle, style)
         }
         .task {
             model.currentState = { entityId in
@@ -154,28 +160,88 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
 
     // MARK: Content
 
-    private var content: some View {
+    @ViewBuilder
+    private func alerts(isLive: Bool) -> some View {
         let words = strings.scenes
+        if let error = model.error {
+            HAAlertView(error.isEmpty ? strings.editor.failed : error, alertType: .error)
+        }
+        HAAlertView(title: isLive ? words.liveEdit : words.reviewMode, alertType: .info) {
+            Text(isLive ? words.liveEditDetail : words.reviewModeDetail)
+        } action: {
+            Button(isLive ? words.switchToReview : words.liveEdit) {
+                toggleLive()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var fields: some View {
+        let words = strings.scenes
+        HAInput(
+            label: words.name,
+            text: Binding(get: { model.config.name }, set: { model.config.name = $0 }),
+            isRequired: true,
+            keepsCase: true
+        )
+        HAIconPicker(label: words.icon, value: model.config.icon, onChange: { model.config.icon = $0 })
+    }
+
+    private var platformContent: some View {
+        let words = strings.scenes
+        let isLive = model.mode == .live
+        let grouped = grouped
+        return Form {
+            alerts(isLive: isLive)
+            Section { fields }
+            ForEach(grouped.devices, id: \.id) { device in
+                Section(device.name) {
+                    ForEach(device.entities, id: \.self) { entityId in
+                        platformEntityRow(entityId, isLive: isLive)
+                    }
+                    Button(words.removeDevice, role: .destructive) {
+                        model.remove(entityIds: device.entities)
+                    }
+                }
+            }
+            if isLive || grouped.devices.isEmpty {
+                Section {
+                    if isLive {
+                        deviceAdder
+                    }
+                } header: {
+                    Text(words.devicesHeader)
+                } footer: {
+                    Text(isLive ? words.devicesIntroduction : words.devicesIntroductionReview)
+                }
+            }
+            Section {
+                ForEach(grouped.single, id: \.self) { entityId in
+                    platformEntityRow(entityId, isLive: isLive)
+                }
+                .onDelete { offsets in
+                    model.remove(entityIds: offsets.map { grouped.single[$0] })
+                }
+                if isLive {
+                    entityAdder
+                }
+            } header: {
+                Text(words.entitiesHeader)
+            } footer: {
+                if isLive || grouped.single.isEmpty {
+                    Text(isLive ? words.entitiesIntroduction : words.entitiesIntroductionReview)
+                }
+            }
+        }
+        .dashboardAutomationForm()
+    }
+
+    private var frontendContent: some View {
         let isLive = model.mode == .live
         return ScrollView {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let error = model.error {
-                    HAAlertView(error.isEmpty ? strings.editor.failed : error, alertType: .error)
-                }
-                HAAlertView(title: isLive ? words.liveEdit : words.reviewMode, alertType: .info) {
-                    Text(isLive ? words.liveEditDetail : words.reviewModeDetail)
-                } action: {
-                    Button(isLive ? words.switchToReview : words.liveEdit) {
-                        toggleLive()
-                    }
-                }
-                HAInput(
-                    label: words.name,
-                    text: Binding(get: { model.config.name }, set: { model.config.name = $0 }),
-                    isRequired: true,
-                    keepsCase: true
-                )
-                HAIconPicker(label: words.icon, value: model.config.icon, onChange: { model.config.icon = $0 })
+                alerts(isLive: isLive)
+                fields
                 devices(isLive: isLive)
                 entities(isLive: isLive)
             }
@@ -222,12 +288,16 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
             }
         }
         if isLive {
-            DashboardSelectorView(
-                selector: HADashboardSelector(["device": .object([:])]) ?? .template,
-                value: Binding(get: { nil }, set: { add(deviceId: $0?.stringValue) }),
-                label: words.addDevice
-            )
+            deviceAdder
         }
+    }
+
+    private var deviceAdder: some View {
+        DashboardSelectorView(
+            selector: HADashboardSelector(["device": .object([:])]) ?? .template,
+            value: Binding(get: { nil }, set: { add(deviceId: $0?.stringValue) }),
+            label: strings.scenes.addDevice
+        )
     }
 
     @ViewBuilder
@@ -246,20 +316,23 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
             }
         }
         if isLive {
-            DashboardSelectorView(
-                selector: HADashboardSelector(["entity": ["filter": [["domain": .array(offeredDomains)]]]]) ??
-                    .template,
-                value: Binding(
-                    get: { nil },
-                    set: { picked in
-                        if let entityId = picked?.stringValue {
-                            model.add(entityId: entityId, entityOnly: true)
-                        }
-                    }
-                ),
-                label: words.addEntity
-            )
+            entityAdder
         }
+    }
+
+    private var entityAdder: some View {
+        DashboardSelectorView(
+            selector: HADashboardSelector(["entity": ["filter": [["domain": .array(offeredDomains)]]]]) ?? .template,
+            value: Binding(
+                get: { nil },
+                set: { picked in
+                    if let entityId = picked?.stringValue {
+                        model.add(entityId: entityId, entityOnly: true)
+                    }
+                }
+            ),
+            label: strings.scenes.addEntity
+        )
     }
 
     /// The domains whose entities a scene can hold, among those the home has.
@@ -274,12 +347,10 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
     /// it is in). A tap opens its details, where Live Edit changes it.
     private func entityRow(_ entityId: String, isLive: Bool, removes: Bool = false) -> some View {
         let entity = context.states.entity(entityId)
-        let state = isLive ? entity?.state : model.config.state(of: entityId)
-        let text = state.map { state in entity.map { context.presenter.stateName(state, of: $0) } ?? state }
         return HAListItemButton {
             context.perform(.moreInfo(entityId: entityId))
         } content: {
-            HAListItemText(headline: context.entityName(entityId), supportingText: text)
+            HAListItemText(headline: context.entityName(entityId), supportingText: stateText(entityId, isLive: isLive))
         } start: {
             DashboardConfigIcon(icon: context.presenter.icon(entityId: entityId, entity: entity))
         } end: {
@@ -292,6 +363,34 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
                 .accessibilityLabel(strings.scenes.removeEntity)
             }
         }
+    }
+
+    private func platformEntityRow(_ entityId: String, isLive: Bool) -> some View {
+        Button {
+            context.perform(.moreInfo(entityId: entityId))
+        } label: {
+            HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+                DashboardConfigIcon(
+                    icon: context.presenter.icon(entityId: entityId, entity: context.states.entity(entityId))
+                )
+                .foregroundStyle(Color.accentColor)
+                Text(context.entityName(entityId))
+                    .foregroundStyle(Color.primary)
+                Spacer()
+                if let text = stateText(entityId, isLive: isLive) {
+                    Text(text)
+                        .foregroundStyle(Color.secondary)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+    }
+
+    /// The state the scene puts an entity in; in Live Edit, the one it is in.
+    private func stateText(_ entityId: String, isLive: Bool) -> String? {
+        let entity = context.states.entity(entityId)
+        let state = isLive ? entity?.state : model.config.state(of: entityId)
+        return state.map { state in entity.map { context.presenter.stateName(state, of: $0) } ?? state }
     }
 
     // MARK: Menu and actions

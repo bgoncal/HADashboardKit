@@ -19,7 +19,7 @@ struct DashboardAutomationYAMLField: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             HATextArea(
                 label: label,
                 text: Binding(

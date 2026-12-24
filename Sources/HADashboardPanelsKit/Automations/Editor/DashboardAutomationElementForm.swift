@@ -15,7 +15,7 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
     var body: some View {
         let element = AutomationElement(kind: kind, value: value)
         let fields = AutomationElementForm.fields(for: element)
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
             if !fields.isEmpty {
                 DashboardFormView(
                     fields: fields,
@@ -105,7 +105,7 @@ struct DashboardAutomationElementForm<Host: DashboardAutomationsHost>: View {
         case .choose:
             AnyView(DashboardAutomationChooseForm(host: host, value: $value, isReadOnly: isReadOnly))
         case .if:
-            AnyView(VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            AnyView(DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
                 list("if", .condition, strings.elements.ifHeader)
                 list("then", .action, strings.elements.thenHeader)
                 list("else", .action, strings.elements.elseHeader)

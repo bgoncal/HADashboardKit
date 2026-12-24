@@ -6,60 +6,79 @@ import SwiftUI
 /// as YAML.
 struct DashboardScriptFieldsSection: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.haComponentStyle) private var style
     @Binding var fields: [ScriptField]
     let isReadOnly: Bool
 
     var body: some View {
+        if style == .platformRow {
+            Section(strings.editor.fieldsHeader) {
+                rows
+                if !isReadOnly {
+                    addButton
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                HASectionTitle(strings.editor.fieldsHeader)
+                rows
+                if !isReadOnly {
+                    addButton
+                        .buttonStyle(.secondaryButton)
+                }
+            }
+        }
+    }
+
+    private var addButton: some View {
+        Button(strings.editor.addField) {
+            add()
+        }
+    }
+
+    @ViewBuilder
+    private var rows: some View {
         let editor = strings.editor
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-            HASectionTitle(editor.fieldsHeader)
-            ForEach(fields) { field in
-                HAFormExpandable(title: field.name ?? field.key, description: field.description) {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                        DashboardScriptFieldKeyInput(label: editor.fieldKey, key: field.key, isDisabled: isReadOnly) {
-                            rename(field, to: $0)
-                        }
-                        HAInput(
-                            label: editor.fieldName,
-                            text: text(field, \.name),
-                            keepsCase: true,
-                            isDisabled: isReadOnly
-                        )
-                        HAInput(
-                            label: editor.fieldDescription,
-                            text: text(field, \.description),
-                            keepsCase: true,
-                            isDisabled: isReadOnly
-                        )
-                        HASwitchField(
-                            label: editor.fieldRequired,
-                            isOn: Binding(
-                                get: { field.isRequired },
-                                set: { newValue in update(field) { $0.isRequired = newValue } }
-                            ),
-                            isDisabled: isReadOnly
-                        )
-                        DashboardAutomationYAMLField(
-                            label: editor.fieldSelector,
-                            value: Binding(
-                                get: { field.selector ?? .null },
-                                set: { newValue in update(field) { $0.selector = newValue.isNull ? nil : newValue } }
-                            ),
-                            isDisabled: isReadOnly
-                        )
-                        if !isReadOnly {
-                            Button(editor.delete, role: .destructive) {
-                                fields.removeAll { $0.key == field.key }
-                            }
+        ForEach(fields) { field in
+            HAFormExpandable(title: field.name ?? field.key, description: field.description) {
+                DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
+                    DashboardScriptFieldKeyInput(label: editor.fieldKey, key: field.key, isDisabled: isReadOnly) {
+                        rename(field, to: $0)
+                    }
+                    HAInput(
+                        label: editor.fieldName,
+                        text: text(field, \.name),
+                        keepsCase: true,
+                        isDisabled: isReadOnly
+                    )
+                    HAInput(
+                        label: editor.fieldDescription,
+                        text: text(field, \.description),
+                        keepsCase: true,
+                        isDisabled: isReadOnly
+                    )
+                    HASwitchField(
+                        label: editor.fieldRequired,
+                        isOn: Binding(
+                            get: { field.isRequired },
+                            set: { newValue in update(field) { $0.isRequired = newValue } }
+                        ),
+                        isDisabled: isReadOnly
+                    )
+                    DashboardAutomationYAMLField(
+                        label: editor.fieldSelector,
+                        value: Binding(
+                            get: { field.selector ?? .null },
+                            set: { newValue in update(field) { $0.selector = newValue.isNull ? nil : newValue } }
+                        ),
+                        isDisabled: isReadOnly
+                    )
+                    if !isReadOnly {
+                        Button(editor.delete, role: .destructive) {
+                            fields.removeAll { $0.key == field.key }
                         }
                     }
                 }
-            }
-            if !isReadOnly {
-                Button(editor.addField) {
-                    add()
-                }
-                .buttonStyle(.secondaryButton)
             }
         }
     }

@@ -6,9 +6,11 @@ import SwiftUI
 /// the system's bar: what is wrong at the top, then its lists of triggers, conditions and actions
 /// (a script's sequence and fields), or the blueprint it is made from with its inputs, or the
 /// whole as YAML. A block is edited in the inspector, beside the lists where there is room. The
-/// bar saves; its menu has what the frontend's has.
+/// bar saves; its menu has what the frontend's has. The host says whether it is drawn as a system
+/// form or as the frontend's cards (`DashboardAutomationEditorStyle`).
 struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var style
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
@@ -138,6 +140,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 }
             }
             .modifier(host.surroundings())
+            .environment(\.dashboardAutomationEditorStyle, style)
         }
         .sheet(isPresented: $changesMode) {
             DashboardAutomationModeSheet(config: model.config) { mode, max in
@@ -146,6 +149,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             }
             .environmentObject(context)
             .modifier(host.surroundings())
+            .environment(\.dashboardAutomationEditorStyle, style)
         }
         .confirmationDialog(
             isScript ? editor.deleteScriptTitle : editor.deleteAutomationTitle,
@@ -195,6 +199,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         .navigationDestination(isPresented: $showsCopy) {
             DashboardConfigEditorView(host: host, kind: kind, source: .new(initial: copy, add: nil))
                 .modifier(host.surroundings())
+                .environment(\.dashboardAutomationEditorStyle, style)
         }
         .task {
             model.isScriptIdTaken = { context.states.entity("script.\($0)") != nil }
@@ -225,11 +230,38 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 description: message
             ) {}
         case .loaded:
-            content
+            switch style {
+            case .platform: platformContent
+            case .homeAssistant: frontendContent
+            }
         }
     }
 
-    private var content: some View {
+    private var platformContent: some View {
+        Form {
+            alerts
+            if let description = model.config.description {
+                Section {
+                    Text(description)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if showsYAML {
+                Section {
+                    DashboardAutomationYAMLField(label: title, value: yaml, isDisabled: model.isReadOnly)
+                }
+            } else if model.config.blueprint != nil {
+                Section(strings.editor.blueprintHeader) {
+                    blueprint
+                }
+            } else {
+                lists
+            }
+        }
+        .dashboardAutomationForm()
+    }
+
+    private var frontendContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 alerts
@@ -241,6 +273,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 if showsYAML {
                     DashboardAutomationYAMLField(label: title, value: yaml, isDisabled: model.isReadOnly)
                 } else if model.config.blueprint != nil {
+                    HASectionTitle(strings.editor.blueprintHeader)
                     blueprint
                 } else {
                     lists
@@ -315,6 +348,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 onClose: { focus.close() }
             )
             .modifier(host.surroundings())
+            .environment(\.dashboardAutomationEditorStyle, style)
         }
     }
 
@@ -341,7 +375,6 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @ViewBuilder
     private var blueprint: some View {
         let editor = strings.editor
-        HASectionTitle(editor.blueprintHeader)
         if model.blueprints.isEmpty {
             HAInputHelperText(editor.noBlueprints)
         } else {
@@ -401,6 +434,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                         model.cancelTakeControl()
                     }
                 }
+                // In a form's row, any other style has both pressed at once.
+                .buttonStyle(.borderless)
             }
         } else if model.isReadOnly {
             HAAlertView(alertType: .warning) {
@@ -629,5 +664,17 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             source: .stored(id: "1700000000001")
         )
     }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}
+
+#Preview("Platform") {
+    NavigationStack {
+        DashboardConfigEditorView(
+            host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+            kind: .automation,
+            source: .stored(id: "1700000000001")
+        )
+    }
+    .environment(\.dashboardAutomationEditorStyle, .platform)
     .environmentObject(DashboardConfigPreviewFixtures.context)
 }

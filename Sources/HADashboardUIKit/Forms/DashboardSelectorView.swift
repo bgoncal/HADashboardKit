@@ -263,7 +263,7 @@ public struct DashboardSelectorView: View {
         case let .unknown(type, _) where type == DashboardActionField.performAction:
             performActionField
         case .file, .unknown:
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HAAlertView(String(format: context.strings.form.fieldUnavailable, label), alertType: .info)
                 if let helper {
                     HAInputHelperText(helper)
@@ -355,7 +355,7 @@ public struct DashboardSelectorView: View {
     /// An action to perform without the form of the automations' editor: its name, and what is
     /// handed to it as it is stored.
     private var performActionField: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
             DashboardSelectorView(
                 selector: .text(HADashboardTextSelector(autocomplete: "off")),
                 value: Binding(
@@ -428,7 +428,7 @@ public struct DashboardSelectorView: View {
     // MARK: Text and numbers
 
     private func textField(_ text: HADashboardTextSelector) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             if text.isMultiple {
                 HAMultiPickerField(
                     label: label,
@@ -577,7 +577,7 @@ public struct DashboardSelectorView: View {
     private func selectField(_ select: HADashboardSelectSelector) -> some View {
         let options = options(select)
         let chosen = value?.stringValue ?? request.placeholder?.stringValue
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             switch select.resolvedMode {
             case .list where select.isMultiple:
                 HACheckboxList(
@@ -647,7 +647,7 @@ public struct DashboardSelectorView: View {
     private func chooseField(_ choices: [String: HADashboardSelector], translationKey: String?) -> some View {
         let keys = choices.keys.sorted()
         let active = value?["active_choice"]?.stringValue ?? keys.first ?? ""
-        return VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        return DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
             HASelect(
                 label: label,
                 options: keys.map { key in

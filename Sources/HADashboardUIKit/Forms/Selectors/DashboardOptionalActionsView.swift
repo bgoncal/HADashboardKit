@@ -18,7 +18,7 @@ struct DashboardOptionalActionsView<Content: View>: View {
     var body: some View {
         let shown = fields.filter(isShown)
         let hidden = fields.filter { !isShown($0) }
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.three) {
             if !shown.isEmpty {
                 content(shown)
             }

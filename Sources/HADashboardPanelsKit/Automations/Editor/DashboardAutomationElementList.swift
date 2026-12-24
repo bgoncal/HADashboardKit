@@ -3,12 +3,16 @@ import SwiftUI
 
 /// A list of triggers, conditions or actions as the editors show one (`ha-automation-trigger`,
 /// `ha-automation-condition`, `ha-automation-action`): a row for each, saying what it is, that
-/// opens its editor (in the inspector where the page has one, pushed otherwise); a long press
+/// opens its editor (in the inspector where the page has one, over the block's it is in otherwise); a long press
 /// offers what the frontend's row menu does (duplicate, move, disable, delete); and a last row that
 /// adds one, of a type picked from a menu. A list opened for an entity, a device or an area starts
-/// by asking what to add, as the frontend's opens its dialog.
+/// by asking what to add, as the frontend's opens its dialog. In a `Form` it is a section of it,
+/// whose rows can also be swiped away and dragged.
 struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var editorStyle
+    @Environment(\.dashboardAutomationColumn) private var column
+    @Environment(\.haComponentStyle) private var style
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     let title: String?
@@ -20,7 +24,7 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     /// The entity, device or area a new element starts with.
     var target: AutomationsAddElement?
     /// The page's inspector, and what this list is called in it. A list inside a block has none: its
-    /// rows push.
+    /// rows push, or open over the block in the inspector's column.
     var inspector: (focus: Binding<DashboardAutomationFocus>, list: String)?
     @State private var picksPlatform = false
     @State private var picksAction = false
@@ -34,6 +38,38 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     }
 
     var body: some View {
+        if style == .platformRow {
+            section
+        } else {
+            groupedList
+        }
+    }
+
+    private var section: some View {
+        Section {
+            ForEach(Array(elements.enumerated()), id: \.offset) { index, value in
+                row(index, value)
+                    .listRowBackground(isFocused(index) ? Color.accentColor.opacity(0.15) : nil)
+            }
+            .onDelete(perform: isReadOnly ? nil : remove)
+            .onMove(perform: isReadOnly ? nil : move)
+            if !isReadOnly {
+                // What a list presents belongs to one row: on the section, every row would have it.
+                addMenu
+                    .onAppear(perform: askWhatToAdd)
+            }
+        } header: {
+            if let title {
+                Text(title)
+            }
+        } footer: {
+            if let help, elements.isEmpty {
+                Text(help)
+            }
+        }
+    }
+
+    private var groupedList: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             HAGroupedList(header: title) {
                 ForEach(Array(elements.enumerated()), id: \.offset) { index, value in
@@ -65,9 +101,13 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
         }
     }
 
+    private func isFocused(_ index: Int) -> Bool {
+        inspector.map { $0.focus.wrappedValue.isFocused(index, in: $0.list) } ?? false
+    }
+
     private func row(_ index: Int, _ value: HADashboardValue) -> some View {
         let element = AutomationElement(kind: kind, value: value)
-        let isFocused = inspector.map { $0.focus.wrappedValue.isFocused(index, in: $0.list) } ?? false
+        let isFocused = isFocused(index)
         return Group {
             if let inspector {
                 Button {
@@ -75,16 +115,15 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                 } label: {
                     rowLabel(element, isFocused: isFocused)
                 }
+            } else if let column {
+                Button {
+                    column.open { nestedEditor(index) }
+                } label: {
+                    rowLabel(element, isFocused: false)
+                }
             } else {
                 NavigationLink {
-                    DashboardAutomationElementEditor(
-                        host: host,
-                        kind: kind,
-                        value: DashboardAutomationBindings.block($elements, at: index, kind: kind),
-                        isReadOnly: isReadOnly,
-                        onDelete: { remove(index) }
-                    )
-                    .modifier(host.surroundings())
+                    nestedEditor(index)
                 } label: {
                     rowLabel(element, isFocused: false)
                 }
@@ -99,12 +138,59 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
         }
     }
 
+    /// The editor of a block of a list that is itself in a block.
+    private func nestedEditor(_ index: Int) -> some View {
+        DashboardAutomationElementEditor(
+            host: host,
+            kind: kind,
+            value: DashboardAutomationBindings.block($elements, at: index, kind: kind),
+            isReadOnly: isReadOnly,
+            onDelete: { remove(index) }
+        )
+        .modifier(host.surroundings())
+        .environment(\.dashboardAutomationEditorStyle, editorStyle)
+    }
+
+    @ViewBuilder
     private func rowLabel(_ element: AutomationElement, isFocused: Bool) -> some View {
+        if style == .platformRow {
+            platformRowLabel(element)
+        } else {
+            frontendRowLabel(element, isFocused: isFocused)
+        }
+    }
+
+    private func rowText(_ element: AutomationElement) -> some View {
+        DashboardAutomationElementText(
+            describer.describe(element.value, kind: kind),
+            note: element.isEnabled ? nil : strings.editor.disabled
+        )
+    }
+
+    private func platformRowLabel(_ element: AutomationElement) -> some View {
+        HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+            if let icon = context.automationIcon(element) {
+                MaterialDesignIconsImage(icon: icon, size: 24)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+            }
+            rowText(element)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // A link's row has the system's own.
+            if inspector != nil || column != nil {
+                Image(systemSymbol: .chevronRight)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .accessibilityHidden(true)
+            }
+        }
+        .opacity(element.isEnabled ? 1 : 0.6)
+        .contentShape(Rectangle())
+    }
+
+    private func frontendRowLabel(_ element: AutomationElement, isFocused: Bool) -> some View {
         HAListItemBase {
-            DashboardAutomationElementText(
-                describer.describe(element.value, kind: kind),
-                note: element.isEnabled ? nil : strings.editor.disabled
-            )
+            rowText(element)
         } start: {
             HAListItemIcon(icon: context.automationIcon(element))
         } end: {
@@ -156,6 +242,20 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             remove(index)
         } label: {
             Label(strings.editor.delete, systemSymbol: .trash)
+        }
+    }
+
+    private func remove(_ offsets: IndexSet) {
+        for index in offsets.sorted(by: >) {
+            remove(index)
+        }
+    }
+
+    private func move(_ offsets: IndexSet, to destination: Int) {
+        elements.move(fromOffsets: offsets, toOffset: destination)
+        // A drag moves one; its destination is counted with the row still in its old place.
+        if let source = offsets.first {
+            follow { $0.moved(from: source, to: destination > source ? destination - 1 : destination, in: $1) }
         }
     }
 
@@ -226,16 +326,22 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
                 }
             }
         } label: {
-            HAListItemBase {
-                HAListItemText(headline: addTitle)
-            } start: {
-                HAListItemIcon(icon: .plusIcon)
-            } end: {
-                EmptyView()
+            if style == .platformRow {
+                Label(addTitle, systemSymbol: .plus)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            } else {
+                HAListItemBase {
+                    HAListItemText(headline: addTitle)
+                } start: {
+                    HAListItemIcon(icon: .plusIcon)
+                } end: {
+                    EmptyView()
+                }
+                .haThemedText()
+                .background(Color.haCardBackground)
+                .contentShape(Rectangle())
             }
-            .haThemedText()
-            .background(Color.haCardBackground)
-            .contentShape(Rectangle())
         }
         .confirmationDialog(addTitle, isPresented: $picksAction, titleVisibility: .visible) {
             choiceButtons
@@ -274,6 +380,21 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             )
             .padding()
         }
+    }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}
+
+#Preview("Platform") {
+    NavigationStack {
+        Form {
+            DashboardAutomationElementList(
+                host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+                title: "When",
+                kind: .trigger,
+                elements: .constant(DashboardEditorPreviewFixtures.morningLights["triggers"]?.arrayValue ?? [])
+            )
+        }
+        .dashboardAutomationForm()
     }
     .environmentObject(DashboardConfigPreviewFixtures.context)
 }

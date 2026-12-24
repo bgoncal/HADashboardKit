@@ -5,6 +5,7 @@ import SwiftUI
 /// the conditions that pick it and the actions it runs, and the actions run when none is picked.
 struct DashboardAutomationChooseForm<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.haComponentStyle) private var style
     @ObservedObject var host: Host
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
@@ -15,19 +16,25 @@ struct DashboardAutomationChooseForm<Host: DashboardAutomationsHost>: View {
 
     var body: some View {
         let words = strings.elements
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
             ForEach(Array(options.wrappedValue.enumerated()), id: \.offset) { index, _ in
                 let option = DashboardAutomationBindings.element(options, at: index)
-                HStack {
-                    HASectionTitle(words.chooseOption(index + 1))
-                    Spacer()
-                    if !isReadOnly {
-                        Button(words.removeOption, role: .destructive) {
-                            if options.wrappedValue.indices.contains(index) {
-                                options.wrappedValue.remove(at: index)
-                            }
+                if style == .platformRow {
+                    Section {
+                        HStack {
+                            Text(words.chooseOption(index + 1))
+                                .font(.headline)
+                            Spacer()
+                            removeButton(index)
+                                .buttonStyle(.borderless)
                         }
-                        .haFont(.footnote)
+                    }
+                } else {
+                    HStack {
+                        HASectionTitle(words.chooseOption(index + 1))
+                        Spacer()
+                        removeButton(index)
+                            .haFont(.footnote)
                     }
                 }
                 DashboardAutomationElementList(
@@ -46,10 +53,12 @@ struct DashboardAutomationChooseForm<Host: DashboardAutomationsHost>: View {
                 )
             }
             if !isReadOnly {
-                Button(words.addOption) {
-                    options.wrappedValue.append(["conditions": [], "sequence": []])
+                if style == .platformRow {
+                    Section { addButton }
+                } else {
+                    addButton
+                        .buttonStyle(.secondaryButton)
                 }
-                .buttonStyle(.secondaryButton)
             }
             DashboardAutomationElementList(
                 host: host,
@@ -58,6 +67,23 @@ struct DashboardAutomationChooseForm<Host: DashboardAutomationsHost>: View {
                 elements: DashboardAutomationBindings.list($value, "default"),
                 isReadOnly: isReadOnly
             )
+        }
+    }
+
+    @ViewBuilder
+    private func removeButton(_ index: Int) -> some View {
+        if !isReadOnly {
+            Button(strings.elements.removeOption, role: .destructive) {
+                if options.wrappedValue.indices.contains(index) {
+                    options.wrappedValue.remove(at: index)
+                }
+            }
+        }
+    }
+
+    private var addButton: some View {
+        Button(strings.elements.addOption) {
+            options.wrappedValue.append(["conditions": [], "sequence": []])
         }
     }
 }

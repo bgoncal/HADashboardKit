@@ -62,4 +62,18 @@ struct DashboardAutomationFocus: Equatable {
             self.block?.index = first
         }
     }
+
+    /// A block of a list was dragged to another place of it.
+    mutating func moved(from source: Int, to destination: Int, in list: String) {
+        guard let block, block.list == list else {
+            return
+        }
+        if block.index == source {
+            self.block?.index = destination
+        } else if source < block.index, destination >= block.index {
+            self.block?.index -= 1
+        } else if source > block.index, destination <= block.index {
+            self.block?.index += 1
+        }
+    }
 }

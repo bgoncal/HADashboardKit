@@ -25,7 +25,7 @@ struct DashboardJSONField: View {
     var body: some View {
         let isValid = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || DashboardSelectorValues.jsonValue(text) != nil
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             HATextArea(
                 label: label,
                 text: Binding(

@@ -6,6 +6,7 @@ import SwiftUI
 /// runs how many they allow.
 struct DashboardAutomationModeSheet: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var style
     @Environment(\.dismiss) private var dismiss
     let onConfirm: (_ mode: AutomationMode, _ max: Int?) -> Void
     @State private var mode: AutomationMode
@@ -20,27 +21,17 @@ struct DashboardAutomationModeSheet: View {
     var body: some View {
         let editor = strings.editor
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    HARadioGroup(
-                        label: nil,
-                        options: AutomationMode.offered.map {
-                            HAChoiceOption(id: $0, label: editor.modes[$0.rawValue] ?? $0.rawValue)
-                        },
-                        selection: Binding(get: { mode }, set: { mode = $0 ?? mode })
-                    )
-                    if let description = editor.modeDescriptions[mode.rawValue] {
-                        HAInputHelperText(description)
-                    }
-                    if mode.hasMax {
-                        DashboardSelectorView(
-                            selector: .number(HADashboardNumberSelector(minimum: 2, mode: .box)),
-                            value: $max,
-                            label: mode == .queued ? editor.maxQueued : editor.maxParallel
-                        )
+            Group {
+                switch style {
+                case .platform:
+                    Form { fields }
+                        .dashboardAutomationForm()
+                case .homeAssistant:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) { fields }
+                            .padding(DesignSystem.Spaces.two)
                     }
                 }
-                .padding(DesignSystem.Spaces.two)
             }
             .navigationTitle(editor.changeMode)
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +48,28 @@ struct DashboardAutomationModeSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var fields: some View {
+        let editor = strings.editor
+        HARadioGroup(
+            label: nil,
+            options: AutomationMode.offered.map {
+                HAChoiceOption(id: $0, label: editor.modes[$0.rawValue] ?? $0.rawValue)
+            },
+            selection: Binding(get: { mode }, set: { mode = $0 ?? mode })
+        )
+        if let description = editor.modeDescriptions[mode.rawValue] {
+            HAInputHelperText(description)
+        }
+        if mode.hasMax {
+            DashboardSelectorView(
+                selector: .number(HADashboardNumberSelector(minimum: 2, mode: .box)),
+                value: $max,
+                label: mode == .queued ? editor.maxQueued : editor.maxParallel
+            )
         }
     }
 }

@@ -7,6 +7,7 @@ import SwiftUI
 /// describe, and an action the server does not know (a template, for one), are edited as YAML.
 struct DashboardAutomationServiceForm<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.haComponentStyle) private var style
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     @Binding var value: HADashboardValue
@@ -22,48 +23,88 @@ struct DashboardAutomationServiceForm<Host: DashboardPanelsHost>: View {
     }
 
     var body: some View {
-        let words = strings.elements
         let serverWords = context.automationWords
         let description = descriptions[actionId].map(serverWords.translated)
-        let actionName = serverWords.actionName(actionId, domainName: context.presenter.integrationName)
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            HAGroupedList {
-                HAListItemButton(
-                    headline: actionName ?? description?.name ?? (
-                        actionId.isEmpty
-                            ? words.fieldLabel(kind: .action, type: "service", field: "action")
-                            : actionId
-                    ),
-                    supportingText: actionId.isEmpty ? nil : actionId,
-                    isDisabled: isReadOnly
-                ) {
-                    picksAction = true
+        let name = serverWords.actionName(actionId, domainName: context.presenter.integrationName)
+            ?? description?.name
+            ?? (actionId.isEmpty
+                ? strings.elements.fieldLabel(kind: .action, type: "service", field: "action")
+                : actionId)
+        if style == .platformRow {
+            // On the fields together, each of their rows would present the picker and load.
+            loading(platformActionRow(name))
+            fields(description)
+        } else {
+            loading(VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                HAGroupedList {
+                    HAListItemButton(
+                        headline: name,
+                        supportingText: actionId.isEmpty ? nil : actionId,
+                        isDisabled: isReadOnly
+                    ) {
+                        picksAction = true
+                    }
                 }
-            }
-            if let text = description?.description {
-                HAInputHelperText(text)
-            }
-            if description?.target != nil || value["target"] != nil {
-                DashboardSelectorView(
-                    selector: HADashboardSelector(["target": description?.target ?? .object([:])]) ?? .template,
-                    value: DashboardAutomationBindings.field($value, "target"),
-                    label: words.fieldLabel(kind: .action, type: "service", field: "target"),
-                    isDisabled: isReadOnly
-                )
-            }
-            data(description)
-            if keepsResponse, description?.returnsResponse == true || value["response_variable"] != nil {
-                DashboardSelectorView(
-                    selector: AutomationElementForm.identifierSelector,
-                    value: DashboardAutomationBindings.field($value, "response_variable"),
-                    label: words.fieldLabel(kind: .action, type: "service", field: "response_variable"),
-                    helper: description?.responseIsOptional == true ? words.responseVariableHelp : nil,
-                    isRequired: description?.returnsResponse == true && description?.responseIsOptional == false,
-                    isDisabled: isReadOnly
-                )
-            }
+                fields(description)
+            })
         }
-        .sheet(isPresented: $picksAction) {
+    }
+
+    private func platformActionRow(_ name: String) -> some View {
+        Button {
+            picksAction = true
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
+                    Text(name)
+                        .foregroundStyle(Color.primary)
+                    if !actionId.isEmpty, actionId != name {
+                        Text(actionId)
+                            .font(.footnote)
+                            .foregroundStyle(Color.secondary)
+                    }
+                }
+                Spacer()
+                Image(systemSymbol: .chevronUpChevronDown)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .disabled(isReadOnly)
+    }
+
+    @ViewBuilder
+    private func fields(_ description: AutomationServiceDescription?) -> some View {
+        let words = strings.elements
+        if let text = description?.description {
+            HAInputHelperText(text)
+        }
+        if description?.target != nil || value["target"] != nil {
+            DashboardSelectorView(
+                selector: HADashboardSelector(["target": description?.target ?? .object([:])]) ?? .template,
+                value: DashboardAutomationBindings.field($value, "target"),
+                label: words.fieldLabel(kind: .action, type: "service", field: "target"),
+                isDisabled: isReadOnly
+            )
+        }
+        data(description)
+        if keepsResponse, description?.returnsResponse == true || value["response_variable"] != nil {
+            DashboardSelectorView(
+                selector: AutomationElementForm.identifierSelector,
+                value: DashboardAutomationBindings.field($value, "response_variable"),
+                label: words.fieldLabel(kind: .action, type: "service", field: "response_variable"),
+                helper: description?.responseIsOptional == true ? words.responseVariableHelp : nil,
+                isRequired: description?.returnsResponse == true && description?.responseIsOptional == false,
+                isDisabled: isReadOnly
+            )
+        }
+    }
+
+    /// Reads the server's actions, and presents the picker of them.
+    private func loading(_ content: some View) -> some View {
+        content.sheet(isPresented: $picksAction) {
             DashboardActionPicker(actions: actions.map { action in
                 context.automationWords.translated(action, domainName: context.presenter.integrationName)
             }) { action in

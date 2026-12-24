@@ -1,13 +1,15 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The editor of one trigger, condition or action, in the inspector or pushed from its row (the
+/// The editor of one trigger, condition or action, in the inspector or opened from its row (the
 /// frontend's sidebar for a row): the form of its type, or its YAML when it has none or the user
 /// asks for it, and what every row has: a name, and for a trigger its id, for an action whether an
 /// error stops the ones after it. The bar's menu runs an action or tests a condition, switches to
 /// YAML, disables and deletes.
 struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var style
+    @Environment(\.dashboardAutomationColumn) private var column
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
@@ -15,7 +17,7 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
     let onDelete: () -> Void
-    /// Closes the inspector it is the first screen of; `nil` where it is pushed.
+    /// Closes the inspector it is the first screen of; `nil` where it was opened from another block.
     var onClose: (() -> Void)?
     @State private var showsYAML = false
     @State private var outcome: Outcome?
@@ -31,45 +33,83 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
 
     var body: some View {
         let element = element
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let outcome {
-                    HAAlertView(outcome.message, alertType: outcome.isError ? .error : .success)
-                }
-                if !element.isEnabled {
-                    HAAlertView(strings.editor.disabled, alertType: .info)
-                }
-                if showsYAML || (!element.hasForm && !isPlatform(element)) {
-                    if !element.hasForm, !isPlatform(element) {
-                        HAAlertView(unsupported(element), alertType: .info)
-                    }
-                    DashboardAutomationYAMLField(label: typeName(element), value: $value, isDisabled: isReadOnly)
-                } else if isPlatform(element) {
-                    DashboardAutomationPlatformForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
-                    rowOptions(element)
-                } else {
-                    DashboardAutomationElementForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
-                    rowOptions(element)
-                }
-            }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(typeName(element))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let onClose {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton(alternativeAction: onClose)
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+        if let column {
+            // A title or a button in a bar would go to the page's.
+            VStack(spacing: 0) {
+                DashboardAutomationColumnHeader(title: typeName(element), onClose: onClose, onBack: column.back) {
                     menu(element)
-                } label: {
-                    Image(systemSymbol: .ellipsisCircle)
                 }
+                form(element)
+            }
+            .background {
+                // The header stands on what the form below it does.
+                if style == .platform {
+                    Color(uiColor: .systemGroupedBackground)
+                        .ignoresSafeArea()
+                }
+            }
+        } else {
+            form(element)
+                .navigationTitle(typeName(element))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if let onClose {
+                        ToolbarItem(placement: .cancellationAction) {
+                            CloseButton(alternativeAction: onClose)
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            menu(element)
+                        } label: {
+                            Image(systemSymbol: .ellipsisCircle)
+                        }
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private func form(_ element: AutomationElement) -> some View {
+        switch style {
+        case .platform:
+            Form { fields(element) }
+                .dashboardAutomationForm()
+        case .homeAssistant:
+            ScrollView {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) { fields(element) }
+                    .padding(DesignSystem.Spaces.two)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+    }
+
+    @ViewBuilder
+    private func fields(_ element: AutomationElement) -> some View {
+        if let outcome {
+            HAAlertView(outcome.message, alertType: outcome.isError ? .error : .success)
+        }
+        if !element.isEnabled {
+            HAAlertView(strings.editor.disabled, alertType: .info)
+        }
+        if showsYAML || (!element.hasForm && !isPlatform(element)) {
+            if !element.hasForm, !isPlatform(element) {
+                HAAlertView(unsupported(element), alertType: .info)
+            }
+            DashboardAutomationYAMLField(label: typeName(element), value: $value, isDisabled: isReadOnly)
+        } else {
+            if isPlatform(element) {
+                DashboardAutomationPlatformForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
+            } else {
+                DashboardAutomationElementForm(host: host, kind: kind, value: $value, isReadOnly: isReadOnly)
+            }
+            switch style {
+            case .platform:
+                Section { rowOptions(element) }
+            case .homeAssistant:
+                Divider()
+                rowOptions(element)
             }
         }
     }
@@ -118,7 +158,6 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
 
     @ViewBuilder
     private func rowOptions(_ element: AutomationElement) -> some View {
-        Divider()
         HAInput(label: strings.editor.alias, text: text(\.alias), isDisabled: isReadOnly)
         if kind == .trigger, element.triggerType != .list {
             HAInput(label: strings.editor.triggerId, text: text(\.triggerId), keepsCase: true, isDisabled: isReadOnly)
@@ -171,7 +210,11 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
             Button(role: .destructive) {
                 // The inspector closes with its block; dismissing from there would leave the page.
                 if onClose == nil {
-                    dismiss()
+                    if let column {
+                        column.back()
+                    } else {
+                        dismiss()
+                    }
                 }
                 onDelete()
             } label: {
@@ -224,5 +267,19 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
             onDelete: {}
         )
     }
+    .environmentObject(DashboardConfigPreviewFixtures.context)
+}
+
+#Preview("Platform") {
+    NavigationStack {
+        DashboardAutomationElementEditor(
+            host: DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context),
+            kind: .trigger,
+            value: .constant(["trigger": "state", "entity_id": ["person.bruno"], "to": "home", "for": "00:05:00"]),
+            isReadOnly: false,
+            onDelete: {}
+        )
+    }
+    .environment(\.dashboardAutomationEditorStyle, .platform)
     .environmentObject(DashboardConfigPreviewFixtures.context)
 }

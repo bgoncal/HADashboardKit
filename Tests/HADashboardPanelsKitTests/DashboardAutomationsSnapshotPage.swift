@@ -7,6 +7,8 @@ import SwiftUI
 /// host, in a stack as the app pushes it, once it has read what it shows.
 enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     case automationEditor
+    case automationInspector
+    case automationColumn
     case automationNew
     case automationBlueprint
     case automationReadOnly
@@ -44,6 +46,25 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
             switch self {
             case .automationEditor:
                 stack(AutomationsRouteView(route: .automationEditor(id: "1700000000001"), host: host))
+            case .automationInspector:
+                stack(DashboardConfigEditorView(
+                    host: host,
+                    kind: .automation,
+                    source: .stored(id: "1700000000001"),
+                    focus: Self.focus
+                ))
+            case .automationColumn:
+                // The renderer leaves an inspector's column out of the page above.
+                DashboardAutomationColumnView {
+                    DashboardAutomationElementEditor(
+                        host: host,
+                        kind: .trigger,
+                        value: .constant(config["triggers"]?.arrayValue?[1] ?? .null),
+                        isReadOnly: false,
+                        onDelete: {},
+                        onClose: {}
+                    )
+                }
             case .automationNew:
                 stack(AutomationsRouteView(route: .automationEditor(id: nil), host: host))
             case .automationBlueprint:
@@ -126,6 +147,21 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
         .environmentObject(host.context)
     }
 
+    /// The pages that the system's look of the editors (`DashboardAutomationEditorStyle.platform`)
+    /// draws in its own way.
+    static let platformPages: [Self] = [
+        .automationEditor, .automationInspector, .automationColumn, .automationNew, .automationBlueprint,
+        .automationReadOnly, .automationMissing, .scriptEditor, .sceneEditor, .sceneNew, .triggerState,
+        .triggerPlatform, .triggerUnknown, .conditionTime, .actionService, .actionChoose, .actionRepeat, .renameSheet,
+        .modeSheet,
+    ]
+
+    private static var focus: DashboardAutomationFocus {
+        var focus = DashboardAutomationFocus()
+        focus.open(1, in: "triggers")
+        return focus
+    }
+
     @MainActor
     private func stack(_ page: some View) -> some View {
         NavigationStack {
@@ -166,6 +202,8 @@ enum DashboardAutomationsSnapshotPage: String, CaseIterable {
     /// How much of the page is drawn: a phone's screen, or all of a long page.
     var size: CGSize {
         switch self {
+        case .automationInspector:
+            PanelSnapshotRenderer.tablet
         case .automationEditor, .sceneEditor, .actionChoose, .scriptEditor, .trace, .traceFinished:
             CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
         case .triggerState, .actionService, .automationBlueprint:

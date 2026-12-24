@@ -20,7 +20,7 @@ public struct DashboardBlueprintInputsForm: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
             if let error = blueprint.error {
                 HAAlertView(strings.blueprints.errorInBlueprint(error), alertType: .error)
             } else {

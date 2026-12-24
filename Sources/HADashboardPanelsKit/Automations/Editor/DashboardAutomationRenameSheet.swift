@@ -5,6 +5,7 @@ import SwiftUI
 /// description, and a script's icon. Saving a new one without a name asks here first.
 struct DashboardAutomationRenameSheet: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditorStyle) private var style
     @Environment(\.dismiss) private var dismiss
     let kind: ConfigAutomationKind
     /// What the confirming button says: renaming, or saving.
@@ -33,21 +34,18 @@ struct DashboardAutomationRenameSheet: View {
     var body: some View {
         let editor = strings.editor
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    HAInput(label: editor.alias, text: $alias, isRequired: true, keepsCase: true)
-                    if kind == .script {
-                        HAIconPicker(label: editor.icon, value: icon, onChange: { icon = $0 })
+            Group {
+                switch style {
+                case .platform:
+                    Form { fields }
+                        .dashboardAutomationForm()
+                case .homeAssistant:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) { fields }
+                            .padding(DesignSystem.Spaces.two)
                     }
-                    HATextArea(
-                        label: editor.descriptionLabel,
-                        text: $description,
-                        placeholder: editor.descriptionPlaceholder
-                    )
                 }
-                .padding(DesignSystem.Spaces.two)
             }
-
             .navigationTitle(alias.isEmpty ? (kind == .script ? editor.newScript : editor.newAutomation) : alias)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -65,6 +63,20 @@ struct DashboardAutomationRenameSheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var fields: some View {
+        let editor = strings.editor
+        HAInput(label: editor.alias, text: $alias, isRequired: true, keepsCase: true)
+        if kind == .script {
+            HAIconPicker(label: editor.icon, value: icon, onChange: { icon = $0 })
+        }
+        HATextArea(
+            label: editor.descriptionLabel,
+            text: $description,
+            placeholder: editor.descriptionPlaceholder
+        )
     }
 }
 

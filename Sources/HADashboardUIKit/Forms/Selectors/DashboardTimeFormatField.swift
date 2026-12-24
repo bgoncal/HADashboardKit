@@ -19,8 +19,8 @@ struct DashboardTimeFormatField: View {
     var body: some View {
         let words = context.strings.form.words
         let formats = isDateOnly ? Self.dateFormats : Self.formats
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HASelect(
                     label: request.markedLabel,
                     options: [HASelectOption(id: Self.auto, title: words.text("ui.common.auto"))]

@@ -77,13 +77,13 @@ public struct DashboardFormView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.three) {
             // Sections often have no name, and one may be there twice: the place tells them apart.
             ForEach(
                 fields.enumerated().filter { HADashboardFormVisibility.isVisible($0.element.visible, data: data) },
                 id: \.offset
             ) { _, field in
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
                     if let code = errors[field.name] {
                         HAAlertView(error(code), alertType: .error)
                     }

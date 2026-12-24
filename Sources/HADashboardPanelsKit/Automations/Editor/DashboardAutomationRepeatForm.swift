@@ -10,46 +10,42 @@ struct DashboardAutomationRepeatForm<Host: DashboardAutomationsHost>: View {
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
 
-    /// The ways to repeat, by the key that says which.
-    private static var types: [String] {
-        ["count", "while", "until", "for_each"]
-    }
-
     private var options: Binding<HADashboardValue> {
         DashboardAutomationBindings.object($value, "repeat")
     }
 
-    private var type: String {
-        let written = options.wrappedValue.objectValue ?? [:]
-        return Self.types.first { written[$0] != nil } ?? "count"
+    private var type: AutomationRepeatType {
+        AutomationRepeatType(options: options.wrappedValue)
     }
 
     var body: some View {
         let words = strings.elements
         let type = type
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.two) {
             HASelect(
                 label: words.fieldLabel(kind: .action, type: "repeat", field: "type"),
-                options: Self.types.map { HASelectOption(id: $0, title: words.optionLabels["repeat.\($0)"] ?? $0) },
+                options: AutomationRepeatType.allCases.map {
+                    HASelectOption(id: $0, title: words.optionLabels["repeat.\($0.rawValue)"] ?? $0.rawValue)
+                },
                 selection: Binding(get: { type }, set: change)
             )
             .disabled(isReadOnly)
             switch type {
-            case "while", "until":
+            case .while, .until:
                 DashboardAutomationElementList(
                     host: host,
                     title: words.repeatConditions,
                     kind: .condition,
-                    elements: DashboardAutomationBindings.list(options, type),
+                    elements: DashboardAutomationBindings.list(options, type.rawValue),
                     isReadOnly: isReadOnly
                 )
-            case "for_each":
+            case .forEach:
                 DashboardAutomationYAMLField(
                     label: words.fieldLabel(kind: .action, type: "repeat", field: "for_each"),
                     value: DashboardAutomationBindings.object(options, "for_each"),
                     isDisabled: isReadOnly
                 )
-            default:
+            case .count:
                 DashboardSelectorView(
                     selector: .text(HADashboardTextSelector()),
                     value: DashboardAutomationBindings.field(options, "count"),
@@ -69,16 +65,12 @@ struct DashboardAutomationRepeatForm<Host: DashboardAutomationsHost>: View {
     }
 
     /// Another way to repeat keeps the actions, and starts with what the frontend's editor does.
-    private func change(to newType: String) {
+    private func change(to newType: AutomationRepeatType) {
         var written = options.wrappedValue.objectValue ?? [:]
-        for key in Self.types {
-            written[key] = nil
+        for type in AutomationRepeatType.allCases {
+            written[type.rawValue] = nil
         }
-        switch newType {
-        case "count": written["count"] = 2
-        case "for_each": written["for_each"] = []
-        default: written[newType] = []
-        }
+        written[newType.rawValue] = newType.initialValue
         options.wrappedValue = .object(written)
     }
 }

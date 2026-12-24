@@ -7,6 +7,7 @@ import SwiftUI
 /// server does not describe is edited as YAML.
 struct DashboardAutomationPlatformForm<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.haComponentStyle) private var style
     @ObservedObject var host: Host
     let kind: AutomationElementKind
     @Binding var value: HADashboardValue
@@ -24,64 +25,90 @@ struct DashboardAutomationPlatformForm<Host: DashboardAutomationsHost>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            if let description {
-                if let name = words[description.translationKey(category: category, "name")] {
-                    HASectionTitle(name)
+        if style == .platformRow {
+            // On the fields together, each of their rows would load; this one is always there.
+            HStack {
+                Text(name ?? strings.elements.typeName(kind: kind, type: key))
+                    .font(.headline)
+                if !hasLoaded {
+                    Spacer()
+                    ProgressView()
                 }
-                if let text = words[description.translationKey(category: category, "description")] {
-                    HAInputHelperText(text)
-                }
-                if description.target != nil || value["target"] != nil {
-                    DashboardSelectorView(
-                        selector: HADashboardSelector(["target": description.target ?? .object([:])]) ?? .template,
-                        value: DashboardAutomationBindings.field($value, "target"),
-                        label: strings.elements.platformTarget,
-                        isRequired: true,
-                        isDisabled: isReadOnly
-                    )
-                }
-                if !description.fields.isEmpty {
-                    DashboardFormView(
-                        fields: description.fields,
-                        data: Binding(
-                            get: { AutomationDuration.formData(value["options"]?.objectValue ?? [:]) },
-                            set: { newValue in
-                                let merged = AutomationDuration.merge(
-                                    newValue,
-                                    into: value["options"]?.objectValue ?? [:]
-                                )
-                                DashboardAutomationBindings.field($value, "options").wrappedValue = .object(merged)
-                            }
-                        ),
-                        isDisabled: isReadOnly,
-                        label: { field, _ in
-                            words[description.translationKey(category: category, "fields.\(field.name).name")]
-                                ?? field.name
-                        },
-                        helper: { field, _ in
-                            words[description.translationKey(category: category, "fields.\(field.name).description")]
-                        },
-                        localize: { key in
-                            strings.elements.optionLabels[key.replacingOccurrences(of: ".options.", with: ".")]
-                        }
-                    )
-                }
-            } else if hasLoaded {
-                HAAlertView(
-                    kind == .condition
-                        ? strings.editor.unsupportedCondition(key)
-                        : strings.editor.unsupportedTrigger(key),
-                    alertType: .info
-                )
-                DashboardAutomationYAMLField(label: key, value: $value, isDisabled: isReadOnly)
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
+            }
+            .task(id: key) {
+                await load()
+            }
+            fields
+        } else {
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                fields
+            }
+            .task(id: key) {
+                await load()
             }
         }
-        .task(id: key) {
-            await load()
+    }
+
+    /// What the server's translations call it.
+    private var name: String? {
+        description.flatMap { words[$0.translationKey(category: category, "name")] }
+    }
+
+    @ViewBuilder
+    private var fields: some View {
+        if let description {
+            if let name, style != .platformRow {
+                HASectionTitle(name)
+            }
+            if let text = words[description.translationKey(category: category, "description")] {
+                HAInputHelperText(text)
+            }
+            if description.target != nil || value["target"] != nil {
+                DashboardSelectorView(
+                    selector: HADashboardSelector(["target": description.target ?? .object([:])]) ?? .template,
+                    value: DashboardAutomationBindings.field($value, "target"),
+                    label: strings.elements.platformTarget,
+                    isRequired: true,
+                    isDisabled: isReadOnly
+                )
+            }
+            if !description.fields.isEmpty {
+                DashboardFormView(
+                    fields: description.fields,
+                    data: Binding(
+                        get: { AutomationDuration.formData(value["options"]?.objectValue ?? [:]) },
+                        set: { newValue in
+                            let merged = AutomationDuration.merge(
+                                newValue,
+                                into: value["options"]?.objectValue ?? [:]
+                            )
+                            DashboardAutomationBindings.field($value, "options").wrappedValue = .object(merged)
+                        }
+                    ),
+                    isDisabled: isReadOnly,
+                    label: { field, _ in
+                        words[description.translationKey(category: category, "fields.\(field.name).name")]
+                            ?? field.name
+                    },
+                    helper: { field, _ in
+                        words[description.translationKey(category: category, "fields.\(field.name).description")]
+                    },
+                    localize: { key in
+                        strings.elements.optionLabels[key.replacingOccurrences(of: ".options.", with: ".")]
+                    }
+                )
+            }
+        } else if hasLoaded {
+            HAAlertView(
+                kind == .condition
+                    ? strings.editor.unsupportedCondition(key)
+                    : strings.editor.unsupportedTrigger(key),
+                alertType: .info
+            )
+            DashboardAutomationYAMLField(label: key, value: $value, isDisabled: isReadOnly)
+        } else if style != .platformRow {
+            ProgressView()
+                .frame(maxWidth: .infinity)
         }
     }
 

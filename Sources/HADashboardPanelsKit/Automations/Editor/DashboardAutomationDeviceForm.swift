@@ -6,6 +6,7 @@ import SwiftUI
 /// extra fields the picked one takes (`device_automation/<kind>/capabilities`).
 struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.haComponentStyle) private var style
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     let kind: AutomationElementKind
@@ -31,19 +32,36 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
     }
 
     var body: some View {
+        if style == .platformRow {
+            // On the fields together, each of their rows would load.
+            loading(deviceField)
+            fields
+        } else {
+            loading(VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                deviceField
+                fields
+            })
+        }
+    }
+
+    private var deviceField: some View {
+        DashboardSelectorView(
+            selector: HADashboardSelector(["device": .object([:])]) ?? .template,
+            value: Binding(
+                get: { deviceId.isEmpty ? nil : .string(deviceId) },
+                set: { pick(device: $0?.stringValue ?? "") }
+            ),
+            label: strings.elements.fieldLabel(kind: kind, type: "device", field: "device_id"),
+            isRequired: true,
+            isDisabled: isReadOnly
+        )
+    }
+
+    @ViewBuilder
+    private var fields: some View {
         let words = strings.elements
         let describer = context.automationDescriber(words)
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            DashboardSelectorView(
-                selector: HADashboardSelector(["device": .object([:])]) ?? .template,
-                value: Binding(
-                    get: { deviceId.isEmpty ? nil : .string(deviceId) },
-                    set: { pick(device: $0?.stringValue ?? "") }
-                ),
-                label: words.fieldLabel(kind: kind, type: "device", field: "device_id"),
-                isRequired: true,
-                isDisabled: isReadOnly
-            )
+        Group {
             if deviceId.isEmpty {
                 HAInputHelperText(words.deviceRequired)
             } else if hasLoaded, offered.isEmpty {
@@ -67,7 +85,10 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
                 )
             }
         }
-        .task(id: deviceId) {
+    }
+
+    private func loading(_ content: some View) -> some View {
+        content.task(id: deviceId) {
             await loadOffered()
         }
         .task(id: selected) {

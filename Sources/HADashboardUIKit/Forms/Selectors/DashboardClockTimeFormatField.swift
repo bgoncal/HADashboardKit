@@ -10,7 +10,7 @@ struct DashboardClockTimeFormatField: View {
 
     var body: some View {
         let words = context.strings.form.words
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             HASelect(
                 label: request.markedLabel,
                 options: [HASelectOption(

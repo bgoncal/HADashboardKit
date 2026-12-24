@@ -4,6 +4,7 @@ import SwiftUI
 /// What the row of a trigger, condition or action says it does, on as many lines as that takes
 /// (`ha-automation-row`): `HAListItemText` keeps its headline to one, which cuts most of them.
 struct DashboardAutomationElementText: View {
+    @Environment(\.haComponentStyle) private var style
     private let text: String
     private let note: String?
 
@@ -15,11 +16,11 @@ struct DashboardAutomationElementText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .zero) {
             Text(text)
-                .haFont(.system(size: 14))
+                .haFont(style.isPlatform ? .body : .system(size: 14))
                 .haTextStyle(.primary)
             if let note {
                 Text(note)
-                    .haFont(.system(size: 12))
+                    .haFont(style.isPlatform ? .footnote : .system(size: 12))
                     .haTextStyle(.secondary)
             }
         }

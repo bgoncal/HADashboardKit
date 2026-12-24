@@ -21,9 +21,23 @@ struct DashboardAutomationsSnapshotTests {
 
     @Test(arguments: DashboardAutomationsSnapshotPage.allCases)
     func page(_ page: DashboardAutomationsSnapshotPage) async {
+        await assertSnapshots(of: page, editorStyle: .homeAssistant)
+    }
+
+    @Test(arguments: DashboardAutomationsSnapshotPage.platformPages)
+    func platformPage(_ page: DashboardAutomationsSnapshotPage) async {
+        await assertSnapshots(of: page, editorStyle: .platform)
+    }
+
+    private func assertSnapshots(
+        of page: DashboardAutomationsSnapshotPage,
+        editorStyle: DashboardAutomationEditorStyle,
+        testName: String = #function
+    ) async {
         for style in [UIUserInterfaceStyle.light, .dark] {
             let image = await PanelSnapshotRenderer.image(
                 of: page.view()
+                    .environment(\.dashboardAutomationEditorStyle, editorStyle)
                     .environment(\.locale, Locale(identifier: "en_US"))
                     .offlineImages(),
                 style: style,
@@ -36,7 +50,8 @@ struct DashboardAutomationsSnapshotTests {
                     perceptualPrecision: DashboardPanelsSnapshotTests.perceptualPrecision,
                     scale: PanelSnapshotRenderer.scale
                 ),
-                named: "\(page.rawValue)-\(style == .light ? "light" : "dark")"
+                named: "\(page.rawValue)-\(style == .light ? "light" : "dark")",
+                testName: testName
             )
         }
     }
