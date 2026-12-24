@@ -28,6 +28,14 @@ extension HADashboardCard {
         return nil
     }
 
+    /// Whether it is always one row high.
+    var isOneRowTile: Bool {
+        if case .conditional = content {
+            return false
+        }
+        return isTile
+    }
+
     private static let minimumColumns = 6
 
     /// Whether the card is drawn as a tile.
