@@ -69,10 +69,7 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardSystemHardwareAllRoute(host: host))
         // Drawn by the pages the kit already had; a link's `service` is written for the action.
         case let .toolsAction(query):
-            AnyView(
-                query["service"].map { DashboardActionsToolPage(host: host, yaml: "action: \($0)\ndata: {}") }
-                    ?? DashboardActionsToolPage(host: host)
-            )
+            AnyView(DashboardActionsToolPage(host: host, call: query["service"].map(ServerActionCall.init(action:))))
         case .toolsTemplate:
             AnyView(DashboardTemplateToolPage(host: host))
         case .toolsEvent:

@@ -612,6 +612,12 @@ public struct DashboardSystemStrings {
     /// `ui.panel.config.tools.tabs.assist.description`
     public var assistDescription = "Enter sentences and see how they will be parsed by Home Assistant. Each line "
         + "will be processed as an individual sentence. Intents will not be executed on your instance."
+    /// `ui.panel.config.tools.tabs.assist.language`
+    public var assistLanguage = "Language"
+    /// `ui.panel.config.tools.tabs.assist.download_results`
+    public var assistDownload = "Download results"
+    /// `ui.common.clear`
+    public var assistClear = "Clear"
     /// `ui.panel.config.tools.tabs.assist.sentences`
     public var assistSentences = "Sentences"
     /// `ui.panel.config.tools.tabs.assist.parse_sentences`
@@ -705,11 +711,48 @@ public struct DashboardSystemStrings {
     public var actionsAction = "Action"
     /// `ui.panel.config.tools.tabs.actions.accepts_target`
     public var actionsAcceptsTarget = "This action accepts a target, for example: `entity_id: light.bed_light`"
-    /// What the action is performed with, as `ui.panel.config.tools.tabs.events.data` says it of
-    /// an event.
-    public var actionsData = "Action data (YAML, optional)"
+    /// `ui.panel.config.tools.tabs.actions.ui_mode`
+    public var actionsUIMode = "UI mode"
+    /// `ui.panel.config.tools.tabs.actions.yaml_mode`
+    public var actionsYAMLMode = "YAML mode"
+    /// `ui.panel.config.tools.tabs.actions.no_template_ui_support`
+    public var actionsNoTemplates = "The UI does not support templates, you can still use the YAML editor."
+    /// `ui.panel.config.tools.tabs.actions.all_parameters`
+    public var actionsAllParameters = "All available parameters"
+    /// `ui.panel.config.tools.tabs.actions.yaml_parameters`
+    public var actionsYAMLParameters = "Parameters only available in YAML mode"
+    /// `ui.panel.config.tools.tabs.actions.fill_example_data`
+    public var actionsFillExamples = "Fill example data"
+    /// `ui.panel.config.tools.tabs.actions.copy_clipboard_template`
+    public var actionsCopyTemplate = "Copy to clipboard as template"
+    /// `ui.components.service-control.integration_doc`
+    public var actionsIntegrationDocumentation = "Integration documentation"
+    /// `ui.notification_toast.action_failed`
+    public var actionsFailed: (String) -> String = { "Failed to perform the action \($0)." }
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.no_action`
+    public var actionsNoAction = "No action selected, please select an action"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.invalid_action`
+    public var actionsInvalidAction = "Selected action is invalid, please select a valid action"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.no_target`
+    public var actionsNoTarget = "This action requires a target, please select a target from the picker"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.missing_required_field`
+    public var actionsMissingField: (String) -> String = {
+        "This action requires field \($0), please enter a valid value for \($0)"
+    }
     /// `ui.panel.config.tools.tabs.actions.errors.yaml.invalid_yaml`
     public var actionsInvalidYAML = "Action YAML contains syntax errors, please fix the syntax"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.no_action`
+    public var actionsYAMLNoAction = "No action defined, please define an 'action:' key"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.invalid_action`
+    public var actionsYAMLInvalidAction =
+        "Defined action is invalid, please provide an action in the format domain.action"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.no_target`
+    public var actionsYAMLNoTarget = "This action requires a target, please define a target 'entity_id', "
+        + "'device_id', or 'area_id' under 'target:' or 'data:'"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.missing_required_field`
+    public var actionsYAMLMissingField: (String) -> String = {
+        "This action requires field \($0), which must be provided under 'data:'"
+    }
     /// `ui.panel.config.tools.tabs.statistics.data_table.statistic_id`
     public var statisticsId = "Statistic ID"
     /// `ui.panel.config.tools.tabs.statistics.data_table.statistics_unit`

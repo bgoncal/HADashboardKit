@@ -51,8 +51,12 @@ enum DashboardSystemPreviewFixtures {
                 "light": [
                     "turn_on": [
                         "name": "Turn on", "description": "Turns on one or more lights.", "target": ["entity": []],
-                        "fields": ["brightness_pct": ["name": "Brightness", "description": "Brightness in percent.",
-                                                      "example": "47"]],
+                        "fields": [
+                            "brightness_pct": ["name": "Brightness", "description": "Brightness in percent.",
+                                               "example": "47", "selector": ["number": ["min": 0, "max": 100]]],
+                            "profile": ["name": "Profile", "description": "Name of a light profile to use.",
+                                        "example": "relax"],
+                        ],
                     ],
                 ],
                 "automation": ["reload": ["name": "Reload", "description": "Reloads the automations."]],

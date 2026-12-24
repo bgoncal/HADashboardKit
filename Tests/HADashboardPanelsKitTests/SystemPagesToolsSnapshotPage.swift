@@ -21,6 +21,8 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
     case setState = "set-state"
     /// Setting a state the server refused.
     case setStateFailed = "set-state-failed"
+    /// Setting a state with the entity still to pick.
+    case setStatePick = "set-state-pick"
     /// The DHCP browser.
     case dhcp
     /// The DHCP browser a link opened on a device.
@@ -41,10 +43,18 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
     case statistics
     /// The events, with who listens to what, and a filter that leaves one of them out.
     case events
+    /// The sentences parser, with a language to choose and what it made of two sentences.
+    case assist
+    /// The actions in the visual editor, asked to perform one without its target.
+    case actions
+    /// The actions with nothing picked yet.
+    case actionsEmpty = "actions-empty"
+    /// What an action answered.
+    case actionsResponse = "actions-response"
 
     var size: CGSize {
         switch self {
-        case .events: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
+        case .events, .assist, .actions, .actionsResponse: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -77,6 +87,8 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
             DashboardToolsStatePage(host: host, entityId: "light.gone")
         case .setState:
             DashboardToolsSetStateView(host: host, entityId: "light.ceiling")
+        case .setStatePick:
+            DashboardToolsSetStateView(host: host, entityId: nil)
         case .setStateFailed:
             DashboardToolsSetStateView(host: host, entityId: "light.ceiling", failure: "Invalid state")
         case .dhcp, .dhcpEmpty:
@@ -103,6 +115,31 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
                 filter: "light.kitchen",
                 isListening: true,
                 showsListeners: true
+            )
+        case .assist:
+            DashboardAssistToolPage(
+                host: DashboardVoicePreviewHost(),
+                sentences: "Turn on the ceiling light\nMake me a sandwich",
+                parses: true
+            )
+        case .actions:
+            DashboardActionsToolPage(
+                host: host,
+                call: ServerActionCall(value: ["action": "light.turn_on", "data": ["brightness_pct": 47]]),
+                isYAML: false,
+                performs: true
+            )
+        case .actionsEmpty:
+            DashboardActionsToolPage(host: host, call: ServerActionCall(), isYAML: false)
+        case .actionsResponse:
+            DashboardActionsToolPage(
+                host: host,
+                call: ServerActionCall(value: [
+                    "action": "weather.get_forecasts", "target": ["entity_id": "weather.home"],
+                    "data": ["type": "daily"],
+                ]),
+                isYAML: true,
+                performs: true
             )
         case .zeroconf:
             DashboardZeroconfBrowserPage(host: host)

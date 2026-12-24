@@ -5,7 +5,8 @@ import SwiftUI
 /// The developer tools' states (`tools-state`), drawn the way the app's settings are: every
 /// entity's state, by id, narrowed by the search (every word found in what is known of the
 /// entity, `*` for anything) and by the attribute filter (`name`, `value` or `name:value`). An
-/// entity pushes its details, from which its state is set.
+/// entity pushes its details, from which its state is set; Set state on the page has the entity
+/// picked.
 ///
 /// A link's query says what it opens on (``ToolsStateLink``): the search, the attribute filter,
 /// and the entity that is open, on its details or on Set state.
@@ -17,6 +18,7 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
     @State private var attribute: String
     /// The entity a link opened, pushed once.
     @State private var linked: String?
+    @State private var isSettingState = false
     private let link: ToolsStateLink
 
     public init(host: Host, link: ToolsStateLink = ToolsStateLink()) {
@@ -36,9 +38,12 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
         let entities = matching
         HAInsetList {
             Section {
-                HAInput(label: strings.statesAttribute, text: $attribute, keepsCase: true)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                Button(strings.statesSetState) {
+                    isSettingState = true
+                }
+            }
+            Section {
+                TextField(strings.statesAttribute, text: $attribute)
             } footer: {
                 Text(strings.statesAttributeFilterHint)
             }
@@ -61,7 +66,13 @@ public struct DashboardToolsStatesPage<Host: DashboardSystemPagesHost>: View {
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(strings.statesTitle)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isSettingState) {
+            NavigationStack {
+                DashboardToolsSetStateView(host: host, entityId: nil)
+            }
+            .modifier(host.surroundings())
+        }
         .navigationDestination(isPresented: Binding(get: { linked != nil }, set: { isShown in
             if !isShown {
                 linked = nil

@@ -6,7 +6,8 @@ import SwiftUI
 /// sheet's stack: what it does and does not do, the state it has now, the state to set and the
 /// attributes to set with it as YAML, and at the bottom Refresh (the form goes back to what the
 /// entity is) and Set state. The sheet stays open so a state can be set again; leaving it with a
-/// state not yet set asks first, as the frontend does.
+/// state not yet set asks first, as the frontend does. Opened for no entity in particular, it
+/// starts with a field to pick one.
 struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     @Environment(\.haRadii) private var radii
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
@@ -21,7 +22,8 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     @State private var isSaving = false
     @State private var failure: String?
     @State private var discarding: Discard?
-    private let entityId: String
+    /// Whether the entity is picked here rather than given.
+    private let picksEntity: Bool
 
     /// What leaving the form's changes behind is for.
     private enum Discard: Identifiable {
@@ -31,11 +33,14 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
         var id: Self { self }
     }
 
-    /// - Parameter failure: What is said to have gone wrong on opening, for previews and tests.
-    init(host: Host, entityId: String, failure: String? = nil) {
+    /// - Parameters:
+    ///   - entityId: The entity whose state is set; `nil` to have it picked.
+    ///   - failure: What is said to have gone wrong on opening, for previews and tests.
+    init(host: Host, entityId: String?, failure: String? = nil) {
         self.host = host
         self.states = host.context.states
-        self.entityId = entityId
+        self.picksEntity = entityId == nil
+        let entityId = entityId ?? ""
         let draft = Self.draft(of: host.context.states.entity(entityId), entityId: entityId)
         self._draft = State(initialValue: draft)
         self._baseline = State(initialValue: draft)
@@ -46,8 +51,25 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
         pagesStrings.tools
     }
 
+    private var entityId: String {
+        draft.entityId
+    }
+
     private var isDirty: Bool {
         draft != baseline
+    }
+
+    /// The entity picked; the form is loaded with what it is now, as the frontend does.
+    private var pickedEntity: Binding<HADashboardValue?> {
+        Binding(
+            get: { entityId.isEmpty ? nil : .string(entityId) },
+            set: { value in
+                let picked = value?.stringValue ?? ""
+                draft = Self.draft(of: states.entity(picked), entityId: picked)
+                baseline = draft
+                failure = nil
+            }
+        )
     }
 
     var body: some View {
@@ -57,6 +79,15 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 HAAlertView("\(strings.statesDescription1) \(strings.statesDescription2)", alertType: .info)
                 if let failure {
                     HAAlertView(failure, alertType: .error)
+                }
+                if picksEntity {
+                    DashboardSelectorView(
+                        selector: .entity(HADashboardEntitySelector()),
+                        value: pickedEntity,
+                        label: strings.statesEntity,
+                        isRequired: true
+                    )
+                    .environmentObject(host.context)
                 }
                 if let entity {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
@@ -119,7 +150,7 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
-                .disabled(!draft.isValid || isSaving)
+                .disabled(entityId.isEmpty || !draft.isValid || isSaving)
             }
             .padding(DesignSystem.Spaces.two)
             .background(.bar)
@@ -136,9 +167,11 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 VStack(spacing: 0) {
                     Text(strings.statesSetState)
                         .haFont(.headline)
-                    Text(entityId)
-                        .haFont(.caption)
-                        .haTextStyle(.secondary)
+                    if !entityId.isEmpty {
+                        Text(entityId)
+                            .haFont(.caption)
+                            .haTextStyle(.secondary)
+                    }
                 }
             }
         }
