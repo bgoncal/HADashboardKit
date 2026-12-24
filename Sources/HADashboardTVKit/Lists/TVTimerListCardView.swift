@@ -40,10 +40,7 @@ struct TVTimerListCardView: View {
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                theme.color(.card),
-                in: RoundedRectangle(cornerRadius: TVDashboardMetrics.cornerRadius, style: .continuous)
-            )
+            .background { TVCardBackground() }
             .focusSection()
             // The server refuses to follow an unavailable list, and drops one that is reloaded.
             .task(id: isUnavailable ? "" : entityId) {

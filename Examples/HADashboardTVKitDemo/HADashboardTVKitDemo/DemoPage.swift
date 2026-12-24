@@ -12,6 +12,9 @@ enum DemoPage: String {
         UserDefaults.standard.string(forKey: "page").flatMap(DemoPage.init) ?? .home
     }
 
+    /// `-light YES` for the light theme.
+    static let theme: ResolvedTheme = UserDefaults.standard.bool(forKey: "light") ? .light : .dark
+
     @MainActor
     var view: HADashboardView {
         switch self {

@@ -23,7 +23,7 @@ struct TVRoundButton: View {
         Button(action: action) {
             VStack(spacing: 18) {
                 MaterialIcon(icon: icon, size: size * 0.44)
-                    .foregroundStyle(isFocused || tint != nil ? .black : theme.color(.primaryText))
+                    .foregroundStyle(isFocused ? theme.focusText : tint == nil ? theme.color(.primaryText) : .black)
                     .opacity(isDimmed ? 0.3 : 1)
                     .frame(width: size, height: size)
                     .background(fill, in: Circle())
@@ -47,7 +47,7 @@ struct TVRoundButton: View {
     }
 
     private var fill: Color {
-        isFocused ? .white : tint ?? theme.color(.primaryText).opacity(0.12)
+        isFocused ? theme.focusFill : tint ?? theme.color(.primaryText).opacity(0.12)
     }
 }
 

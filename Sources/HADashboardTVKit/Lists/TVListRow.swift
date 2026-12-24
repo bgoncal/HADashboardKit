@@ -19,12 +19,12 @@ struct TVListRow: View {
         Button(action: action) {
             HStack(spacing: 20) {
                 MaterialIcon(icon: icon, size: 44)
-                    .foregroundStyle(isFocused ? .black : iconColor)
+                    .foregroundStyle(isFocused ? theme.focusText : iconColor)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 28, weight: .medium))
                         .strikethrough(isDone)
-                        .foregroundStyle(isFocused ? .black : theme.color(.primaryText))
+                        .foregroundStyle(isFocused ? theme.focusText : theme.color(.primaryText))
                         .opacity(isDone ? 0.55 : 1)
                         .lineLimit(isFocused ? 3 : 1)
                     if let subtitle {
@@ -39,7 +39,10 @@ struct TVListRow: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-            .background(isFocused ? .white : .clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(
+                isFocused ? theme.focusFill : .clear,
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
             .scaleEffect(isFocused ? 1.03 : 1)
             .shadow(color: .black.opacity(isFocused ? 0.5 : 0), radius: 18, y: 10)
         }
@@ -57,7 +60,7 @@ struct TVListRow: View {
         if isSubtitleUrgent {
             return theme.color(.error)
         }
-        return isFocused ? .black.opacity(0.6) : theme.color(.secondaryText)
+        return isFocused ? theme.focusText.opacity(0.6) : theme.color(.secondaryText)
     }
 }
 

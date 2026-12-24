@@ -25,14 +25,14 @@ struct TVPlotView: View {
             }
             if let marker {
                 RuleMark(x: .value("Time", marker))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.focusFill)
                     .lineStyle(StrokeStyle(lineWidth: 3))
                 if plot.kind == .steps || plot.kind == .lines {
                     ForEach(plot.series) { series in
                         if let value = series.value(at: marker, kind: plot.kind) {
                             PointMark(x: .value("Time", marker), y: .value("Value", value))
                                 .symbolSize(420)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.focusFill)
                             PointMark(x: .value("Time", marker), y: .value("Value", value))
                                 .symbolSize(220)
                                 .foregroundStyle(series.color)

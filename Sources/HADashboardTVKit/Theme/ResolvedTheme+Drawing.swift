@@ -30,6 +30,17 @@ extension ResolvedTheme {
         return (color(of: "\(name)-color") ?? color(css: name)).map(Color.init)
     }
 
+    /// What the remote is on, which has to be told from across the room: as far from the page and its cards
+    /// as there is, white on a dark theme and nearly black on a light one, whose cards are white already.
+    var focusFill: Color {
+        isDark ? .white : Color(white: 0.11)
+    }
+
+    /// Text and icons on what the remote is on.
+    var focusText: Color {
+        isDark ? .black : .white
+    }
+
     /// The colour of a graph's lines and bars by their place, the frontend's `--color-1` and on.
     func graphColor(_ index: Int) -> Color {
         color(of: "color-\(index % Self.graphColorCount + 1)").map(Color.init) ?? .blue
