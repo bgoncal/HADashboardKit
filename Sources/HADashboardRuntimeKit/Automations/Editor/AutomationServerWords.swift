@@ -14,17 +14,27 @@ public struct AutomationServerWords: Equatable, Sendable {
     public private(set) var hasActions: Bool
     /// The integrations whose triggers' and conditions' words were read.
     public private(set) var platformDomains: Set<String>
+    /// The built-in integrations that only bring a kind of entity (`light`), whose name says
+    /// nothing an action's own does not; `nil` until the manifests are read.
+    public private(set) var entityDomains: Set<String>?
+    /// The icons of the actions and the integrations' triggers and conditions, as
+    /// `frontend/get_icons` gives them; a kind that is missing was not read.
+    public private(set) var icons: [AutomationIconCategory: HADashboardValue]
 
     public init(
         resources: [String: String] = [:],
         serverActionNames: [String: String] = [:],
         hasActions: Bool = false,
-        platformDomains: Set<String> = []
+        platformDomains: Set<String> = [],
+        entityDomains: Set<String>? = nil,
+        icons: [AutomationIconCategory: HADashboardValue] = [:]
     ) {
         self.resources = resources
         self.serverActionNames = serverActionNames
         self.hasActions = hasActions
         self.platformDomains = platformDomains
+        self.entityDomains = entityDomains
+        self.icons = icons
     }
 
     // MARK: Reading the server's answers
@@ -59,6 +69,22 @@ public struct AutomationServerWords: Equatable, Sendable {
     public mutating func addPlatforms(domains: some Sequence<String>, translations: HADashboardValue) {
         resources.merge(Self.resources(in: translations)) { _, new in new }
         platformDomains.formUnion(domains)
+    }
+
+    /// Takes the integrations' manifests (`manifest/list`), for ``rowActionName(_:domainName:)``.
+    public mutating func addManifests(_ manifests: HADashboardValue) {
+        entityDomains = Set((manifests.arrayValue ?? []).compactMap { manifest in
+            guard manifest["is_built_in"]?.boolValue == true,
+                  manifest["integration_type"]?.stringValue == IntegrationType.entity.rawValue else {
+                return nil
+            }
+            return manifest["domain"]?.stringValue
+        })
+    }
+
+    /// Takes the icons of a `frontend/get_icons` answer.
+    public mutating func addIcons(_ category: AutomationIconCategory, answer: HADashboardValue) {
+        icons[category] = answer["resources"] ?? [:]
     }
 
     /// The integrations whose own triggers and conditions a configuration uses, anywhere in it
@@ -108,6 +134,26 @@ public struct AutomationServerWords: Equatable, Sendable {
             return nil
         }
         return "\(domainName(domain)): \(name)"
+    }
+
+    /// What a row says an action is: "Turn on light" by its own name alone when it is one of a
+    /// kind of entity, else after its integration's (`shouldShowDomainPrefix`).
+    public func rowActionName(_ id: String, domainName: (String) -> String) -> String? {
+        if let (domain, _) = Self.parts(id), entityDomains?.contains(domain) == true {
+            return serviceName(id)
+        }
+        return actionName(id, domainName: domainName)
+    }
+
+    /// The icon the server names for an action (`light.turn_on`: `mdi:lightbulb-on`) or for an
+    /// integration's own trigger or condition, whose main one is under `_`.
+    public func iconName(_ category: AutomationIconCategory, id: String) -> String? {
+        let parts = id.split(separator: ".", maxSplits: 1).map(String.init)
+        guard let domain = parts.first else {
+            return nil
+        }
+        let named = icons[category]?[domain]?[parts.count == 2 ? parts[1] : "_"]
+        return named?[category.iconKey]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// What an action does, in the user's language.

@@ -274,7 +274,7 @@ struct AutomationElementTests {
         #expect(trigger(["trigger": "numeric_state", "entity_id": "sensor.t", "above": 20])
             == "When Temperature is above 20")
         #expect(trigger(["trigger": "time", "at": "06:30:00", "weekday": ["mon", "tue"]])
-            == "When the time is equal to 06:30:00 on Monday and Tuesday")
+            == "When the time is equal to 06:30:00 on Monday or Tuesday")
         #expect(trigger(["trigger": "time_pattern", "minutes": "/15"]) == "When a time pattern matches")
         #expect(trigger(["trigger": "sun", "event": "sunset", "offset": "-00:30:00"])
             == "When the sun sets offset by -00:30:00")
@@ -338,6 +338,62 @@ struct AutomationElementTests {
         #expect(action(["parallel": [["delay": 1], ["delay": 2]]]) == "Run 2 actions in parallel")
         #expect(action(["set_conversation_response": "Done"]) == "Set response of conversation to 'Done'")
         #expect(action(["made_up": true]) == "Unknown")
+    }
+
+    @Test func aRowSaysTimesAsTheUserReadsThem() {
+        let names = ["input_datetime.wake": "Wake up", "sensor.alarm": "Next alarm"]
+        let times = ["06:30:00": "6:30 AM", "08:00": "8:00 AM", "22:00:00": "10:00 PM"]
+        let describer = AutomationElementDescriber(
+            strings: AutomationsElementStrings(),
+            entityName: { names[$0] ?? $0 },
+            timeText: { times[$0] ?? $0 }
+        )
+        func trigger(_ at: HADashboardValue, _ days: HADashboardValue = []) -> String {
+            describer.describe(["trigger": "time", "at": at, "weekday": days], kind: .trigger)
+        }
+        #expect(trigger("06:30:00") == "When the time is equal to 6:30 AM")
+        #expect(trigger("input_datetime.wake") == "When the time is equal to Wake up")
+        #expect(trigger("{{ states('sensor.alarm') }}") == "When the time is equal to {{ states('sensor.alarm') }}")
+        #expect(trigger(["06:30:00", "22:00:00"]) == "When the time is equal to 6:30 AM or 10:00 PM")
+        #expect(trigger(["entity_id": "sensor.alarm", "offset": "-00:10:00"])
+            == "When the time is equal to Next alarm offset by -00:10:00")
+        #expect(trigger([["entity_id": "sensor.alarm"], "08:00"])
+            == "When the time is equal to Next alarm or 8:00 AM")
+        #expect(trigger([]) == "When the time is equal to …")
+        // The days are said in the order of the week.
+        #expect(trigger("08:00", ["sun", "mon"]) == "When the time is equal to 8:00 AM on Monday or Sunday")
+    }
+
+    @Test func aTimeConditionSaysWhenItHolds() {
+        let describer = AutomationElementDescriber(
+            strings: AutomationsElementStrings(),
+            entityName: { $0 == "input_datetime.wake" ? "Wake up" : $0 }
+        )
+        func condition(_ fields: [String: HADashboardValue]) -> String {
+            describer.describe(.object(fields.merging(["condition": "time"]) { $1 }), kind: .condition)
+        }
+        let week: HADashboardValue = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+        #expect(condition(["after": "input_datetime.wake", "before": "22:00"])
+            == "If the time is after Wake up and before 22:00")
+        // Over midnight, either side of it will do.
+        #expect(condition(["after": "22:00:00", "before": "06:00:00"])
+            == "If the time is after 22:00:00 or before 06:00:00")
+        #expect(condition(["after": "22:00", "before": "06:00", "weekday": ["sat"]])
+            == "If the time is after 22:00 or before 06:00 and the day is Saturday")
+        #expect(condition(["after": "22:00:00", "before": "00:00:00"]) == "If the time is after 22:00:00")
+        #expect(condition(["after": "22:00:00", "weekday": week]) == "If the time is after 22:00:00")
+        #expect(condition(["weekday": week]) == "Time")
+        #expect(condition([:]) == "Time")
+    }
+
+    @Test func anElementsTypeHasTheFrontendsIcon() {
+        #expect(AutomationTriggerType.time.icon == .clockOutlineIcon)
+        #expect(AutomationConditionType.or.icon == .gateOrIcon)
+        #expect(AutomationActionType.choose.icon == .arrowDecisionIcon)
+        // An integration's own, and what is not known, have none by their type.
+        #expect(AutomationTriggerType.allCases.filter { $0.icon == nil } == [.platform, .unknown])
+        #expect(AutomationConditionType.allCases.filter { $0.icon == nil } == [.platform, .unknown])
+        #expect(AutomationActionType.allCases.filter { $0.icon == nil } == [.unknown])
     }
 
     @Test func aFieldIsCalledByItsTypesWordThenTheSharedOneThenItsKey() {

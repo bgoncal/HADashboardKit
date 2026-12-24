@@ -164,6 +164,48 @@ struct AutomationServerWordsTests {
         #expect(describer.describe(["condition": "climate.is_heating"], kind: .condition) == "climate.is_heating")
     }
 
+    @Test func aRowLeavesOutTheNameOfAKindOfEntity() {
+        var words = words
+        #expect(words.entityDomains == nil)
+        #expect(words.rowActionName("light.turn_on", domainName: domainName) == "Light: Turn on")
+        words.addManifests([
+            ["domain": "light", "integration_type": "entity", "is_built_in": true],
+            ["domain": "custom", "integration_type": "entity", "is_built_in": false],
+            ["domain": "script", "integration_type": "system", "is_built_in": true],
+        ])
+        #expect(words.entityDomains == ["light"])
+        #expect(words.rowActionName("light.turn_on", domainName: domainName) == "Turn on")
+        #expect(words.rowActionName("light.vanish", domainName: domainName) == nil)
+        #expect(words.rowActionName("custom.ring", domainName: domainName) == "Custom bell: Ring the bell")
+        #expect(words.rowActionName("script.goodnight", domainName: domainName) == "Script: Goodnight")
+        // Where an action is picked, its integration is always said.
+        #expect(words.actionName("light.turn_on", domainName: domainName) == "Light: Turn on")
+        words.addManifests(.null)
+        #expect(words.entityDomains == [])
+    }
+
+    @Test func theServerNamesTheIconsOfItsActionsAndItsIntegrationsElements() {
+        var words = AutomationServerWords()
+        #expect(words.iconName(.services, id: "light.turn_on") == nil)
+        words.addIcons(.services, answer: ["resources": [
+            "light": ["turn_on": ["service": "mdi:lightbulb-on"], "toggle": ["service": ""]],
+        ]])
+        words.addIcons(.triggers, answer: ["resources": [
+            "light": ["_": ["trigger": "mdi:lightbulb"], "turned_on": ["trigger": "mdi:lightbulb-on"]],
+        ]])
+        words.addIcons(.conditions, answer: .null)
+        #expect(words.iconName(.services, id: "light.turn_on") == "mdi:lightbulb-on")
+        #expect(words.iconName(.services, id: "light.toggle") == nil)
+        #expect(words.iconName(.services, id: "") == nil)
+        #expect(words.iconName(.triggers, id: "light") == "mdi:lightbulb")
+        #expect(words.iconName(.triggers, id: "light.turned_on") == "mdi:lightbulb-on")
+        #expect(words.iconName(.conditions, id: "light.is_on") == nil)
+        #expect(Set(words.icons.keys) == Set(AutomationIconCategory.allCases))
+        #expect(AutomationIconCategory.allCases.map(\.rawValue) == ["services", "triggers", "conditions"])
+        #expect(SystemPagesServerRequest.automationIcons(.triggers).call
+            == .read("frontend/get_icons", ["category": "triggers"]))
+    }
+
     @Test func aTargetIsNamedByKindInTheOrderARowSaysThem() {
         #expect(AutomationTargetKind.allCases.map(\.rawValue) == [
             "entity_id", "device_id", "area_id", "floor_id", "label_id", "unknown",

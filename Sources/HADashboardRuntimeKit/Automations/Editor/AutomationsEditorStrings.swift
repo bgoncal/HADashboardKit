@@ -148,6 +148,22 @@ public struct AutomationsEditorStrings: Sendable {
     public var actionsHeader = "Then do"
     /// `script.editor.sequence`.
     public var sequenceHeader = "Sequence"
+    /// `ui.common.optional`, after the header of a list that may stay empty: "And if (optional)".
+    public var optional = "optional"
+    /// `editor.triggers.description`.
+    public var triggersDescription = "A trigger is a specific event happening in or around your home, for example: "
+        + "'When the sun sets'. Any trigger added here will start your automation."
+    /// `editor.conditions.description`.
+    public var conditionsDescription: @Sendable (_ user: String) -> String = {
+        "All conditions added here need to be satisfied for the automation to run. A condition can be satisfied "
+            + "or not at any given time, for example: 'If \($0) is home'. You can use building blocks to create "
+            + "more complex conditions."
+    }
+
+    /// `editor.actions.description`.
+    public var actionsDescription = "All actions added here will be performed in sequence when the automation runs. "
+        + "An action usually controls one of your areas, devices, or entities, for example: 'Turn on the lights'. "
+        + "You can use building blocks to create more complex sequences of actions."
     /// `editor.triggers.add`.
     public var addTrigger = "Add trigger"
     /// `editor.conditions.add`.

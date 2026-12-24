@@ -10,6 +10,7 @@ public struct AutomationElementDescriber {
     private let actionName: (String) -> String?
     private let platformName: (AutomationElementKind, String) -> String?
     private let targetName: (AutomationTargetKind, String) -> String?
+    private let timeText: (String) -> String
 
     /// - Parameters:
     ///   - entityName: what an entity is called.
@@ -19,18 +20,22 @@ public struct AutomationElementDescriber {
     ///     called, when the server's words for it are known.
     ///   - targetName: what a device, an area, a floor or a label an action acts on is called,
     ///     when the home has it.
+    ///   - timeText: a time of day as the configuration writes it ("08:00:00"), as the user reads
+    ///     times ("8:00 AM").
     public init(
         strings: AutomationsElementStrings,
         entityName: @escaping (String) -> String,
         actionName: @escaping (String) -> String? = { _ in nil },
         platformName: @escaping (AutomationElementKind, String) -> String? = { _, _ in nil },
-        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil }
+        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil },
+        timeText: @escaping (String) -> String = { $0 }
     ) {
         self.strings = strings
         self.entityName = entityName
         self.actionName = actionName
         self.platformName = platformName
         self.targetName = targetName
+        self.timeText = timeText
     }
 
     /// The describer with the server's words for actions and for integrations' triggers and
@@ -40,14 +45,16 @@ public struct AutomationElementDescriber {
         words: AutomationServerWords,
         entityName: @escaping (String) -> String,
         domainName: @escaping (String) -> String,
-        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil }
+        targetName: @escaping (AutomationTargetKind, String) -> String? = { _, _ in nil },
+        timeText: @escaping (String) -> String = { $0 }
     ) {
         self.init(
             strings: strings,
             entityName: entityName,
-            actionName: { words.actionName($0, domainName: domainName) },
+            actionName: { words.rowActionName($0, domainName: domainName) },
             platformName: { words.platformName(kind: $0, key: $1) },
-            targetName: targetName
+            targetName: targetName,
+            timeText: timeText
         )
     }
 
@@ -65,20 +72,75 @@ public struct AutomationElementDescriber {
         }
     }
 
+    /// Names of which any one will do: "8:00 AM or 6:00 PM" (`formatListWithOrs`).
+    private static func anyOf(_ names: [String]) -> String {
+        names.formatted(.list(type: .or))
+    }
+
     private func entities(_ value: HADashboardValue?) -> String {
         let names = (value?.stringArrayValue ?? []).map(entityName)
         return names.isEmpty ? "…" : ListFormatter.localizedString(byJoining: names)
     }
 
+    /// What is written in a field, of which any one will do.
     private func words(_ value: HADashboardValue?) -> String? {
-        // A field left empty is nothing to say: a new trigger's event has no type yet.
-        let values = (value?.stringArrayValue ?? []).filter { !$0.isEmpty }
+        let values = Self.written(value)
+        return values.isEmpty ? nil : Self.anyOf(values)
+    }
+
+    /// What is written in a field, all of it: "a and b".
+    private func names(_ value: HADashboardValue?) -> String? {
+        let values = Self.written(value)
         return values.isEmpty ? nil : ListFormatter.localizedString(byJoining: values)
     }
 
+    /// A field left empty is nothing to say: a new trigger's event has no type yet.
+    private static func written(_ value: HADashboardValue?) -> [String] {
+        (value?.stringArrayValue ?? []).filter { !$0.isEmpty }
+    }
+
+    /// The days in the order of the week, whichever order they were chosen in.
     private func weekdays(_ value: HADashboardValue?) -> String? {
-        let days = (value?.stringArrayValue ?? []).map { strings.optionLabels["weekday.\($0)"] ?? $0 }
-        return days.isEmpty ? nil : ListFormatter.localizedString(byJoining: days)
+        let chosen = value?.stringArrayValue ?? []
+        let week = BackupDay.allCases.map(\.rawValue)
+        let days = week.filter(chosen.contains) + chosen.filter { !week.contains($0) }
+        return days.isEmpty ? nil : Self.anyOf(days.map { strings.optionLabels["weekday.\($0)"] ?? $0 })
+    }
+
+    /// A time as written: one of the day, or the entity whose state is one.
+    private func time(_ written: String) -> String {
+        AutomationTime.isEntity(written) ? entityName(written) : timeText(written)
+    }
+
+    /// A time a trigger waits for, which can be some while from an entity's.
+    private func time(at value: HADashboardValue) -> String {
+        if let written = value.stringValue {
+            return time(written)
+        }
+        guard let entity = value["entity_id"]?.stringValue.map(entityName) else {
+            return "…"
+        }
+        return AutomationDuration.text(value["offset"]).map { strings.timeOffset(entity, $0) } ?? entity
+    }
+
+    private func timeCondition(_ value: HADashboardValue) -> String {
+        let after = value["after"]?.stringValue
+        var before = value["before"]?.stringValue
+        // Every day is no condition.
+        let days = value["weekday"]?.stringArrayValue ?? []
+        let weekdays = days.count < 7 ? weekdays(value["weekday"]) : nil
+        guard after != nil || before != nil || weekdays != nil else {
+            return strings.typeName(kind: .condition, type: AutomationConditionType.time.rawValue)
+        }
+        if let after, let end = before.flatMap(AutomationTime.seconds) {
+            if end == 0 {
+                // Until midnight is until the day ends, which goes without saying.
+                before = nil
+            } else if let start = AutomationTime.seconds(after), start > end, let before {
+                return strings.timeOutside(time(after), time(before), weekdays)
+            }
+        }
+        return strings.timeBetween(after.map(time), before.map(time), weekdays)
     }
 
     private func sunEvent(_ value: HADashboardValue?) -> String? {
@@ -102,13 +164,8 @@ public struct AutomationElementDescriber {
                 value["below"]?.stringValue
             )
         case .time:
-            let times = (value["at"]?.arrayValue ?? value["at"].map { [$0] } ?? []).map { at in
-                at.stringValue ?? at["entity_id"]?.stringValue.map(entityName) ?? "…"
-            }
-            return strings.timeIs(
-                times.isEmpty ? "…" : ListFormatter.localizedString(byJoining: times),
-                weekdays(value["weekday"])
-            )
+            let times = (value["at"]?.arrayValue ?? value["at"].map { [$0] } ?? []).map(time(at:))
+            return strings.timeIs(times.isEmpty ? "…" : Self.anyOf(times), weekdays(value["weekday"]))
         case .timePattern:
             return strings.timePattern
         case .sun:
@@ -171,11 +228,7 @@ public struct AutomationElementDescriber {
                 value["below"]?.stringValue
             )
         case .time:
-            return strings.timeBetween(
-                value["after"]?.stringValue,
-                value["before"]?.stringValue,
-                weekdays(value["weekday"])
-            )
+            return timeCondition(value)
         case .sun:
             return strings.sunBetween(sunEvent(value["after"]), sunEvent(value["before"]))
         case .zone:
@@ -183,7 +236,7 @@ public struct AutomationElementDescriber {
         case .template:
             return strings.templateRendersTrue
         case .trigger:
-            return strings.triggeredBy(words(value["id"]) ?? "…")
+            return strings.triggeredBy(names(value["id"]) ?? "…")
         case .and:
             return strings.allMatch(element.list("conditions").count)
         case .or:

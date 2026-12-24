@@ -242,6 +242,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             DashboardAutomationElementList(
                 host: host,
                 title: header(list.kind),
+                help: isScript ? nil : help(list.kind),
                 kind: list.kind,
                 elements: Binding(
                     get: { model.config[list: list.key] },
@@ -262,8 +263,18 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     private func header(_ kind: AutomationElementKind) -> String {
         switch kind {
         case .trigger: strings.editor.triggersHeader
-        case .condition: strings.editor.conditionsHeader
+        case .condition: "\(strings.editor.conditionsHeader) (\(strings.editor.optional))"
         case .action, .unknown: isScript ? strings.editor.sequenceHeader : strings.editor.actionsHeader
+        }
+    }
+
+    /// What each of an automation's lists is for; the frontend names whoever is reading.
+    private func help(_ kind: AutomationElementKind) -> String? {
+        switch kind {
+        case .trigger: strings.editor.triggersDescription
+        case .condition: strings.editor.conditionsDescription(host.context.hass.user?.name ?? "Alice")
+        case .action: strings.editor.actionsDescription
+        case .unknown: nil
         }
     }
 

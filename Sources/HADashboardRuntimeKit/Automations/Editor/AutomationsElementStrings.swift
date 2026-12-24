@@ -163,6 +163,9 @@ public struct AutomationsElementStrings: Sendable {
         "When the time is equal to \(time)" + (weekdays.map { " on \($0)" } ?? "")
     }
 
+    /// `triggers.type.time.offset_by`, after the entity whose time it is.
+    public var timeOffset: @Sendable (_ time: String, _ offset: String) -> String = { "\($0) offset by \($1)" }
+
     /// `triggers.type.time_pattern.description.initial`.
     public var timePattern = "When a time pattern matches"
     /// `triggers.type.sun.description.rises`, `sets`.
@@ -243,6 +246,12 @@ public struct AutomationsElementStrings: Sendable {
         }
         let day = weekdays.map { "the day is \($0)" }
         return "If " + ([time, day].compactMap { $0 }.joined(separator: " and "))
+    }
+
+    /// `conditions.type.time.description.full` of a time that runs over midnight (`after_before_or`).
+    public var timeOutside: @Sendable (_ after: String, _ before: String, _ weekdays: String?) -> String = {
+        after, before, weekdays in
+        "If the time is after \(after) or before \(before)" + (weekdays.map { " and the day is \($0)" } ?? "")
     }
 
     /// `conditions.type.sun.description.with_before`…, simplified.

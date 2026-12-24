@@ -390,6 +390,28 @@ public struct DashboardEntityPresenter {
         return calendar.date(from: components).map { timeText($0) } ?? String(format: "%02d:%02d", hour, minute)
     }
 
+    /// A time of day as a configuration writes it ("08:00:00"), in the user's format: "8:00 AM",
+    /// with the seconds only when there are some (`localizeTimeString`). Anything else, a template
+    /// say, is given back as it is.
+    public func clockText(_ time: String) -> String {
+        let written = time.split(separator: ":", omittingEmptySubsequences: false).map { Int($0) }
+        let parts = written.compactMap { $0 }
+        guard (2...3).contains(written.count), parts.count == written.count,
+              (0..<24).contains(parts[0]), parts.dropFirst().allSatisfy((0..<60).contains) else {
+            return time
+        }
+        let seconds = parts.count == 3 ? parts[2] : 0
+        guard seconds > 0 else {
+            return timeText(hour: parts[0], minute: parts[1])
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let components = DateComponents(
+            year: 2026, month: 1, day: 15, hour: parts[0], minute: parts[1], second: seconds
+        )
+        return calendar.date(from: components).map { timeWithSecondsText($0) } ?? time
+    }
+
     /// A short date and time, with the year only when it is not this one: "Dec 18, 1:00 PM", as
     /// the frontend's date range writes its ends.
     public func shortDateTimeText(_ date: Date, now: Date = Date()) -> String {

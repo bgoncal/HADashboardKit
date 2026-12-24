@@ -349,6 +349,20 @@ struct DashboardEntityPresenterTests {
         }
     }
 
+    @Test func aTimeOfAConfigurationIsSaidInTheUsersFormat() {
+        let presenter = presenter(wording: DashboardWording(
+            userData: ["language": "en", "time_format": "24", "time_zone": "server"],
+            timeZone: "Asia/Tokyo"
+        ))
+        #expect(presenter.clockText("08:00:00") == "08:00")
+        #expect(presenter.clockText("8:05") == "08:05")
+        #expect(presenter.clockText("23:59:30") == "23:59:30")
+        // What is no time of day stays as it is written.
+        for written in ["", "noon", "24:00", "08:60", "08:00:00:00", "8", "{{ now() }}", "08:00:xx"] {
+            #expect(presenter.clockText(written) == written)
+        }
+    }
+
     @Test func aKindOfEntityIsCalledWhatTheServerCallsIt() {
         let presenter = presenter(wording: DashboardWording(translations: [
             "component.binary_sensor.entity_component.garage_door.name": "Garagedeur",

@@ -11,6 +11,8 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject var host: Host
     let title: String?
+    /// What the list is for, said under it while it is empty.
+    var help: String?
     let kind: AutomationElementKind
     @Binding var elements: [HADashboardValue]
     var isReadOnly = false
@@ -26,12 +28,20 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
     }
 
     var body: some View {
-        HAGroupedList(header: title) {
-            ForEach(Array(elements.enumerated()), id: \.offset) { index, value in
-                row(index, value)
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            HAGroupedList(header: title) {
+                ForEach(Array(elements.enumerated()), id: \.offset) { index, value in
+                    row(index, value)
+                }
+                if !isReadOnly {
+                    addMenu
+                }
             }
-            if !isReadOnly {
-                addMenu
+            if let help, elements.isEmpty {
+                Text(help)
+                    .haFont(.footnote)
+                    .haTextStyle(.secondary)
+                    .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
             }
         }
         .onAppear(perform: askWhatToAdd)
@@ -51,8 +61,6 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
 
     private func row(_ index: Int, _ value: HADashboardValue) -> some View {
         let element = AutomationElement(kind: kind, value: value)
-        let type = context.automationWords.platformName(kind: kind, key: element.typeKey)
-            ?? strings.elements.typeName(kind: kind, type: element.typeKey)
         return NavigationLink {
             DashboardAutomationElementEditor(
                 host: host,
@@ -64,13 +72,12 @@ struct DashboardAutomationElementList<Host: DashboardAutomationsHost>: View {
             .modifier(host.surroundings())
         } label: {
             HAListItemBase {
-                HAListItemText(
-                    headline: describer.describe(value, kind: kind),
-                    supportingText: element.isEnabled ? type : "\(type) · \(strings.editor.disabled)",
-                    wrapsSupportingText: true
+                DashboardAutomationElementText(
+                    describer.describe(value, kind: kind),
+                    note: element.isEnabled ? nil : strings.editor.disabled
                 )
             } start: {
-                EmptyView()
+                HAListItemIcon(icon: context.automationIcon(element))
             } end: {
                 HAListItemIcon(icon: .chevronRightIcon)
             }

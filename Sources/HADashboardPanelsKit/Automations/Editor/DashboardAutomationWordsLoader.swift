@@ -23,6 +23,7 @@ enum DashboardAutomationWordsLoader {
             words.addActions(services: services, translations: translations)
             context.automationWords = words
         }
+        await loadManifestsAndIcons(from: host)
         let missing = config.map(AutomationServerWords.platformDomains(in:))?
             .filter { !context.automationWords.platformDomains.contains($0) } ?? []
         guard !missing.isEmpty else {
@@ -37,5 +38,23 @@ enum DashboardAutomationWordsLoader {
             }
         }
         context.automationWords = words
+    }
+
+    /// Which integrations' names a row leaves out, and the icons rows lead with. A row does without
+    /// them until they are there, and on a host that cannot ask.
+    private static func loadManifestsAndIcons(from host: some DashboardPanelsHost) async {
+        guard let pagesHost = host as? any DashboardSystemPagesHost else {
+            return
+        }
+        let context = host.context
+        if context.automationWords.entityDomains == nil,
+           case let .success(manifests) = await pagesHost.systemPages(.integrationManifests) {
+            context.automationWords.addManifests(manifests)
+        }
+        for category in AutomationIconCategory.allCases where context.automationWords.icons[category] == nil {
+            if case let .success(answer) = await pagesHost.systemPages(.automationIcons(category)) {
+                context.automationWords.addIcons(category, answer: answer)
+            }
+        }
     }
 }

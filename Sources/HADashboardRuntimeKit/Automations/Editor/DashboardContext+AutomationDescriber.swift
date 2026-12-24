@@ -19,7 +19,8 @@ public extension DashboardContext {
                 case .floor: hass.floor(id)?.name
                 case .entity, .label, .unknown: nil
                 }
-            }
+            },
+            timeText: presenter.clockText
         )
     }
 }

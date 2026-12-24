@@ -83,6 +83,9 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// What every integration says of itself: its name, whether it is built in, where its
     /// documentation is (`manifest/list`).
     case integrationManifests
+    /// The icons every integration has for its actions, triggers or conditions
+    /// (`frontend/get_icons`).
+    case automationIcons(AutomationIconCategory)
     /// The integration each entity comes from (`entity/source`).
     case entitySources
     /// The preview features the integrations offer, and which are on (`labs/list`).
@@ -375,6 +378,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("integration/setup_info")
         case .integrationManifests:
             .read("manifest/list")
+        case let .automationIcons(category):
+            .read("frontend/get_icons", ["category": .string(category.rawValue)])
         case .entitySources:
             .read("entity/source")
         case .labFeatures:
