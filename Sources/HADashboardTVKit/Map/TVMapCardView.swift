@@ -6,6 +6,7 @@ import SwiftUI
 struct TVMapCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
+    @Environment(\.tvIsPanel) private var isPanel
     @State private var places: [TVMapPlace] = []
     @State private var camera = MapCameraPosition.automatic
     @State private var isOpen = false
@@ -33,11 +34,7 @@ struct TVMapCardView: View {
                         .padding(28)
                 }
                 Color.clear
-                    .aspectRatio(
-                        1 / (WebFrameAspectRatio.heightOverWidth(card.aspectRatio) ?? Self.defaultHeightOverWidth),
-                        contentMode: .fit
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: TVDashboardMetrics.maximumPictureHeight)
+                    .modifier(MapShape(heightOverWidth: isPanel ? nil : heightOverWidth))
                     .overlay { TVMapView(places: places, camera: $camera) }
                     .clipped()
             }
@@ -56,6 +53,10 @@ struct TVMapCardView: View {
         }
     }
 
+    private var heightOverWidth: CGFloat {
+        WebFrameAspectRatio.heightOverWidth(card.aspectRatio) ?? Self.defaultHeightOverWidth
+    }
+
     private func refresh() {
         let found = MapRules.places(for: card, entities: Array(states.all), presenter: context.presenter)
             .map { TVMapPlace($0, card: card, theme: theme) }
@@ -66,6 +67,22 @@ struct TVMapCardView: View {
 
     private var accessibilityLabel: String {
         ([card.title].compactMap { $0 } + places.filter { !$0.isZone }.map(\.name)).joined(separator: ", ")
+    }
+}
+
+/// The shape a map is drawn in: the card's, never taller than the screen, or as much of the screen as
+/// there is.
+private struct MapShape: ViewModifier {
+    let heightOverWidth: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let heightOverWidth {
+            content
+                .aspectRatio(1 / heightOverWidth, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: TVDashboardMetrics.maximumPictureHeight)
+        } else {
+            content.frame(height: TVDashboardMetrics.maximumPictureHeight)
+        }
     }
 }
 

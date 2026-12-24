@@ -20,6 +20,8 @@ struct TVMapDetailsView: View {
     @State private var region: MKCoordinateRegion?
     /// Whether the remote moves the map rather than the focus.
     @State private var isMoving = false
+    /// The entity whose details are open over the map.
+    @State private var openEntity: String?
 
     let places: [TVMapPlace]
 
@@ -33,8 +35,17 @@ struct TVMapDetailsView: View {
             .onMapCameraChange(frequency: .onEnd) { region = $0.region }
             .ignoresSafeArea()
             .overlay { mover }
-            .overlay(alignment: .topLeading) { list }
-            .overlay(alignment: .bottomTrailing) { buttons }
+            .overlay {
+                HStack(spacing: 0) {
+                    list
+                    // As tall as the screen, so that going right from any of the list finds them.
+                    buttons
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .focusSection()
+                }
+                .ignoresSafeArea()
+            }
+            .entityDetails(of: $openEntity)
             .onChange(of: focus) { _, focus in
                 if case let .place(id) = focus, let place = places.first(where: { $0.id == id }) {
                     centre(on: place)
@@ -50,7 +61,7 @@ struct TVMapDetailsView: View {
             VStack(spacing: 22) {
                 ForEach(places) { place in
                     Button {
-                        context.run(.moreInfo(entityId: place.id))
+                        openEntity = place.id
                     } label: {
                         HStack(spacing: 20) {
                             TVMapMarker(place: place, size: 68)
@@ -113,7 +124,6 @@ struct TVMapDetailsView: View {
         .background(theme.color(.card).opacity(0.85), in: Capsule())
         .padding(.horizontal, TVDashboardMetrics.horizontalMargin)
         .padding(.vertical, TVDashboardMetrics.verticalMargin)
-        .focusSection()
         .disabled(isMoving)
         .opacity(isMoving ? 0 : 1)
     }

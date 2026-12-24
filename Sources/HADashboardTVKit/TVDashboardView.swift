@@ -52,7 +52,11 @@ public struct TVDashboardView<Header: View>: View {
                     TVDashboardSectionView(section: section)
                 }
                 if !view.cards.isEmpty {
-                    TVDashboardCardsView(cards: view.cards)
+                    // A panel is its first card alone, on the whole screen.
+                    TVDashboardCardsView(
+                        cards: view.type == .panel ? Array(view.cards.prefix(1)) : view.cards,
+                        isPanel: view.type == .panel
+                    )
                 }
                 if hasOnlyCustomCards {
                     TVMessageCardView(title: nil, message: strings.onlyCustomCards)

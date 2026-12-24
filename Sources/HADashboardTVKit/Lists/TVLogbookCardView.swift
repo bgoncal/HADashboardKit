@@ -8,6 +8,8 @@ struct TVLogbookCardView: View {
     @Environment(\.dashboardTheme) private var theme
     @State private var events: [HADashboardValue]?
     @State private var isOpen = false
+    /// The entity whose details are open over all that happened.
+    @State private var openEntity: String?
 
     let card: HADashboardLogbookCard
 
@@ -47,6 +49,7 @@ struct TVLogbookCardView: View {
         }
         .fullScreenCover(isPresented: $isOpen) {
             opened(rows)
+                .entityDetails(of: $openEntity)
                 .environmentObject(context)
                 .environment(\.dashboardTheme, theme)
         }
@@ -67,9 +70,7 @@ struct TVLogbookCardView: View {
                 }
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     Button {
-                        if let entityId = row.entityId {
-                            context.run(.moreInfo(entityId: entityId))
-                        }
+                        openEntity = row.entityId
                     } label: {
                         TVLogbookRowView(row: row)
                             .padding(.horizontal, TVDashboardMetrics.cardPadding)
