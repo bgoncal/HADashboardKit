@@ -64,6 +64,7 @@ public struct DashboardNetworkSettingsPage<Host: DashboardSystemPagesHost>: View
                     }
                 }
                 .interactiveDismissDisabled()
+                .haSystemSpinners()
             }
         }
     }

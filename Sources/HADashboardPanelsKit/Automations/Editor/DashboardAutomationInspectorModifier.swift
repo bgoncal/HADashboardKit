@@ -34,6 +34,7 @@ struct DashboardAutomationInspectorModifier<Editor: View>: ViewModifier {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                     .presentationContentInteraction(.scrolls)
+                    .haSystemSpinners()
                 }
         } else {
             content

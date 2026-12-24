@@ -154,6 +154,7 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
             ) {
                 toast = strings.text("customise.saved")
             }
+            .haSystemSpinners()
         }
         .dashboardShareSheet(item: $diagnostics)
         .overlay(alignment: .bottom) {
