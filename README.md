@@ -13,6 +13,7 @@ only when it is used.
 | `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
 | `HADashboardPanelsKit` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
 | `HADashboardTVKit` | Draws a dashboard on an Apple TV: tiles for the remote's focus, and an entity's details. | tvOS |
+| `HADashboardWatchKit` | Draws a dashboard on an Apple Watch: tiles for the wrist, and what leads to another page. | watchOS |
 
 Every layer is developed here and used by the
 [Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS); none of them knows
