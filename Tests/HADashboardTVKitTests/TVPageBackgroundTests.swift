@@ -47,6 +47,15 @@ struct TVPageBackgroundTests {
         #expect(layer(.auto).tiles(of: .zero, on: page).isEmpty)
     }
 
+    /// Each blur is gone before the weaker one under it, so that the picture comes into focus little by little.
+    @Test func aPictureIsSharperFurtherDown() {
+        let steps = TVBlurredBackgroundView.steps
+        #expect(steps.map(\.radius) == steps.map(\.radius).sorted())
+        #expect(steps.map(\.fadesTo) == steps.map(\.fadesTo).sorted(by: >))
+        #expect(steps.map(\.fadesFrom) == steps.map(\.fadesFrom).sorted(by: >))
+        #expect(steps.allSatisfy { $0.fadesFrom < $0.fadesTo && $0.fadesTo < 1 })
+    }
+
     @Test func aGradientRunsAsInCSS() {
         let down = ThemeGradient.line(at: 180, in: page)
         #expect(abs(down.start.x - 960) < 0.001)

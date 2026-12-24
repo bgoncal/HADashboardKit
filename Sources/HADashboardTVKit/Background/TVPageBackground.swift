@@ -4,7 +4,8 @@ import SwiftUI
 /// Puts behind a page what the frontend has behind it: the view's own background or the dashboard's, else
 /// the theme's, else the theme's page colour.
 ///
-/// Pictures are darkened, whatever the theme: the page is read from across the room, and they can be of
+/// Pictures are out of focus at the top and darkened, whatever the theme: the page is read from across the room, and
+/// they can be of
 /// anything. What is written on the page itself is then light, see ``SwiftUICore/View/onPage()``.
 struct TVPageBackground: ViewModifier {
     @EnvironmentObject private var context: DashboardContext
@@ -26,8 +27,15 @@ struct TVPageBackground: ViewModifier {
             .background {
                 ZStack {
                     Color(page.layers.isEmpty || !drawable(page, pictures).isEmpty ? page.color : page.fallbackColor)
-                    TVBackgroundLayersView(layers: drawable(page, pictures), pictures: pictures)
-                        .opacity(page.opacity)
+                    Group {
+                        if pictures.isEmpty {
+                            TVBackgroundLayersView(layers: drawable(page, pictures), pictures: pictures)
+                        } else {
+                            TVBlurredBackgroundView(layers: drawable(page, pictures), pictures: pictures)
+                                .equatable()
+                        }
+                    }
+                    .opacity(page.opacity)
                     if !pictures.isEmpty {
                         Color.black
                             .opacity(Self.dimming)
