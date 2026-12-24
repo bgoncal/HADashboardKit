@@ -35,6 +35,10 @@ struct TVGraphView: View {
             ForEach(graph.timelines) { timeline in
                 TVTimelineView(timeline: timeline, interval: graph.interval, gutter: gutter, marker: marker)
             }
+            if graph.plots.isEmpty {
+                TVTimeAxisView(interval: graph.interval, tickCount: tickCount)
+                    .padding(.leading, gutter)
+            }
         }
     }
 }

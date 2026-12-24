@@ -85,6 +85,21 @@ struct TVGraphTests {
         #expect(graph.plots.first?.series.first?.value(at: graph.start, kind: .steps) == 5)
     }
 
+    /// The server says a state again whenever an attribute changes.
+    @Test func aStateSaidTwiceIsOneStretch() {
+        let history = ["lock.front_door": [(0.0, "locked"), (2, "locked"), (3, "unlocked")].map { hour, state in
+            DashboardHistoryPoint(date: date(hour), state: state)
+        }]
+        let graph = TVGraph.history(
+            history,
+            of: HADashboardHistoryGraphCard(value: ["entities": ["lock.front_door"]]),
+            in: DateInterval(start: date(0), end: date(4)),
+            context: TVDashboardPreviewFixtures.context,
+            theme: .dark
+        )
+        #expect(graph.timelines.first?.stretches.map(\.interval.duration) == [3 * 3600, 3600])
+    }
+
     // MARK: - Scale
 
     @Test func linesHaveRoomAroundThem() {

@@ -64,6 +64,7 @@ struct TVPlotView: View {
                             .font(.system(size: 22).monospacedDigit())
                             .foregroundStyle(theme.color(.secondaryText))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .padding(.trailing, 14)
                             .frame(width: gutter, alignment: .trailing)
                     }

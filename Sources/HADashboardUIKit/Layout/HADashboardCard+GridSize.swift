@@ -96,7 +96,7 @@ extension HADashboardCard {
             }
         case let .entityFilter(filter):
             // The card it shows, as the frontend's `hui-card` sizes it.
-            let inner = DashboardEntityFilterCardView.innerCard(filter.card, entities: [])
+            let inner = EntityFilterRules.innerCard(filter.card, entities: [])
             return inner.gridOptions.merged(over: inner.defaultGridOptions)
         case .error:
             // `hui-error-card.getGridOptions`, out of the editor's preview.

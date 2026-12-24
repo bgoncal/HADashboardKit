@@ -6,6 +6,15 @@ import SwiftUI
 public struct TVDashboardStrings {
     public var unsupportedCard: (_ type: String) -> String = { "The “\($0)” card is not available on Apple TV yet" }
     public var onlyCustomCards = "This page only has custom cards, which cannot be shown on Apple TV"
+    /// Where a web page would be.
+    public var webPage = "tvOS does not support web browsers, so this page cannot be shown"
+    /// The same, beside a code that opens the page on a phone.
+    public var webPageWithCode = "tvOS does not support web browsers. Scan the code to open this page on your phone."
+    public var zoomIn = "Zoom in"
+    public var zoomOut = "Zoom out"
+    public var moveMap = "Move the map"
+    /// What the remote does while it moves the map.
+    public var moveMapHint = "Press the arrows to move the map, and Select when done"
     public var turnOn = "Turn on"
     public var turnOff = "Turn off"
     public var open = "Open"

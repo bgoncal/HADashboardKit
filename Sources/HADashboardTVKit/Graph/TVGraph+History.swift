@@ -70,9 +70,13 @@ extension TVGraph {
         }
         var colors = TVTimelineColor(theme: theme)
         let timelines = groups.timeline.compactMap { entityId -> Timeline? in
-            guard let entity = context.states.entity(entityId), let points = history[entityId], !points.isEmpty else {
+            guard let entity = context.states.entity(entityId), let read = history[entityId], !read.isEmpty else {
                 return nil
             }
+            // The server also says when only an attribute changed, which is no other state.
+            let points = read.enumerated()
+                .filter { $0.offset == 0 || read[$0.offset - 1].state != $0.element.state }
+                .map(\.element)
             return Timeline(
                 id: entityId,
                 name: name(entityId),

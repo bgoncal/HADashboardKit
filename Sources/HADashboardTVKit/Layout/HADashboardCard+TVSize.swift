@@ -51,7 +51,8 @@ extension HADashboardCard {
             return TVDashboardMetrics.columns
         case .clock, .date, .statistic:
             return Self.minimumColumns
-        case .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid, .starting,
+        case .entityFilter, .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid,
+             .starting,
              .recoveryMode,
              .glance:
             return TVDashboardMetrics.columns
