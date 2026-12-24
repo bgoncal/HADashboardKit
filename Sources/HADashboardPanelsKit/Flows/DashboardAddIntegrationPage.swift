@@ -65,7 +65,7 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
         .navigationDestination(isPresented: Binding(get: { flow != nil }, set: { if !$0 { flow = nil } })) {
             if let flow {
                 DashboardDataEntryFlowPage(host: host, start: flow, isPushed: true, onFinish: finish)
-                .modifier(host.surroundings())
+                    .modifier(host.surroundings())
             }
         }
         .alert(
