@@ -39,9 +39,14 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
     case zeroconfDiscovery = "zeroconf-discovery"
     /// The statistics, with what is wrong with some.
     case statistics
+    /// The events, with who listens to what, and a filter that leaves one of them out.
+    case events
 
     var size: CGSize {
-        PanelSnapshotRenderer.phone
+        switch self {
+        case .events: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1500)
+        default: PanelSnapshotRenderer.phone
+        }
     }
 
     @MainActor
@@ -91,6 +96,14 @@ enum SystemPagesToolsSnapshotPage: String, CaseIterable {
             )
         case .statistics:
             DashboardToolsStatisticsPage(host: host)
+        case .events:
+            DashboardEventsToolPage(
+                host: host,
+                subscribeTo: "state_changed",
+                filter: "light.kitchen",
+                isListening: true,
+                showsListeners: true
+            )
         case .zeroconf:
             DashboardZeroconfBrowserPage(host: host)
         case .zeroconfDiscovery:

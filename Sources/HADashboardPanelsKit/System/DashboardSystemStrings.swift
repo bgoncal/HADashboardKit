@@ -674,6 +674,27 @@ public struct DashboardSystemStrings {
     public var eventsSubscribePrompt = "Subscribe to an event type above to see events here."
     /// `ui.panel.config.tools.tabs.events.event_fired`: "Event {name} fired at {time}"
     public var eventsEventFired: (String, String) -> String = { "Event \($0) fired at \($1)" }
+    /// `ui.panel.config.tools.tabs.events.documentation`
+    public var eventsDocumentation = "Events documentation"
+    /// `ui.panel.config.tools.tabs.events.active_listeners`
+    public var eventsActiveListeners = "Active listeners"
+    /// `ui.panel.config.tools.tabs.events.count_listeners`, without its brackets
+    public var eventsListenerCount: (Int) -> String = { "\($0) \($0 == 1 ? "listener" : "listeners")" }
+    /// `ui.panel.config.tools.tabs.events.listening_to`
+    public var eventsListeningTo = "Listening to"
+    /// `ui.panel.config.tools.tabs.events.filter_events`
+    public var eventsFilter = "Filter events"
+    /// `ui.panel.config.tools.tabs.events.filter_helper`
+    public var eventsFilterHelper = "Only capture events containing the filter string."
+    /// `ui.panel.config.tools.tabs.events.filter_ignored`
+    public var eventsFilterIgnored: (Int) -> String = { "Ignored \($0) events." }
+    /// `ui.panel.config.tools.tabs.events.waiting_for_events`
+    public var eventsWaiting = "Waiting for events…"
+    /// `ui.panel.config.tools.tabs.events.buffer_disclaimer`
+    public var eventsBufferDisclaimer: (Int) -> String = { count in
+        "Showing the latest \(count) events. Older events are discarded as new ones arrive.\n\n"
+            + "Tip: Subscribe to a more specific event type, or use the filter to narrow results."
+    }
     /// `ui.panel.config.tools.tabs.actions.description`
     public var actionsDescription = "The actions tool allows you to perform any action available in Home Assistant."
     /// `ui.panel.config.tools.tabs.actions.call_service`

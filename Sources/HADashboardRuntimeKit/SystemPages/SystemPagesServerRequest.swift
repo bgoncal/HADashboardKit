@@ -161,6 +161,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Sets what Home Assistant has recorded as an entity's state and attributes, without telling
     /// its device (REST `POST /api/states/<entity_id>`, as `tools-state-sidebar` does).
     case setState(entityId: String, state: String, attributes: HADashboardValue)
+    /// The event types something listens to (REST `GET /api/events`).
+    case eventListeners
     /// What the recorder keeps long-term statistics of (`recorder/list_statistic_ids`).
     case statisticIds
     /// What is wrong with the statistics (`recorder/validate_statistics`).
@@ -215,6 +217,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
         // Developer tools and discovery
         case let .setState(entityId, state, attributes):
             .post("/api/states/\(entityId)", ["state": .string(state), "attributes": attributes])
+        case .eventListeners:
+            .get("/api/events")
         case .statisticIds:
             .read("recorder/list_statistic_ids")
         case .validateStatistics:

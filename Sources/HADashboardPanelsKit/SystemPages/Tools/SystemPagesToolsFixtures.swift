@@ -9,6 +9,7 @@ public enum SystemPagesToolsFixtures {
     public static var preview: SystemPagesPreviewAnswers {
         SystemPagesPreviewAnswers(
             answers: [
+                SystemPagesServerRequest.eventListeners.call.key: eventListeners,
                 SystemPagesServerRequest.statisticIds.call.key: .array(statisticIds),
                 SystemPagesServerRequest.validateStatistics.call.key: statisticIssues,
                 "recorder/statistics_during_period": ["kitchen_sink:energy_consumption_kwh": .array(statisticValues)],
@@ -27,6 +28,16 @@ public enum SystemPagesToolsFixtures {
     /// The moment the fixtures are of, which a preview sets as
     /// ``EnvironmentValues/dashboardPanelNow``: 2026-12-21 at 11:00 UTC.
     public static let now = Date(timeIntervalSince1970: 1_797_850_800)
+
+    // MARK: Events
+
+    /// `GET /api/events`
+    public static let eventListeners: HADashboardValue = [
+        ["event": "state_changed", "listener_count": 6],
+        ["event": "homeassistant_stop", "listener_count": 24],
+        ["event": "call_service", "listener_count": 1],
+        ["event": "automation_reloaded", "listener_count": 2],
+    ]
 
     // MARK: Statistics
 
