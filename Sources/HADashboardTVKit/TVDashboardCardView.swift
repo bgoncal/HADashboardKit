@@ -124,6 +124,8 @@ struct TVDashboardCardView: View {
             TVIframeCardView(card: iframe)
         case let .error(error):
             TVErrorCardView(card: error)
+        case let .energy(energy):
+            TVEnergyCardView(card: energy)
         case .clock:
             TVClockCardView()
         case let .conditional(conditional):

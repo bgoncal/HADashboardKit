@@ -5,6 +5,7 @@ import SwiftUI
 struct TVCardText: View {
     @Environment(\.isCardFocused) private var isFocused
     @Environment(\.dashboardTheme) private var theme
+    @Environment(\.tvIsOnPicture) private var isOnPicture
 
     let text: String
     var isSecondary = false
@@ -18,7 +19,7 @@ struct TVCardText: View {
         if isFocused {
             return theme.focusText.opacity(isSecondary ? 0.6 : 1)
         }
-        return theme.color(isSecondary ? .secondaryText : .primaryText)
+        return theme.color(isSecondary && !isOnPicture ? .secondaryText : .primaryText)
     }
 }
 

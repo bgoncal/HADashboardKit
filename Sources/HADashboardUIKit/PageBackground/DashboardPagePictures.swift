@@ -20,8 +20,6 @@ final class DashboardPagePictures {
     private static let limit = 4
     /// Longer than any iPhone's or iPad's screen, in pixels.
     private static let longestSide: CGFloat = 2800
-    private static let mediaSourcePrefix = "media-source://"
-    private static let imageEntityPrefix = "media-source://image/"
 
     private var pictures: [String: DashboardPagePicture] = [:]
     private var order: [String] = []
@@ -36,7 +34,7 @@ final class DashboardPagePictures {
         if let picture = pictures[address] {
             return picture
         }
-        guard let data = await Self.data(at: address, context: context),
+        guard let data = await context.pictureData(at: address),
               let picture = await Self.picture(from: data) else {
             return nil
         }
@@ -47,42 +45,6 @@ final class DashboardPagePictures {
             pictures[order.removeFirst()] = nil
         }
         return picture
-    }
-
-    /// Where the frontend would have the browser fetch it from: the server for a path of its own
-    /// (`/local/…`) and for its media, and the host it names for any other, which is told nothing
-    /// about the user or the server.
-    static func data(at address: String, context: DashboardContext) async -> Data? {
-        if address.hasPrefix(imageEntityPrefix) {
-            // An image entity's picture, which the frontend shows as the entity has it.
-            let entity = context.states.entity(String(address.dropFirst(imageEntityPrefix.count)))
-            guard let path = entity?.attributes.dictionary["entity_picture"] as? String else {
-                return nil
-            }
-            return await fetch(path, context: context)
-        }
-        if address.hasPrefix(mediaSourcePrefix) {
-            guard let resolved = await context.resolveMediaAddress(address) else {
-                return nil
-            }
-            return await fetch(resolved, context: context)
-        }
-        return await fetch(address, context: context)
-    }
-
-    private static func fetch(_ address: String, context: DashboardContext) async -> Data? {
-        if address.hasPrefix("//") {
-            // "The page's own scheme", which for the frontend should be this one.
-            return await fetch("https:" + address, context: context)
-        }
-        if let url = URL(string: address), let scheme = url.scheme?.lowercased() {
-            guard ["http", "https"].contains(scheme) else {
-                return nil
-            }
-            return await context.loadRemoteImageData(url)
-        }
-        // A path without its leading slash is under the page's, which is the server's too.
-        return await context.loadImageData(.serverPath(address.hasPrefix("/") ? address : "/" + address))
     }
 
     private nonisolated static func picture(from data: Data) async -> DashboardPagePicture? {

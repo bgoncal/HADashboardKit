@@ -32,6 +32,7 @@ public struct TVDashboardStrings {
     public var decrease = "Decrease"
     public var mute = "Mute"
     public var unmute = "Unmute"
+    public var energy = TVEnergyStrings()
     /// What one of the frontend's named colours is called.
     public var colorName: (_ color: DashboardColorName) -> String = {
         DashboardFrontendWords.english.text("ui.components.color-picker.colors.\($0.rawValue)")

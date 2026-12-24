@@ -482,7 +482,12 @@ public struct DashboardEntityPresenter {
     /// A number in the user's format, with at most one decimal, as the dashboards round the
     /// readings they write themselves.
     public func format(_ number: Double) -> String {
-        let options = NumberFormatOptions(maximumFractionDigits: 1)
+        format(number, fractionDigits: 1)
+    }
+
+    /// The same with at most as many decimals.
+    public func format(_ number: Double, fractionDigits: Int) -> String {
+        let options = NumberFormatOptions(maximumFractionDigits: fractionDigits)
         return (try? NumberFormatting.formatNumber(.number(number), locale, options)) ?? "\(number)"
     }
 

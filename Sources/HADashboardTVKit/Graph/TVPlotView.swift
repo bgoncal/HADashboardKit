@@ -60,7 +60,7 @@ struct TVPlotView: View {
                     .foregroundStyle(theme.color(.primaryText).opacity(0.14))
                 AxisValueLabel(horizontalSpacing: 0) {
                     if let value = mark.as(Double.self) {
-                        Text(context.presenter.format(value))
+                        Text(context.presenter.format(value, fractionDigits: TVGraphScale.fractionDigits(of: domain)))
                             .font(.system(size: 22).monospacedDigit())
                             .foregroundStyle(theme.color(.secondaryText))
                             .lineLimit(1)
@@ -84,6 +84,7 @@ struct TVPlotView: View {
 
     @ChartContentBuilder
     private func marks(_ series: TVGraph.Series) -> some ChartContent {
+        let isFlow = plot.kind == .flows
         ForEach(series.bands, id: \.date) { band in
             AreaMark(
                 x: .value("Time", band.date),
@@ -91,10 +92,13 @@ struct TVPlotView: View {
                 yEnd: .value("Highest", band.high),
                 series: .value("Series", series.id + "-band")
             )
-            .foregroundStyle(series.color.opacity(0.18))
+            .foregroundStyle(series.color.opacity(isFlow ? 0.8 : 0.18))
         }
         switch plot.kind {
-        case .steps, .lines:
+        case .flows where !series.bands.isEmpty:
+            RuleMark(y: .value("Nothing", 0))
+                .foregroundStyle(.clear)
+        case .steps, .lines, .flows:
             ForEach(Array(series.points.enumerated()), id: \.offset) { _, point in
                 LineMark(
                     x: .value("Time", point.date),

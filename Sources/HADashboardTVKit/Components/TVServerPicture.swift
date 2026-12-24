@@ -18,7 +18,7 @@ struct TVServerPicture: ViewModifier {
                 return
             }
             repeat {
-                if let data = await context.loadImageData(source), let image = UIImage(data: data) {
+                if let data = await data(of: source), let image = UIImage(data: data) {
                     picture = await image.byPreparingForDisplay() ?? image
                 }
                 guard let refreshInterval else {
@@ -26,6 +26,13 @@ struct TVServerPicture: ViewModifier {
                 }
                 try? await Task.sleep(for: refreshInterval)
             } while !Task.isCancelled
+        }
+    }
+
+    private func data(of source: DashboardImageSource) async -> Data? {
+        switch source {
+        case .camera: await context.loadImageData(source)
+        case let .serverPath(address): await context.pictureData(at: address)
         }
     }
 }

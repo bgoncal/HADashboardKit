@@ -9,7 +9,7 @@ final class DemoHost: ObservableObject {
     /// What the last request would have done with a server.
     @Published var message: String?
 
-    let context = TVDashboardPreviewFixtures.context
+    let context = DemoPage.current.context
     let view = DemoPage.current.view
 
     init() {
@@ -19,7 +19,10 @@ final class DemoHost: ObservableObject {
         context.timerListTimers = { _ in Self.stream(DemoLists.timers()) }
         context.calendarEvents = { entityId, _, _ in Self.stream(DemoLists.events(of: entityId)) }
         context.loadStateHistory = { DemoRecorder.history(of: $0, hours: $1) }
-        context.loadStatisticsDuringPeriod = { DemoRecorder.statistics($0) }
+        context.loadStatisticsDuringPeriod = {
+            DemoPage.current == .energy ? DemoEnergy.statistics($0) : DemoRecorder.statistics($0)
+        }
+        context.loadStatisticsMetadata = { DemoEnergy.metadata($0) }
         context.loadStatisticDuringPeriod = { _ in ["mean": 15.64, "change": 214.2] }
     }
 

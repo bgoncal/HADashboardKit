@@ -7,6 +7,7 @@ enum DemoPage: String {
     case pictures
     case graphs
     case lists
+    case energy
 
     static var current: DemoPage {
         UserDefaults.standard.string(forKey: "page").flatMap(DemoPage.init) ?? .home
@@ -22,6 +23,12 @@ enum DemoPage: String {
         case .pictures: TVDashboardPreviewFixtures.picturesView
         case .graphs: TVDashboardPreviewFixtures.graphsView
         case .lists: TVDashboardPreviewFixtures.listsView
+        case .energy: TVEnergyPreviewFixtures.view
         }
+    }
+
+    @MainActor
+    var context: DashboardContext {
+        self == .energy ? TVEnergyPreviewFixtures.context : TVDashboardPreviewFixtures.context
     }
 }

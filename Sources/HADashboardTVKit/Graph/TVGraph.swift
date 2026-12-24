@@ -31,6 +31,9 @@ struct TVGraph {
         case lines
         /// Lines one on the other, each filled down to the one under it.
         case areas
+        /// Bands one on the other, over and under nothing, with lines over them: a series with bands is drawn
+        /// as those, and one without as a line.
+        case flows
         /// One bar for each period of a length.
         case bars(Calendar.Component, isStacked: Bool)
 
@@ -38,7 +41,7 @@ struct TVGraph {
         var holds: Bool {
             switch self {
             case .steps, .bars: true
-            case .lines, .areas: false
+            case .lines, .areas, .flows: false
             }
         }
     }
@@ -67,6 +70,8 @@ struct TVGraph {
         let series: [Series]
         var bounds = Bounds()
         var legend: [LegendItem] = []
+        /// How many decimals a value that is read has, at most.
+        var fractionDigits = 1
     }
 
     /// The states an entity went through, as a band.

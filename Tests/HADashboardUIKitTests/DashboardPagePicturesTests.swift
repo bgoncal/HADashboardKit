@@ -39,7 +39,7 @@ struct DashboardPagePicturesTests {
     func aPathIsTheServers(address: String) async {
         let (context, requests) = Self.context()
 
-        #expect(await DashboardPagePictures.data(at: address, context: context) != nil)
+        #expect(await context.pictureData(at: address) != nil)
         #expect(requests.server == [.serverPath("/local/wall.jpg")])
         #expect(requests.remote.isEmpty)
     }
@@ -51,7 +51,7 @@ struct DashboardPagePicturesTests {
     func anotherHostsIsNotAskedOfTheServer(address: String, asked: String) async {
         let (context, requests) = Self.context()
 
-        #expect(await DashboardPagePictures.data(at: address, context: context) != nil)
+        #expect(await context.pictureData(at: address) != nil)
         #expect(requests.remote == [asked])
         #expect(requests.server.isEmpty)
     }
@@ -60,7 +60,7 @@ struct DashboardPagePicturesTests {
     func anythingElseIsNotFetched(address: String) async {
         let (context, requests) = Self.context()
 
-        #expect(await DashboardPagePictures.data(at: address, context: context) == nil)
+        #expect(await context.pictureData(at: address) == nil)
         #expect(requests.remote.isEmpty)
         #expect(requests.server.isEmpty)
     }
@@ -69,8 +69,8 @@ struct DashboardPagePicturesTests {
         let (context, requests) = Self.context()
         context.resolveMediaAddress = { $0 == "media-source://image_upload/1" ? "/api/image/serve/1/original" : nil }
 
-        #expect(await DashboardPagePictures.data(at: "media-source://image_upload/1", context: context) != nil)
-        #expect(await DashboardPagePictures.data(at: "media-source://image_upload/2", context: context) == nil)
+        #expect(await context.pictureData(at: "media-source://image_upload/1") != nil)
+        #expect(await context.pictureData(at: "media-source://image_upload/2") == nil)
         #expect(requests.server == [.serverPath("/api/image/serve/1/original")])
     }
 

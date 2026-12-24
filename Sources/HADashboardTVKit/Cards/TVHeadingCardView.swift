@@ -31,6 +31,7 @@ struct TVHeadingCardView: View {
             }
             Spacer(minLength: 0)
         }
+        .onPage()
     }
 
     private var title: some View {
