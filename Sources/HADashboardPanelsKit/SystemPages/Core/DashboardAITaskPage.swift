@@ -1,9 +1,10 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The AI page of Home Assistant's settings (`ha-config-section-ai` with its `ai-task-pref`),
-/// under the system's bar: which AI task entity suggests names, which generates images and which
-/// decides, each picked among the entities that can, and saved with the bar's button.
+/// The AI page of Home Assistant's settings (`ha-config-section-ai` with its `ai-task-pref` and
+/// `mcp-pref`), under the system's bar: which AI task entity suggests names, which generates images
+/// and which decides, each picked among the entities that can, and saved with the bar's button;
+/// then the Model Context Protocol server an AI app reaches the home through.
 public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
@@ -12,9 +13,11 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
     @State private var draft = AITaskPreferences()
     @State private var isSaving = false
     @State private var failure: String?
+    @StateObject private var mcp: DashboardMCPServerModel
 
     public init(host: Host) {
         self.host = host
+        self._mcp = StateObject(wrappedValue: DashboardMCPServerModel(host: host))
     }
 
     private var strings: SystemPagesCoreStrings {
@@ -23,13 +26,10 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
 
     public var body: some View {
         Group {
-            switch state {
-            case let .loaded(saved):
-                list(saved)
-            case .loading:
+            if case .loading = state {
                 DashboardSystemLoadingView(failure: nil)
-            case let .failed(message):
-                DashboardSystemLoadingView(failure: .some(message))
+            } else {
+                list
             }
         }
         .navigationTitle(strings.aiTitle)
@@ -38,28 +38,41 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
         .task {
             await load()
         }
+        .task {
+            await mcp.load()
+        }
+        .modifier(DashboardMCPServerDialogs(host: host, model: mcp))
     }
 
-    private func list(_ saved: AITaskPreferences) -> some View {
+    /// The server's part is there even when the tasks' preferences cannot be read.
+    private var list: some View {
         HAInsetList {
             Section {
-                picker(.genData, strings.aiGenDataHeader, strings.aiGenDataDescription)
-                picker(.genImage, strings.aiGenImageHeader, strings.aiGenImageDescription)
-                picker(.evaluate, strings.aiEvaluateHeader, strings.aiEvaluateDescription)
+                if case let .failed(message) = state {
+                    HAAlertView(message ?? panelStrings.errorLabel, alertType: .error)
+                        .listRowInsets(EdgeInsets())
+                } else {
+                    picker(.genData, strings.aiGenDataHeader, strings.aiGenDataDescription)
+                    picker(.genImage, strings.aiGenImageHeader, strings.aiGenImageDescription)
+                    picker(.evaluate, strings.aiEvaluateHeader, strings.aiEvaluateDescription)
+                }
             } header: {
                 Text(strings.aiTaskHeader)
             } footer: {
                 Text(strings.aiTaskDescription)
             }
+            DashboardMCPServerSection(host: host, model: mcp)
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(strings.save) {
-                    Task {
-                        await save(from: saved)
+                if let saved = state.value {
+                    Button(strings.save) {
+                        Task {
+                            await save(from: saved)
+                        }
                     }
+                    .disabled(isSaving || draft == saved)
                 }
-                .disabled(isSaving || draft == saved)
             }
         }
     }
@@ -95,7 +108,14 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
         return ids
     }
 
+    /// The preferences only exist with the `ai_task` integration: without it the frontend asks for
+    /// nothing, and there is no entity to pick.
     private func load() async {
+        let components = await SystemPagesComponents.load(host)
+        guard components.isEmpty || components.contains("ai_task") else {
+            state = .loaded(AITaskPreferences())
+            return
+        }
         switch await host.systemPages(.aiTaskPreferences) {
         case let .success(value):
             let preferences = AITaskPreferences(value: value)

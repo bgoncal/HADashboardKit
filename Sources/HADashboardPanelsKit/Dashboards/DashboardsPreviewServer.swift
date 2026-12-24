@@ -22,6 +22,8 @@ public final class DashboardsPreviewServer {
     public var energyPreferences: [String: HADashboardValue] = DashboardsPreviewFixtures.energyPreferences
     /// What the server finds wrong with the energy configuration.
     public var energyValidation: HADashboardValue = DashboardsPreviewFixtures.energyValidation
+    /// What the recorder has statistics of.
+    public var statisticIds: HADashboardValue = DashboardsPreviewFixtures.statisticIds
     private var nextId = 1
 
     public init() {}
@@ -127,9 +129,9 @@ public final class DashboardsPreviewServer {
         case .validateEnergy:
             return .success(energyValidation)
         case .statisticIds:
-            return .success(DashboardsPreviewFixtures.statisticIds)
+            return .success(statisticIds)
         case .statisticsMetadata:
-            return .success(DashboardsPreviewFixtures.statisticIds)
+            return .success(statisticIds)
         case .configEntries:
             return .success([["entry_id": "forecast1", "domain": "forecast_solar", "title": "Roof, south"]])
         default:

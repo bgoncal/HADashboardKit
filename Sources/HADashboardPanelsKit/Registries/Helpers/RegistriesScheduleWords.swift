@@ -2,24 +2,16 @@ import HADashboardUIKit
 import SwiftUI
 
 /// How a schedule's days and times are written for the user, as `src/data/schedule.ts` formats
-/// them: in the locale's clock and week.
+/// them: on the user's clock and in the locale's week.
 enum RegistriesScheduleWords {
-    /// Whether the locale writes times with AM and PM: the frontend's `useAmPm`.
-    static func usesTwelveHours(_ locale: Locale) -> Bool {
-        (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? "").contains("a")
-    }
-
     /// A block's time for display (`formatScheduleTime`). Schedules have no time zone, so the time
     /// is shown as it is; on a 24-hour clock the end of the day stays `24:00`.
-    static func time(_ time: String, locale: Locale) -> String {
+    static func time(_ time: String, presenter: DashboardEntityPresenter) -> String {
         let minutes = RegistriesScheduleTime.minutes(time)
-        guard usesTwelveHours(locale), minutes.rounded() == minutes else {
+        guard presenter.usesAmPm, minutes.rounded() == minutes else {
             return time
         }
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.locale = locale
-        style.timeZone = TimeZone(identifier: "UTC") ?? .current
-        return Date(timeIntervalSince1970: minutes * 60).formatted(style)
+        return presenter.timeText(hour: Int(minutes) / 60 % 24, minute: Int(minutes) % 60)
     }
 
     /// The days of the week in the locale's order: `localeWeekdays`.

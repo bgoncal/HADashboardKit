@@ -1,4 +1,3 @@
-import Charts
 import HADashboardUIKit
 import SwiftUI
 
@@ -24,7 +23,6 @@ public struct DashboardSystemHardwarePage<Host: DashboardSystemPagesHost>: View 
     private var strings: SystemPagesMachineStrings {
         pagesStrings.machine
     }
-
 
     public var body: some View {
         Group {
@@ -128,14 +126,14 @@ public struct DashboardSystemHardwarePage<Host: DashboardSystemPagesHost>: View 
                 reading(
                     strings.hardwareProcessor,
                     value: "\(latest.cpuPercent.formatted(.number.precision(.fractionLength(0)).locale(locale)))%",
-                    samples: history.samples.map(\.cpuPercent)
+                    share: \.cpuPercent
                 )
             }
             Section {
                 reading(
                     strings.hardwareMemory,
                     value: "\(gigabytes(latest.memoryUsedGB)) GB / \(gigabytes(latest.memoryTotalGB)) GB",
-                    samples: history.samples.map(\.memoryUsedPercent)
+                    share: \.memoryUsedPercent
                 )
             }
         } else {
@@ -151,7 +149,7 @@ public struct DashboardSystemHardwarePage<Host: DashboardSystemPagesHost>: View 
         value.formatted(.number.precision(.fractionLength(1)).locale(locale))
     }
 
-    private func reading(_ title: String, value: String, samples: [Double]) -> some View {
+    private func reading(_ title: String, value: String, share: KeyPath<SystemStatus, Double>) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             HStack {
                 Text(title)
@@ -159,17 +157,7 @@ public struct DashboardSystemHardwarePage<Host: DashboardSystemPagesHost>: View 
                 Text(value)
                     .haTextStyle(.secondary)
             }
-            Chart(Array(samples.enumerated()), id: \.offset) { sample in
-                AreaMark(x: .value("", sample.offset), y: .value(title, sample.element))
-                    .foregroundStyle(Color.haPrimary.opacity(0.2))
-                LineMark(x: .value("", sample.offset), y: .value(title, sample.element))
-                    .foregroundStyle(Color.haPrimary)
-            }
-            .chartYScale(domain: 0 ... 100)
-            .chartXScale(domain: 0 ... max(samples.count - 1, 1))
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: 80)
+            DashboardSystemStatusChart(samples: history.samples, share: share, presenter: host.context.presenter)
             .accessibilityLabel(title)
             .accessibilityValue(value)
         }

@@ -2,7 +2,7 @@ import HADashboardUIKit
 import SwiftUI
 
 /// A row of the devices table, as a phone shows it: the integration's icon, the device's name,
-/// what it is part of, where it is and what provides it, and its battery.
+/// what it is part of, who made it, where it is and what provides it, and its battery.
 struct DashboardDeviceRow: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
@@ -11,6 +11,9 @@ struct DashboardDeviceRow: View {
     private var lines: [String] {
         [
             row.parentDeviceName.map(strings.config.devicePartOf),
+            [row.device.manufacturer, row.device.model].compactMap { $0 }
+                .filter { !$0.isEmpty }
+                .joined(separator: DashboardEntityPresenter.separator),
             [row.areaName, row.integrationNames.first].compactMap { $0 }
                 .joined(separator: DashboardEntityPresenter.separator),
         ]
@@ -47,7 +50,7 @@ struct DashboardDeviceRow: View {
 #Preview {
     List {
         DashboardDeviceRow(row: DevicesTableRow(
-            device: ConfigDevice(id: "remote", name: "Remote"),
+            device: ConfigDevice(id: "remote", name: "Remote", manufacturer: "IKEA of Sweden", model: "E2001"),
             name: "Remote",
             areaName: "Living room",
             integrationNames: ["Zigbee Home Automation"],

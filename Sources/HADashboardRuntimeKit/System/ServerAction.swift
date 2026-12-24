@@ -53,20 +53,4 @@ public struct ServerAction: Identifiable, Equatable, Sendable {
         }
         .sorted { $0.id < $1.id }
     }
-
-    /// What the developer tools' editor starts from once the action is picked, in YAML mode.
-    public var yamlTemplate: String {
-        var lines = ["action: \(id)"]
-        if acceptsTarget {
-            lines.append("target: {}")
-        }
-        let examples = fields.compactMap { field in field.example.map { (field.key, $0) } }
-        if examples.isEmpty {
-            lines.append("data: {}")
-        } else {
-            lines.append("data:")
-            lines.append(contentsOf: examples.map { "  \($0.0): \($0.1)" })
-        }
-        return lines.joined(separator: "\n")
-    }
 }

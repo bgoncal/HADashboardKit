@@ -2,7 +2,8 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The helpers page of Home Assistant's settings (`ha-config-helpers`), drawn the way the app's
-/// settings are: each helper with its type, searched. A helper pushes its settings.
+/// settings are: each helper with its type, searched. A helper pushes its settings, and one whose
+/// integration could not set it up opens its options, as in the frontend.
 ///
 /// "Create helper" lists the helpers the server sets up and runs the flow of the one picked; those
 /// the frontend creates with a form of its own have no native version yet.
@@ -12,9 +13,11 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
     @ObservedObject private var host: Host
     @State private var registries: ConfigRegistries?
     @State private var helperEntries: [ConfigEntry] = []
+    @State private var integrations = HelperIntegrations()
     @State private var hasFailed = false
     @State private var query = ""
     @State private var isCreating = false
+    @State private var optionsFlow: DataEntryFlowStart?
 
     public init(host: Host) {
         self.host = host
@@ -26,9 +29,10 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 list(HelpersTable(
                     registries: registries,
                     helperEntries: helperEntries,
+                    integrations: integrations,
                     hass: context.hass,
-                    // The states as they are: the snapshot does not keep `editable`.
-                    isEditable: { context.states.entity($0)?.attributes.dictionary["editable"] as? Bool },
+                    // The states as they are: the snapshot does not keep these attributes.
+                    attributes: { context.states.entity($0)?.attributes.dictionary[$1] as? Bool },
                     name: context.entityName
                 ))
             } else if hasFailed {
@@ -61,6 +65,9 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
+        .dashboardDataEntryFlow(host: host, start: $optionsFlow) { _ in
+            Task { await load() }
+        }
         .task {
             await load()
         }
@@ -74,28 +81,7 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                     DashboardConfigEmptyRow(text: query.isEmpty ? strings.config.helpersNone : strings.config.noResults)
                 }
                 ForEach(rows) { row in
-                    NavigationLink {
-                        // A helper the frontend edits with a form of its own opens that form.
-                        if let form = RegistriesHelperLink.page(host: host, row: row) {
-                            form
-                                .modifier(host.surroundings())
-                        } else {
-                            DashboardMoreInfoSettingsScreen(entityId: row.entityId)
-                                .modifier(host.surroundings())
-                        }
-                    } label: {
-                        DashboardConfigRow(title: row.name, lines: [row.entityId, type(of: row)]) {
-                            DashboardConfigIcon(icon: context.presenter.icon(
-                                entityId: row.entityId,
-                                entity: context.states.entity(row.entityId)
-                            ))
-                        } trailing: {
-                            if !row.isEditable {
-                                Image(systemSymbol: .pencilSlash)
-                                    .haTextStyle(.tertiary)
-                            }
-                        }
-                    }
+                    link(to: row)
                 }
             }
         }
@@ -105,16 +91,47 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
         }
     }
 
-    private func type(of row: HelpersTableRow) -> String {
-        HelperDomain(rawValue: row.type).map(strings.config.helperType) ?? context.presenter.integrationName(row.type)
+    @ViewBuilder
+    private func link(to row: HelpersTableRow) -> some View {
+        if let entityId = row.entityId {
+            NavigationLink {
+                // A helper the frontend edits with a form of its own opens that form.
+                if let form = RegistriesHelperLink.page(host: host, row: row) {
+                    form
+                        .modifier(host.surroundings())
+                } else {
+                    DashboardMoreInfoSettingsScreen(entityId: entityId)
+                        .modifier(host.surroundings())
+                }
+            } label: {
+                DashboardHelperRow(row: row)
+            }
+        } else {
+            Button {
+                optionsFlow = .options(entryId: row.id, domain: row.type)
+            } label: {
+                DashboardHelperRow(row: row)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private func load() async {
         let loaded = await ConfigRegistries.load(from: host)
         let entries = await host.config(.configEntries(types: [.helper]), ConfigEntry.list(from:))
+        await loadIntegrations()
         hasFailed = loaded == nil
         registries = loaded ?? registries
         helperEntries = entries ?? helperEntries
+    }
+
+    private func loadIntegrations() async {
+        guard let pagesHost = host as? any DashboardSystemPagesHost,
+              case let .success(manifests) = await pagesHost.systemPages(.integrationManifests),
+              case let .success(sources) = await pagesHost.systemPages(.entitySources) else {
+            return
+        }
+        integrations = HelperIntegrations(manifests: manifests, entitySources: sources)
     }
 }
 

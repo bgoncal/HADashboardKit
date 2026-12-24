@@ -7,7 +7,7 @@ extension DashboardEntityPresenter {
     ///
     /// - Parameter override: a colour the card's configuration names. It only shows while the
     ///   entity is active.
-    func color(entity: HAEntity?, override: String? = nil) -> Color {
+    public func color(entity: HAEntity?, override: String? = nil) -> Color {
         Self.color(themedColor(entity: entity, override: override))
     }
 

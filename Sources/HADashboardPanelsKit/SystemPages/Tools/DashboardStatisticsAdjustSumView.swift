@@ -210,7 +210,7 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
     }
 
     private func format(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(locale))
+        host.context.presenter.dateTimeText(date)
     }
 
     private func choose(_ value: ToolsStatisticValue) {

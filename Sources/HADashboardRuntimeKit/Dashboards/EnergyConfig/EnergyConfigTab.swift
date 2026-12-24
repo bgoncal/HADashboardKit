@@ -10,9 +10,6 @@ public enum EnergyConfigTab: String, CaseIterable, Hashable, Sendable {
     /// A tab this package does not know. The frontend shows the electricity for it.
     case unknown
 
-    /// The tabs the page offers, in the frontend's order.
-    public static let offered: [EnergyConfigTab] = [.electricity, .gas, .water, .heat]
-
     /// What the tab's editor pages may edit (`EDITOR_KINDS`), in the frontend's order.
     public var editorKinds: [EnergyConfigEditorKind] {
         switch self {

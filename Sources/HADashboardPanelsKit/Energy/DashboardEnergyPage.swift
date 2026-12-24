@@ -25,6 +25,7 @@ public struct DashboardEnergyPage<
     @State private var combinesSources = false
     @State private var isPickingRange = false
     @State private var download: DashboardShareItem?
+    @State private var hiddenCards = EnergyHiddenCards()
 
     private let title: String
     private let barItems: BarItems
@@ -70,7 +71,7 @@ public struct DashboardEnergyPage<
 
     private var views: [EnergyDashboardView] {
         let hass = context.hass
-        return EnergyDashboardStrategy.views(preferences: preferences) { entityId in
+        return EnergyDashboardStrategy.views(preferences: preferences, hiddenCards: hiddenCards.keys) { entityId in
             let entry = hass.entities[entityId]
             return entry?.areaId ?? entry?.deviceId.flatMap { hass.devices[$0]?.areaId }
         }
@@ -118,6 +119,10 @@ public struct DashboardEnergyPage<
             id: "\(range.start.timeIntervalSince1970)|\(range.end.timeIntervalSince1970)|\(isComparing)|\(preferences)"
         ) {
             await load()
+        }
+        // Read each time the page appears: the cards are hidden from the energy settings.
+        .task {
+            await loadHiddenCards()
         }
     }
 
@@ -255,6 +260,13 @@ public struct DashboardEnergyPage<
             info: info
         )
         hasFailed = false
+    }
+
+    /// The cards hidden for everyone. A server that says nothing of them leaves them as they were.
+    private func loadHiddenCards() async {
+        if case let .success(answer)? = await (host as? any DashboardDashboardsHost)?.dashboards(.systemData(.energy)) {
+            hiddenCards = EnergyHiddenCards(systemData: answer["value"])
+        }
     }
 
     private func downloadData() {

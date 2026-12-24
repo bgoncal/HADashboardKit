@@ -26,7 +26,7 @@ struct DashboardTodoItemRow: View {
 
     /// A day as "Today" or its date, a moment as its date and time.
     private func dueText(_ due: TodoItemDue, calendar: Calendar) -> String {
-        let language = context.presenter.language
+        let presenter = context.presenter
         switch due {
         case let .date(components):
             guard let date = calendar.date(from: components) else {
@@ -35,16 +35,9 @@ struct DashboardTodoItemRow: View {
             if calendar.isDateInToday(date) {
                 return strings.todoToday
             }
-            return date.formatted(Date.FormatStyle(
-                date: .abbreviated,
-                time: .omitted,
-                locale: language,
-                calendar: calendar
-            ))
+            return presenter.mediumDateText(date)
         case let .dateTime(date):
-            var style = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: language, calendar: calendar)
-            style.timeZone = calendar.timeZone
-            return date.formatted(style)
+            return presenter.mediumDateTimeText(date)
         }
     }
 }

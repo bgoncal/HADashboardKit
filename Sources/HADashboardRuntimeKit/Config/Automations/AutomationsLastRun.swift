@@ -11,26 +11,19 @@ public enum AutomationsLastRun {
     public static func text(
         _ date: Date?,
         now: Date = Date(),
-        locale: Locale,
-        timeZone: TimeZone = .current,
+        presenter: DashboardEntityPresenter,
         never: String
     ) -> String {
         guard let date else {
             return never
         }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
         let days = Int(now.timeIntervalSince(date) / 86400)
         guard days > relativeDays else {
             let formatter = RelativeDateTimeFormatter()
-            formatter.locale = locale
+            formatter.locale = presenter.language
             formatter.dateTimeStyle = .named
             return formatter.localizedString(for: date, relativeTo: now)
         }
-        var style = Date.FormatStyle(locale: locale, timeZone: timeZone).month(.abbreviated).day().hour().minute()
-        if calendar.component(.year, from: date) != calendar.component(.year, from: now) {
-            style = style.year()
-        }
-        return date.formatted(style)
+        return presenter.shortDateTimeText(date, now: now)
     }
 }

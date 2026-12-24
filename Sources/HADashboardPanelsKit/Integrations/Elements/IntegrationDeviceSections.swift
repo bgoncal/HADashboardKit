@@ -47,6 +47,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
             if block.id == .matter, !block.rows.isEmpty, let lock = model.lockEntities {
                 MatterLockEventsSection(
                     states: model.host.context.states,
+                    presenter: model.host.context.presenter,
                     lockEntityId: lock.lock,
                     eventEntityIds: lock.events
                 )

@@ -8,6 +8,7 @@ import SwiftUI
 struct RegistriesScheduleBlockPage: View {
     @Environment(\.registriesStrings) private var strings
     @Environment(\.locale) private var locale
+    @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
     @State private var draft: RegistriesScheduleBlockDraft
     private let week: RegistriesScheduleWeek
@@ -96,9 +97,9 @@ struct RegistriesScheduleBlockPage: View {
         .interactiveDismissDisabled(draft.isDirty(from: block, source: source))
     }
 
-    /// The clock the times are typed on: the locale's, as the frontend's time input.
+    /// The clock the times are typed on: the user's, as the frontend's time input.
     private var format: HABaseTimeInput.Format {
-        RegistriesScheduleWords.usesTwelveHours(locale) ? .twelve : .twentyFour
+        context.presenter.usesAmPm ? .twelve : .twentyFour
     }
 
     /// One of the draft's times as the time input's hours and minutes. A time that is changed

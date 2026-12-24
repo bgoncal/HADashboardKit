@@ -13,6 +13,7 @@ struct SystemPagesRouteTests {
         ("/config/backup/backups?type=manual", .backups(SystemPagesQuery("type=manual"))),
         ("/config/backup/details/abc123", .backupDetails(id: "abc123")),
         ("/config/backup/settings", .backupSettings),
+        ("/config/backup/app-update-backups", .backupAppUpdates),
         ("/config/backup/location/hassio.local", .backupLocation(agentId: "hassio.local")),
         ("/config/backup/location/cloud.cloud", .backupLocation(agentId: "cloud.cloud")),
     ])

@@ -333,6 +333,20 @@ struct DashboardEntityPresenterTests {
         #expect(presenter.timeText(date) == "21:15")
         #expect(presenter.weekdayText(date) == "Tue")
         #expect(presenter.dateText(date) == "August 10, 2021")
+        #expect(presenter.mediumDateText(date) == "Aug 10, 2021")
+        #expect(presenter.dateTimeText(date) == "August 10, 2021 at 21:15")
+        #expect(presenter.mediumDateTimeText(date) == "Aug 10, 2021 at 21:15")
+        #expect(presenter.numericDateTimeText(date) == "8/10/2021, 21:15")
+    }
+
+    @Test func aTimeWithoutAZoneStaysWhatItIs() {
+        for timeZone in ["UTC", "Asia/Tokyo", "America/New_York"] {
+            let presenter = presenter(wording: DashboardWording(
+                userData: ["language": "en", "time_format": "24", "time_zone": "server"],
+                timeZone: timeZone
+            ))
+            #expect(presenter.timeText(hour: 4, minute: 45) == "04:45")
+        }
     }
 
     @Test func aKindOfEntityIsCalledWhatTheServerCallsIt() {

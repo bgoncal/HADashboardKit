@@ -19,10 +19,11 @@ enum RegistriesHelperLink {
     /// pushes those: the helper's form (``formDomain(of:)``), on a host that can change the
     /// registries.
     static func page(host: any DashboardPanelsHost, row: HelpersTableRow) -> AnyView? {
-        guard let domain = formDomain(of: row), let host = host as? any DashboardRegistriesHost else {
+        guard let domain = formDomain(of: row), let entityId = row.entityId,
+              let host = host as? any DashboardRegistriesHost else {
             return nil
         }
-        return form(host: host, domain: domain, entityId: row.entityId)
+        return form(host: host, domain: domain, entityId: entityId)
     }
 
     /// "Create helper" with the forms of the helpers the frontend creates itself, for a host that

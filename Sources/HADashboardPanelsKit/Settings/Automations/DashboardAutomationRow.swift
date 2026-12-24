@@ -14,7 +14,7 @@ struct DashboardAutomationRow: View {
         let label = kind == .scene ? strings.config.lastActivated : strings.config.lastTriggered
         let text = AutomationsLastRun.text(
             row.lastTriggered,
-            locale: context.presenter.language,
+            presenter: context.presenter,
             never: strings.config.never
         )
         return "\(label): \(text)"

@@ -69,7 +69,7 @@ public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
                 if members.entities.isEmpty {
                     DashboardConfigEmptyRow(text: strings.config.areaNoEntities)
                 }
-                ForEach(members.entities) { entity in
+                ForEach(sorted(members.entities)) { entity in
                     DashboardEntityStateRow(entityId: entity.entityId)
                 }
             }
@@ -79,6 +79,14 @@ public struct DashboardAreaPage<Host: DashboardPanelsHost>: View {
         }
         .refreshable {
             await load()
+        }
+    }
+
+    /// The entities by the name their rows show.
+    private func sorted(_ entities: [ConfigEntity]) -> [ConfigEntity] {
+        entities.sorted {
+            context.entityName($0.entityId).localizedStandardCompare(context.entityName($1.entityId))
+                == .orderedAscending
         }
     }
 

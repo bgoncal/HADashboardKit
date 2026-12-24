@@ -14,7 +14,6 @@ import SwiftUI
 public struct DashboardSystemLogsPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
-    @Environment(\.locale) private var locale
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.openURL) private var openURL
     @ObservedObject private var host: Host
@@ -221,11 +220,7 @@ public struct DashboardSystemLogsPage<Host: DashboardSystemPagesHost>: View {
 
     private func list(_ entries: [SystemLogEntry]) -> some View {
         let shown = entries.filter { link.shows($0) && $0.matches(search: link.search) }
-        let timeFormat = DashboardLogTimeFormat(
-            locale: locale,
-            now: now ?? Date(),
-            timeZone: host.context.presenter.timeZone
-        )
+        let timeFormat = DashboardLogTimeFormat(presenter: host.context.presenter, now: now ?? Date())
         return HAInsetList {
             if !link.integrations.isEmpty {
                 Section(strings.logsIntegration) {

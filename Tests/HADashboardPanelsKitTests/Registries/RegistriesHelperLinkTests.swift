@@ -36,6 +36,9 @@ struct RegistriesHelperLinkTests {
         let host = DashboardRegistriesPreviewHost()
         #expect(page(host, yaml) == nil)
         #expect(page(host, template) == nil)
+        // An entry without an entity has no settings of one either.
+        let broken = HelpersTableRow(entry: ConfigEntry(entryId: "a", domain: "timer", title: "A", state: .setupError))
+        #expect(page(host, broken) == nil)
     }
 
     @Test func theFormIsPushedOnAHostThatCanChangeTheRegistries() {

@@ -92,7 +92,11 @@ public struct DashboardBackupsListPage<Host: DashboardSystemPagesHost>: View {
                         DashboardBackupDetailsPage(host: host, backupId: backup.id)
                             .modifier(host.surroundings())
                     } label: {
-                        DashboardBackupContentRow(backup: backup, hasSupervisor: hasSupervisor)
+                        DashboardBackupContentRow(
+                            backup: backup,
+                            hasSupervisor: hasSupervisor,
+                            presenter: host.context.presenter
+                        )
                     }
                 }
             }

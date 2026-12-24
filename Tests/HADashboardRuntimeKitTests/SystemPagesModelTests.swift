@@ -213,10 +213,6 @@ struct SystemPagesModelTests {
         #expect(actions.map(\.id) == ["light.turn_on", "weather.get_forecasts"])
         #expect(actions[1].returnsResponse)
         #expect(actions[1].fields.map(\.key) == ["type", "extra"])
-        #expect(
-            actions[1].yamlTemplate == "action: weather.get_forecasts\ntarget: {}\ndata:\n  type: daily\n  extra: 1"
-        )
-        #expect(actions[0].yamlTemplate == "action: light.turn_on\ndata: {}")
 
         let statistics = StatisticSummary.statistics(
             ids: [["statistic_id": "b"], ["statistic_id": "a", "statistics_unit_of_measurement": "kWh"]],
@@ -233,24 +229,6 @@ struct SystemPagesModelTests {
             "zone": ["reload": [:]], "automation": ["reload": [:], "trigger": [:]], "light": ["turn_on": [:]],
         ])
         #expect(ConfigurationCheck.reloadableDomains(in: actions) == ["automation", "zone"])
-    }
-
-    @Test func parsedSentencesKeepTheirOrderAndSayWhatMatched() {
-        let results = ParsedSentence.results(
-            sentences: ["turn on the lamp", "nonsense", "beyond the answer"],
-            value: ["results": [
-                [
-                    "intent": ["name": "HassTurnOn"], "slots": ["name": "lamp"],
-                    "details": ["name": ["value": "light.lamp", "text": "lamp"]], "source": "builtin",
-                ],
-                .null,
-            ]]
-        )
-        #expect(results.map(\.intent) == ["HassTurnOn", nil, nil])
-        #expect(results[0].slots == ["name": "lamp"])
-        #expect(SystemServerRequest.parseSentences(["a"], language: "en").data == [
-            "sentences": ["a"], "language": "en",
-        ])
     }
 
     @Test func toolsTabsAreFoundByAddress() {

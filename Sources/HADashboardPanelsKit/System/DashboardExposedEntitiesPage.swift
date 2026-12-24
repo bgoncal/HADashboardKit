@@ -31,9 +31,11 @@ struct DashboardExposedEntitiesPage: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entity.name)
                                     .haTextStyle(.primary)
-                                Text(entity.entityId)
-                                    .haFont(.footnote)
-                                    .haTextStyle(.secondary)
+                                if let area = context.hass.context(of: entity.entityId).area?.name {
+                                    Text(area)
+                                        .haFont(.footnote)
+                                        .haTextStyle(.secondary)
+                                }
                             }
                         } icon: {
                             MaterialDesignIconsImage(

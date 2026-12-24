@@ -159,7 +159,7 @@ public struct DashboardSystemInformationPage<Host: DashboardSystemPagesHost>: Vi
     }
 
     private func format(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale))
+        host.context.presenter.dateTimeText(date)
     }
 
     /// `_copyInfo`: the report for GitHub, on the pasteboard.

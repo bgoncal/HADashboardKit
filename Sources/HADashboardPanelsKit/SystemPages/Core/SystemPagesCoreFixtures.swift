@@ -39,6 +39,15 @@ public enum SystemPagesCoreFixtures {
             "gen_data_entity_id": "ai_task.openai_ai_task",
             "allow_automatic_evaluation": false,
         ]
+        answers["config_entries/get"] = [
+            [
+                "entry_id": "mcp_server_1", "domain": "mcp_server", "title": "Assist", "state": "loaded",
+                "source": "user", "supports_options": true, "disabled_by": .null,
+            ],
+        ]
+        answers["llm/api/list"] = [
+            "apis": [["id": "stateless_assist", "name": "Stateless Assist"], ["id": "assist", "name": "Assist"]],
+        ]
         answers["config/entity_registry/settings/get"] = ["entity_id_parts": ["area", "device", "entity"]]
         answers["slugify"] = ["slug": "living_room_thermostat_temperature"]
         answers["integration/setup_info"] = [

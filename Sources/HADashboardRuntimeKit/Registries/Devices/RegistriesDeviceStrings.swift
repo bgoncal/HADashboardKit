@@ -86,6 +86,20 @@ public struct RegistriesDeviceStrings: Sendable {
     /// `ui.panel.config.devices.update_device_error`.
     public var updateDeviceError = "Updating the device failed"
 
+    // MARK: The devices page
+
+    /// `add_device`.
+    public var addDevice = "Add device"
+
+    // MARK: Related (`ui.panel.config.devices.automation.*`)
+
+    /// `related_heading`.
+    public var relatedHeading = "Related"
+    /// `add_prompt` of `automations_scripts_or_scenes`, with what the device is.
+    public var relatedNone: @Sendable (_ type: String) -> String = {
+        "No automations, scripts or scenes have been added using this \($0) yet."
+    }
+
     // MARK: Add to (`ui.dialogs.more_info_control.add_to.*`, `ui.panel.config.devices.*`)
 
     /// `add_to.item`.

@@ -275,9 +275,6 @@ public struct DashboardSystemStrings {
     /// `ui.panel.config.storage.lifetime_used_description`
     public var storageLifetimeInfo = "The drive’s wear level is shown as a percentage, based on endurance indicators "
         + "reported by the device via NVMe SMART or eMMC lifetime estimate fields."
-    /// What the storage page says on a server without a Supervisor, which is what tells how full
-    /// its disk is.
-    public var storageNoSupervisor = "How full the disk is can only be read on Home Assistant OS."
 
     /// `ui.panel.config.storage.database.title`
     public var databaseTitle = "Database"
@@ -612,6 +609,12 @@ public struct DashboardSystemStrings {
     /// `ui.panel.config.tools.tabs.assist.description`
     public var assistDescription = "Enter sentences and see how they will be parsed by Home Assistant. Each line "
         + "will be processed as an individual sentence. Intents will not be executed on your instance."
+    /// `ui.panel.config.tools.tabs.assist.language`
+    public var assistLanguage = "Language"
+    /// `ui.panel.config.tools.tabs.assist.download_results`
+    public var assistDownload = "Download results"
+    /// `ui.common.clear`
+    public var assistClear = "Clear"
     /// `ui.panel.config.tools.tabs.assist.sentences`
     public var assistSentences = "Sentences"
     /// `ui.panel.config.tools.tabs.assist.parse_sentences`
@@ -674,6 +677,27 @@ public struct DashboardSystemStrings {
     public var eventsSubscribePrompt = "Subscribe to an event type above to see events here."
     /// `ui.panel.config.tools.tabs.events.event_fired`: "Event {name} fired at {time}"
     public var eventsEventFired: (String, String) -> String = { "Event \($0) fired at \($1)" }
+    /// `ui.panel.config.tools.tabs.events.documentation`
+    public var eventsDocumentation = "Events documentation"
+    /// `ui.panel.config.tools.tabs.events.active_listeners`
+    public var eventsActiveListeners = "Active listeners"
+    /// `ui.panel.config.tools.tabs.events.count_listeners`, without its brackets
+    public var eventsListenerCount: (Int) -> String = { "\($0) \($0 == 1 ? "listener" : "listeners")" }
+    /// `ui.panel.config.tools.tabs.events.listening_to`
+    public var eventsListeningTo = "Listening to"
+    /// `ui.panel.config.tools.tabs.events.filter_events`
+    public var eventsFilter = "Filter events"
+    /// `ui.panel.config.tools.tabs.events.filter_helper`
+    public var eventsFilterHelper = "Only capture events containing the filter string."
+    /// `ui.panel.config.tools.tabs.events.filter_ignored`
+    public var eventsFilterIgnored: (Int) -> String = { "Ignored \($0) events." }
+    /// `ui.panel.config.tools.tabs.events.waiting_for_events`
+    public var eventsWaiting = "Waiting for events…"
+    /// `ui.panel.config.tools.tabs.events.buffer_disclaimer`
+    public var eventsBufferDisclaimer: (Int) -> String = { count in
+        "Showing the latest \(count) events. Older events are discarded as new ones arrive.\n\n"
+            + "Tip: Subscribe to a more specific event type, or use the filter to narrow results."
+    }
     /// `ui.panel.config.tools.tabs.actions.description`
     public var actionsDescription = "The actions tool allows you to perform any action available in Home Assistant."
     /// `ui.panel.config.tools.tabs.actions.call_service`
@@ -684,11 +708,48 @@ public struct DashboardSystemStrings {
     public var actionsAction = "Action"
     /// `ui.panel.config.tools.tabs.actions.accepts_target`
     public var actionsAcceptsTarget = "This action accepts a target, for example: `entity_id: light.bed_light`"
-    /// What the action is performed with, as `ui.panel.config.tools.tabs.events.data` says it of
-    /// an event.
-    public var actionsData = "Action data (YAML, optional)"
+    /// `ui.panel.config.tools.tabs.actions.ui_mode`
+    public var actionsUIMode = "UI mode"
+    /// `ui.panel.config.tools.tabs.actions.yaml_mode`
+    public var actionsYAMLMode = "YAML mode"
+    /// `ui.panel.config.tools.tabs.actions.no_template_ui_support`
+    public var actionsNoTemplates = "The UI does not support templates, you can still use the YAML editor."
+    /// `ui.panel.config.tools.tabs.actions.all_parameters`
+    public var actionsAllParameters = "All available parameters"
+    /// `ui.panel.config.tools.tabs.actions.yaml_parameters`
+    public var actionsYAMLParameters = "Parameters only available in YAML mode"
+    /// `ui.panel.config.tools.tabs.actions.fill_example_data`
+    public var actionsFillExamples = "Fill example data"
+    /// `ui.panel.config.tools.tabs.actions.copy_clipboard_template`
+    public var actionsCopyTemplate = "Copy to clipboard as template"
+    /// `ui.components.service-control.integration_doc`
+    public var actionsIntegrationDocumentation = "Integration documentation"
+    /// `ui.notification_toast.action_failed`
+    public var actionsFailed: (String) -> String = { "Failed to perform the action \($0)." }
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.no_action`
+    public var actionsNoAction = "No action selected, please select an action"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.invalid_action`
+    public var actionsInvalidAction = "Selected action is invalid, please select a valid action"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.no_target`
+    public var actionsNoTarget = "This action requires a target, please select a target from the picker"
+    /// `ui.panel.config.tools.tabs.actions.errors.ui.missing_required_field`
+    public var actionsMissingField: (String) -> String = {
+        "This action requires field \($0), please enter a valid value for \($0)"
+    }
     /// `ui.panel.config.tools.tabs.actions.errors.yaml.invalid_yaml`
     public var actionsInvalidYAML = "Action YAML contains syntax errors, please fix the syntax"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.no_action`
+    public var actionsYAMLNoAction = "No action defined, please define an 'action:' key"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.invalid_action`
+    public var actionsYAMLInvalidAction =
+        "Defined action is invalid, please provide an action in the format domain.action"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.no_target`
+    public var actionsYAMLNoTarget = "This action requires a target, please define a target 'entity_id', "
+        + "'device_id', or 'area_id' under 'target:' or 'data:'"
+    /// `ui.panel.config.tools.tabs.actions.errors.yaml.missing_required_field`
+    public var actionsYAMLMissingField: (String) -> String = {
+        "This action requires field \($0), which must be provided under 'data:'"
+    }
     /// `ui.panel.config.tools.tabs.statistics.data_table.statistic_id`
     public var statisticsId = "Statistic ID"
     /// `ui.panel.config.tools.tabs.statistics.data_table.statistics_unit`

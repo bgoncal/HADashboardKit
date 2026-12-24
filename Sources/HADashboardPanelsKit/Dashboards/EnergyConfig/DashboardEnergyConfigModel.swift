@@ -14,6 +14,18 @@ final class DashboardEnergyConfigModel<Host: DashboardDashboardsHost>: Observabl
     @Published private(set) var statistics: [EnergyStatisticChoice] = []
     /// The entries of the integrations that forecast solar production, by id.
     @Published private(set) var forecastEntries: [(id: String, title: String)] = []
+    /// What the server's version lets the configuration keep.
+    @Published private(set) var features = EnergyConfigFeatures(serverVersion: nil)
+    /// The meters the user does not want suggested; `nil` until they are read.
+    @Published private(set) var dismissed: [String]?
+    /// Whether the meters to suggest could not be worked out.
+    @Published private(set) var hasFailedSuggestions = false
+    private(set) var serverVersion: String?
+    /// The server's answers as they are, for the diagnostics.
+    private(set) var info: HADashboardValue?
+    private(set) var validationAnswer: HADashboardValue?
+    /// The last saving of the dismissed meters, which the next one builds on.
+    private var dismissalSaving: Task<DashboardPanelError?, Never>?
 
     init(host: Host) {
         self.host = host
@@ -34,18 +46,91 @@ final class DashboardEnergyConfigModel<Host: DashboardDashboardsHost>: Observabl
             }
             return
         }
-        async let validationAnswer = host.dashboards(.validateEnergy)
-        async let statisticsAnswer = host.dashboards(.statisticIds(type: nil))
-        let (validationResult, statisticsResult) = await (validationAnswer, statisticsAnswer)
-        validation = EnergyConfigValidation(value: try? validationResult.get())
-        statistics = EnergyStatisticChoice.choices(try? statisticsResult.get())
+        serverVersion = try? await host.system(.coreConfiguration).get()["version"]?.stringValue
+        features = EnergyConfigFeatures(serverVersion: serverVersion)
+        async let validating = host.dashboards(.validateEnergy)
+        async let suggesting: Void = loadSuggestions()
+        validationAnswer = try? await validating.get()
+        validation = EnergyConfigValidation(value: validationAnswer)
+        await suggesting
         await loadForecasts()
+    }
+
+    /// Reads what the meters to suggest are worked out from: every statistic, and the meters the
+    /// user dismissed.
+    func loadSuggestions() async {
+        async let statisticsAnswer = host.dashboards(.statisticIds(type: nil))
+        async let dismissedAnswer = host.dashboards(.userData(.energy))
+        let (statisticsResult, dismissedResult) = await (statisticsAnswer, dismissedAnswer)
+        statistics = EnergyStatisticChoice.choices(try? statisticsResult.get())
+        guard case .success = statisticsResult, case let .success(value) = dismissedResult else {
+            dismissed = nil
+            hasFailedSuggestions = true
+            return
+        }
+        dismissed = EnergyMeterSuggestion.dismissed(from: value["value"])
+        hasFailedSuggestions = false
+    }
+
+    /// The meters of a tab that are not in the dashboard yet, and those of them the user
+    /// dismissed. None until the dismissed ones are read.
+    func suggestions(
+        on tab: EnergyConfigTab
+    ) -> (offered: [EnergyMeterSuggestion], dismissed: [EnergyMeterSuggestion]) {
+        guard isAdmin, let document, let dismissed else {
+            return ([], [])
+        }
+        // The states as they are: the snapshot does not keep a utility meter's `source`.
+        let states = host.context.states
+        let meters = EnergyMeterSuggestion.suggestions(for: document, statistics: statistics) { entityId, name in
+            states.entity(entityId)?.attributes.dictionary[name] as? String
+        }
+        .filter { $0.tab == tab }
+        return (
+            meters.filter { !dismissed.contains($0.id) },
+            meters.filter { dismissed.contains($0.id) }
+        )
+    }
+
+    /// Dismisses meters, for this user. What went wrong, when it did.
+    func dismiss(_ ids: [String]) async -> DashboardPanelError? {
+        await saveDismissed { dismissed, statistics in
+            EnergyMeterSuggestion.dismissing(ids, from: dismissed, statistics: statistics)
+        }
+    }
+
+    /// Has a dismissed meter suggested again. What went wrong, when it did.
+    func restore(_ id: String) async -> DashboardPanelError? {
+        await saveDismissed { dismissed, statistics in
+            EnergyMeterSuggestion.dismissing([], from: dismissed.filter { $0 != id }, statistics: statistics)
+        }
+    }
+
+    /// Saves the dismissed meters once the saving before it is done, so that neither of two quick
+    /// taps undoes the other.
+    private func saveDismissed(
+        _ change: @escaping ([String], [EnergyStatisticChoice]) -> [String]
+    ) async -> DashboardPanelError? {
+        let previous = dismissalSaving
+        let saving = Task { () -> DashboardPanelError? in
+            _ = await previous?.value
+            let changed = change(dismissed ?? [], statistics)
+            switch await host.dashboards(.saveUserData(.energy, EnergyMeterSuggestion.userData(dismissed: changed))) {
+            case .success:
+                dismissed = changed
+                return nil
+            case let .failure(error):
+                return error
+            }
+        }
+        dismissalSaving = saving
+        return await saving.value
     }
 
     /// `_fetchSolarForecastConfigEntries`: the service entries of the integrations the server says
     /// forecast solar production.
     func loadForecasts() async {
-        let info = try? await host.dashboards(.energyInfo).get()
+        info = try? await host.dashboards(.energyInfo).get()
         let domains = info?["solar_forecast_domains"]?.arrayValue?.compactMap(\.stringValue) ?? []
         var entries: [(id: String, title: String)] = []
         for domain in domains {
@@ -84,6 +169,7 @@ final class DashboardEnergyConfigModel<Host: DashboardDashboardsHost>: Observabl
             // The server answers with the configuration as it now keeps it.
             document = saved.objectValue == nil ? changed : EnergyConfigDocument(value: saved)
             if case let .success(value) = await host.dashboards(.validateEnergy) {
+                validationAnswer = value
                 validation = EnergyConfigValidation(value: value)
             }
             return nil
@@ -104,6 +190,13 @@ final class DashboardEnergyConfigModel<Host: DashboardDashboardsHost>: Observabl
     /// What an item is called: the name it was given, or its statistic's.
     func name(of item: EnergyConfigItem) -> String {
         item.name ?? item.labelStatistic.map(label(ofStatistic:)) ?? item.key
+    }
+
+    /// The area a statistic's entity is in, its own or its device's.
+    func areaName(ofStatistic id: String) -> String? {
+        let hass = host.context.hass
+        let entry = hass.entities[id]
+        return hass.area(entry?.areaId ?? entry?.deviceId.flatMap { hass.devices[$0]?.areaId })?.name
     }
 
     /// The statistics a field offers, as a picker's items.

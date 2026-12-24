@@ -71,22 +71,28 @@ struct AutomationsLiveStateTests {
         #expect(AutomationsLiveState(state: "on").lastRun(of: .automation) == nil)
     }
 
-    @Test func theLastRunIsSaidAsHowLongAgoForThreeDaysThenAsItsDate() throws {
-        let locale = Locale(identifier: "en_US")
-        let zone = try #require(TimeZone(identifier: "UTC"))
+    @Test func theLastRunIsSaidAsHowLongAgoForThreeDaysThenAsItsDate() {
+        let presenter = DashboardEntityPresenter(
+            hass: HomeAssistantSnapshot(),
+            strings: DashboardStrings(),
+            describer: DashboardEntityDescriber(),
+            wording: DashboardWording(
+                userData: ["language": "en", "time_format": "24", "time_zone": "server"],
+                timeZone: "UTC"
+            )
+        )
         let now = Date(timeIntervalSince1970: 1_780_300_800) // 2026-06-01 08:00 UTC
         func text(_ secondsAgo: TimeInterval?) -> String {
             AutomationsLastRun.text(
                 secondsAgo.map { now.addingTimeInterval(-$0) },
-                now: now, locale: locale, timeZone: zone, never: "Never"
+                now: now, presenter: presenter, never: "Never"
             )
         }
         #expect(text(nil) == "Never")
         #expect(text(2 * 3600) == "2 hours ago")
         #expect(text(86400) == "yesterday")
         #expect(text(3 * 86400 + 3600) == "3 days ago")
-        #expect(text(4 * 86400).contains("May 28"))
-        #expect(!text(4 * 86400).contains("2026"))
-        #expect(text(200 * 86400).contains("2025"))
+        #expect(text(4 * 86400) == "May 28, 08:00")
+        #expect(text(200 * 86400) == "Nov 13, 2025, 08:00")
     }
 }

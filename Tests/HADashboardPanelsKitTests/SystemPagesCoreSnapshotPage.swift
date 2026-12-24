@@ -30,15 +30,17 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
     case labs
     /// Asking before a preview feature is turned on, on a server that backs up.
     case labsEnable = "labs-enable"
-    /// The AI tasks' preferences.
+    /// The AI tasks' preferences and the Model Context Protocol server's addresses.
     case ai
+    /// The same without the server's integration, on a server that has no AI tasks either.
+    case aiDisabled = "ai-disabled"
     /// The entity ID format, with its examples.
     case entityIdFormat = "entity-id-format"
 
     /// Taller than a phone where the page is long, so the whole of it is drawn.
     var size: CGSize {
         switch self {
-        case .general, .generalYAML, .systemInformation, .labs: CGSize(width: 402, height: 1300)
+        case .general, .generalYAML, .systemInformation, .labs, .ai: CGSize(width: 402, height: 1300)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -71,6 +73,11 @@ enum SystemPagesCoreSnapshotPage: String, CaseIterable {
         case .labs:
             route = .labs(SystemPagesQuery())
         case .ai:
+            route = .ai
+        case .aiDisabled:
+            host.answers["ai_task/preferences/get"] = nil
+            host.answers["get_config"] = ["components": ["backup", "recorder", "labs"], "version": "2026.12.3"]
+            host.answers["config_entries/get"] = []
             route = .ai
         case .entityIdFormat:
             route = .entityIdFormat

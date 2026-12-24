@@ -11,6 +11,7 @@ import SwiftUI
 struct RegistriesScheduleEditor: View {
     @Environment(\.registriesStrings) private var strings
     @Environment(\.locale) private var locale
+    @EnvironmentObject private var context: DashboardContext
     @Binding var week: RegistriesScheduleWeek
     @State private var editing: RegistriesScheduleBlockTarget?
     @State private var copying: RegistriesScheduleWeekday?
@@ -86,8 +87,8 @@ struct RegistriesScheduleEditor: View {
 
     private func blockRow(_ block: RegistriesScheduleBlock, day: String, action: @escaping () -> Void) -> some View {
         let words = strings.helpers
-        let from = RegistriesScheduleWords.time(block.from, locale: locale)
-        let to = RegistriesScheduleWords.time(block.to, locale: locale)
+        let from = RegistriesScheduleWords.time(block.from, presenter: context.presenter)
+        let to = RegistriesScheduleWords.time(block.to, presenter: context.presenter)
         let hasData = !(block.data ?? [:]).isEmpty
         return Button(action: action) {
             RegistriesHelperOutlinedRow {

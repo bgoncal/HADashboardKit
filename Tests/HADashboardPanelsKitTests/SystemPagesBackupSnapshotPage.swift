@@ -36,11 +36,45 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
     case location
     /// A location the server does not know.
     case locationNotFound = "location-not-found"
+    /// The overview before the automatic backups are set up.
+    case overviewNotSetUp = "overview-not-set-up"
+    /// The overview while a location cannot be read.
+    case overviewAgentError = "overview-agent-error"
+    /// Setting up: what backups are for.
+    case setupWelcome = "setup-welcome"
+    /// Setting up: saving the encryption key.
+    case setupKey = "setup-key"
+    /// Setting up: the recommended settings or one's own.
+    case setupChoice = "setup-choice"
+    /// Setting up: when.
+    case setupSchedule = "setup-schedule"
+    /// Setting up: what.
+    case setupData = "setup-data"
+    /// Setting up: where.
+    case setupLocations = "setup-locations"
+    /// Handing the server a backup file.
+    case upload
+    /// A file that is not a backup.
+    case uploadUnsupported = "upload-unsupported"
+    /// Changing the key: saving the old one.
+    case changeKeyCurrent = "change-key-current"
+    /// Changing the key: the new one.
+    case changeKeyNew = "change-key-new"
+    /// Changing the key: done.
+    case changeKeyDone = "change-key-done"
+    /// Where the Supervisor's own backups go.
+    case defaultLocation = "default-location"
+    /// What is backed up before an app's update.
+    case appUpdates = "app-updates"
+    /// A location that keeps its own number of backups.
+    case locationRetention = "location-retention"
 
     var size: CGSize {
         switch self {
         case .settings: CGSize(width: 402, height: 1900)
-        case .details, .detailsFailed, .generateData: CGSize(width: 402, height: 1000)
+        case .overview: CGSize(width: 402, height: 1500)
+        case .details, .detailsFailed, .generateData, .location, .locationRetention:
+            CGSize(width: 402, height: 1000)
         default: PanelSnapshotRenderer.phone
         }
     }
@@ -54,6 +88,18 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
                 "state": "create_backup",
                 "last_completed_automatic_backup": "2026-01-01T00:00:00+00:00",
             ])
+        case .overviewNotSetUp:
+            host.answers["backup/config/info"] = SystemPagesBackupFixtures.configNotSetUp
+        case .overviewAgentError:
+            host.answers["backup/info"] = SystemPagesBackupFixtures.info.merging([
+                "agent_errors": ["google_drive.home": "The token has expired"],
+            ])
+        case .locationRetention:
+            host.answers["backup/config/info"] = ["config": [
+                "agents": ["google_drive.home": ["protected": false, "retention": ["copies": 5]]],
+                "automatic_backups_configured": true,
+                "create_backup": ["agent_ids": ["backup.local"]],
+            ]]
         case .detailsFailed:
             host.answers["backup/details"] = ["backup": SystemPagesBackupFixtures.failedBackup]
         case .detailsNotFound:
@@ -73,7 +119,7 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
     private func page(_ host: DashboardSystemPagesPreviewHost) -> some View {
         let backup = SystemPagesBackupFixtures.automaticBackup
         switch self {
-        case .overview, .overviewCreating:
+        case .overview, .overviewCreating, .overviewNotSetUp, .overviewAgentError:
             SystemPagesRouteView(route: .backupOverview, host: host)
         case .backups:
             SystemPagesRouteView(route: .backups(SystemPagesQuery()), host: host)
@@ -83,7 +129,37 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
             SystemPagesRouteView(route: .backupDetails(id: "a1"), host: host)
         case .settings:
             SystemPagesRouteView(route: .backupSettings, host: host)
-        case .location:
+        case .setupWelcome:
+            setup(host, .welcome)
+        case .setupKey:
+            setup(host, .key)
+        case .setupChoice:
+            setup(host, .setup)
+        case .setupSchedule:
+            setup(host, .schedule)
+        case .setupData:
+            setup(host, .data)
+        case .setupLocations:
+            setup(host, .locations)
+        case .upload:
+            DashboardBackupUploadView(host: host, hasSupervisor: true) {}
+        case .uploadUnsupported:
+            DashboardBackupUploadView(
+                host: host,
+                hasSupervisor: true,
+                file: URL(fileURLWithPath: "/tmp/holiday.zip")
+            ) {}
+        case .changeKeyCurrent:
+            changeKey(host, .current)
+        case .changeKeyNew:
+            changeKey(host, .new)
+        case .changeKeyDone:
+            changeKey(host, .done)
+        case .defaultLocation:
+            DashboardBackupDefaultLocationView(host: host)
+        case .appUpdates:
+            SystemPagesRouteView(route: .backupAppUpdates, host: host)
+        case .location, .locationRetention:
             SystemPagesRouteView(route: .backupLocation(agentId: "google_drive.home"), host: host)
         case .locationNotFound:
             SystemPagesRouteView(route: .backupLocation(agentId: "hassio.gone"), host: host)
@@ -124,5 +200,32 @@ enum SystemPagesBackupSnapshotPage: String, CaseIterable {
                 error: "Incorrect encryption key"
             )
         }
+    }
+
+    /// A step of the setup, with the fixture's key: a new one is another at every run.
+    @MainActor
+    private func setup(_ host: DashboardSystemPagesPreviewHost, _ step: BackupSetupStep) -> some View {
+        DashboardBackupSetupView(
+            host: host,
+            settings: BackupSettings(value: SystemPagesBackupFixtures.config),
+            agents: SystemPagesBackupFixtures.agentList,
+            hasSupervisor: true,
+            cloudStatus: nil,
+            skipsWelcome: false,
+            step: step
+        ) {}
+    }
+
+    @MainActor
+    private func changeKey(
+        _ host: DashboardSystemPagesPreviewHost,
+        _ step: DashboardBackupChangeKeyStep
+    ) -> some View {
+        DashboardBackupChangeKeyView(
+            host: host,
+            oldKey: "ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ12",
+            newKey: "2345-6789-ABCD-EFGH-IJKL-MNOP-QRST",
+            step: step
+        ) {}
     }
 }

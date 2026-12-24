@@ -34,6 +34,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Signs a path of the server so that it can be opened without the user's token for a short
     /// while (`auth/sign_path`), as the frontend does before a download.
     case signPath(String, expires: Int?)
+    /// Hands the server a backup file (`POST /api/backup/upload`).
+    case uploadBackup(BackupUpload)
 
     // MARK: Core settings and logs
 
@@ -81,6 +83,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// What every integration says of itself: its name, whether it is built in, where its
     /// documentation is (`manifest/list`).
     case integrationManifests
+    /// The integration each entity comes from (`entity/source`).
+    case entitySources
     /// The preview features the integrations offer, and which are on (`labs/list`).
     case labFeatures
     /// The integrations' words for their preview features, in a language
@@ -91,6 +95,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Whether the Supervisor backs up before it updates Home Assistant Core
     /// (`hassio/update/config/info`), which a preview feature's backup switch starts on.
     case supervisorUpdateConfig
+    /// Changes what the Supervisor backs up before an update (`hassio/update/config/update`).
+    case setSupervisorUpdateConfig(SupervisorUpdateSettings)
     /// How the entity ids of new entities are made (`config/entity_registry/settings/get`).
     case entityRegistrySettings
     /// Changes how the entity ids of new entities are made
@@ -103,6 +109,14 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Changes which AI task entities do what (`ai_task/preferences/set`): only what the update
     /// holds.
     case setAITaskPreferences(AITaskPreferencesUpdate)
+    /// The language model APIs an AI app can be given (`llm/api/list`).
+    case languageModelAPIs
+    /// The entries of one integration (`config_entries/get`).
+    case configEntries(domain: String)
+    /// Enables an entry that was disabled (`config_entries/disable`).
+    case enableConfigEntry(entryId: String)
+    /// Deletes an entry (`DELETE /api/config/config_entries/entry/<id>`).
+    case deleteConfigEntry(entryId: String)
 
     // MARK: Machine: network, storage, hardware
 
@@ -148,6 +162,9 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     case supervisorMounts
     /// Mounts a storage again (`POST /mounts/<name>/reload`).
     case reloadMount(name: String)
+    /// Changes where the Supervisor keeps local backups (`POST /mounts/options`): a storage's
+    /// name, or `nil` for its own disk.
+    case setDefaultBackupMount(name: String?)
     /// The disks the data can be moved to (`GET /os/datadisk/list`).
     case dataDisks
     /// Moves the data to another disk (`POST /os/datadisk/move`): the host reboots and is away
@@ -159,6 +176,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Sets what Home Assistant has recorded as an entity's state and attributes, without telling
     /// its device (REST `POST /api/states/<entity_id>`, as `tools-state-sidebar` does).
     case setState(entityId: String, state: String, attributes: HADashboardValue)
+    /// The event types something listens to (REST `GET /api/events`).
+    case eventListeners
     /// What the recorder keeps long-term statistics of (`recorder/list_statistic_ids`).
     case statisticIds
     /// What is wrong with the statistics (`recorder/validate_statistics`).
@@ -210,9 +229,13 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
                 "backup/can_decrypt_on_download",
                 ["backup_id": .string(id), "agent_id": .string(agentId), "password": .string(password)]
             )
+        case let .uploadBackup(upload):
+            .uploadBackup(upload)
         // Developer tools and discovery
         case let .setState(entityId, state, attributes):
             .post("/api/states/\(entityId)", ["state": .string(state), "attributes": attributes])
+        case .eventListeners:
+            .get("/api/events")
         case .statisticIds:
             .read("recorder/list_statistic_ids")
         case .validateStatistics:
@@ -304,6 +327,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .machineSupervisor("/mounts")
         case let .reloadMount(name):
             .machineSupervisor("/mounts/\(name)/reload", method: "post")
+        case let .setDefaultBackupMount(name):
+            .setDefaultBackupMount(name)
         case .dataDisks:
             .machineSupervisor("/os/datadisk/list")
         case let .moveDataDisk(device):
@@ -350,6 +375,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("integration/setup_info")
         case .integrationManifests:
             .read("manifest/list")
+        case .entitySources:
+            .read("entity/source")
         case .labFeatures:
             .read("labs/list")
         case let .previewFeatureTranslations(language):
@@ -363,6 +390,8 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             ))
         case .supervisorUpdateConfig:
             .read("hassio/update/config/info")
+        case let .setSupervisorUpdateConfig(settings):
+            .write("hassio/update/config/update", settings.value)
         case .entityRegistrySettings:
             .read("config/entity_registry/settings/get")
         case let .updateEntityIdFormat(parts):
@@ -376,6 +405,14 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("ai_task/preferences/get")
         case let .setAITaskPreferences(update):
             .write("ai_task/preferences/set", update.value)
+        case .languageModelAPIs:
+            .read("llm/api/list")
+        case let .configEntries(domain):
+            .configEntries(domain: domain)
+        case let .enableConfigEntry(entryId):
+            .enableConfigEntry(entryId)
+        case let .deleteConfigEntry(entryId):
+            .deleteConfigEntry(entryId)
         }
     }
 

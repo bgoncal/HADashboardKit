@@ -13,6 +13,7 @@ public enum SystemPagesBackupFixtures {
                 "backup/details": ["backup": backups[0], "agent_errors": [:]],
                 "backup/agents/info": agents,
                 "backup/config/info": config,
+                "hassio/update/config/info": updateConfig,
                 "auth/sign_path": ["path": "/api/backup/download/a1?authSig=preview"],
             ],
             subscriptionMessages: ["backup/subscribe_events": [["manager_state": "idle"]]]
@@ -120,6 +121,18 @@ public enum SystemPagesBackupFixtures {
                 "next_automatic_backup": date(hoursAgo: -17),
             ],
         ]
+    }
+
+    /// What the Supervisor backs up before an update.
+    static let updateConfig: HADashboardValue = [
+        "add_on_backup_before_update": true,
+        "add_on_backup_retain_copies": 2,
+        "core_backup_before_update": true,
+    ]
+
+    /// The settings before the automatic backups are set up.
+    static var configNotSetUp: HADashboardValue {
+        ["config": ["agents": [:], "automatic_backups_configured": false, "create_backup": ["agent_ids": []]]]
     }
 
     /// The newest of the fixture's backups, for a view drawn alone.

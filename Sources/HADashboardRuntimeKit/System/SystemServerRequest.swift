@@ -109,10 +109,11 @@ public enum SystemServerRequest: Equatable, Sendable {
         returnsResponse: Bool
     ) -> HADashboardValue {
         var step: [String: HADashboardValue] = ["action": .string("\(domain).\(service)")]
-        if data.objectValue?.isEmpty == false {
+        // Either can be a template, which is a text.
+        if !data.isNull, data.objectValue?.isEmpty != true {
             step["data"] = data
         }
-        if let target, target.objectValue?.isEmpty == false {
+        if let target, !target.isNull, target.objectValue?.isEmpty != true {
             step["target"] = target
         }
         guard returnsResponse else {

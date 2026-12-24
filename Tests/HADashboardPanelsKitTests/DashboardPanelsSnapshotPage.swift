@@ -246,7 +246,11 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             case .toolsActions:
                 DashboardActionsToolPage(
                     host: host,
-                    yaml: "action: light.turn_on\ntarget:\n  entity_id: light.ceiling\ndata:\n  brightness_pct: 47"
+                    call: ServerActionCall(value: [
+                        "action": "light.turn_on", "target": ["entity_id": "light.ceiling"],
+                        "data": ["brightness_pct": 47],
+                    ]),
+                    isYAML: true
                 )
             case .toolsStatistics:
                 DashboardStatisticsToolPage(host: host)

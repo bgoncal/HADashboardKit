@@ -4,20 +4,28 @@ import SwiftUI
 /// A device's page of Home Assistant's settings (`ha-config-device-page`), drawn the way the
 /// app's settings are: what the device is, the integrations that provide it, its entities sorted
 /// as the frontend sorts them (controls, sensors, configuration, diagnostic…), the devices
-/// connected through it, and its automations, scenes and scripts.
+/// connected through it, its automations, scripts and scenes, and what happened to it lately.
 public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @Environment(\.dashboardIntegrationElements) private var elements
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     private let deviceId: String
+    /// Adds the device to an automation, a script or a scene; `nil` where that cannot be done.
+    private let onAddTo: (() -> Void)?
     @State private var registries: ConfigRegistries?
     @State private var related = RelatedItems()
     @State private var hasFailed = false
+    /// What happened to its entities in the last day, newest first; `nil` until it is read.
+    @State private var events: [HADashboardValue]?
+    @State private var now = Date()
+    /// The entry of the activity whose details are open.
+    @State private var openEntry: DashboardLogbookEntryTarget?
 
-    public init(host: Host, deviceId: String) {
+    public init(host: Host, deviceId: String, onAddTo: (() -> Void)? = nil) {
         self.host = host
         self.deviceId = deviceId
+        self.onAddTo = onAddTo
     }
 
     public var body: some View {
@@ -43,6 +51,22 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
                         Label(strings.config.deviceVisit, systemSymbol: .arrowUpRightSquare)
                     }
                 }
+            }
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { openEntry != nil },
+            set: {
+                if !$0 {
+                    openEntry = nil
+                }
+            }
+        )) {
+            if let openEntry {
+                DashboardLogbookEntryDetails(entry: openEntry.entry, now: now, isPushed: true)
+                    .haThemedText()
+                    .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                    .haThemedNavigationTitle()
+                    .environmentObject(context)
             }
         }
         .task(id: deviceId) {
@@ -87,7 +111,12 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
             ForEach(DeviceEntityCategory.allCases, id: \.self) { category in
                 let inCategory = entities.filter { DeviceEntityCategory(entity: $0) == category }
                 if !inCategory.isEmpty {
-                    DashboardDeviceEntitiesSection(title: title(of: category), entities: inCategory)
+                    DashboardDeviceEntitiesSection(
+                        title: title(of: category),
+                        entities: inCategory,
+                        deviceName: device.displayName ?? strings.config.unnamedDevice,
+                        showsDisabled: device.disabledBy != nil
+                    )
                 }
             }
             if !children.isEmpty {
@@ -104,7 +133,12 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
                     }
                 }
             }
-            DashboardRelatedAutomationsSections(host: host, related: related)
+            DashboardDeviceRelatedSections(host: host, device: device, related: related, onAddTo: onAddTo)
+            if let events {
+                DashboardDeviceActivitySection(deviceId: device.id, events: events, now: now) { entry in
+                    openEntry = DashboardLogbookEntryTarget(entry: entry)
+                }
+            }
         }
         .refreshable {
             await load()
@@ -129,6 +163,22 @@ public struct DashboardDevicePage<Host: DashboardPanelsHost>: View {
         hasFailed = loaded == nil
         registries = loaded ?? registries
         related = relatedItems ?? related
+        await loadActivity()
+    }
+
+    private func loadActivity() async {
+        guard context.hass.components.contains("logbook"), let registries else {
+            return
+        }
+        let entityIds = registries.entities(ofDevice: deviceId).filter { $0.disabledBy == nil }.map(\.entityId)
+        let end = Date()
+        // Asked for no entity, the server says what happened to all of them.
+        let loaded = entityIds.isEmpty ? [] : await host.logbook(
+            of: entityIds,
+            in: DateInterval(start: end.addingTimeInterval(-24 * 60 * 60), end: end)
+        )
+        now = end
+        events = loaded ?? events
     }
 }
 

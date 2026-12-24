@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The storage page of Home Assistant's settings (`ha-config-section-storage`), drawn the way the
 /// app's settings are: how full the disk is and how worn the drive, on a server that runs a
-/// Supervisor, and which entities take the most room in the database, worked out when asked.
+/// Supervisor, and which entities take the most room in the database, worked out when asked, on
+/// a server that records.
 public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
@@ -30,14 +31,13 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         HAInsetList {
-            Section(strings.storageUsedSpace) {
-                if let storage {
-                    disk(storage)
-                } else if hasLoadedStorage {
-                    Text(strings.storageNoSupervisor)
-                        .haTextStyle(.secondary)
-                } else {
-                    ProgressView()
+            if storage != nil || !hasLoadedStorage {
+                Section(strings.storageUsedSpace) {
+                    if let storage {
+                        disk(storage)
+                    } else {
+                        ProgressView()
+                    }
                 }
             }
             if let lifetime = storage?.lifetimeUsed {
@@ -51,13 +51,22 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
                     Text(strings.storageLifetimeInfo)
                 }
             }
-            databaseSection
+            if isLoaded("recorder") {
+                databaseSection
+            }
         }
         .navigationTitle(strings.storageTitle)
         .navigationBarTitleDisplayMode(.large)
         .task {
             await load()
         }
+    }
+
+    /// Whether the server has an integration. A server whose integrations are not known yet is
+    /// taken to have it.
+    private func isLoaded(_ component: String) -> Bool {
+        let components = host.context.hass.components
+        return components.isEmpty || components.contains(component)
     }
 
     private func disk(_ storage: StorageInfo) -> some View {
@@ -147,12 +156,11 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
     }
 
     private func load() async {
-        if host.context.hass.components.contains("hassio") || host.context.hass.components.isEmpty,
-           case let .success(value) = await host.system(.supervisor(.host)) {
+        if isLoaded("hassio"), case let .success(value) = await host.system(.supervisor(.host)) {
             storage = StorageInfo(value: value)
         }
         hasLoadedStorage = true
-        if case let .success(value) = await host.system(.databaseUsage(refresh: false)) {
+        if isLoaded("recorder"), case let .success(value) = await host.system(.databaseUsage(refresh: false)) {
             database = DatabaseUsage(value: value)
         }
     }

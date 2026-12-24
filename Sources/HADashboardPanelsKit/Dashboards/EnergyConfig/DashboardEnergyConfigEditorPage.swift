@@ -15,6 +15,8 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     @ObservedObject var model: DashboardEnergyConfigModel<Host>
     let group: EnergyConfigGroup
     let item: EnergyConfigItem?
+    /// What a new item starts with: a suggested meter in the field it was chosen for.
+    var preselected: EnergyConfigDraft?
 
     @State private var draft: EnergyConfigDraft?
     @State private var costChoices: [String: EnergyConfigCostChoice] = [:]
@@ -114,7 +116,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
             guard draft == nil else {
                 return
             }
-            let started = EnergyConfigDraft(group: group, item: item)
+            let started = preselected ?? EnergyConfigDraft(group: group, item: item)
             draft = started
             powerType = EnergyPowerConfig.type(of: started.value)
             batteryMode = EnergyBattery.mode(of: started.value)

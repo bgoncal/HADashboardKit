@@ -20,20 +20,26 @@ struct DashboardDateRangeSheet: View {
         calendar.timeZone = presenter.timeZone
         let start = interval.wrappedValue.start, end = interval.wrappedValue.end
         self._day = State(initialValue: start)
-        self._from = State(initialValue: Self.components(calendar.dateComponents([.hour, .minute], from: start)))
-        self._to = State(initialValue: Self.components(calendar.dateComponents([.hour, .minute], from: end)))
+        self._from = State(initialValue: Self.components(
+            calendar.dateComponents([.hour, .minute], from: start),
+            usesTwelveHours: presenter.usesAmPm
+        ))
+        self._to = State(initialValue: Self.components(
+            calendar.dateComponents([.hour, .minute], from: end),
+            usesTwelveHours: presenter.usesAmPm
+        ))
     }
 
     /// Whether the user's clock has twelve hours, as the time inputs then count them.
-    private static var usesTwelveHours: Bool {
-        DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") == true
+    private var usesTwelveHours: Bool {
+        presenter.usesAmPm
     }
 
-    private static var format: HABaseTimeInput.Format {
+    private var format: HABaseTimeInput.Format {
         usesTwelveHours ? .twelve : .twentyFour
     }
 
-    private static func components(_ time: DateComponents) -> HATimeComponents {
+    private static func components(_ time: DateComponents, usesTwelveHours: Bool) -> HATimeComponents {
         let hour = time.hour ?? 0
         guard usesTwelveHours else {
             return HATimeComponents(hours: hour, minutes: time.minute ?? 0)
@@ -46,7 +52,7 @@ struct DashboardDateRangeSheet: View {
     }
 
     /// The hour of the day, 0 to 23, the inputs stand for.
-    private static func hour(of time: HATimeComponents) -> Int {
+    private func hour(of time: HATimeComponents) -> Int {
         guard usesTwelveHours else {
             return time.hours
         }
@@ -82,8 +88,8 @@ struct DashboardDateRangeSheet: View {
                         .environment(\.timeZone, presenter.timeZone)
                         .padding(.horizontal, DesignSystem.Spaces.two)
                     VStack(spacing: DesignSystem.Spaces.one) {
-                        HATimeInput(value: $from, label: strings.historyRangeTimeFrom, format: Self.format)
-                        HATimeInput(value: $to, label: strings.historyRangeTimeTo, format: Self.format)
+                        HATimeInput(value: $from, label: strings.historyRangeTimeFrom, format: format)
+                        HATimeInput(value: $to, label: strings.historyRangeTimeTo, format: format)
                     }
                     .padding(.horizontal, DesignSystem.Spaces.two)
                 }
@@ -107,9 +113,9 @@ struct DashboardDateRangeSheet: View {
     /// The day from one time to the other; an end not after the start is on the next day.
     private func select() {
         let startOfDay = calendar.startOfDay(for: day)
-        let start = calendar.date(bySettingHour: Self.hour(of: from), minute: from.minutes, second: 0, of: startOfDay)
+        let start = calendar.date(bySettingHour: hour(of: from), minute: from.minutes, second: 0, of: startOfDay)
             ?? startOfDay
-        var end = calendar.date(bySettingHour: Self.hour(of: to), minute: to.minutes, second: 0, of: startOfDay)
+        var end = calendar.date(bySettingHour: hour(of: to), minute: to.minutes, second: 0, of: startOfDay)
             ?? startOfDay
         if end <= start {
             end = calendar.date(byAdding: .day, value: 1, to: end) ?? end

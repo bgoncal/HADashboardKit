@@ -361,16 +361,45 @@ public struct DashboardEntityPresenter {
         DateTimeFormatting.formatDateTimeWithSeconds(date, locale, configuration)
     }
 
+    /// A date and a time: "August 10, 2021 at 9:15 PM".
+    public func dateTimeText(_ date: Date) -> String {
+        DateTimeFormatting.formatDateTime(date, locale, configuration)
+    }
+
+    /// A date and a time with the month cut short, for a row: "Aug 10, 2021 at 9:15 PM".
+    public func mediumDateTimeText(_ date: Date) -> String {
+        DateTimeFormatting.formatShortDateTimeWithYear(date, locale, configuration)
+    }
+
+    /// A date with the month cut short: "Aug 10, 2021".
+    public func mediumDateText(_ date: Date) -> String {
+        DateFormatting.formatDateShort(date, locale, configuration)
+    }
+
+    /// A date in figures and a time, in the order the user's profile asks: "8/10/2021, 9:15 PM".
+    public func numericDateTimeText(_ date: Date) -> String {
+        DateTimeFormatting.formatDateTimeNumeric(date, locale, configuration)
+    }
+
+    /// A time of day that belongs to no time zone, such as a schedule's, on the user's clock.
+    public func timeText(hour: Int, minute: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        // A day in January, away from the hours that clock changes skip.
+        let components = DateComponents(year: 2026, month: 1, day: 15, hour: hour, minute: minute)
+        return calendar.date(from: components).map { timeText($0) } ?? String(format: "%02d:%02d", hour, minute)
+    }
+
     /// A short date and time, with the year only when it is not this one: "Dec 18, 1:00 PM", as
     /// the frontend's date range writes its ends.
-    public func shortDateTimeText(_ date: Date) -> String {
+    public func shortDateTimeText(_ date: Date, now: Date = Date()) -> String {
         // `Intl` joins the day and the time with a comma where Foundation says "at".
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let formatter = DateFormatter()
         formatter.locale = language
         formatter.timeZone = timeZone
-        let thisYear = calendar.component(.year, from: Date()) == calendar.component(.year, from: date)
+        let thisYear = calendar.component(.year, from: now) == calendar.component(.year, from: date)
         formatter.setLocalizedDateFormatFromTemplate(thisYear ? "MMMd" : "MMMdy")
         return "\(formatter.string(from: date)), \(timeText(date))"
     }

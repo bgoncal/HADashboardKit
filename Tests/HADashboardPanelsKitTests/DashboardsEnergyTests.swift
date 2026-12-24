@@ -26,6 +26,7 @@ struct DashboardsEnergyTests {
         #expect(server.requests.last == .configEntries(domain: "forecast_solar", types: ["service"]))
         #expect(Set(server.requests.map(\.command)) == [
             "energy/get_prefs", "energy/validate", "recorder/list_statistic_ids", "energy/info", "config_entries/get",
+            "frontend/get_user_data",
         ])
     }
 
@@ -121,7 +122,7 @@ struct DashboardsEnergyTests {
 
     @Test func everyEditorsFieldHasItsWords() {
         let strings = DashboardsEnergyStrings()
-        for tab in EnergyConfigTab.offered {
+        for tab in EnergyConfigFeatures(heatAndFixedCosts: true).tabs {
             for group in EnergyConfigGroup.groups(of: tab) {
                 for field in group.fields {
                     #expect(strings.words[field.label] != nil, "\(field.label)")

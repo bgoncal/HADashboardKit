@@ -52,9 +52,11 @@ public struct EnergyConfigDocument: Equatable, Sendable {
         return (list(.energySources) + list(.fixedCosts)).contains { $0["type"]?.stringValue == type }
     }
 
-    /// The cards a tab shows.
-    public func groups(on tab: EnergyConfigTab) -> [EnergyConfigGroup] {
-        EnergyConfigGroup.groups(of: tab).filter { $0.kind != .fixedCost || showsFixedCosts(on: tab) }
+    /// The cards a tab shows on a server of these features.
+    public func groups(on tab: EnergyConfigTab, features: EnergyConfigFeatures) -> [EnergyConfigGroup] {
+        EnergyConfigGroup.groups(of: tab).filter {
+            $0.kind != .fixedCost || (features.heatAndFixedCosts && showsFixedCosts(on: tab))
+        }
     }
 
     /// Where an item is in its list now: where it was, or once the document was read again, where
@@ -110,5 +112,34 @@ public struct EnergyConfigDocument: Equatable, Sendable {
             }
         }
         return ids
+    }
+
+    /// Every statistic the document names, however deep (`configuredStatisticIds`).
+    public var configuredStatisticIds: Set<String> {
+        var ids: Set<String> = []
+        func collect(_ value: HADashboardValue) {
+            value.arrayValue?.forEach(collect)
+            for (key, item) in value.objectValue ?? [:] {
+                if key.hasPrefix("stat_"), let id = item.stringValue {
+                    if !id.isEmpty {
+                        ids.insert(id)
+                    }
+                } else {
+                    collect(item)
+                }
+            }
+        }
+        collect(value)
+        return ids
+    }
+
+    /// The unit class the configured gas meters share, volume or energy
+    /// (`getEnergyGasUnitClass`): that of the first source, or else device, that has one.
+    public func gasUnitClass(statistics: [EnergyStatisticChoice]) -> String? {
+        let sources = items(in: EnergyConfigGroup(tab: .gas, kind: .gas)).map { $0.value["stat_energy_from"] }
+        let devices = items(in: EnergyConfigGroup(tab: .gas, kind: .device)).map { $0.value["stat_consumption"] }
+        return (sources + devices).lazy
+            .compactMap { id in statistics.first { $0.id == id?.stringValue }?.unitClass }
+            .first { ["volume", "energy"].contains($0) }
     }
 }

@@ -6,7 +6,6 @@ import SwiftUI
 /// searchable and narrowed by level. An entry pushes its details; the bar's menu clears the log.
 public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.locale) private var locale
     @Environment(\.dashboardPanelNow) private var now
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[SystemLogEntry]>.loading
@@ -85,11 +84,7 @@ public struct DashboardLogsPage<Host: DashboardPanelsHost>: View {
         let shown = entries.filter { entry in
             (levels.isEmpty || levels.contains(entry.level)) && entry.matches(search: search)
         }
-        let timeFormat = DashboardLogTimeFormat(
-            locale: locale,
-            now: now ?? Date(),
-            timeZone: host.context.presenter.timeZone
-        )
+        let timeFormat = DashboardLogTimeFormat(presenter: host.context.presenter, now: now ?? Date())
         return HAInsetList {
             Section {
                 NavigationLink(strings.logsShowRaw) {

@@ -56,7 +56,7 @@ struct EnergyConfigTests {
         #expect(EnergyConfigGroup.groups(of: .water).map(\.kind) == [.water, .fixedCost, .device])
         #expect(EnergyConfigGroup.groups(of: .heat).map(\.kind) == [.heat, .fixedCost, .device])
         // Every card's kind is one its tab's editor pages take.
-        for tab in EnergyConfigTab.offered {
+        for tab in EnergyConfigFeatures(heatAndFixedCosts: true).tabs {
             #expect(Set(EnergyConfigGroup.groups(of: tab).map(\.kind)) == Set(tab.editorKinds))
         }
     }
@@ -109,7 +109,7 @@ struct EnergyConfigTests {
     @Test func fixedCostsShowNextToASourceOfTheirTypeOrWhileAnyAreLeft() {
         #expect(document.showsFixedCosts(on: .electricity))
         #expect(!document.showsFixedCosts(on: .gas))
-        #expect(document.groups(on: .gas).map(\.kind) == [.gas, .device])
+        #expect(document.groups(on: .gas, features: EnergyConfigFeatures(heatAndFixedCosts: true)).map(\.kind) == [.gas, .device])
         let withCost = EnergyConfigDocument(value: ["fixed_costs": [["id": "a", "type": "gas", "name": "Fee"]]])
         #expect(withCost.showsFixedCosts(on: .gas))
         #expect(!withCost.showsFixedCosts(on: .water))
@@ -209,7 +209,7 @@ struct EnergyConfigTests {
     // MARK: - Editors
 
     @Test func everyEditorsFieldsFillKeysOfItsItemAndNameTheirWords() {
-        let groups = EnergyConfigTab.offered.flatMap(EnergyConfigGroup.groups(of:))
+        let groups = EnergyConfigFeatures(heatAndFixedCosts: true).tabs.flatMap(EnergyConfigGroup.groups(of:))
         for group in groups {
             #expect(!group.fields.isEmpty, "\(group)")
             #expect(Set(group.fields.map(\.key)).count == group.fields.count, "\(group)")

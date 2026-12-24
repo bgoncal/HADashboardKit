@@ -46,8 +46,12 @@ public struct RegistriesDevicePage<Host: DashboardRegistriesHost>: View {
 
     public var body: some View {
         let device = registries?.device(deviceId)
-        DashboardDevicePage(host: host, deviceId: deviceId)
-            .id(version)
+        DashboardDevicePage(
+            host: host,
+            deviceId: deviceId,
+            onAddTo: context.hass.user?.isAdmin == true ? { isAddingTo = true } : nil
+        )
+        .id(version)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     if let device, context.hass.user?.isAdmin == true {

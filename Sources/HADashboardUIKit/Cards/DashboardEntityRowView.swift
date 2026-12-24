@@ -17,8 +17,6 @@ struct DashboardEntityRowView: View {
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
-        let domain = DashboardEntityState.domain(of: row.entity)
-        let isUnavailable = [nil, "unavailable"].contains(state?.state)
         HAEntityRow(
             name: presenter.text(row.name, defaultParts: [], entityId: row.entity, entity: state)
                 ?? presenter.name(entityId: row.entity, entity: state),
@@ -31,17 +29,8 @@ struct DashboardEntityRowView: View {
                 doubleTap: row.doubleTapAction
             ) }
         ) {
-            if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable, let state {
-                // `hui-toggle-entity-row`: the frontend's small switch, or its two buttons for an
-                // entity that cannot say which state it is in.
-                DashboardEntityToggle(
-                    entity: state,
-                    toggle: StateCardToggle(
-                        isOn: state.state == "on",
-                        isAssumed: state.attributes.dictionary["assumed_state"] as? Bool == true,
-                        isStateKnown: EntityActivityState(rawValue: state.state) != .unknown
-                    )
-                )
+            if let toggle = DashboardEntityRowToggle(entity: state) {
+                toggle
             } else {
                 Text(state.map(presenter.stateText) ?? context.strings.entityNotFound)
                     .haSecondaryText()

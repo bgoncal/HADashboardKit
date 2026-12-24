@@ -27,7 +27,7 @@ struct DashboardBackupDetailView: View {
                 )
                 LabeledContent(
                     strings.backupCreated,
-                    value: backup.date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(locale))
+                    value: context.presenter.dateTimeText(backup.date)
                 )
             }
             Section {

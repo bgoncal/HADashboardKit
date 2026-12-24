@@ -40,6 +40,10 @@ enum DashboardsSnapshotPage: String, CaseIterable {
     case energyBattery = "energy-battery"
     /// A fixed cost being changed.
     case energyFixedCost = "energy-fixed-cost"
+    /// Meters that are not in the energy dashboard yet, one of them dismissed.
+    case energySuggestions = "energy-suggestions"
+    /// Which cards the energy dashboard shows.
+    case energyCustomize = "energy-customize"
     /// The first step of the energy dashboard's set-up.
     case energySetup = "energy-setup"
     /// The sidebar being customised.
@@ -60,7 +64,17 @@ enum DashboardsSnapshotPage: String, CaseIterable {
 
     @MainActor
     func view() -> some View {
-        let host = DashboardPanelsPreviewHost(context: DashboardConfigPreviewFixtures.context)
+        let host = DashboardPanelsPreviewHost(
+            context: self == .energySuggestions ? EnergyMeterFixtures.context : DashboardConfigPreviewFixtures.context
+        )
+        // The first release with heat and fixed costs.
+        host.systemServer.version = "2027.1.0"
+        if self == .energySuggestions {
+            host.dashboardsServer.statisticIds = EnergyMeterFixtures.statisticIds
+        }
+        if self == .energyCustomize {
+            host.dashboardsServer.systemData["energy"] = ["hidden_cards": ["overview.energy-sources-table"]]
+        }
         if self == .resourcesEmpty {
             host.dashboardsServer.resources = []
         }
@@ -142,7 +156,7 @@ enum DashboardsSnapshotPage: String, CaseIterable {
             DashboardTakeControlSheet(host: host, urlPath: "map", generated: ["views": []])
         case .takeControlYAML:
             DashboardTakeControlSheet(host: host, urlPath: "wall-tablet", mode: .yaml, generated: ["views": []])
-        case .energyElectricity:
+        case .energyElectricity, .energySuggestions:
             NavigationStack {
                 DashboardEnergyConfigPage(host: host)
             }
@@ -182,6 +196,12 @@ enum DashboardsSnapshotPage: String, CaseIterable {
                     editor: .init(kind: .fixedCost, key: "standing")
                 ))
             }
+        case .energyCustomize:
+            DashboardEnergyCustomizeSheet(
+                host: host,
+                preferences: EnergyDashboardPreferences(value: .object(DashboardsPreviewFixtures.energyPreferences)),
+                onSaved: {}
+            )
         case .energySetup:
             NavigationStack {
                 DashboardEnergySetupWizard(host: host) {}

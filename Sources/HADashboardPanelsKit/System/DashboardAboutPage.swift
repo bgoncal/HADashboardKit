@@ -2,8 +2,8 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The about page of Home Assistant's settings (`ha-config-info`), drawn the way the app's settings
-/// are: the versions of what runs the server and of this app, the Open Home Foundation, and the
-/// links to the website's pages about Home Assistant.
+/// are: how Home Assistant was installed, the versions of what runs the server and of this app, the
+/// Open Home Foundation, and the links to the website's pages about Home Assistant.
 public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
@@ -35,6 +35,11 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
         panelStrings.system
     }
 
+    /// The host, when it also answers what the system's pages ask, which the installation method is.
+    private var pagesHost: (any DashboardSystemPagesHost)? {
+        host as? any DashboardSystemPagesHost
+    }
+
     public var body: some View {
         HAInsetList {
             Section {
@@ -48,6 +53,9 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
                 .listRowBackground(Color.clear)
             }
             Section {
+                if pagesHost != nil {
+                    version(strings.aboutInstallationMethod, versions.installationMethod)
+                }
                 version("Core", versions.core)
                 if let supervisor = versions.supervisor {
                     version("Supervisor", supervisor)
@@ -82,6 +90,9 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
         .task {
             await load()
         }
+        .task {
+            await loadInstallationMethod()
+        }
     }
 
     private func version(_ title: String, _ value: String?) -> some View {
@@ -115,6 +126,24 @@ public struct DashboardAboutPage<Host: DashboardPanelsHost>: View {
         case .bug: strings.aboutBug
         case .help: strings.aboutHelp
         case .license: strings.aboutLicenseLink
+        }
+    }
+
+    /// `subscribeSystemHealthInfo`: Home Assistant's own part is in its first message.
+    private func loadInstallationMethod() async {
+        guard let pagesHost else {
+            return
+        }
+        var health = SystemHealthInfo()
+        for await event in pagesHost.systemPagesEvents(.systemHealth) {
+            let finished = health.apply(event)
+            if case let .text(method) = health.domains[SystemHealthInfo.homeAssistant]?.info["installation_type"] {
+                versions.installationMethod = method
+                break
+            }
+            if finished {
+                break
+            }
         }
     }
 
