@@ -302,6 +302,47 @@ public struct SystemPagesCoreStrings {
     /// `ui.components.entity.entity-picker.clear`, the choice of no entity.
     public var aiNone = "None"
 
+    // MARK: Model Context Protocol, on the AI page (`ui.panel.config.mcp.*`)
+
+    /// `ui.panel.config.mcp.header`
+    public var mcpTitle = "Model Context Protocol"
+    /// `ui.panel.config.mcp.description`; the documentation's words are its link.
+    public var mcpDescription: (_ documentation: String) -> String = {
+        "Add one of the URLs below to your AI app. See the \($0) for app-specific instructions."
+    }
+    /// `ui.panel.config.mcp.description_disabled`; the documentation's words are its link.
+    public var mcpDescriptionDisabled: (_ documentation: String) -> String = {
+        "See the \($0) to learn how to connect your AI app to Home Assistant."
+    }
+    /// `ui.panel.config.mcp.documentation`
+    public var mcpDocumentation = "documentation"
+    /// `ui.panel.config.mcp.enable`
+    public var mcpEnable = "Enable"
+    /// `ui.panel.config.mcp.disable`
+    public var mcpDisable = "Disable"
+    /// `ui.panel.config.mcp.disable_confirm_title`
+    public var mcpDisableTitle = "Disable the Model Context Protocol server?"
+    /// `ui.panel.config.mcp.disable_confirm_text`
+    public var mcpDisableText = "AI apps connected to the server will lose access to Home Assistant."
+    /// `ui.panel.config.mcp.your_api_header`
+    public var mcpMainURL = "Main URL"
+    /// `ui.panel.config.mcp.apis_header`
+    public var mcpIndividualURLs = "Individual URLs"
+    /// `ui.panel.config.mcp.copy_url`
+    public var mcpCopyURL = "Copy URL"
+    /// `ui.panel.config.mcp.configure`
+    public var mcpConfigure = "Configure"
+    /// `ui.panel.config.mcp.error_load`
+    public var mcpLoadError = "Failed to load the Model Context Protocol configuration"
+    /// `ui.panel.config.mcp.error_enable`
+    public var mcpEnableError = "Failed to enable the Model Context Protocol server"
+    /// `ui.panel.config.mcp.error_delete_entry`
+    public var mcpDisableError = "Failed to disable the Model Context Protocol server"
+    /// `ui.panel.config.integrations.config_entry.disable_error`
+    public var mcpEnableEntryError = "Enabling or disabling of the integration failed"
+    /// `ui.panel.config.integrations.config_entry.enable_restart_confirm`
+    public var mcpEnableRestart = "Restart Home Assistant to finish enabling this integration"
+
     // MARK: Entity ID format (`ui.panel.config.entity_id_format.*`)
 
     /// `ui.panel.config.entity_id_format.caption`

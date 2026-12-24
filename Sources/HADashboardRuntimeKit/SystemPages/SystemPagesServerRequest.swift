@@ -109,6 +109,14 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
     /// Changes which AI task entities do what (`ai_task/preferences/set`): only what the update
     /// holds.
     case setAITaskPreferences(AITaskPreferencesUpdate)
+    /// The language model APIs an AI app can be given (`llm/api/list`).
+    case languageModelAPIs
+    /// The entries of one integration (`config_entries/get`).
+    case configEntries(domain: String)
+    /// Enables an entry that was disabled (`config_entries/disable`).
+    case enableConfigEntry(entryId: String)
+    /// Deletes an entry (`DELETE /api/config/config_entries/entry/<id>`).
+    case deleteConfigEntry(entryId: String)
 
     // MARK: Machine: network, storage, hardware
 
@@ -397,6 +405,14 @@ public enum SystemPagesServerRequest: Equatable, Sendable {
             .read("ai_task/preferences/get")
         case let .setAITaskPreferences(update):
             .write("ai_task/preferences/set", update.value)
+        case .languageModelAPIs:
+            .read("llm/api/list")
+        case let .configEntries(domain):
+            .configEntries(domain: domain)
+        case let .enableConfigEntry(entryId):
+            .enableConfigEntry(entryId)
+        case let .deleteConfigEntry(entryId):
+            .deleteConfigEntry(entryId)
         }
     }
 
