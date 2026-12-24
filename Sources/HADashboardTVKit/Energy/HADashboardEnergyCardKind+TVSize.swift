@@ -12,5 +12,10 @@ extension HADashboardEnergyCardKind {
             TVDashboardMetrics.sectionColumns
         }
     }
+
+    /// Whether it shows what the live meters read, whatever the period.
+    var isOfNow: Bool {
+        self == .powerSankey || self == .waterFlowSankey || self == .gasFlowSankey
+    }
 }
 #endif

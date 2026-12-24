@@ -28,9 +28,11 @@ struct TVSankeyLayout {
 
     /// The room a name needs: one line with its figure after it, or two where the columns are narrow.
     private enum Slot {
-        static let line: CGFloat = 34
+        static let line: CGFloat = 38
         static let lines: CGFloat = 60
         static let narrowColumn: CGFloat = 300
+        /// What leaves a node lower than this would run through its name, which is then over it.
+        static let low: CGFloat = 24
     }
 
     let nodes: [Placed]
@@ -58,6 +60,7 @@ struct TVSankeyLayout {
         let scale = Self.scale(of: sankey, height: size.height, slot: slot)
         // The last column has as much room for its names as the others.
         let step = size.width / CGFloat(sankey.columns.count)
+        let sources = Set(sankey.links.map(\.source))
         var placed: [String: Placed] = [:]
         var nodes: [Placed] = []
         for (column, items) in sankey.columns.enumerated() {
@@ -66,15 +69,21 @@ struct TVSankeyLayout {
                 let height = max(node.value * scale, Self.thinnest)
                 let room = max(height, slot)
                 let x = step * CGFloat(column)
+                let isUnderName = height < Slot.low && sources.contains(node.id)
                 let place = Placed(
                     node: node,
                     column: column,
-                    frame: CGRect(x: x, y: y + (room - height) / 2, width: Self.nodeWidth, height: height),
+                    frame: CGRect(
+                        x: x,
+                        y: y + (room - height) / (isUnderName ? 1 : 2),
+                        width: Self.nodeWidth,
+                        height: height
+                    ),
                     label: CGRect(
                         x: x + Self.nodeWidth + Self.labelGap,
                         y: y,
                         width: max(step - Self.nodeWidth - Self.labelGap * 2, 0),
-                        height: room
+                        height: isUnderName ? room - height : room
                     )
                 )
                 nodes.append(place)

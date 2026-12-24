@@ -71,7 +71,7 @@ extension TVSankeyContent {
         self.init(
             title: card.options.title,
             sankey: sankey,
-            emptyText: writer.strings.noData,
+            emptyText: card.kind.isOfNow ? writer.strings.nothingNow : writer.strings.noData,
             name: { node in
                 guard let label = node.label, hasOthers || label != .phrase(.untrackedConsumption) else {
                     return writer.strings.other

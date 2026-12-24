@@ -56,7 +56,8 @@ struct TVEnergyGaugeView: View {
                 .font(.system(size: 36, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(width: 180)
+                // Between the ends of the needle.
+                .frame(width: 150)
         }
         .frame(width: 256, height: 134)
     }

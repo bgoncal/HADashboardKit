@@ -202,6 +202,20 @@ struct TVEnergyTests {
         #expect(TVSankeyLayout(EnergySankey(columns: [], links: []), in: size).nodes.isEmpty)
     }
 
+    /// Its flow would run through it like a line through a word.
+    @Test func theNameOfALowNodeIsOverItsFlow() throws {
+        let sankey = EnergySankey(
+            columns: [[node("grid", 100), node("battery", 0.5)], [node("home", 100)]],
+            links: [
+                EnergySankey.Link(source: "grid", target: "home", value: 99.5),
+                EnergySankey.Link(source: "battery", target: "home", value: 0.5),
+            ]
+        )
+        let layout = TVSankeyLayout(sankey, in: CGSize(width: 800, height: 400))
+        let battery = try #require(layout.nodes.first { $0.node.id == "battery" })
+        #expect(battery.label.maxY <= battery.frame.minY)
+    }
+
     @Test func aDiagramGrowsWithWhatIsInIt() {
         let few = EnergySankey(columns: [[node("a", 1)]], links: [])
         let many = EnergySankey(columns: [(0 ..< 20).map { node("\($0)", 1) }], links: [])

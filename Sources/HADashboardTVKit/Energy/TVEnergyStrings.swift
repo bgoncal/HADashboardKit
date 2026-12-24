@@ -4,7 +4,9 @@
 public struct TVEnergyStrings {
     public var notSetUp = "The energy dashboard has not been set up yet."
     public var failed = "The energy statistics could not be read."
-    public var noData = "There is no data to show."
+    public var noData = "There is no data for this period."
+    /// On a flow diagram of this moment.
+    public var nothingNow = "Nothing is being used right now."
 
     // The sources, and what the cards say of them.
     public var home = "Home"
