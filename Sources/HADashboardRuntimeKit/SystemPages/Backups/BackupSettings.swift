@@ -19,6 +19,9 @@ public struct BackupSettings: Equatable, Sendable {
     public var days: [BackupDay]
     /// Which agents keep their backups unencrypted, by agent id (`agents.<id>.protected == false`).
     public var unprotectedAgentIds: Set<String>
+    /// How many backups an agent keeps, by agent id, for the agents that do not follow
+    /// ``retention`` (`agents.<id>.retention`).
+    public var agentRetention: [String: BackupRetention]
     public var nextAutomaticBackup: Date?
 
     public init(
@@ -34,6 +37,7 @@ public struct BackupSettings: Equatable, Sendable {
         time: String? = nil,
         days: [BackupDay] = [],
         unprotectedAgentIds: Set<String> = [],
+        agentRetention: [String: BackupRetention] = [:],
         nextAutomaticBackup: Date? = nil
     ) {
         self.automaticBackupsConfigured = automaticBackupsConfigured
@@ -48,6 +52,7 @@ public struct BackupSettings: Equatable, Sendable {
         self.time = time
         self.days = days
         self.unprotectedAgentIds = unprotectedAgentIds
+        self.agentRetention = agentRetention
         self.nextAutomaticBackup = nextAutomaticBackup
     }
 
@@ -71,6 +76,9 @@ public struct BackupSettings: Equatable, Sendable {
             time: schedule?["time"]?.stringValue,
             days: (schedule?["days"]?.stringArrayValue ?? []).map { BackupDay(rawValue: $0) ?? .unknown },
             unprotectedAgentIds: Set(agents.filter { $0.value["protected"]?.boolValue == false }.keys),
+            agentRetention: agents.compactMapValues { agent in
+                agent["retention"]?.objectValue.map { BackupRetention(value: .object($0)) }
+            },
             nextAutomaticBackup: ServerDate.date(config["next_automatic_backup"])
         )
     }
@@ -102,6 +110,20 @@ public struct BackupSettings: Equatable, Sendable {
         BackupConfigUpdate(value: .object([
             "agents": .object([agentId: .object(["protected": .bool(isProtected)])]),
         ]))
+    }
+
+    /// What choosing how many backups an agent keeps sends: only that agent's `retention`, `null`
+    /// for it to follow the settings of all of them (`ha-config-backup-location`).
+    public static func retention(of agentId: String, _ retention: BackupRetention?) -> BackupConfigUpdate {
+        BackupConfigUpdate(value: .object([
+            "agents": .object([agentId: .object(["retention": retention?.value ?? .null])]),
+        ]))
+    }
+
+    /// What a new encryption key sends: the key alone
+    /// (`dialog-change-backup-encryption-key`, `dialog-set-backup-encryption-key`).
+    public static func encryptionKey(_ key: String) -> BackupConfigUpdate {
+        BackupConfigUpdate(value: .object(["create_backup": .object(["password": .string(key)])]))
     }
 
     /// The days a choice of recurrence leaves (`ha-backup-config-schedule`): every day unless

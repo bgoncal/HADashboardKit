@@ -33,6 +33,8 @@ public struct SystemPagesRouteView<Host: DashboardSystemPagesHost>: View {
             AnyView(DashboardBackupDetailsPage(host: host, backupId: id))
         case .backupSettings:
             AnyView(DashboardBackupSettingsPage(host: host))
+        case .backupAppUpdates:
+            AnyView(DashboardBackupAppUpdatesPage(host: host))
         case let .backupLocation(agentId):
             AnyView(DashboardBackupLocationPage(host: host, agentId: agentId))
         // Developer tools and discovery

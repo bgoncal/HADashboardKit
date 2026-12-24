@@ -2,24 +2,25 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The backups' overview (`ha-config-backup-overview`), under the system's bar: how the automatic
-/// backups went and when the next one is, what the manager is doing while it works, how many
-/// backups there are with the way to all of them, the automatic backups' settings in a few lines
-/// with the way to change them, and the bar's button to back up now, automatically or by hand.
+/// backups went and when the next one is (or the way to set them up), what the manager is doing
+/// while it works, how many backups there are with the way to them, the encryption key and the
+/// settings with the way to change them, and the bar's buttons to hand the server a backup file
+/// and to back up now, automatically or by hand.
 public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
-    @Environment(\.locale) private var locale
-    @Environment(\.dashboardPanelNow) private var now
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<BackupOverview>.loading
     @State private var settings: BackupSettings?
     @State private var agents: [BackupAgent] = []
     @State private var isAskingHowToBackUp = false
-    @State private var isChoosingManualBackup = false
+    @State private var sheet: DashboardBackupOverviewSheet?
     @State private var isCreating = false
     @State private var failure: String?
     /// Whether the server runs a Supervisor: folders, apps and app-update backups only exist with one.
     @State private var hasSupervisor = false
+    @State private var cloudStatus: CloudStatus?
+    @State private var updateSettings: SupervisorUpdateSettings?
 
     public init(host: Host) {
         self.host = host
@@ -27,6 +28,11 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
 
     private var strings: SystemPagesBackupStrings {
         pagesStrings.backup
+    }
+
+    /// `_needsOnboarding`: whether the automatic backups were never set up.
+    private var needsSetup: Bool {
+        settings.map { !$0.automaticBackupsConfigured } ?? false
     }
 
     public var body: some View {
@@ -44,8 +50,18 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button(strings.upload, systemSymbol: .trayAndArrowUp) {
+                    sheet = .upload
+                }
+                .disabled(state.value == nil)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    isAskingHowToBackUp = true
+                    if needsSetup {
+                        sheet = .setup(skipsWelcome: false)
+                    } else {
+                        isAskingHowToBackUp = true
+                    }
                 } label: {
                     if isCreating {
                         ProgressView()
@@ -64,7 +80,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                         }
                     }
                     Button(strings.newManual) {
-                        isChoosingManualBackup = true
+                        sheet = .manualBackup
                     }
                     Button(panelStrings.cancelLabel, role: .cancel) {}
                 } message: {
@@ -76,18 +92,9 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                 }
             }
         }
-        .sheet(isPresented: $isChoosingManualBackup) {
+        .sheet(item: $sheet) { sheet in
             NavigationStack {
-                DashboardBackupGenerateView(
-                    host: host,
-                    agents: agents,
-                    password: settings?.password,
-                    hasSupervisor: hasSupervisor
-                ) { parameters in
-                    Task {
-                        await create(.generateBackup(parameters))
-                    }
-                }
+                content(of: sheet)
             }
             .modifier(host.surroundings())
         }
@@ -101,18 +108,61 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
         }
     }
 
-    private var reference: Date {
-        now ?? Date()
-    }
-
-    private func relative(_ date: Date) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = locale
-        return formatter.localizedString(for: date, relativeTo: reference)
+    @ViewBuilder
+    private func content(of sheet: DashboardBackupOverviewSheet) -> some View {
+        switch sheet {
+        case let .setup(skipsWelcome):
+            DashboardBackupSetupView(
+                host: host,
+                settings: settings,
+                agents: agents,
+                hasSupervisor: hasSupervisor,
+                cloudStatus: cloudStatus,
+                skipsWelcome: skipsWelcome
+            ) {
+                Task {
+                    await create(.generateAutomaticBackup)
+                }
+            }
+        case .manualBackup:
+            DashboardBackupGenerateView(
+                host: host,
+                agents: agents,
+                password: settings?.password,
+                hasSupervisor: hasSupervisor
+            ) { parameters in
+                Task {
+                    await create(.generateBackup(parameters))
+                }
+            }
+        case .upload:
+            DashboardBackupUploadView(host: host, hasSupervisor: hasSupervisor) {
+                Task {
+                    await load()
+                }
+            }
+        case .encryptionKey:
+            DashboardBackupChangeKeyView(host: host, oldKey: settings?.password) {
+                Task {
+                    await load()
+                }
+            }
+        }
     }
 
     private func list(_ overview: BackupOverview) -> some View {
         HAInsetList {
+            ForEach(overview.agentErrors.sorted { $0.key < $1.key }, id: \.key) { agentId, message in
+                HAAlertView(
+                    title: strings.agentError(
+                        DashboardBackupSupport.name(of: agentId, among: agents, host: host, strings: strings)
+                    ),
+                    alertType: .error
+                ) {
+                    Text(message)
+                }
+                .listRowInsets(EdgeInsets())
+            }
             Section {
                 if overview.state != .idle {
                     Label {
@@ -121,53 +171,27 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                     } icon: {
                         ProgressView()
                     }
-                }
-                summary(overview)
-            }
-            Section(strings.myBackups) {
-                ForEach(countedTypes, id: \.self) { type in
-                    let counted = overview.summary(of: type, hasSupervisor: hasSupervisor)
-                    LabeledContent(
-                        count(counted.count, of: type),
-                        value: strings.totalSize(DashboardBackupSupport.size(counted.size, locale: locale))
-                    )
-                }
-                NavigationLink(strings.showAll) {
-                    DashboardBackupsListPage(host: host)
-                        .modifier(host.surroundings())
-                }
-            }
-            if let settings {
-                Section(strings.automaticBackup) {
-                    settingsRow(.calendarSyncIcon, strings.settingsSchedule, scheduleDescription(settings))
-                    settingsRow(
-                        .databaseIcon,
-                        strings.settingsData,
-                        settings.includeDatabase ? strings.dataSettingsHistory : strings.dataSettingsOnly
-                    )
-                    settingsRow(.uploadIcon, strings.settingsLocations, locationsDescription(settings))
-                    NavigationLink(strings.configure) {
-                        DashboardBackupSettingsPage(host: host)
-                            .modifier(host.surroundings())
+                } else if needsSetup {
+                    DashboardBackupSetupCard {
+                        sheet = .setup(skipsWelcome: true)
                     }
+                } else {
+                    DashboardBackupSummaryView(overview: overview, presenter: host.context.presenter)
+                }
+            }
+            DashboardBackupTypesSection(host: host, overview: overview, hasSupervisor: hasSupervisor)
+            if let settings, !needsSetup {
+                DashboardBackupKeySection(host: host, key: settings.password) {
+                    sheet = .encryptionKey
+                }
+                DashboardBackupSettingsSummarySection(host: host, settings: settings, agents: agents)
+                if hasSupervisor {
+                    DashboardBackupAppUpdateSection(host: host, settings: updateSettings)
                 }
             }
         }
         .refreshable {
             await load()
-        }
-    }
-
-    /// `ha-backup-overview-backups`: automatic, app update (with a Supervisor), manual.
-    private var countedTypes: [BackupType] {
-        hasSupervisor ? [.automatic, .appUpdate, .manual] : [.automatic, .manual]
-    }
-
-    private func count(_ count: Int, of type: BackupType) -> String {
-        switch type {
-        case .automatic: strings.countAutomatic(count)
-        case .appUpdate: strings.countAppUpdate(count)
-        case .manual, .unknown: strings.countManual(count)
         }
     }
 
@@ -179,127 +203,21 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
         }
     }
 
-    /// `ha-backup-overview-summary`: how the automatic backups went, and when the next one is.
-    private func summary(_ overview: BackupOverview) -> some View {
-        let last = overview.lastAutomaticBackup
-        let (icon, color, heading, description): (MaterialDesignIcons, Color, String, String) =
-            if overview.lastAutomaticBackupFailed, let attempted = overview.lastAttemptedAutomaticBackup {
-                (
-                    .alertIcon,
-                    .haErrorColor,
-                    strings.summaryFailed,
-                    strings.summaryFailedDescription(relative(attempted))
-                )
-            } else if let last {
-                (
-                    .checkIcon,
-                    .haSuccessColor,
-                    strings.summarySuccess,
-                    strings.summaryLastSuccessful(relative(last.date), last.agents.filter(\.succeeded).count)
-                )
-            } else {
-                (.alertIcon, .haWarningColor, strings.summaryNoBackup, strings.summaryNoBackupDescription)
-            }
-        return VStack(alignment: .leading, spacing: 12) {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(heading)
-                        .haFont(.headline)
-                    Text(description)
-                        .haFont(.subheadline)
-                        .haTextStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } icon: {
-                MaterialDesignIconsImage(icon: icon, size: 24)
-                    .foregroundStyle(color)
-            }
-            Label {
-                Text(nextBackup(overview))
-                    .haFont(.subheadline)
-            } icon: {
-                MaterialDesignIconsImage(icon: .calendarSyncIcon, size: 24)
-                    .haTextStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func nextBackup(_ overview: BackupOverview) -> String {
-        guard let next = overview.nextAutomaticBackup else {
-            return strings.summaryNoAutomatic
-        }
-        let presenter = host.context.presenter
-        var calendar = Calendar.current
-        calendar.timeZone = presenter.timeZone
-        let day = if calendar.isDate(next, inSameDayAs: reference) {
-            strings.today
-        } else if let tomorrow = calendar.date(byAdding: .day, value: 1, to: reference),
-                  calendar.isDate(next, inSameDayAs: tomorrow) {
-            strings.tomorrow
-        } else {
-            presenter.mediumDateText(next)
-        }
-        return strings.summaryNext(day, presenter.timeText(next))
-    }
-
-    private func settingsRow(_ icon: MaterialDesignIcons, _ title: String, _ description: String) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(description)
-                    .haFont(.footnote)
-                    .haTextStyle(.secondary)
-            }
-        } icon: {
-            MaterialDesignIconsImage(icon: icon, size: 24)
-                .haTextStyle(.secondary)
-        }
-    }
-
-    /// `ha-backup-overview-settings`' schedule line: when, and how many are kept.
-    private func scheduleDescription(_ settings: BackupSettings) -> String {
-        let time = DashboardBackupSchedule.time(settings.time, presenter: host.context.presenter)
-        let when: String
-        switch settings.recurrence {
-        case .never, .unknown:
-            return strings.scheduleNever
-        case .daily:
-            when = strings.scheduleDaily(time)
-        case .customDays:
-            let days = settings.days.compactMap { strings.shortWeekdays[$0.rawValue] }
-                .formatted(.list(type: .and).locale(locale))
-            when = strings.scheduleDays(days, time)
-        }
-        let kept = if let copies = settings.retention.copies {
-            strings.keepBackups(copies)
-        } else if let days = settings.retention.days {
-            strings.keepDays(days)
-        } else {
-            strings.keepAll
-        }
-        return "\(when) \(kept)"
-    }
-
-    /// `ha-backup-overview-settings`' locations line.
-    private func locationsDescription(_ settings: BackupSettings) -> String {
-        let known = settings.agentIds.filter { id in agents.contains { $0.id == id } }
-        let offSite = known.filter { !BackupAgent.isLocal($0) }
-        if known.isEmpty {
-            return strings.locationsNone
-        }
-        if offSite.isEmpty {
-            return strings.locationsLocalOnly
-        }
-        if offSite.count == 1, let only = offSite.first {
-            let name = DashboardBackupSupport.name(of: only, among: agents, host: host, strings: strings)
-            return strings.locationsOne(name)
-        }
-        return strings.locationsMany(offSite.count)
-    }
-
+    /// Everything is read before the page is drawn: whether the backups are set up decides what
+    /// it shows first.
     private func load() async {
-        hasSupervisor = await SystemPagesComponents.hasSupervisor(host)
+        let components = await SystemPagesComponents.load(host)
+        hasSupervisor = components.contains("hassio")
+        cloudStatus = await DashboardBackupSupport.cloudStatus(host, components: components)
+        if case let .success(value) = await host.systemPages(.backupConfig) {
+            settings = BackupSettings(value: value)
+        }
+        if case let .success(value) = await host.systemPages(.backupAgents) {
+            agents = BackupAgent.list(value: value)
+        }
+        if hasSupervisor, case let .success(value) = await host.systemPages(.supervisorUpdateConfig) {
+            updateSettings = SupervisorUpdateSettings(value: value)
+        }
         switch await host.systemPages(.backupInfo) {
         case let .success(value):
             state = .loaded(BackupOverview(value: value))
@@ -307,12 +225,6 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
             if state.value == nil {
                 state = .failed(error.message)
             }
-        }
-        if case let .success(value) = await host.systemPages(.backupConfig) {
-            settings = BackupSettings(value: value)
-        }
-        if case let .success(value) = await host.systemPages(.backupAgents) {
-            agents = BackupAgent.list(value: value)
         }
     }
 

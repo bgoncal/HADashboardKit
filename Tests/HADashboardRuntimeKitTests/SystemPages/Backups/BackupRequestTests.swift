@@ -125,6 +125,30 @@ struct BackupRequestTests {
     }
 
     @Test
+    func anAgentKeepsItsOwnNumberOfBackups() {
+        let settings = BackupSettings(value: ["config": .object(["agents": .object([
+            "backup.local": .object(["protected": true, "retention": .object(["copies": 5, "days": .null])]),
+            "hassio.share": .object(["protected": true, "retention": .object(["copies": .null, "days": .null])]),
+            "cloud.cloud": .object(["protected": true, "retention": .null]),
+        ])])])
+        #expect(settings.agentRetention == [
+            "backup.local": BackupRetention(copies: 5),
+            "hassio.share": BackupRetention(),
+        ])
+        #expect(BackupSettings.retention(of: "backup.local", BackupRetention(days: 7)).value == .object([
+            "agents": .object(["backup.local": .object(["retention": .object(["copies": .null, "days": 7])])]),
+        ]))
+        #expect(BackupSettings.retention(of: "backup.local", nil).value == .object([
+            "agents": .object(["backup.local": .object(["retention": .null])]),
+        ]))
+    }
+
+    @Test
+    func aNewKeyIsSentAlone() {
+        #expect(BackupSettings.encryptionKey("new").value == ["create_backup": ["password": "new"]])
+    }
+
+    @Test
     func signingAPath() {
         let sign = SystemPagesServerRequest.signPath("/api/backup/download/a1?agent_id=backup.local", expires: nil)
         #expect(sign.call.transport == .webSocket(type: "auth/sign_path"))

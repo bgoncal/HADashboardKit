@@ -17,6 +17,21 @@ enum DashboardBackupSupport {
             ?? strings.thisSystem
     }
 
+    /// The cloud account, which says whether backups can go there; `nil` when the server does not
+    /// have the cloud integration or does not say.
+    static func cloudStatus(_ host: some DashboardSystemPagesHost, components: Set<String>) async -> CloudStatus? {
+        guard components.contains("cloud"),
+              case let .success(value) = await host.systemPages(.networkCloudStatus) else {
+            return nil
+        }
+        return CloudStatus(value: value)
+    }
+
+    /// `_availableAgents`: every location, the cloud only when signed in to it.
+    static func availableAgents(_ agents: [BackupAgent], cloudStatus: CloudStatus?) -> [BackupAgent] {
+        agents.filter { $0.id != BackupAgent.cloud || cloudStatus?.isLoggedIn == true }
+    }
+
     /// What the frontend's `bytesToString` writes for nothing at all, in every language.
     static let zeroSize = "0 Bytes"
 

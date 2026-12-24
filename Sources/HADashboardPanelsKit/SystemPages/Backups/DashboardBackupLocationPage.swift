@@ -2,9 +2,9 @@ import HADashboardUIKit
 import SwiftUI
 
 /// A backup location's settings (`ha-config-backup-location`), under the system's bar: what the
-/// location is, and whether the backups made to it are encrypted, with the button that turns the
-/// encryption on or off. Turning it off asks first, as the frontend does; Home Assistant Link
-/// only takes encrypted backups, so it has no such button.
+/// location is, how many backups it keeps, and whether the backups made to it are encrypted, with
+/// the button that turns the encryption on or off. Turning it off asks first, as the frontend does;
+/// Home Assistant Link only takes encrypted backups, so it has no such button.
 public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
@@ -13,6 +13,8 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
     /// The settings, once read; `nil` in it for a location the server does not know.
     @State private var state = DashboardSystemLoadState<BackupSettings?>.loading
     @State private var agents: [BackupAgent] = []
+    /// How many backups the location keeps, as chosen here; `nil` when it follows the settings.
+    @State private var ownRetention: BackupRetention?
     @State private var isAskingToTurnOff = false
     @State private var failure: String?
 
@@ -64,6 +66,26 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
         .task {
             await load()
         }
+        .task(id: ownRetention) {
+            guard let settings = state.value.flatMap({ $0 }), settings.agentRetention[agentId] != ownRetention else {
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else {
+                return
+            }
+            await saveRetention(ownRetention)
+        }
+        .onDisappear {
+            // Leaving before the pause is over keeps the change, as the frontend's debounce does.
+            guard let settings = state.value.flatMap({ $0 }), settings.agentRetention[agentId] != ownRetention else {
+                return
+            }
+            let sent = ownRetention
+            Task {
+                await saveRetention(sent)
+            }
+        }
     }
 
     private func list(_ settings: BackupSettings) -> some View {
@@ -74,12 +96,14 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                 Label {
                     Text(name)
                 } icon: {
-                    MaterialDesignIconsImage(icon: DashboardBackupSupport.icon(of: agentId), size: 24)
+                    DashboardBackupLocationIcon(agentId: agentId)
                 }
                 if isCloud {
                     Text(strings.locationCloudDescription)
                         .haFont(.footnote)
                         .haTextStyle(.secondary)
+                } else {
+                    retention(settings)
                 }
             }
             Section {
@@ -94,8 +118,10 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                     .haTextStyle(.secondary)
                 }
                 if !isProtected {
-                    HAAlertView(strings.encryptionTurnedOff, alertType: .warning)
-                        .listRowInsets(EdgeInsets())
+                    HAAlertView(title: strings.encryptionTurnedOff, alertType: .warning) {
+                        Text(strings.encryptionTurnedOffWarning)
+                    }
+                    .listRowInsets(EdgeInsets())
                     Button(strings.encryptionTurnOn) {
                         Task {
                             await setProtected(true)
@@ -105,12 +131,41 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                     Button(strings.encryptionTurnOff, role: .destructive) {
                         isAskingToTurnOff = true
                     }
+                } else {
+                    Button(strings.learnMore) {
+                        host.context.perform(.openURL("https://www.nabucasa.com/config/backups/"))
+                    }
                 }
             } header: {
                 Text(strings.locationEncryption)
             } footer: {
                 Text(strings.locationEncryptionDescription)
             }
+        }
+    }
+
+    /// How many backups the location keeps: as the settings say for all of them, or its own.
+    @ViewBuilder
+    private func retention(_ settings: BackupSettings) -> some View {
+        if !settings.agentIds.contains(agentId) {
+            HAAlertView(strings.locationRetentionInactive, alertType: .info)
+                .listRowInsets(EdgeInsets())
+        }
+        Picker(selection: Binding(
+            get: { DashboardBackupLocationRetentionPreset(ownRetention) },
+            set: { ownRetention = $0.retention(from: ownRetention) }
+        )) {
+            Text(strings.retentionGlobal).tag(DashboardBackupLocationRetentionPreset.global)
+            Text(strings.retentionForever).tag(DashboardBackupLocationRetentionPreset.forever)
+            Text(strings.custom).tag(DashboardBackupLocationRetentionPreset.custom)
+        } label: {
+            DashboardBackupLabel(
+                BackupAgent.isLocal(agentId) ? strings.retentionForThisSystem : strings.retentionFor(name),
+                strings.retentionDescription
+            )
+        }
+        if let own = ownRetention, DashboardBackupLocationRetentionPreset(own) == .custom {
+            DashboardBackupCustomRetentionRow(retention: Binding(get: { own }, set: { ownRetention = $0 }))
         }
     }
 
@@ -124,9 +179,26 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
         }
         switch await host.systemPages(.backupConfig) {
         case let .success(value):
-            state = .loaded(BackupSettings(value: value))
+            let settings = BackupSettings(value: value)
+            ownRetention = settings.agentRetention[agentId]
+            state = .loaded(settings)
         case let .failure(error):
             state = .failed(error.message)
+        }
+    }
+
+    /// `updateBackupConfig` with the location's `retention` alone; back to what the server holds
+    /// when it refuses.
+    private func saveRetention(_ sent: BackupRetention?) async {
+        switch await host.systemPages(.updateBackupConfig(BackupSettings.retention(of: agentId, sent))) {
+        case .success:
+            if var settings = state.value.flatMap({ $0 }) {
+                settings.agentRetention[agentId] = sent
+                state = .loaded(settings)
+            }
+        case let .failure(error):
+            failure = strings.locationSaveError(error.message ?? panelStrings.errorLabel)
+            ownRetention = state.value.flatMap { $0 }?.agentRetention[agentId]
         }
     }
 

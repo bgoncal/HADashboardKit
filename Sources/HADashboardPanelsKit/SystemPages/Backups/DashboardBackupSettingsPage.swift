@@ -2,9 +2,8 @@ import HADashboardUIKit
 import SwiftUI
 
 /// The automatic backups' settings (`ha-config-backup-settings`), under the system's bar: when a
-/// backup is made and how many are kept, what it holds, where it is kept, and the encryption
-/// key, shown only when asked for. A change is saved a moment after it is made, as the frontend
-/// saves it.
+/// backup is made and how many are kept, what it holds and where it is kept, with the ways to more
+/// locations. A change is saved a moment after it is made, as the frontend saves it.
 public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
@@ -12,13 +11,21 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
     @State private var state = DashboardSystemLoadState<BackupSettings>.loading
     @State private var draft = BackupSettings()
     @State private var agents: [BackupAgent] = []
-    /// Whether the custom retention is being set, which a retention of three backups alone does
-    /// not say.
-    @State private var isCustomRetention = false
-    @State private var isShowingKey = false
     @State private var failure: String?
     /// Whether the server runs a Supervisor: folders, apps and app-update backups only exist with one.
     @State private var hasSupervisor = false
+    /// Whether the server has the cloud integration, which the way to sign in to it needs.
+    @State private var hasCloud = false
+    @State private var cloudStatus: CloudStatus?
+    @State private var updateSettings: SupervisorUpdateSettings?
+    /// The location whose page is pushed.
+    @State private var location: String?
+    /// The address of the server a button leads to.
+    @State private var pushed: String?
+    @State private var isChangingDefaultLocation = false
+
+    private let moreLocationsAddress = "https://www.home-assistant.io/integrations/#backup"
+    private let storageAddress = "/config/storage"
 
     public init(host: Host) {
         self.host = host
@@ -42,6 +49,25 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         .navigationTitle(strings.settingsTitle)
         .navigationBarTitleDisplayMode(.large)
         .systemPagesFailureAlert($failure)
+        .navigationDestination(isPresented: Binding(get: { location != nil }, set: {
+            if !$0 {
+                location = nil
+            }
+        })) {
+            if let location {
+                DashboardBackupLocationPage(host: host, agentId: location)
+                    .modifier(host.surroundings())
+            }
+        }
+        .integrationPush($pushed) { address in
+            host.presentUnavailable(address == storageAddress ? strings.manageStorage : strings.cloudBackup)
+        }
+        .sheet(isPresented: $isChangingDefaultLocation) {
+            NavigationStack {
+                DashboardBackupDefaultLocationView(host: host)
+            }
+            .modifier(host.surroundings())
+        }
         .task {
             await load()
         }
@@ -54,13 +80,29 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
             guard !Task.isCancelled else {
                 return
             }
-            await save()
+            await save(draft)
+        }
+        .onDisappear {
+            // Leaving before the pause is over keeps the change, as the frontend's debounce does.
+            guard let saved = state.value, saved != draft else {
+                return
+            }
+            let sent = draft
+            Task {
+                await save(sent)
+            }
         }
     }
 
     private var list: some View {
         HAInsetList {
-            cycle
+            DashboardBackupCycleSection(
+                draft: $draft,
+                presenter: host.context.presenter,
+                backsUpCore: updateSettings.map { settings in
+                    Binding(get: { settings.backsUpCore }, set: { setBacksUpCore($0) })
+                }
+            )
             DashboardBackupDataSection(
                 includeHomeAssistant: nil,
                 includeDatabase: $draft.includeDatabase,
@@ -68,197 +110,74 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
                 includeAllAddons: $draft.includeAllAddons,
                 hasSupervisor: hasSupervisor
             )
-            locations
-            if let key = draft.password, !key.isEmpty {
-                encryptionKey(key)
+            DashboardBackupLocationsSection(
+                host: host,
+                draft: $draft,
+                agents: agents,
+                cloudStatus: cloudStatus
+            ) { id in
+                location = id
             }
+            if hasCloud, cloudStatus?.isLoggedIn != true {
+                cloud
+            }
+            links
         }
     }
 
-    // MARK: Backup cycle (`ha-backup-config-schedule`, `ha-backup-config-retention`)
-
-    private var cycle: some View {
+    /// The way to a location of one's own at Home Assistant Link, for who is not signed in to it.
+    private var cloud: some View {
         Section {
-            Picker(selection: Binding(get: { draft.recurrence }, set: { draft.setRecurrence($0) })) {
-                Text(strings.optionNever).tag(BackupScheduleRecurrence.never)
-                Text(strings.optionDaily).tag(BackupScheduleRecurrence.daily)
-                Text(strings.optionCustomDays).tag(BackupScheduleRecurrence.customDays)
-            } label: {
-                label(strings.schedule, strings.scheduleDescription)
+            Label {
+                DashboardBackupLabel(strings.cloudBackup, strings.cloudBackupDescription)
+            } icon: {
+                DashboardBackupLocationIcon(agentId: BackupAgent.cloud)
             }
-            if draft.recurrence == .customDays {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                    Text(strings.backupEvery)
-                    HStack(spacing: DesignSystem.Spaces.half) {
-                        ForEach(BackupDay.allCases.filter { $0 != .unknown }, id: \.self) { day in
-                            Button(strings.shortWeekdays[day.rawValue] ?? day.rawValue) {
-                                draft.toggle(day)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(draft.days.contains(day) ? Color.haPrimary : Color(uiColor: .secondaryLabel))
-                        }
-                    }
-                }
+            Button(strings.cloudSignIn) {
+                pushed = "/config/cloud/login"
             }
-            if draft.recurrence != .never {
-                let range = DashboardBackupSchedule.optimalRange(presenter: host.context.presenter)
-                Picker(selection: Binding(get: { draft.time != nil }, set: { isCustom in
-                    draft.time = isCustom ? "04:45:00" : nil
-                })) {
-                    Text(strings.timeDefault).tag(false)
-                    Text(strings.custom).tag(true)
-                } label: {
-                    label(strings.time, strings.timeDescription(range.start, range.end))
-                }
-                if let time = DashboardBackupSchedule.date(draft.time) {
-                    DatePicker(
-                        strings.customTimeLabel,
-                        selection: Binding(get: { time }, set: { draft.time = DashboardBackupSchedule.time(of: $0) }),
-                        displayedComponents: .hourAndMinute
-                    )
-                }
+            Button(strings.cloudTry) {
+                pushed = "/config/cloud/register"
             }
-            Picker(selection: Binding(
-                get: { isCustomRetention ? .custom : DashboardBackupRetentionPreset(draft.retention) },
-                set: { preset in
-                    isCustomRetention = preset == .custom
-                    draft.retention = preset.retention(from: draft.retention)
-                }
-            )) {
-                Text(strings.retentionThree).tag(DashboardBackupRetentionPreset.threeCopies)
-                Text(strings.retentionForever).tag(DashboardBackupRetentionPreset.forever)
-                Text(strings.custom).tag(DashboardBackupRetentionPreset.custom)
-            } label: {
-                label(strings.retention, strings.retentionDescription)
-            }
-            if isCustomRetention || DashboardBackupRetentionPreset(draft.retention) == .custom {
-                customRetention
-            }
-        } header: {
-            Text(strings.cycleTitle)
-        } footer: {
-            Text(strings.cycleDescription)
         }
     }
 
-    /// "Keep only <n> backups | days".
-    private var customRetention: some View {
-        let countsDays = draft.retention.days != nil
-        let value = draft.retention.days ?? draft.retention.copies ?? 3
-        return HStack {
-            Stepper(
-                "\(strings.keepOnly) \(value)",
-                value: Binding(get: { value }, set: { new in
-                    draft.retention = countsDays ? BackupRetention(days: new) : BackupRetention(copies: new)
-                }),
-                in: 1 ... 9999
-            )
-            Picker(strings.retention, selection: Binding(get: { countsDays }, set: { days in
-                draft.retention = days ? BackupRetention(days: value) : BackupRetention(copies: value)
-            })) {
-                Text(strings.unitBackups).tag(false)
-                Text(strings.unitDays).tag(true)
-            }
-            .labelsHidden()
-        }
-    }
-
-    // MARK: Locations (`ha-backup-config-agents`)
-
-    private var locations: some View {
+    private var links: some View {
         Section {
-            ForEach(agents) { agent in
-                Toggle(isOn: Binding(get: { draft.agentIds.contains(agent.id) }, set: { isOn in
-                    draft.agentIds.removeAll { $0 == agent.id }
-                    if isOn {
-                        draft.agentIds.append(agent.id)
-                    }
-                })) {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(DashboardBackupSupport.name(of: agent.id, among: agents, host: host, strings: strings))
-                            if draft.unprotectedAgentIds.contains(agent.id) {
-                                Text(strings.encryptionTurnedOff)
-                                    .haFont(.footnote)
-                                    .foregroundStyle(Color.haWarningColor)
-                            } else if BackupAgent.isNetworkMount(agent.id) {
-                                Text(strings.networkStorage)
-                                    .haFont(.footnote)
-                                    .haTextStyle(.secondary)
-                            }
-                        }
-                    } icon: {
-                        MaterialDesignIconsImage(icon: DashboardBackupSupport.icon(of: agent.id), size: 24)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            Button(strings.moreLocations) {
+                host.context.perform(.openURL(moreLocationsAddress))
+            }
+            if hasSupervisor {
+                Button(strings.manageStorage) {
+                    pushed = storageAddress
+                }
+                Button(strings.changeDefaultLocation) {
+                    isChangingDefaultLocation = true
                 }
             }
-            ForEach(agents) { agent in
-                NavigationLink {
-                    DashboardBackupLocationPage(host: host, agentId: agent.id)
-                        .modifier(host.surroundings())
-                } label: {
-                    let name = DashboardBackupSupport.name(of: agent.id, among: agents, host: host, strings: strings)
-                    Text("\(strings.locationTitle): \(name)")
-                }
-            }
-            if agents.isEmpty {
-                Text(strings.locationsNone)
-                    .haTextStyle(.secondary)
-            } else if draft.agentIds.isEmpty {
-                HAAlertView(title: strings.noLocation, alertType: .warning) {
-                    Text(strings.noLocationDescription)
-                }
-                .listRowInsets(EdgeInsets())
-            }
-        } header: {
-            Text(strings.locations)
-        } footer: {
-            Text(strings.settingsLocationsDescription)
-        }
-        .toggleStyle(.haSwitch)
-    }
-
-    // MARK: Encryption key (`ha-backup-config-encryption-key`, `dialog-show-backup-encryption-key`)
-
-    private func encryptionKey(_ key: String) -> some View {
-        Section {
-            if isShowingKey {
-                Text(key)
-                    .haFont(.body.monospaced())
-                    .textSelection(.enabled)
-                Button(strings.copy) {
-                    UIPasteboard.general.string = key
-                }
-            }
-            Button {
-                isShowingKey.toggle()
-            } label: {
-                HStack {
-                    label(strings.showKey, strings.showKeyDescription)
-                    Spacer(minLength: 8)
-                    Text(isShowingKey ? strings.hide : strings.show)
-                }
-            }
-            .haTextTint()
-        } header: {
-            Text(strings.encryptionKey)
-        } footer: {
-            Text(strings.encryptionKeyDescription)
-        }
-    }
-
-    private func label(_ title: String, _ description: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(description)
-                .haFont(.footnote)
-                .haTextStyle(.secondary)
         }
     }
 
     private func load() async {
-        hasSupervisor = await SystemPagesComponents.hasSupervisor(host)
+        let components = await SystemPagesComponents.load(host)
+        hasSupervisor = components.contains("hassio")
+        hasCloud = components.contains("cloud")
+        cloudStatus = await DashboardBackupSupport.cloudStatus(host, components: components)
+        if case let .success(value) = await host.systemPages(.backupAgents) {
+            agents = BackupAgent.list(value: value)
+        }
+        if hasSupervisor {
+            switch await host.systemPages(.supervisorUpdateConfig) {
+            case let .success(value):
+                updateSettings = SupervisorUpdateSettings(value: value)
+            case let .failure(error):
+                failure = strings.appUpdateLoadError(error.message ?? panelStrings.errorLabel)
+            }
+        }
+        // Coming back from a location's page reads again; what was changed meanwhile is kept.
+        guard state.value.map({ $0 == draft }) ?? true else {
+            return
+        }
         switch await host.systemPages(.backupConfig) {
         case let .success(value):
             let settings = BackupSettings(value: value)
@@ -267,14 +186,26 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         case let .failure(error):
             state = .failed(error.message)
         }
-        if case let .success(value) = await host.systemPages(.backupAgents) {
-            agents = BackupAgent.list(value: value)
+    }
+
+    /// `_supervisorUpdateConfigChanged`: the choice shows at once and goes back when refused.
+    private func setBacksUpCore(_ backsUpCore: Bool) {
+        guard let saved = updateSettings else {
+            return
+        }
+        var changed = saved
+        changed.backsUpCore = backsUpCore
+        updateSettings = changed
+        Task {
+            if case let .failure(error) = await host.systemPages(.setSupervisorUpdateConfig(changed)) {
+                updateSettings = saved
+                failure = strings.appUpdateSaveError(error.message ?? panelStrings.errorLabel)
+            }
         }
     }
 
     /// `saveBackupConfig`; what the server refuses is said, and the settings go back to what it holds.
-    private func save() async {
-        let sent = draft
+    private func save(_ sent: BackupSettings) async {
         switch await host.systemPages(.updateBackupConfig(sent.update)) {
         case .success:
             state = .loaded(sent)

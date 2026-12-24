@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardRuntimeKit
 
 /// The words of the backups' pages, in English: the frontend's (`src/translations/en.json`, under
 /// `ui.panel.config.backup` unless said otherwise), key by key. A value with arguments is a
@@ -362,7 +363,8 @@ public struct SystemPagesBackupStrings {
     public var networkStorage = "Additional storage"
     /// `settings.encryption_key.description`
     public var encryptionKeyDescription = "Keep this encryption key in a safe place, as you will need it to "
-        + "access your backup, allowing it to be restored."
+        + "access your backup, allowing it to be restored. Download it as an emergency kit file and store it "
+        + "somewhere safe. Encryption keeps your backups private and secure."
     /// `encryption_key.show_encryption_key`
     public var showKey = "Show my encryption key"
     /// `encryption_key.show_encryption_key_description`
@@ -371,6 +373,8 @@ public struct SystemPagesBackupStrings {
     public var show = "Show"
     /// `ui.common.copy`
     public var copy = "Copy"
+    /// `ui.common.save`
+    public var save = "Save"
     /// `ui.common.menu`
     public var menu = "Menu"
     /// `ui.common.back`
@@ -422,7 +426,201 @@ public struct SystemPagesBackupStrings {
     /// `location.save_error`
     public var locationSaveError: (_ error: String) -> String = { "Error saving configuration: \($0)" }
 
-        public init() {}
+    // MARK: Setting up (`overview.onboarding.*`, `dialogs.onboarding.*`)
+
+    /// `overview.onboarding.title`
+    public var setupTitle = "Set up backups"
+    /// `overview.onboarding.description`
+    public var setupDescription = "Backups are essential for a reliable smart home. They help protect the work you've "
+        + "put into setting up your smart home, and if the worst happens, you can get back up and running quickly."
+    /// `dialogs.onboarding.key.description`
+    public var setupKeyDescription = "All your backups are encrypted to keep your data private and secure. We "
+        + "recommend saving this key somewhere secure. As you can only restore your data with this encryption key."
+    /// `dialogs.onboarding.setup.title`
+    public var setupChoiceTitle = "Set up automatic backups"
+    /// `dialogs.onboarding.setup.recommended_heading`
+    public var setupRecommended = "Recommended"
+    /// `dialogs.onboarding.setup.recommended_description`
+    public var setupRecommendedDescription = "Backup everything daily, keeping three days of backups"
+    /// `dialogs.onboarding.setup.custom_description`
+    public var setupCustomDescription = "Select when, where, and what to backup"
+    /// `dialogs.onboarding.data.description`
+    public var setupDataDescription = "Choose what data to include in your backups. You can always change this later."
+    /// `dialogs.onboarding.locations.description`
+    public var setupLocationsDescription = "Home Assistant will upload to these locations when an automatic backup is "
+        + "made. You can use all locations for manual backups."
+    /// `dialogs.onboarding.save_and_create`
+    public var setupSaveAndCreate = "Save and create backup"
+    /// What the frontend says, in English only, when a step is not saved.
+    public var setupSaveFailed = "Failed to save backup configuration"
+
+    // MARK: Uploading (`overview.menu.*`, `dialogs.upload.*`)
+
+    /// `overview.menu.upload_backup`, `dialogs.upload.title`, `dialogs.upload.action`
+    public var upload = "Upload backup"
+    /// `dialogs.upload.input_label`
+    public var uploadSelect = "Select backup file"
+    /// `dialogs.upload.supports_tar`
+    public var uploadSupports = "Supports .tar files"
+    /// `dialogs.upload.unsupported.title`
+    public var uploadUnsupported = "Unsupported file format"
+    /// `dialogs.upload.unsupported.text`
+    public var uploadUnsupportedText = "Please choose a Home Assistant backup file (.tar)"
+    /// `overview.agent_error`
+    public var agentError: (_ name: String) -> String = { "Error in location \($0)" }
+
+    // MARK: App update backups (`overview.app_update_backup.*`, `settings.app_update_backup.*`)
+
+    /// `overview.app_update_backup.title`
+    public var appUpdateBackup = "App update backup"
+    /// `overview.app_update_backup.description`
+    public var appUpdateBackupDescription = "Backup behavior for app updates"
+    /// `app_update_backups.header`
+    public var appUpdateBackups = "App update backups"
+    /// `settings.app_update_backup.description`
+    public var appUpdateBackupsDescription = "Creates a backup of your app and its data. That way you can keep around "
+        + "the previous version of the app, so you can always roll back to it if needed."
+    /// `settings.app_update_backup.local_only`
+    public var appUpdateLocalOnly = "This backup is only saved on this system."
+    /// `settings.app_update_backup.retention_description`
+    public var appUpdateRetentionDescription = "Prevent your system from filling up with old versions."
+    /// `schedule.update_preference.label`
+    public var updatePreference = "Backup preference when updating"
+    /// `schedule.update_preference.supporting_text`
+    public var updatePreferenceDescription = "This can be adjusted each time"
+    /// `schedule.update_preference.skip_backups`
+    public var updateSkip = "Skip backups"
+    /// `schedule.update_preference.backup_before_update`
+    public var updateBackUp = "Backup before update"
+    /// `settings.app_update_backup.error_load`
+    public var appUpdateLoadError: (_ error: String) -> String = { "Error loading Supervisor update config: \($0)" }
+    /// `settings.app_update_backup.error_save`
+    public var appUpdateSaveError: (_ error: String) -> String = { "Error saving Supervisor update config: \($0)" }
+    /// `schedule.custom_time_description`
+    public var customTimeDescription: (_ time: String) -> String = {
+        "The optimal time is after Home Assistant finished cleaning up the database. This is done at \($0)."
+    }
+    /// `schedule.tip`
+    public var scheduleTip: (_ action: String) -> String = {
+        "You can create your own custom backup automation with the \($0) action"
+    }
+
+    // MARK: The encryption key (`encryption_key.*`, `dialogs.change_encryption_key.*`, `dialogs.set_encryption_key.*`)
+
+    /// `encryption_key.download_emergency_kit`
+    public var kitDownload = "Download emergency kit"
+    /// `encryption_key.download_emergency_kit_description`
+    public var kitDescription = "We recommend to save this encryption key somewhere secure."
+    /// `encryption_key.download_old_emergency_kit`
+    public var kitDownloadOld = "Download old emergency kit"
+    /// `encryption_key.change_encryption_key`
+    public var changeKey = "Change encryption key"
+    /// `encryption_key.change_encryption_key_description`
+    public var changeKeyDescription = "All future backups will use this encryption key."
+    /// `encryption_key.change_encryption_key_action`
+    public var changeKeyAction = "Change"
+    /// `encryption_key.set_encryption_key`
+    public var setKey = "Set encryption key"
+    /// `encryption_key.set_encryption_key_description`
+    public var setKeyDescription = "Set an encryption key for your backups."
+    /// `encryption_key.set_encryption_key_action`
+    public var setKeyAction = "Set"
+    /// `dialogs.change_encryption_key.current.title`
+    public var changeKeyCurrentTitle = "Save current encryption key"
+    /// `dialogs.change_encryption_key.current.description`
+    public var changeKeyCurrentDescription = "Backups made before this new encryption key was issued will continue to "
+        + "use the old key. Be sure to save the old key along with the new key to ensure that you can access all "
+        + "backups."
+    /// `dialogs.change_encryption_key.new.title`
+    public var changeKeyNewTitle = "New encryption key"
+    /// `dialogs.change_encryption_key.new.description`
+    public var changeKeyNewDescription = "All future backups will use the new encryption key. Encryption keeps your "
+        + "backups private and secure."
+    /// `dialogs.change_encryption_key.done.title`
+    public var changeKeyDoneTitle = "Encryption key changed"
+    /// `dialogs.set_encryption_key.key.description`
+    public var setKeyNewDescription = "All your backups are encrypted to keep your data private and secure. We "
+        + "recommend saving this key somewhere secure. As you can only restore your data with the backup encryption "
+        + "key."
+    /// `dialogs.set_encryption_key.done.title`
+    public var setKeyDoneTitle = "Encryption key set"
+    /// `dialogs.change_encryption_key.actions.done`
+    public var done = "Done"
+
+    // MARK: Locations (`agents.*`, `settings.locations.*`, `dialogs.local_backup_location.*`)
+
+    /// `agents.cloud_agent_description`
+    public var cloudNote = "Note: It stores only the most recent backup, regardless of your retention settings, with a "
+        + "maximum size of 5 GB."
+    /// `agents.cloud_agent_no_subcription`
+    public var cloudNoSubscription = "You currently do not have an active Home Assistant Link subscription."
+    /// `agents.unavailable_agents`
+    public var locationsUnavailable = "Unavailable locations"
+    /// `agents.location_settings`
+    public var locationSettings = "Location settings"
+    /// `agents.retention_all`
+    public var locationKeepsAll = "Keep all backups"
+    /// `agents.retention_inactive`
+    public var locationRetentionPaused = "Retention paused"
+    /// `settings.locations.more_locations`
+    public var moreLocations = "Explore more locations"
+    /// `settings.locations.manage_network_storage`
+    public var manageStorage = "Manage storage"
+    /// `settings.locations.ha_cloud_backup`
+    public var cloudBackup = "Home Assistant Link backup"
+    /// `settings.locations.ha_cloud_description`
+    public var cloudBackupDescription = "Stores an encrypted backup offsite. This is ideal in case your local backup "
+        + "becomes inaccessible. Home Assistant Link stores one backup with a maximum size of 5 GB, and older backups "
+        + "are automatically deleted."
+    /// `ui.panel.config.voice_assistants.assistants.cloud.sign_in`
+    public var cloudSignIn = "Sign in"
+    /// `ui.panel.config.voice_assistants.assistants.cloud.try_one_month`
+    public var cloudTry = "Try 1 month for free"
+    /// `settings.menu.change_default_location`
+    public var changeDefaultLocation = "Change default action location"
+    /// `dialogs.local_backup_location.title`
+    public var defaultLocationTitle = "Change default local backup location"
+    /// `dialogs.local_backup_location.description`
+    public var defaultLocationDescription = "Change the default location where local backups are stored on your Home "
+        + "Assistant instance."
+    /// `dialogs.local_backup_location.note`
+    public var defaultLocationNote = "This location will be used when you create a backup using the Supervisor actions "
+        + "in an automation for example."
+    /// `dialogs.local_backup_location.options.default_backup_mount.name`
+    public var defaultLocation = "Default location"
+    /// `ui.components.mount-picker.use_datadisk`
+    public var useDataDisk = "Use data disk for backup"
+    /// `ui.components.mount-picker.error.fetch_mounts`
+    public var mountsFailed = "There was an error loading the locations."
+    /// `ui.components.mount-picker.error.no_supervisor`
+    public var mountsUnsupported = "Storage is not supported on your installation."
+    /// `schedule.retention_presets.global`
+    public var retentionGlobal = "Use global settings"
+    /// `schedule.custom_retention`
+    public var customRetention = "Custom retention"
+    /// `location.retention_inactive`
+    public var locationRetentionInactive = "Automatic backups aren't stored in this location, so its retention "
+        + "settings are paused. Backups already in this location are kept until you delete them. Retention applies "
+        + "again when you turn the location back on for automatic backups."
+    /// `location.encryption.location_encrypted_cloud_learn_more`
+    public var learnMore = "Learn more"
+    /// `location.encryption.warning_encryption_turn_off_description`
+    public var encryptionTurnedOffWarning = "Backups will be unencrypted."
+    /// `agents.retention_backups`
+    public var locationKeepsBackups: (_ count: Int) -> String = { "Keep \($0) \($0 == 1 ? "backup" : "backups")" }
+    /// `agents.retention_days`
+    public var locationKeepsDays: (_ count: Int) -> String = { "Keep \($0) \($0 == 1 ? "day" : "days")" }
+    /// `location.retention_for_this_system`
+    public var retentionForThisSystem = "Retention for this system"
+    /// `location.retention_for_location`
+    public var retentionFor: (_ name: String) -> String = { "Retention for \($0)" }
+
+    // MARK: The emergency kit (`emergency_kit_file.*`)
+
+    /// The words of the file with the encryption key.
+    public var emergencyKit = BackupEmergencyKitWords()
+
+    public init() {}
 
     /// A type of backup, in words.
     public func name(of type: BackupType) -> String {

@@ -18,6 +18,8 @@ public enum SystemPagesRoute: Equatable, Sendable {
     case backupDetails(id: String)
     /// `/config/backup/settings`: the automatic backups' settings.
     case backupSettings
+    /// `/config/backup/app-update-backups`: what is backed up before an app's update.
+    case backupAppUpdates
     /// `/config/backup/location/<agent>`: one location's settings.
     case backupLocation(agentId: String)
 
@@ -93,6 +95,7 @@ public enum SystemPagesRoute: Equatable, Sendable {
         case let .backups(query): query.address("/config/backup/backups")
         case let .backupDetails(id): "/config/backup/details/\(Self.encoded(id))"
         case .backupSettings: "/config/backup/settings"
+        case .backupAppUpdates: "/config/backup/app-update-backups"
         case let .backupLocation(agentId): "/config/backup/location/\(Self.encoded(agentId))"
         case .general: "/config/general"
         case let .logs(query): query.address("/config/logs")
@@ -129,6 +132,7 @@ public enum SystemPagesRoute: Equatable, Sendable {
         case "/config/backup", "/config/backup/overview": .backupOverview
         case "/config/backup/backups": .backups(query)
         case "/config/backup/settings": .backupSettings
+        case "/config/backup/app-update-backups": .backupAppUpdates
         case "/config/general": .general
         case "/config/logs": .logs(query)
         case "/config/repairs": query["dialog"] == "system-health" ? .systemInformation : nil
