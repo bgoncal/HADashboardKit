@@ -112,6 +112,10 @@ struct TVEntityTile {
         }
     }
 
+    var domain: Domain? {
+        Domain(rawValue: DashboardEntityState.domain(of: entity))
+    }
+
     private static let rowWithoutToggle = "simple-entity"
 
     /// What selecting the tile does: what a tap on its icon does in the browser.

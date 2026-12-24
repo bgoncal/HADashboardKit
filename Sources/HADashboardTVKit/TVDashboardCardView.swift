@@ -56,6 +56,16 @@ struct TVDashboardCardView: View {
             TVMediaCardView(card: media, entity: states.observable(for: media.entity))
         case let .pictureEntity(picture):
             TVPictureEntityCardView(card: picture, entity: states.observable(for: picture.entity))
+        case let .picture(picture):
+            TVPictureCardView(card: picture, entity: states.observable(for: picture.imageEntity ?? ""))
+        case let .pictureGlance(glance):
+            TVPictureGlanceCardView(
+                card: glance,
+                entity: states.observable(for: glance.entity ?? ""),
+                imageEntity: states.observable(for: glance.imageEntity ?? "")
+            )
+        case let .pictureElements(picture):
+            TVPictureElementsCardView(card: picture, states: states)
         case let .area(area):
             let registered = context.hass.area(area.area)
             TVAreaCardView(
@@ -84,6 +94,36 @@ struct TVDashboardCardView: View {
             )
         case let .toggleGroup(group):
             TVToggleGroupCardView(card: group, states: states)
+        case let .historyGraph(graph):
+            TVHistoryGraphCardView(card: graph)
+        case let .statisticsGraph(graph):
+            TVStatisticsGraphCardView(card: graph)
+        case let .statistic(statistic):
+            TVStatisticCardView(
+                card: statistic,
+                config: card.raw,
+                entity: states.observable(for: statistic.entity)
+            )
+        case let .distribution(distribution):
+            TVDistributionCardView(card: distribution, states: states)
+        case let .calendar(calendar):
+            TVCalendarCardView(card: calendar)
+        case let .todoList(todo):
+            TVTodoListCardView(card: todo, entity: states.observable(for: todo.entity ?? ""))
+        case let .timerList(timers):
+            TVTimerListCardView(card: timers, entity: states.observable(for: timers.entity ?? ""))
+        case let .date(date):
+            TVDateCardView(card: date)
+        case let .map(map):
+            TVMapCardView(card: map, states: states)
+        case let .logbook(logbook):
+            TVLogbookCardView(card: logbook)
+        case let .entityFilter(filter):
+            TVEntityFilterCardView(card: filter, raw: card.raw, states: states)
+        case let .iframe(iframe):
+            TVIframeCardView(card: iframe)
+        case let .error(error):
+            TVErrorCardView(card: error)
         case .clock:
             TVClockCardView()
         case let .conditional(conditional):

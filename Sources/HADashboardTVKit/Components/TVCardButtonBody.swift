@@ -9,6 +9,7 @@ struct TVCardButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let fill: Color?
     let cornerRadius: CGFloat
+    var focus = TVCardFocus.light
 
     var body: some View {
         TVCardSurface(
@@ -16,7 +17,8 @@ struct TVCardButtonBody: View {
             isFocused: isFocused,
             isPressed: configuration.isPressed,
             fill: fill,
-            cornerRadius: cornerRadius
+            cornerRadius: cornerRadius,
+            focus: focus
         )
     }
 }

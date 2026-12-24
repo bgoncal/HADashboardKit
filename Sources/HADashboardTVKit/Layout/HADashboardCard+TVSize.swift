@@ -28,6 +28,14 @@ extension HADashboardCard {
         return nil
     }
 
+    /// Whether it is always one row high.
+    var isOneRowTile: Bool {
+        if case .conditional = content {
+            return false
+        }
+        return isTile
+    }
+
     private static let minimumColumns = 6
 
     /// Whether the card is drawn as a tile.
@@ -46,9 +54,15 @@ extension HADashboardCard {
 
     private var defaultTVColumns: Int {
         switch content {
+        // A month needs the screen; a list of events reads as any other list.
+        case let .calendar(calendar) where !calendar.isList:
+            return TVDashboardMetrics.columns
         case .clock, .date, .statistic:
             return Self.minimumColumns
-        case .markdown, .emptyState, .verticalStack, .horizontalStack, .grid, .starting, .recoveryMode, .glance:
+        case .entityFilter, .pictureElements, .markdown, .emptyState, .verticalStack, .horizontalStack, .grid,
+             .starting,
+             .recoveryMode,
+             .glance:
             return TVDashboardMetrics.columns
         default:
             return isTile ? Self.minimumColumns : TVDashboardMetrics.sectionColumns

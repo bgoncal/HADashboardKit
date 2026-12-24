@@ -36,7 +36,7 @@ struct PictureElementsPlacementTests {
                 entity: light.ceiling
         """)?.elements ?? []
         let context = DashboardPreviewFixtures.context.conditionContext(viewColumns: 1)
-        let visible = DashboardPictureElementsCardView.visible(elements, context: context)
+        let visible = elements.visible(in: context)
         #expect(visible.map(\.type) == ["icon", "state-icon"])
     }
 
