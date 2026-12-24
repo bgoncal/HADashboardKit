@@ -5,7 +5,8 @@ import SwiftUI
 /// The editor of an automation or a script (`ha-automation-editor`, `ha-script-editor`), under
 /// the system's bar: what is wrong at the top, then its lists of triggers, conditions and actions
 /// (a script's sequence and fields), or the blueprint it is made from with its inputs, or the
-/// whole as YAML. The bar saves; its menu has what the frontend's has.
+/// whole as YAML. A block is edited in the inspector, beside the lists where there is room. The
+/// bar saves; its menu has what the frontend's has.
 struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +17,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     /// Whether it is pushed on a stack rather than the root of a sheet.
     private let isPushed: Bool
     @State private var showsYAML = false
+    /// The block edited in the inspector.
+    @State private var focus: DashboardAutomationFocus
     /// Why the name is being asked, while it is.
     @State private var naming: DashboardAutomationNaming?
     @State private var changesMode = false
@@ -33,9 +36,16 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @State private var copy: HADashboardValue?
     @State private var showsCopy = false
 
-    init(host: Host, kind: ConfigAutomationKind, source: DashboardEditorSource, isPushed: Bool = true) {
+    init(
+        host: Host,
+        kind: ConfigAutomationKind,
+        source: DashboardEditorSource,
+        isPushed: Bool = true,
+        focus: DashboardAutomationFocus = DashboardAutomationFocus()
+    ) {
         self.host = host
         self.isPushed = isPushed
+        _focus = State(initialValue: focus)
         _model = StateObject(wrappedValue: DashboardAutomationEditorModel(kind: kind, source: source) { request in
             await host.automations(request)
         })
@@ -76,6 +86,9 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 native
             }
         }
+        .modifier(DashboardAutomationInspectorModifier(focus: $focus) { block in
+            blockEditor(block)
+        })
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         // Without its button there is no swipe back either, which would drop the changes unasked.
@@ -265,12 +278,10 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 title: header(list.kind),
                 help: isScript ? nil : help(list.kind),
                 kind: list.kind,
-                elements: Binding(
-                    get: { model.config[list: list.key] },
-                    set: { model.config[list: list.key] = $0 }
-                ),
+                elements: elements(list.key),
                 isReadOnly: model.isReadOnly,
-                target: add?.kind == list.kind ? add : nil
+                target: add?.kind == list.kind ? add : nil,
+                inspector: DashboardAutomationInspectorModifier<EmptyView>.isAvailable ? ($focus, list.key) : nil
             )
         }
         if isScript {
@@ -278,6 +289,32 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 fields: Binding(get: { model.config.scriptFields }, set: { model.config.scriptFields = $0 }),
                 isReadOnly: model.isReadOnly
             )
+        }
+    }
+
+    private func elements(_ list: String) -> Binding<[HADashboardValue]> {
+        Binding(
+            get: { model.config[list: list] },
+            set: { model.config[list: list] = $0 }
+        )
+    }
+
+    /// The editor of the block in focus, as the inspector's first screen.
+    @ViewBuilder
+    private func blockEditor(_ block: DashboardAutomationFocus.Block) -> some View {
+        if let kind = model.config.lists.first(where: { $0.key == block.list })?.kind {
+            DashboardAutomationElementEditor(
+                host: host,
+                kind: kind,
+                value: DashboardAutomationBindings.block(elements(block.list), at: block.index, kind: kind),
+                isReadOnly: model.isReadOnly,
+                onDelete: {
+                    model.config[list: block.list].remove(at: block.index)
+                    focus.removed(at: block.index, from: block.list)
+                },
+                onClose: { focus.close() }
+            )
+            .modifier(host.surroundings())
         }
     }
 
@@ -406,6 +443,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         }
         .disabled(entity == nil)
         Button {
+            focus.close()
             showsTraces = true
         } label: {
             Label(editor.showTrace, systemSymbol: .pointTopleftDownCurvedtoPointBottomrightUp)
@@ -437,6 +475,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         .disabled(model.blueprintConfig != nil || (!model.isReadOnly && model.id == nil))
         if model.config.blueprint != nil {
             Button {
+                focus.close()
                 Task { await model.takeControl() }
             } label: {
                 Label(editor.takeControl, systemSymbol: .docBadgeGearshape)
@@ -444,6 +483,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             .disabled(model.isReadOnly)
         }
         Button {
+            focus.close()
             showsYAML.toggle()
         } label: {
             Label(showsYAML ? editor.editUI : editor.editYAML, systemSymbol: .listBullet)
@@ -511,6 +551,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         case .leave:
             dismiss()
         case .webEditor:
+            focus.close()
             let address = model.webAddress
             webSource = AutomationsRoute(address: address).flatMap(DashboardEditorSource.init(automation:))
             webAddress = address
@@ -574,6 +615,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     }
 
     private func openCopy(keepingAlias: Bool) {
+        focus.close()
         copy = model.config.duplicate(keepingAlias: keepingAlias)
         showsCopy = true
     }

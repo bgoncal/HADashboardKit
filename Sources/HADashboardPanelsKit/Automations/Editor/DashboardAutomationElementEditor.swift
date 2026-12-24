@@ -1,11 +1,11 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The editor of one trigger, condition or action, pushed from its row (the frontend's sidebar
-/// for a row): the form of its type, or its YAML when it has none or the user asks for it, and
-/// what every row has: a name, and for a trigger its id, for an action whether an error stops
-/// the ones after it. The bar's menu runs an action or tests a condition, switches to YAML,
-/// disables and deletes.
+/// The editor of one trigger, condition or action, in the inspector or pushed from its row (the
+/// frontend's sidebar for a row): the form of its type, or its YAML when it has none or the user
+/// asks for it, and what every row has: a name, and for a trigger its id, for an action whether an
+/// error stops the ones after it. The bar's menu runs an action or tests a condition, switches to
+/// YAML, disables and deletes.
 struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +15,8 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
     @Binding var value: HADashboardValue
     let isReadOnly: Bool
     let onDelete: () -> Void
+    /// Closes the inspector it is the first screen of; `nil` where it is pushed.
+    var onClose: (() -> Void)?
     @State private var showsYAML = false
     @State private var outcome: Outcome?
 
@@ -57,6 +59,11 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
         .navigationTitle(typeName(element))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton(alternativeAction: onClose)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     menu(element)
@@ -162,7 +169,10 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
                 )
             }
             Button(role: .destructive) {
-                dismiss()
+                // The inspector closes with its block; dismissing from there would leave the page.
+                if onClose == nil {
+                    dismiss()
+                }
                 onDelete()
             } label: {
                 Label(strings.editor.delete, systemSymbol: .trash)

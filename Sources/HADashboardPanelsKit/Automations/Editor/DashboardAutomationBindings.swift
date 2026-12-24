@@ -67,6 +67,16 @@ enum DashboardAutomationBindings {
         )
     }
 
+    /// One block of a list as its editor edits it: a condition, with its shorthand written out.
+    static func block(
+        _ list: Binding<[HADashboardValue]>,
+        at index: Int,
+        kind: AutomationElementKind
+    ) -> Binding<HADashboardValue> {
+        let element = element(list, at: index)
+        return kind == .condition ? condition(element) : element
+    }
+
     /// An element's own keys as a form edits them: durations written as text shown as their parts,
     /// and only what the form changed written back.
     static func form(_ value: Binding<HADashboardValue>) -> Binding<[String: HADashboardValue]> {
