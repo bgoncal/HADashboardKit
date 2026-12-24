@@ -28,9 +28,7 @@ struct DashboardTimerListCreateSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(context.strings.cancel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.start) {

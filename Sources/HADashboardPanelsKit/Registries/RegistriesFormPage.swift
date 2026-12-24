@@ -7,8 +7,9 @@ import SwiftUI
 /// for something that exists, the button that deletes it after asking.
 ///
 /// It is shown in a navigation stack of its own, in a sheet (``SwiftUICore/View/registriesSheet``),
-/// with "Cancel" in the bar; pushed on a stack (`\.registriesIsPushed`), the stack's back button
-/// is its way out instead. It leaves once the server took the change, and `onDone` is told.
+/// with a close button in the bar, or "Cancel" when it changes what exists; pushed on a stack
+/// (`\.registriesIsPushed`), the stack's back button is its way out instead. It leaves once the
+/// server took the change, and `onDone` is told.
 struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: View>: View {
     @Environment(\.registriesStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +26,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     private let labels: [String: String]
     private let helpers: [String: String]
     private let saveTitle: String
+    private let isNew: Bool
     private let needsChange: Bool
     private let validate: ([String: HADashboardValue]) -> String?
     private let save: ([String: HADashboardValue]) async -> String?
@@ -37,6 +39,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     /// - Parameters:
     ///   - labels: What each field is called, by its name.
     ///   - helpers: What each field is for, by its name.
+    ///   - isNew: Whether the form makes something, rather than changing what exists.
     ///   - needsChange: Whether the save button waits for something to be changed, as the
     ///     frontend's does for what exists.
     ///   - validate: What is wrong with the form before it is sent, `nil` when nothing is.
@@ -51,6 +54,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         labels: [String: String] = [:],
         helpers: [String: String] = [:],
         saveTitle: String,
+        isNew: Bool = false,
         needsChange: Bool = false,
         validate: @escaping ([String: HADashboardValue]) -> String? = { _ in nil },
         save: @escaping ([String: HADashboardValue]) async -> String?,
@@ -71,6 +75,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
         self.labels = labels
         self.helpers = helpers
         self.saveTitle = saveTitle
+        self.isNew = isNew
         self.needsChange = needsChange
         self.validate = validate
         self.save = save
@@ -123,9 +128,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
             // Pushed, the stack's back button is the way out.
             if !isPushed {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.cancel) {
-                        dismiss()
-                    }
+                    DashboardDismissButton(isNew: isNew, cancelTitle: strings.cancel)
                 }
             }
         }
@@ -216,6 +219,7 @@ extension RegistriesFormPage where Header == EmptyView, Footer == EmptyView {
         labels: [String: String] = [:],
         helpers: [String: String] = [:],
         saveTitle: String,
+        isNew: Bool = false,
         needsChange: Bool = false,
         validate: @escaping ([String: HADashboardValue]) -> String? = { _ in nil },
         save: @escaping ([String: HADashboardValue]) async -> String?,
@@ -231,6 +235,7 @@ extension RegistriesFormPage where Header == EmptyView, Footer == EmptyView {
             labels: labels,
             helpers: helpers,
             saveTitle: saveTitle,
+            isNew: isNew,
             needsChange: needsChange,
             validate: validate,
             save: save,
@@ -252,6 +257,7 @@ extension RegistriesFormPage where Footer == EmptyView {
         labels: [String: String] = [:],
         helpers: [String: String] = [:],
         saveTitle: String,
+        isNew: Bool = false,
         needsChange: Bool = false,
         validate: @escaping ([String: HADashboardValue]) -> String? = { _ in nil },
         save: @escaping ([String: HADashboardValue]) async -> String?,
@@ -268,6 +274,7 @@ extension RegistriesFormPage where Footer == EmptyView {
             labels: labels,
             helpers: helpers,
             saveTitle: saveTitle,
+            isNew: isNew,
             needsChange: needsChange,
             validate: validate,
             save: save,
@@ -289,6 +296,7 @@ extension RegistriesFormPage where Footer == EmptyView {
             data: [:],
             labels: RegistriesLabelEditor.labels(RegistriesStrings()),
             saveTitle: "Create",
+            isNew: true,
             save: { _ in nil }
         )
     }

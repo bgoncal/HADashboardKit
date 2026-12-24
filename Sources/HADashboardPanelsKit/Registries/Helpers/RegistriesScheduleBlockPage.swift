@@ -90,9 +90,7 @@ struct RegistriesScheduleBlockPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(strings.cancel) {
-                    dismiss()
-                }
+                DashboardDismissButton(isNew: source == nil, cancelTitle: strings.cancel)
             }
         }
         .interactiveDismissDisabled(draft.isDirty(from: block, source: source))

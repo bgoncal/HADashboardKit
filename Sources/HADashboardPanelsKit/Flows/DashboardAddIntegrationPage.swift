@@ -9,7 +9,6 @@ import SwiftUI
 /// started ended.
 public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @StateObject private var model = DashboardIntegrationPickerModel()
     @State private var query = ""
@@ -49,9 +48,7 @@ public struct DashboardAddIntegrationPage<Host: DashboardPanelsHost>: View {
         .toolbar {
             if brand == nil {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(flowStrings.cancel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
         }

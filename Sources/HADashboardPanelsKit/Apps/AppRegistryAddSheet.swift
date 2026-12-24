@@ -6,7 +6,6 @@ import SwiftUI
 /// refuses it; the password lives only as long as the sheet.
 struct AppRegistryAddSheet: View {
     @Environment(\.dashboardAppsStrings) private var strings
-    @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     /// Adds the login. What the server said went wrong, `nil` once it is added.
     let onAdd: (ContainerRegistryLogin) async -> String?
@@ -51,9 +50,7 @@ struct AppRegistryAddSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isAdding {

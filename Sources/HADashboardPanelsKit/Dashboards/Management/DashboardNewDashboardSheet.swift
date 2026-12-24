@@ -40,9 +40,7 @@ struct DashboardNewDashboardSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(allStrings.common.cancel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
             .alert(strings.strategyWebpageTitle, isPresented: $isConfiguringWebpage) {

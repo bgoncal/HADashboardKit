@@ -43,9 +43,7 @@ struct DashboardBlueprintImportSheet<Host: DashboardAutomationsHost>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(words.cancel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if let result {

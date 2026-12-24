@@ -49,6 +49,7 @@ struct RegistriesZoneEditorPage<Host: DashboardRegistriesHost>: View {
             labels: RegistriesZoneEditor.labels(strings),
             helpers: RegistriesZoneEditor.helpers(strings),
             saveTitle: zone == nil ? strings.create : strings.save,
+            isNew: zone == nil,
             needsChange: true,
             validate: { RegistriesZoneEditor.problem($0, strings: strings) },
             save: { await host.registriesError(RegistriesZoneEditor.request($0, zoneId: zone?.id)) },

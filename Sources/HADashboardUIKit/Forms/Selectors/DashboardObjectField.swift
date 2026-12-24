@@ -69,6 +69,7 @@ struct DashboardObjectField: View {
             .sheet(item: $draft) { draft in
                 DashboardObjectSheet(
                     title: request.label,
+                    isNew: draft.index == nil,
                     fields: fields,
                     data: draft.data,
                     words: words,

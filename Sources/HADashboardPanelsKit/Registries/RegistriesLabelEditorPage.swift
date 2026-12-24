@@ -18,6 +18,7 @@ struct RegistriesLabelEditorPage<Host: DashboardRegistriesHost>: View {
             data: RegistriesLabelEditor.data(of: label),
             labels: RegistriesLabelEditor.labels(strings),
             saveTitle: label == nil ? strings.create : strings.update,
+            isNew: label == nil,
             needsChange: label != nil,
             save: { await host.registriesError(RegistriesLabelEditor.request($0, labelId: label?.labelId)) },
             deletion: label.map { label in

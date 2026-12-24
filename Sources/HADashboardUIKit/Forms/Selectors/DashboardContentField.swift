@@ -138,7 +138,7 @@ struct DashboardContentField: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(words.text("ui.common.cancel")) {
+                    CloseButton {
                         isPicking = false
                     }
                 }

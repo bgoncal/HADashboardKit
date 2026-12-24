@@ -17,7 +17,6 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
 
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     private let entryId: String
     private let onReset: (String?) -> Void
@@ -79,13 +78,7 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                if status == .notStarted {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
-                } else {
-                    CloseButton()
-                }
+                CloseButton()
             }
         }
         .interactiveDismissDisabled(status == .inProgress)

@@ -50,6 +50,7 @@ struct RegistriesHelperEditor<Host: DashboardRegistriesHost>: View {
             labels: RegistriesHelperForm.labels(for: domain, strings: words),
             helpers: RegistriesHelperForm.helpers(for: domain, strings: words),
             saveTitle: isNew ? words.create : words.update,
+            isNew: isNew,
             needsChange: !isNew,
             validate: { data in
                 RegistriesHelperForm.canSave(data, domain: domain, isNew: isNew) ? nil : words.requiredError

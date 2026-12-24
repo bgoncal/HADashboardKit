@@ -56,9 +56,7 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.editor.cancel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
             .task {

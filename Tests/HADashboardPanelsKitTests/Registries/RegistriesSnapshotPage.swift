@@ -73,6 +73,7 @@ enum RegistriesSnapshotPage: String, CaseIterable {
                     data: ["name": "Lighting"],
                     labels: RegistriesLabelEditor.labels(RegistriesStrings()),
                     saveTitle: "Create",
+                    isNew: true,
                     save: { _ in nil },
                     failure: "The name Lighting (lighting) is already in use",
                     header: { _ in EmptyView() },
@@ -122,6 +123,7 @@ enum RegistriesSnapshotPage: String, CaseIterable {
                     labels: RegistriesUserEditor.labels(RegistriesStrings()),
                     helpers: RegistriesUserEditor.helpers(RegistriesStrings()),
                     saveTitle: "Create",
+                    isNew: true,
                     save: { _ in nil }
                 )
             case .userDetails:

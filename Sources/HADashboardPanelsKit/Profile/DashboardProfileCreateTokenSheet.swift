@@ -7,7 +7,6 @@ import UIKit
 /// code.
 struct DashboardProfileCreateTokenSheet: View {
     @Environment(\.dashboardPanelStrings) private var strings
-    @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var token: String?
     @State private var isCreating = false
@@ -78,12 +77,10 @@ struct DashboardProfileCreateTokenSheet: View {
                 : strings.profileAccessTokensCreatedTitle(name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton()
+                }
                 if token == nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(strings.cancelLabel) {
-                            dismiss()
-                        }
-                    }
                     ToolbarItem(placement: .confirmationAction) {
                         if isCreating {
                             ProgressView()
@@ -95,10 +92,6 @@ struct DashboardProfileCreateTokenSheet: View {
                             }
                             .disabled(trimmed.isEmpty || isDuplicate)
                         }
-                    }
-                } else {
-                    ToolbarItem(placement: .cancellationAction) {
-                        CloseButton()
                     }
                 }
             }

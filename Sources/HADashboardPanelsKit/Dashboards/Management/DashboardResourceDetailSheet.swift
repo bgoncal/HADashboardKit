@@ -54,9 +54,7 @@ struct DashboardResourceDetailSheet<Host: DashboardDashboardsHost>: View {
             .interactiveDismissDisabled(isDirty)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(allStrings.common.cancel) {
-                        dismiss()
-                    }
+                    DashboardDismissButton(isNew: resource == nil, cancelTitle: allStrings.common.cancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isSubmitting {

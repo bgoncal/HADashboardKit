@@ -19,6 +19,7 @@ struct RegistriesCategoryEditorPage<Host: DashboardRegistriesHost>: View {
             data: RegistriesCategoryEditor.data(of: category),
             labels: RegistriesCategoryEditor.labels(strings),
             saveTitle: category == nil ? strings.add : strings.save,
+            isNew: category == nil,
             needsChange: category != nil,
             save: { data in
                 let request = RegistriesCategoryEditor.request(data, scope: scope, categoryId: category?.categoryId)

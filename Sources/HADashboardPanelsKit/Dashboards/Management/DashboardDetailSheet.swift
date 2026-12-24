@@ -77,9 +77,7 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
                     }
                 } else {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(allStrings.common.cancel) {
-                            dismiss()
-                        }
+                        DashboardDismissButton(isNew: request.dashboard == nil, cancelTitle: allStrings.common.cancel)
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         if isSubmitting {

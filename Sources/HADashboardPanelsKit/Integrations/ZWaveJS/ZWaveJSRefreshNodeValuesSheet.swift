@@ -15,8 +15,6 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
     }
 
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
-    @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -86,13 +84,7 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                if status == .idle {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
-                } else {
-                    CloseButton()
-                }
+                CloseButton()
             }
         }
         .task {

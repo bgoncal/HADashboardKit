@@ -95,9 +95,7 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(strings.cancel) {
-                    dismiss()
-                }
+                DashboardDismissButton(isNew: model.pipelineId == nil, cancelTitle: strings.cancel)
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(model.pipelineId == nil ? strings.create : strings.update) {

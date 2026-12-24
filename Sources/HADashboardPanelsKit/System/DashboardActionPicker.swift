@@ -5,7 +5,6 @@ import SwiftUI
 /// and description.
 struct DashboardActionPicker: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
-    @Environment(\.dismiss) private var dismiss
     let actions: [ServerAction]
     let onPick: (ServerAction) -> Void
     @State private var search = ""
@@ -36,9 +35,7 @@ struct DashboardActionPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
         }

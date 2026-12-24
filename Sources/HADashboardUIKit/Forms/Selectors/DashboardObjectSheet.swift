@@ -5,6 +5,7 @@ struct DashboardObjectSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var data: [String: HADashboardValue]
     private let title: String
+    private let isNew: Bool
     private let fields: [HADashboardFormField]
     private let words: DashboardFrontendWords
     private let label: (HADashboardFormField) -> String
@@ -13,6 +14,7 @@ struct DashboardObjectSheet: View {
 
     init(
         title: String,
+        isNew: Bool,
         fields: [HADashboardFormField],
         data: [String: HADashboardValue],
         words: DashboardFrontendWords,
@@ -21,6 +23,7 @@ struct DashboardObjectSheet: View {
         onSave: @escaping ([String: HADashboardValue]) -> Void
     ) {
         self.title = title
+        self.isNew = isNew
         self.fields = fields
         _data = State(initialValue: data)
         self.words = words
@@ -44,7 +47,7 @@ struct DashboardObjectSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(words.text("ui.common.cancel")) { dismiss() }
+                    DashboardDismissButton(isNew: isNew, cancelTitle: words.text("ui.common.cancel"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(words.text("ui.common.save")) {
@@ -62,6 +65,7 @@ struct DashboardObjectSheet: View {
 #Preview {
     DashboardObjectSheet(
         title: "Segments",
+        isNew: false,
         fields: HADashboardFormField.fields([["name": "from", "selector": ["number": ["mode": "box"]]]]),
         data: ["from": 10],
         words: .english,

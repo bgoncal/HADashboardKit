@@ -19,6 +19,7 @@ struct RegistriesTagEditorPage<Host: DashboardRegistriesHost>: View {
             labels: RegistriesTagEditor.labels(strings),
             helpers: RegistriesTagEditor.helpers(strings),
             saveTitle: tag == nil ? strings.create : strings.update,
+            isNew: tag == nil,
             needsChange: tag != nil,
             save: { await host.registriesError(RegistriesTagEditor.request($0, tagId: tag?.id)) },
             deletion: tag.map { tag in

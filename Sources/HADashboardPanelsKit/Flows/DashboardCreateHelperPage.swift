@@ -8,7 +8,6 @@ import SwiftUI
 /// It is shown in a navigation stack of its own, in a sheet.
 public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @StateObject private var model = DashboardIntegrationPickerModel()
     @State private var query = ""
@@ -66,9 +65,7 @@ public struct DashboardCreateHelperPage<Host: DashboardPanelsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(flowStrings.cancel) {
-                    dismiss()
-                }
+                CloseButton()
             }
         }
         .navigationDestination(isPresented: Binding(get: { flow != nil }, set: { if !$0 { flow = nil } })) {

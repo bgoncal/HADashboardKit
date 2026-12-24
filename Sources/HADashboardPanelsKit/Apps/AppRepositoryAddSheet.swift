@@ -5,7 +5,6 @@ import SwiftUI
 /// open, with what went wrong, when the Supervisor refuses it.
 struct AppRepositoryAddSheet: View {
     @Environment(\.dashboardAppsStrings) private var strings
-    @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     /// Adds the repository. What the server said went wrong, `nil` once it is added.
     let onAdd: (_ url: String) async -> String?
@@ -34,9 +33,7 @@ struct AppRepositoryAddSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isAdding {

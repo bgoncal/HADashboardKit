@@ -83,6 +83,7 @@ public struct RegistriesUsersPage<Host: DashboardRegistriesHost>: View {
             labels: RegistriesUserEditor.labels(strings),
             helpers: RegistriesUserEditor.helpers(strings),
             saveTitle: strings.create,
+            isNew: true,
             validate: { RegistriesUserEditor.passwordProblem($0, strings: strings) },
             save: { await add($0) },
             onDone: { reloadToken += 1 },

@@ -44,9 +44,7 @@ struct DashboardLogsDownloadSheet<Host: DashboardSystemPagesHost>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.download) {

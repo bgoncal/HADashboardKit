@@ -75,12 +75,11 @@ struct DashboardMoreInfoLightColorSheet: View {
             .interactiveDismissDisabled(color != started)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(context.strings.cancel) {
+                    DashboardDismissButton(isNew: initial == nil, cancelTitle: context.strings.cancel) {
                         // The light goes back to the favourite that stays.
                         if let initial {
                             turnOn(initial)
                         }
-                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {

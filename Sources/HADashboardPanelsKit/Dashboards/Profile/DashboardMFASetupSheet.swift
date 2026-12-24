@@ -7,7 +7,6 @@ import SwiftUI
 /// shows a QR code (an authenticator app's) has it drawn from the address the server gives.
 public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
     @Environment(\.dashboardsStrings) private var strings
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @State private var step: DataEntryFlowStep?
     @State private var data: [String: HADashboardValue] = [:]
@@ -62,13 +61,7 @@ public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
             .interactiveDismissDisabled(isForm && !data.isEmpty)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if isForm || step == nil {
-                        Button(strings.common.cancel) {
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton()
-                    }
+                    CloseButton()
                 }
                 if let step, isForm {
                     ToolbarItem(placement: .confirmationAction) {

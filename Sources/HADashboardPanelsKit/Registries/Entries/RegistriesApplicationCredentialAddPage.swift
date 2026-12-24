@@ -47,6 +47,7 @@ struct RegistriesApplicationCredentialAddPage<Host: DashboardRegistriesHost>: Vi
             data: [:],
             labels: labels,
             saveTitle: strings.entries.credentialAdd,
+            isNew: true,
             validate: { data in
                 RegistriesApplicationCredentialEditor.request(data) == nil ? strings.required : nil
             },

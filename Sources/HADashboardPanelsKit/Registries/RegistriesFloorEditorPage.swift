@@ -23,6 +23,7 @@ struct RegistriesFloorEditorPage<Host: DashboardRegistriesHost>: View {
                     labels: RegistriesFloorEditor.labels(strings),
                     helpers: RegistriesFloorEditor.helpers(strings),
                     saveTitle: floorId == nil ? strings.create : strings.save,
+                    isNew: floorId == nil,
                     needsChange: floorId != nil,
                     save: { await save($0) },
                     onDone: onDone,

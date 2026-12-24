@@ -19,6 +19,7 @@ struct RegistriesPersonEditorPage<Host: DashboardRegistriesHost>: View {
             labels: RegistriesPersonEditor.labels(strings),
             helpers: RegistriesPersonEditor.helpers(strings),
             saveTitle: person == nil ? strings.create : strings.update,
+            isNew: person == nil,
             needsChange: person != nil,
             save: { await host.registriesError(RegistriesPersonEditor.request($0, person: person)) },
             deletion: person.map { person in

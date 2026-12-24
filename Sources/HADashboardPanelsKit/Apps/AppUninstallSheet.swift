@@ -5,7 +5,6 @@ import SwiftUI
 /// what is deleted with it, and whether its configuration folder goes too.
 struct AppUninstallSheet: View {
     @Environment(\.dashboardAppsStrings) private var strings
-    @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     let name: String
     let onUninstall: (_ removesConfiguration: Bool) -> Void
@@ -32,9 +31,7 @@ struct AppUninstallSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
         }

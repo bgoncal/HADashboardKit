@@ -50,7 +50,7 @@ struct DashboardEnergyRangeSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.cancelLabel) { dismiss() }
+                    CloseButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.historyRangeSelect) {

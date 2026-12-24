@@ -5,7 +5,6 @@ import SwiftUI
 /// steps: what it holds, then its name and where it is kept. `onCreate` is handed what
 /// `backup/generate` is sent with, and the sheet closes.
 struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
-    @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -63,9 +62,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
                         isChoosingLocations = false
                     }
                 } else {
-                    Button(panelStrings.cancelLabel) {
-                        dismiss()
-                    }
+                    CloseButton()
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
