@@ -46,6 +46,7 @@ public struct TVDashboardView<Header: View>: View {
             // moves under the focus as the guesses are put right.
             VStack(alignment: .leading, spacing: TVDashboardMetrics.sectionSpacing) {
                 header
+                    .onPage()
                 if let title {
                     TVCardText(text: title)
                         .font(.system(size: 57, weight: .bold))

@@ -5,6 +5,7 @@ import SwiftUI
 struct TVHeadingBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
+    @Environment(\.tvIsOnPicture) private var isOnPicture
     @ObservedObject var entity: DashboardEntityObservable
 
     private let badge: HADashboardHeadingEntityBadge
@@ -34,7 +35,7 @@ struct TVHeadingBadgeView: View {
                 }
             }
             .font(.system(size: 27))
-            .foregroundStyle(theme.color(.secondaryText))
+            .foregroundStyle(theme.color(isOnPicture ? .primaryText : .secondaryText))
         }
     }
 }

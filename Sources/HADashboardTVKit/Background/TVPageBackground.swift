@@ -14,8 +14,9 @@ struct TVPageBackground: ViewModifier {
     /// The view's, or the dashboard's for a view that has none.
     let background: HADashboardBackground?
 
-    /// How much of the light of a picture the black over it takes.
-    static let dimming = 0.5
+    /// How much of the light of a picture the black over it takes: enough for white text to be read on a
+    /// picture that is white.
+    static let dimming = 0.55
 
     func body(content: Content) -> some View {
         let page = ThemePage(theme: theme, background: background)
