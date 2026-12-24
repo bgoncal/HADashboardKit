@@ -4,6 +4,7 @@ import SwiftUI
 
 /// The places of a map card on Apple's map: zones as circles, and everything else as a marker.
 struct TVMapView: View {
+    @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardTheme) private var theme
 
     let places: [TVMapPlace]
@@ -21,7 +22,9 @@ struct TVMapView: View {
                         .stroke(place.color, lineWidth: 3)
                 }
                 Annotation(place.name, coordinate: place.coordinate, anchor: .center) {
+                    // The map draws its markers in views of their own, which get nothing of what is around it.
                     TVMapMarker(place: place, size: place.isZone ? markerSize * 0.75 : markerSize)
+                        .environmentObject(context)
                 }
                 .annotationTitles(.hidden)
             }
