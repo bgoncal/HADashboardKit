@@ -74,12 +74,13 @@ struct MarkdownTemplateTests {
                 .rendered("Good morning")
         )
         // The server parses what a template renders to.
-        #expect(DashboardTemplateResult(value: ["result": 42, "listeners": listeners]) == .rendered("42"))
-        #expect(DashboardTemplateResult(value: ["result": 2.5]) == .rendered("2.5"))
-        #expect(DashboardTemplateResult(value: ["result": true]) == .rendered("true"))
-        #expect(DashboardTemplateResult(value: .object(["result": .null])) == .rendered(""))
-        #expect(DashboardTemplateResult(value: ["listeners": listeners]) == .rendered(""))
-        #expect(DashboardTemplateResult(value: ["result": [1, "a"]]) == .rendered("[1,\"a\"]"))
+        #expect(DashboardTemplateResult(value: ["result": 42, "listeners": listeners]) == .rendered("42", type: .number))
+        #expect(DashboardTemplateResult(value: ["result": 2.5]) == .rendered("2.5", type: .number))
+        #expect(DashboardTemplateResult(value: ["result": true]) == .rendered("true", type: .boolean))
+        #expect(DashboardTemplateResult(value: .object(["result": .null])) == .rendered("", type: .unknown))
+        #expect(DashboardTemplateResult(value: ["listeners": listeners]) == .rendered("", type: .unknown))
+        #expect(DashboardTemplateResult(value: ["result": [1, "a"]]) == .rendered("[1,\"a\"]", type: .list))
+        #expect(DashboardTemplateResult(value: ["result": ["a": 1]]) == .rendered("{\"a\":1}", type: .dict))
         #expect(
             DashboardTemplateResult(value: ["error": "UndefinedError: 'x' is undefined", "level": "ERROR"]) ==
                 .error(DashboardTemplateError(message: "UndefinedError: 'x' is undefined", level: .error))
@@ -113,7 +114,17 @@ struct MarkdownTemplateTests {
         #expect(state.error == error)
         state.apply(.error(otherError))
         state.apply(.rendered("Text"))
-        #expect(state == DashboardTemplateState(rendered: "Text", error: otherError))
+        #expect(state.rendered == "Text")
+        #expect(state.type == .string)
+        #expect(state.error == otherError)
+        state.apply(.rendered("4", type: .number))
+        #expect(state.type == .number)
+    }
+
+    @Test func resultTypesAreNamedAsTheTemplateEditorNamesThem() {
+        #expect(DashboardTemplateResultType.allCases.map(\.rawValue) == [
+            "string", "number", "boolean", "list", "dict", "unknown",
+        ])
     }
 
     @Test func errorLevelsAreNamedAsTheServerNamesThem() {

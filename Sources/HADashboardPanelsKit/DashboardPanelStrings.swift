@@ -274,13 +274,12 @@ public final class DashboardPanelStrings {
     public var profileCopied = "Copied to clipboard"
     public var profileCopy = "Copy"
     /// "You are currently logged in as %@."
-    public var profileCurrentUser: (String) -> String = { String(format: "You are currently logged in as %@.", $0) }
     public var profileCustomizeSidebar = "Change the order and hide items from the sidebar"
     public var profileDashboard = "Dashboard"
     public var profileDashboardClimate = "Climate"
     public var profileDashboardDescription = "Pick a default dashboard to show."
     public var profileDashboardEnergy = "Energy"
-    public var profileDashboardHome = "Overview"
+    public var profileDashboardHome = "Home"
     public var profileDashboardLight = "Lights"
     public var profileDashboardLovelace = "Overview"
     public var profileDashboardMaintenance = "Maintenance"
@@ -316,11 +315,11 @@ public final class DashboardPanelStrings {
     public var profileFirstWeekdayDescription = "Choose the starting day for calendars."
     public var profileFormatLanguage = "Auto (use language setting)"
     public var profileFormatSystem = "Use system locale"
-    public var profileGeneral = "General"
     public var profileHelpTranslating = "Help translating"
     public var profileIsOwner = "You are an owner."
     public var profileLanguage = "Language"
     public var profileLocalization = "Localization"
+    public var profileLocalizationDescription = "Language, time zone, date, time, and number formats"
     public var profileLocalizationDetail = """
     These settings are tied to your account and control how dates, times, and numbers are displayed.
     """
@@ -340,6 +339,7 @@ public final class DashboardPanelStrings {
     public var profileNumberFormatNone = "None"
     public var profilePrimaryColor = "Primary color"
     public var profileSecurity = "Security"
+    public var profileSecurityDescription = "Password, multi-factor authentication, and access tokens"
     public var profileSessionsAndroidApp = "Android app"
     /// "The refresh token for '%@' will never expire. …"
     public var profileSessionsConfirmDisableExpirationText: (String) -> String = { String(
@@ -392,13 +392,38 @@ public final class DashboardPanelStrings {
     public var profileSessionsNotUsed = "Has never been used"
     public var profileTheme = "Theme"
     public var profileThemeAuto = "Auto"
+    public var profileThemeCustomColors = "Custom colors"
     public var profileThemeDark = "Dark"
+    /// ""%@" has fixed colors and doesn't switch between light and dark mode."
+    public var profileThemeFixedColors: (String) -> String = { String(
+        format: "\"%@\" has fixed colors and doesn't switch between light and dark mode.",
+        $0
+    ) }
     public var profileThemeLearnMore = "Learn about themes"
     public var profileThemeLight = "Light"
     public var profileThemeMode = "Theme mode"
     public var profileThemeNoThemes = "No themes available."
-    public var profileThemeReset = "Reset"
+    /// ""%@" only has a dark mode."
+    public var profileThemeOnlyDark: (String) -> String = { String(format: "\"%@\" only has a dark mode.", $0) }
+    /// ""%@" only has a light mode."
+    public var profileThemeOnlyLight: (String) -> String = { String(format: "\"%@\" only has a light mode.", $0) }
+    public var profileThemeReset = "Reset colors"
     public var profileThemeSaveFailed = "Unable to save theme settings to your user profile."
+    /// "The accent color is set by "%@"."
+    public var profileThemeSetsAccentColor: (String) -> String = { String(
+        format: "The accent color is set by \"%@\".",
+        $0
+    ) }
+    /// "Both colors are set by "%@"."
+    public var profileThemeSetsBothColors: (String) -> String = { String(
+        format: "Both colors are set by \"%@\".",
+        $0
+    ) }
+    /// "The primary color is set by "%@"."
+    public var profileThemeSetsPrimaryColor: (String) -> String = { String(
+        format: "The primary color is set by \"%@\".",
+        $0
+    ) }
     public var profileThemeUseDefault = "Use default theme"
     public var profileTimeFormat = "Time format"
     public var profileTimeFormat12 = "12 hours (AM/PM)"
@@ -410,7 +435,8 @@ public final class DashboardPanelStrings {
     public var profileTimeZoneLocal: (String) -> String = { String(format: "Use your local time zone (%@)", $0) }
     /// "Use server time zone (%@)"
     public var profileTimeZoneServer: (String) -> String = { String(format: "Use server time zone (%@)", $0) }
-    public var profileUserPreferences = "User preferences"
+    public var profileUserPreferences = "Appearance"
+    public var profileUserPreferencesDescription = "Default dashboard and sidebar"
     public var profileUserPreferencesDetail = """
     The following settings are tied to your account and will persist across all sessions and devices.
     """

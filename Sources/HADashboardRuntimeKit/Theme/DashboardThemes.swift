@@ -16,6 +16,30 @@ public struct DashboardThemes: Equatable, Sendable {
             self.light = light
             self.dark = dark
         }
+
+        public var modeSupport: ThemeModeSupport {
+            switch (light != nil, dark != nil) {
+            case (true, true): .both
+            case (true, false): .light
+            case (false, true): .dark
+            case (false, false): .fixed
+            }
+        }
+
+        /// Whether the theme is drawn dark: a theme with no dark mode is light, and one with only
+        /// a dark mode is dark.
+        public func isDark(preferringDark: Bool) -> Bool {
+            switch modeSupport {
+            case .both: preferringDark
+            case .dark: true
+            case .light, .fixed: false
+            }
+        }
+
+        /// What the theme sets in a mode (`getThemeVariables`).
+        public func variables(isDark: Bool) -> [String: String] {
+            variables.merging((isDark ? dark : light) ?? [:]) { _, new in new }
+        }
     }
 
     public var themes: [String: Theme]

@@ -1,7 +1,7 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The profile's security tab (`ha-profile-section-security`), as sections of the page's list: the
+/// The profile's security page (`ha-profile-section-security`), as sections of the page's list: the
 /// password, for a user who signs in with one Home Assistant keeps, the multi-factor authentication
 /// modules, the sessions, and the long-lived access tokens.
 struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {

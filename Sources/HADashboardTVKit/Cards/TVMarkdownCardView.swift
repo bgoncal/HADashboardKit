@@ -25,7 +25,7 @@ struct TVMarkdownCardView: View {
                 return
             }
             for await result in context.renderTemplate(request) {
-                if case let .rendered(text) = result {
+                if case let .rendered(text, _) = result {
                     rendered = text
                     context.renderedTemplates[request.cacheKey] = text
                 }

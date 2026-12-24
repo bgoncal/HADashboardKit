@@ -84,6 +84,9 @@ public protocol DashboardPanelsHost: ObservableObject {
     /// The user asked to log out from the profile. The app keeps its servers in its own settings,
     /// so what that means is the host's to decide.
     func logOut()
+    /// Whether ``logOut()`` ends the session, so its button is drawn as one that cannot be undone.
+    /// Not for a host that only leads to where its servers are managed.
+    var isLogOutDestructive: Bool { get }
 
     // MARK: Settings
 
@@ -135,6 +138,10 @@ public protocol DashboardPanelsHost: ObservableObject {
 }
 
 public extension DashboardPanelsHost {
+    var isLogOutDestructive: Bool {
+        true
+    }
+
     func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
         .failure(DashboardPanelError(message: nil))
     }

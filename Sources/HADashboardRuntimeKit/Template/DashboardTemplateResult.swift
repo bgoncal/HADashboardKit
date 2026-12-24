@@ -3,8 +3,8 @@ import Foundation
 /// One message of the server's `render_template` subscription: the template rendered again, or
 /// what went wrong with it.
 public enum DashboardTemplateResult: Equatable, Sendable {
-    /// The text the template rendered to.
-    case rendered(String)
+    /// The text the template rendered to, and what kind of value it is the text of.
+    case rendered(String, type: DashboardTemplateResultType = .string)
     case error(DashboardTemplateError)
 
     /// Reads a message as the server sends it: `{"result": …, "listeners": …}` or
@@ -23,7 +23,8 @@ public enum DashboardTemplateResult: Equatable, Sendable {
               object[Field.result.rawValue] != nil || object[Field.listeners.rawValue] != nil else {
             return nil
         }
-        self = .rendered(Self.text(of: object[Field.result.rawValue] ?? .null))
+        let result = object[Field.result.rawValue] ?? .null
+        self = .rendered(Self.text(of: result), type: DashboardTemplateResultType(of: result))
     }
 
     /// The server parses what a template renders to, so a template that renders a number, a

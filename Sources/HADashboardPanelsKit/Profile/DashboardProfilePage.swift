@@ -1,9 +1,13 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// The user's profile (`ha-panel-profile`), drawn the way the app's settings are: its general and
-/// security tabs as a segmented control over one list, each card of the frontend's a section of it.
-/// The address names the tab it opens on: `/profile/general` or `/profile/security`.
+/// The user's profile (`ha-panel-profile`), drawn the way the app's settings are: who is signed in,
+/// their theme, and rows leading to its other pages. The address names the page it opens on, as
+/// `/profile/security` does. What the frontend keeps per browser has no place in the app and is
+/// left out.
+///
+/// A change is saved to the server at once, the whole value under its key as the frontend saves it,
+/// and the host reads the pages' wording and theme again after it.
 public struct DashboardProfilePage<
     Host: DashboardPanelsHost,
     BarItems: ToolbarContent,
@@ -11,8 +15,10 @@ public struct DashboardProfilePage<
 >: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @StateObject private var model: DashboardProfileModel<Host>
-    @State private var tab: ProfileTab
+    /// Whether the page the address names is open above the first one.
+    @State private var showsAddressedPage: Bool
 
+    private let addressedPage: DashboardProfileSubpage?
     private let title: String
     private let barItems: BarItems
     private let menuItems: MenuItems
@@ -25,7 +31,9 @@ public struct DashboardProfilePage<
         @ToolbarContentBuilder menuItems: () -> MenuItems
     ) {
         self._model = StateObject(wrappedValue: DashboardProfileModel(host: host))
-        self._tab = State(initialValue: ProfileTab(address: address))
+        let addressedPage = DashboardProfileSubpage(address: address)
+        self.addressedPage = addressedPage
+        self._showsAddressedPage = State(initialValue: addressedPage != nil)
         self.title = title
         self.barItems = barItems()
         self.menuItems = menuItems()
@@ -36,25 +44,23 @@ public struct DashboardProfilePage<
             Group {
                 if let user = model.user {
                     HAInsetList {
-                        Section {
-                            Picker(title, selection: $tab) {
-                                Text(strings.profileGeneral).tag(ProfileTab.general)
-                                Text(strings.profileSecurity).tag(ProfileTab.security)
+                        DashboardProfileUserSection(model: model, user: user)
+                        if model.hasLoadedPreferences {
+                            DashboardProfileThemeSections(model: model)
+                        } else {
+                            Section {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity)
                             }
-                            .pickerStyle(.segmented)
-                            .labelsHidden()
                         }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                        switch tab {
-                        case .general:
-                            DashboardProfileGeneralSections(model: model, user: user)
-                        case .security:
-                            DashboardProfileSecuritySections(model: model, user: user)
+                        Section {
+                            ForEach(DashboardProfileSubpage.allCases) { subpage in
+                                DashboardProfileNavigationRow(model: model, subpage: subpage)
+                            }
                         }
                     }
                     .refreshable {
-                        await load(tab)
+                        await load()
                     }
                 } else if model.hasFailed {
                     HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.errorLabel) {}
@@ -69,6 +75,11 @@ public struct DashboardProfilePage<
             .toolbar {
                 barItems
                 menuItems
+            }
+            .navigationDestination(isPresented: $showsAddressedPage) {
+                if let addressedPage {
+                    DashboardProfileSubpageView(model: model, subpage: addressedPage)
+                }
             }
         }
         .alert(
@@ -88,26 +99,18 @@ public struct DashboardProfilePage<
         }
         .modifier(model.host.surroundings())
         .task {
-            await model.loadUser()
-        }
-        .task(id: tab) {
-            await load(tab)
+            await load()
         }
     }
 
-    private func load(_ tab: ProfileTab) async {
-        switch tab {
-        case .general:
-            await model.loadPreferences()
-        case .security:
-            await model.loadUser()
-            await model.loadTokens()
-        }
+    private func load() async {
+        await model.loadUser()
+        await model.loadPreferences()
     }
 }
 
 #Preview {
-    DashboardProfilePage(host: DashboardPanelsPreviewHost(), address: "/profile/general", title: "Profile") {
+    DashboardProfilePage(host: DashboardPanelsPreviewHost(), address: "/profile", title: "Profile") {
         ToolbarItem(placement: .topBarTrailing) {
             Image(systemSymbol: .bell)
         }

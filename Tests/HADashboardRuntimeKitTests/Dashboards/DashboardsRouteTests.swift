@@ -42,8 +42,7 @@ struct DashboardsRouteTests {
         #expect(ProfileSection(address: "/config/profile") == nil)
     }
 
-    @Test func aProfileSectionIsShownOnOneOfThePagesTabs() {
-        #expect(ProfileSection.allCases.map(\.tab) == [.general, .general, .general, .general, .security, .general])
+    @Test func aProfileSectionHasAnAddressAndOnlyTheBrowsersIsNotForAnApp() {
         #expect(ProfileSection.allCases.filter(\.isBrowserOnly) == [.browser])
         #expect(ProfileSection.security.address == "/profile/security")
         #expect(ProfileSection.unknown.address == "/profile/dashboard")

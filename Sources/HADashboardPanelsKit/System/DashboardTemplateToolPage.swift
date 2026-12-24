@@ -76,6 +76,11 @@ public struct DashboardTemplateToolPage<Host: DashboardPanelsHost>: View {
                         .foregroundStyle(error.level.isWarning ? Color.haWarningColor : Color.haErrorColor)
                         .textSelection(.enabled)
                 }
+                if let type = result.type, type != .unknown {
+                    Text("\(strings.templateResultType): \(type.rawValue)")
+                        .haFont(.footnote)
+                        .haTextStyle(.secondary)
+                }
                 if let rendered = result.rendered {
                     Text(rendered)
                         .haFont(.footnote.monospaced())

@@ -7,7 +7,7 @@ import SwiftUI
 /// (`context.perform(.navigate(path:))`), since the page may be another slice's.
 ///
 /// The profile's pages are drawn by ``DashboardProfilePage``, which brings its own navigation
-/// stack and bar items: the host opens it itself, on ``ProfileSection/tab``.
+/// stack and bar items: the host opens it itself, on the address.
 public struct DashboardsRouteView<Host: DashboardDashboardsHost>: View {
     @Environment(\.dashboardsStrings) private var strings
     @ObservedObject private var host: Host

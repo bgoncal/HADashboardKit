@@ -25,13 +25,8 @@ public enum ThemeEngine {
         let name = settings.theme
             ?? (isDark ? themes.defaultDarkTheme : nil)
             ?? themes.defaultTheme
-        // A theme with no dark mode is light, and one with only a dark mode is dark.
         if let theme = themes.themes[name] {
-            if theme.dark == nil {
-                isDark = false
-            } else if theme.light == nil {
-                isDark = true
-            }
+            isDark = theme.isDark(preferringDark: isDark)
         }
         return resolve(themes: themes, themeName: name, settings: settings, isDark: isDark)
     }
@@ -44,41 +39,57 @@ public enum ThemeEngine {
         settings: ThemeSettings? = nil,
         isDark: Bool
     ) -> ResolvedTheme {
+        let isDefault = themeName == DashboardThemes.defaultName
+        let theme = isDefault ? nil : themes.themes[themeName]?.variables(isDark: isDark)
         var rules: [String: String] = isDark ? FrontendThemeDefaults.dark : [:]
-        if themeName == DashboardThemes.defaultName {
-            rules.merge(defaultThemeRules(settings: settings, isDark: isDark)) { _, new in new }
-        } else if let theme = themes.themes[themeName] {
-            rules.merge(theme.variables) { _, new in new }
-            if let mode = isDark ? theme.dark : theme.light {
-                rules.merge(mode) { _, new in new }
+        // The colours a user picked count wherever the theme leaves them open.
+        if isDefault || theme != nil {
+            rules.merge(userColorRules(
+                primary: theme?.setsPrimaryColor == true ? nil : settings?.primaryColor,
+                accent: theme?.setsAccentColor == true ? nil : settings?.accentColor,
+                tintsHeader: isDefault && isDark
+            )) { _, new in new }
+        }
+        if let theme {
+            // A theme that sets the primary colour alone gets the palette that goes with it. Older
+            // themes often use a near black one for the header, which is made lighter for it.
+            if !theme.setsPrimaryPalette, let primary = theme["primary-color"].flatMap(ThemeColor.init(css:)) {
+                rules.merge(primaryPaletteRules(of: primary.normalizedLuminance)) { _, new in new }
             }
+            rules.merge(theme) { _, new in new }
         }
         return ResolvedTheme(name: themeName, isDark: isDark, rules: withRGBVariables(rules))
     }
 
-    /// What the frontend's own theme sets for the colours a user picked.
-    private static func defaultThemeRules(settings: ThemeSettings?, isDark: Bool) -> [String: String] {
+    /// `getUserColorRules`: what the colours a user picked set.
+    private static func userColorRules(primary: String?, accent: String?, tintsHeader: Bool) -> [String: String] {
         var rules: [String: String] = [:]
-        if let primaryHex = settings?.primaryColor, let primary = ThemeColor(css: primaryHex) {
-            if isDark {
-                rules["app-header-background-color"] = blend(primary, ThemeColor(red: 0x12, green: 0x12, blue: 0x12), 8)
+        if let primary, let color = ThemeColor(css: primary) {
+            if tintsHeader {
+                rules["app-header-background-color"] = blend(color, ThemeColor(red: 0x12, green: 0x12, blue: 0x12), 8)
                     .hex
             }
-            let lab = ThemeColorMath.lab(primary)
-            let lightPrimary = ThemeColorMath.color(ThemeColorMath.brighten(lab))
-            rules["primary-color"] = primaryHex
-            rules.merge(ThemeColorMath.palette(of: primary, label: "primary")) { _, new in new }
-            rules["light-primary-color"] = lightPrimary.hex
-            rules["dark-primary-color"] = ThemeColorMath.color(ThemeColorMath.darken(lab)).hex
-            rules["darker-primary-color"] = ThemeColorMath.color(ThemeColorMath.darken(lab, by: 2)).hex
-            rules["text-primary-color"] = textColor(on: primary)
+            let lightPrimary = ThemeColorMath.color(ThemeColorMath.brighten(ThemeColorMath.lab(color)))
+            rules.merge(primaryPaletteRules(of: color)) { _, new in new }
+            rules["primary-color"] = primary
+            rules["text-primary-color"] = textColor(on: color)
             rules["text-light-primary-color"] = textColor(on: lightPrimary)
             rules["state-icon-color"] = rules["dark-primary-color"]
         }
-        if let accentHex = settings?.accentColor, let accent = ThemeColor(css: accentHex) {
-            rules["accent-color"] = accentHex
-            rules["text-accent-color"] = textColor(on: accent)
+        if let accent, let color = ThemeColor(css: accent) {
+            rules["accent-color"] = accent
+            rules["text-accent-color"] = textColor(on: color)
         }
+        return rules
+    }
+
+    /// `getPrimaryPaletteRules`: the shades made from a primary colour.
+    private static func primaryPaletteRules(of primary: ThemeColor) -> [String: String] {
+        let lab = ThemeColorMath.lab(primary)
+        var rules = ThemeColorMath.palette(of: primary, label: "primary")
+        rules["light-primary-color"] = ThemeColorMath.color(ThemeColorMath.brighten(lab)).hex
+        rules["dark-primary-color"] = ThemeColorMath.color(ThemeColorMath.darken(lab)).hex
+        rules["darker-primary-color"] = ThemeColorMath.color(ThemeColorMath.darken(lab, by: 2)).hex
         return rules
     }
 

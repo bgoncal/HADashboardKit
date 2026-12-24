@@ -50,7 +50,13 @@ struct DashboardPanelStringsTests {
     }
 
     @Test func theProfilesStringsPutTheirValuesIn() {
-        #expect(strings.profileCurrentUser("Alex") == "You are currently logged in as Alex.")
+        #expect(strings.profileThemeOnlyLight("Day") == "\"Day\" only has a light mode.")
+        #expect(strings.profileThemeOnlyDark("Night") == "\"Night\" only has a dark mode.")
+        #expect(strings.profileThemeFixedColors("Ocean")
+            == "\"Ocean\" has fixed colors and doesn't switch between light and dark mode.")
+        #expect(strings.profileThemeSetsBothColors("Ocean") == "Both colors are set by \"Ocean\".")
+        #expect(strings.profileThemeSetsPrimaryColor("Ocean") == "The primary color is set by \"Ocean\".")
+        #expect(strings.profileThemeSetsAccentColor("Ocean") == "The accent color is set by \"Ocean\".")
         #expect(strings.profileTimeZoneLocal("Europe/Amsterdam") == "Use your local time zone (Europe/Amsterdam)")
         #expect(strings.profileTimeZoneServer("UTC") == "Use server time zone (UTC)")
         #expect(strings.profileMFAConfirmDisable("Notify") == "Are you sure you want to disable Notify?")

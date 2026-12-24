@@ -8,7 +8,7 @@ struct ProfileTests {
     // MARK: - Vocabularies
 
     @Test func vocabulariesAreNamedAsTheServerAndTheFrontendNameThem() {
-        #expect(ProfileTab.allCases.map(\.rawValue) == ["general", "security"])
+        #expect(ThemeModeSupport.allCases.map(\.rawValue) == ["both", "light", "dark", "none"])
         #expect(RefreshTokenType.allCases.map(\.rawValue) == ["normal", "long_lived_access_token", "unknown"])
         #expect(RefreshTokenClient.allCases.map(\.rawValue) == [
             "https://home-assistant.io/iOS",
@@ -27,16 +27,6 @@ struct ProfileTests {
         #expect(RefreshTokenType(serverValue: "long_lived_access_token") == .longLivedAccessToken)
         #expect(RefreshTokenClient(clientId: "https://example.com/") == .unknown)
         #expect(RefreshTokenClient(clientId: "https://home-assistant.io/android") == .android)
-    }
-
-    @Test func theTabIsTheLastPartOfTheAddress() {
-        #expect(ProfileTab(address: "/profile") == .general)
-        #expect(ProfileTab(address: "/profile/general") == .general)
-        #expect(ProfileTab(address: "/profile/security") == .security)
-        #expect(ProfileTab(address: "/profile/security?edit=1") == .security)
-        #expect(ProfileTab(address: "/profile/unknown") == .general)
-        #expect(ProfileTab(address: nil) == .general)
-        #expect(ProfileTab.security.address == "/profile/security")
     }
 
     @Test func theModeIsTheDarkField() {
@@ -166,33 +156,85 @@ struct ProfileTests {
         let options = ProfileThemeOptions(themes: themes, saved: nil, isDark: false, language: "en")
         #expect(options.names == ["Dusk", "ocean"])
         #expect(options.selection == nil)
+        #expect(options.drawnTheme == "default")
+        #expect(options.showsOptions)
+        #expect(options.modeSupport == .both)
         #expect(options.mode == .auto)
-        #expect(options.showsMode)
-        #expect(options.showsColors)
+        #expect(!options.setsPrimaryColor)
+        #expect(!options.setsAccentColor)
         #expect(options.primaryColor == ProfileThemeOptions.defaultPrimaryColor)
-        #expect(!options.hasChosenColors)
+        #expect(options.accentColor == ProfileThemeOptions.defaultAccentColor)
+        #expect(!options.canResetColors)
     }
 
-    @Test func aThemeWithoutModesHasNeither() {
+    @Test func aThemesModesAreTheOnesOffered() {
         let themes = DashboardThemes(themes: [
-            "ocean": .init(variables: [:]),
             "both": .init(variables: [:], light: [:], dark: [:]),
+            "day": .init(variables: [:], light: [:]),
+            "night": .init(variables: [:], dark: [:]),
+            "ocean": .init(variables: [:]),
         ])
-        let ocean = ProfileThemeOptions(themes: themes, saved: ["theme": "ocean"], isDark: false, language: "en")
-        #expect(ocean.selection == "ocean")
-        #expect(!ocean.showsMode)
-        #expect(!ocean.showsColors)
-        let both = ProfileThemeOptions(
+        func options(_ theme: String) -> ProfileThemeOptions {
+            ProfileThemeOptions(themes: themes, saved: ["theme": .string(theme)], isDark: false, language: "en")
+        }
+        #expect(options("both").modeSupport == .both)
+        #expect(options("both").mode == .auto)
+        #expect(options("day").modeSupport == .light)
+        #expect(options("day").mode == .light)
+        #expect(options("night").modeSupport == .dark)
+        #expect(options("night").mode == .dark)
+        #expect(options("ocean").modeSupport == .fixed)
+        #expect(options("ocean").mode == nil)
+        #expect(options("ocean").selection == "ocean")
+        // A theme the server no longer has.
+        #expect(!options("gone").showsOptions)
+    }
+
+    @Test func aColourTheThemeLeavesOpenCanBeChosenAndReset() {
+        let themes = DashboardThemes(themes: ["both": .init(variables: [:], light: [:], dark: [:])])
+        let options = ProfileThemeOptions(
             themes: themes,
             saved: ["theme": "both", "dark": true, "primaryColor": "#ff0000"],
             isDark: false,
             language: "en"
         )
-        #expect(both.showsMode)
-        #expect(both.mode == .dark)
-        #expect(!both.showsColors)
-        #expect(both.hasChosenColors)
-        #expect(both.primaryColor == ThemeColor(red: 255, green: 0, blue: 0))
+        #expect(options.mode == .dark)
+        #expect(!options.setsPrimaryColor)
+        #expect(options.canResetColors)
+        #expect(options.primaryColor == ThemeColor(red: 255, green: 0, blue: 0))
+    }
+
+    @Test func aColourTheThemeSetsIsShownAndCannotBeChosen() {
+        let themes = DashboardThemes(themes: [
+            "primary": .init(variables: ["primary-color": "#00ff00"]),
+            "accent": .init(variables: ["accent-color": "#0000ff"]),
+            "palette": .init(variables: ["ha-color-primary-40": "#102030"]),
+            "dark only": .init(variables: [:], light: [:], dark: ["primary-color": "#445566"]),
+        ])
+        func options(_ theme: String, isDark: Bool = false) -> ProfileThemeOptions {
+            ProfileThemeOptions(
+                themes: themes,
+                saved: ["theme": .string(theme), "primaryColor": "#ff0000"],
+                isDark: isDark,
+                language: "en"
+            )
+        }
+        let primary = options("primary")
+        #expect(primary.setsPrimaryColor)
+        #expect(!primary.setsAccentColor)
+        #expect(primary.primaryColor == ThemeColor(red: 0, green: 255, blue: 0))
+        #expect(!primary.canResetColors)
+
+        let accent = options("accent")
+        #expect(!accent.setsPrimaryColor)
+        #expect(accent.setsAccentColor)
+        #expect(accent.accentColor == ThemeColor(red: 0, green: 0, blue: 255))
+        #expect(accent.canResetColors)
+
+        #expect(options("palette").setsPrimaryColor)
+        #expect(options("palette").primaryColor == ThemeColor(red: 16, green: 32, blue: 48))
+        #expect(!options("dark only").setsPrimaryColor)
+        #expect(options("dark only", isDark: true).setsPrimaryColor)
     }
 
     @Test func theDefaultThemeHasAModeWhenTheServerHasOneForEach() {
@@ -202,9 +244,12 @@ struct ProfileTests {
             defaultDarkTheme: "night"
         )
         // "Use default theme", chosen.
-        #expect(ProfileThemeOptions(themes: themes, saved: ["theme": ""], isDark: true, language: "en").showsMode)
+        let chosen = ProfileThemeOptions(themes: themes, saved: ["theme": ""], isDark: true, language: "en")
+        #expect(chosen.modeSupport == .both)
+        #expect(chosen.drawnTheme == "night")
         // Never chosen.
-        #expect(!ProfileThemeOptions(themes: themes, saved: nil, isDark: true, language: "en").showsMode)
+        let never = ProfileThemeOptions(themes: themes, saved: nil, isDark: true, language: "en")
+        #expect(never.modeSupport == .fixed)
     }
 
     @Test func aPrimaryColourIsKeptReadable() {

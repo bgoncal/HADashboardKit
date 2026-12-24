@@ -27,6 +27,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case mediaBrowser = "media-browser"
     case mediaBrowserFolder = "media-browser-folder"
     case profileGeneral = "profile-general"
+    case profileAppearance = "profile-appearance"
+    case profileLocalization = "profile-localization"
     case profileSecurity = "profile-security"
     case system
     case systemGeneral = "system-general"
@@ -106,14 +108,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             } menuItems: {
                 Self.menuItems
             }
-        case .profileGeneral:
-            DashboardProfilePage(host: host, address: "/profile/general", title: "Profile") {
-                Self.barItems
-            } menuItems: {
-                Self.menuItems
-            }
-        case .profileSecurity:
-            DashboardProfilePage(host: host, address: "/profile/security", title: "Profile") {
+        case .profileGeneral, .profileAppearance, .profileLocalization, .profileSecurity:
+            DashboardProfilePage(host: host, address: profileAddress, title: "Profile") {
                 Self.barItems
             } menuItems: {
                 Self.menuItems
@@ -290,7 +286,7 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     private static func rendering(_ host: DashboardPanelsPreviewHost) -> DashboardPanelsPreviewHost {
         host.context.renderTemplate = { _ in
             AsyncStream { continuation in
-                continuation.yield(.rendered("The temperature is 25 °C.\n\nThe sun rose 6 hours ago."))
+                continuation.yield(.rendered("The temperature is 25 °C.\n\nThe sun rose 6 hours ago.", type: .string))
                 continuation.finish()
             }
         }
@@ -311,10 +307,20 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
         )
     }
 
+    /// The address of the profile's page.
+    private var profileAddress: String {
+        switch self {
+        case .profileAppearance: "/profile/preferences"
+        case .profileLocalization: "/profile/localization"
+        case .profileSecurity: "/profile/security"
+        default: "/profile"
+        }
+    }
+
     /// How much of the page is drawn: a phone's screen, or all of a long settings page.
     var size: CGSize {
         switch self {
-        case .profileGeneral: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1800)
+        case .profileGeneral: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1000)
         case .profileSecurity: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1600)
         case .systemAbout, .systemStorage, .toolsActions, .toolsTemplate, .toolsEvents:
             CGSize(width: PanelSnapshotRenderer.phone.width, height: 1200)

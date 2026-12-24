@@ -112,6 +112,71 @@ struct ThemeEngineTests {
         #expect(dark.color(of: "primary-background-color")?.hex == "#0a1a2a")
     }
 
+    @Test func aThemesPrimaryColourGivesItsPalette() {
+        let picked = ThemeEngine.appTheme(
+            themes: DashboardThemes(),
+            settings: ThemeSettings(primaryColor: "#ff9800"),
+            prefersDark: false
+        )
+        let palette = [
+            "light-primary-color", "dark-primary-color", "darker-primary-color",
+            "ha-color-primary-5", "ha-color-primary-40", "ha-color-primary-95",
+        ]
+        let themes = DashboardThemes(themes: [
+            "Sunset": .init(variables: ["primary-color": "#ff9800", "dark-primary-color": "#010203"]),
+            "Header": .init(variables: ["primary-color": "#101010"]),
+            "Steps": .init(variables: ["primary-color": "#ff9800", "ha-color-primary-40": "#010203"]),
+        ])
+        let sunset = ThemeEngine.resolve(themes: themes, themeName: "Sunset", isDark: false)
+        for name in palette where name != "dark-primary-color" {
+            #expect(sunset.rules[name] == picked.rules[name], "\(name)")
+        }
+        // What the theme says itself wins.
+        #expect(sunset.rules["dark-primary-color"] == "#010203")
+        // The colours on it are the theme's to say.
+        #expect(sunset.rules["text-primary-color"] == nil)
+
+        // A near black one, as older themes have for their header, is made lighter for the palette.
+        let header = ThemeEngine.resolve(themes: themes, themeName: "Header", isDark: false)
+        #expect(header.rules["primary-color"] == "#101010")
+        let lighter = ThemeEngine.appTheme(
+            themes: DashboardThemes(),
+            settings: ThemeSettings(primaryColor: ThemeColor(red: 16, green: 16, blue: 16).normalizedLuminance.hex),
+            prefersDark: false
+        )
+        #expect(header.rules["ha-color-primary-40"] == lighter.rules["ha-color-primary-40"])
+
+        // A theme with steps of its own palette keeps to them.
+        let steps = ThemeEngine.resolve(themes: themes, themeName: "Steps", isDark: false)
+        #expect(steps.rules["ha-color-primary-40"] == "#010203")
+        #expect(steps.rules["ha-color-primary-95"] == nil)
+    }
+
+    @Test func colorsPickedCountWhereTheThemeLeavesThemOpen() {
+        let themes = DashboardThemes(themes: [
+            "Open": .init(variables: ["card-background-color": "#eeeeee"]),
+            "Primary": .init(variables: ["primary-color": "#0b5394"]),
+            "Accent": .init(variables: ["accent-color": "#0b5394"]),
+        ])
+        func rules(_ theme: String) -> [String: String] {
+            ThemeEngine.appTheme(
+                themes: themes,
+                settings: ThemeSettings(theme: theme, primaryColor: "#ff5722", accentColor: "#3f51b5"),
+                prefersDark: false
+            ).rules
+        }
+        #expect(rules("Open")["primary-color"] == "#ff5722")
+        #expect(rules("Open")["accent-color"] == "#3f51b5")
+        #expect(rules("Open")["card-background-color"] == "#eeeeee")
+        #expect(rules("Primary")["primary-color"] == "#0b5394")
+        #expect(rules("Primary")["accent-color"] == "#3f51b5")
+        #expect(rules("Accent")["primary-color"] == "#ff5722")
+        #expect(rules("Accent")["accent-color"] == "#0b5394")
+        #expect(rules("Accent")["text-accent-color"] == nil)
+        // A theme the server does not have takes no colours.
+        #expect(rules("Gone")["primary-color"] == nil)
+    }
+
     @Test func whichThemeAndModeFollowTheUserTheServerAndTheTheme() {
         // Nothing chosen: the server's default, and its dark default in dark mode.
         #expect(ThemeEngine.appTheme(themes: themes, settings: nil, prefersDark: false).name == "default")

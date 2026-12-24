@@ -651,6 +651,8 @@ public struct DashboardSystemStrings {
     public var templateResult = "Result"
     /// `ui.panel.config.tools.tabs.templates.result_placeholder`
     public var templateResultPlaceholder = "Your template result will appear here."
+    /// `ui.panel.config.tools.tabs.templates.result_type`
+    public var templateResultType = "Result type"
     /// `ui.panel.config.tools.tabs.templates.reset`
     public var templateReset = "Reset to demo template"
     /// `ui.panel.config.tools.tabs.events.description`

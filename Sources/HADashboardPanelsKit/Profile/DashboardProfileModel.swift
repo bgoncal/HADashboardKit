@@ -70,7 +70,7 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
         }
     }
 
-    /// What the general tab shows: the user's data, the themes and the dashboards.
+    /// What every page but security shows: the user's data, the themes and the dashboards.
     func loadPreferences() async {
         async let language = host.profile(.userData(.language))
         async let theme = host.profile(.userData(.theme))
@@ -95,7 +95,7 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
         }
     }
 
-    // MARK: - General
+    // MARK: - Preferences
 
     /// Saves a change, at once or once it has stood still for a moment (a colour being dragged),
     /// and puts back what the server holds when it turns it down.

@@ -15,6 +15,9 @@ public enum ProfileSection: String, CaseIterable, Hashable, Sendable {
     case security
     case unknown
 
+    /// The panel the profile is served under.
+    public static let panel = "profile"
+
     /// The address `/profile/general` is this package's own older spelling of the first page.
     public static let generalAlias = "general"
 
@@ -23,7 +26,7 @@ public enum ProfileSection: String, CaseIterable, Hashable, Sendable {
     public init?(address: String) {
         let end = address.firstIndex { $0 == "?" || $0 == "#" } ?? address.endIndex
         let parts = address[..<end].split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-        guard parts.first == ProfileTab.panel else {
+        guard parts.first == Self.panel else {
             return nil
         }
         guard parts.count > 1 else {
@@ -35,13 +38,7 @@ public enum ProfileSection: String, CaseIterable, Hashable, Sendable {
 
     /// The page's address on the server.
     public var address: String {
-        "/" + ProfileTab.panel + "/" + (self == .unknown ? Self.dashboard : self).rawValue
-    }
-
-    /// The tab of this package's profile page that holds what the page shows: everything but
-    /// security is on its general tab.
-    public var tab: ProfileTab {
-        self == .security ? .security : .general
+        "/" + Self.panel + "/" + (self == .unknown ? Self.dashboard : self).rawValue
     }
 
     /// Whether a native app has anything to show for the page.
