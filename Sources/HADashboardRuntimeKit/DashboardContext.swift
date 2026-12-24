@@ -65,6 +65,13 @@ public final class DashboardContext: ObservableObject {
     /// `recorder/get_statistics_metadata`. Set by whoever hosts the dashboard.
     public var loadStatisticsMetadata: (_ statisticIds: [String]) async
         -> [String: DashboardStatisticMetadata] = { _ in [:] }
+    /// What the energy dashboard is set up to read, as of the last time the dashboard was generated.
+    @Published public var energyPreferences = EnergyDashboardPreferences()
+    /// The currency the server counts costs in: `EUR`.
+    public var currency: String?
+    /// Reads what the energy integration adds to the preferences (`energy/info`). Set by whoever hosts the
+    /// dashboard; read by the energy cards.
+    public var loadEnergyInfo: () async -> EnergyInfo = { EnergyInfo() }
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }

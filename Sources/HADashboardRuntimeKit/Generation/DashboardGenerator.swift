@@ -40,6 +40,10 @@ public final class DashboardGenerator {
             wording: data.wording(fallbackLanguage: fallbackLanguage)
         )
         context.themes = data.themes
+        context.currency = data.currency
+        if context.energyPreferences != data.energy {
+            context.energyPreferences = data.energy
+        }
         if context.panels != data.panelsByPath {
             context.panels = data.panelsByPath
         }

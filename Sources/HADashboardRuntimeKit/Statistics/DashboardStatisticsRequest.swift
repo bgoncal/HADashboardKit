@@ -13,19 +13,23 @@ public struct DashboardStatisticsRequest: Equatable, Sendable {
     public let period: HADashboardStatisticsGraphPeriod
     /// Which figures to read of each period.
     public let types: [HADashboardStatisticType]
+    /// The units to answer in, by the kind of unit (`energy`, `power`). Empty for those they are kept in.
+    public let units: [String: String]
 
     public init(
         statisticIds: [String],
         start: Date,
         end: Date? = nil,
         period: HADashboardStatisticsGraphPeriod,
-        types: [HADashboardStatisticType]
+        types: [HADashboardStatisticType],
+        units: [String: String] = [:]
     ) {
         self.statisticIds = statisticIds
         self.start = start
         self.end = end
         self.period = period
         self.types = types
+        self.units = units
     }
 
     /// The command's fields, as the frontend's `fetchStatistics` sends them.
@@ -38,6 +42,9 @@ public struct DashboardStatisticsRequest: Equatable, Sendable {
         ]
         if let end {
             message["end_time"] = .string(Self.timestamp(end))
+        }
+        if !units.isEmpty {
+            message["units"] = .object(units.mapValues { .string($0) })
         }
         return message
     }
