@@ -41,6 +41,8 @@ television's, in the user's language.
 - **What has focus is the opposite of the page** (`ResolvedTheme.focusFill`): white on a dark theme, nearly
   black on a light one, whose cards are white already. Cards of a light theme have a thin line around them
   (`TVCardBackground`).
+- **The area the television is in** can be given to the home (`TVFeaturedArea`), which shows it under the
+  summaries in two rows at most, from each kind of thing in turn.
 - **A picture keeps its look in focus** and gets a border (`TVCardFocus.border`), where a tile turns light.
   What is on a picture is a `TVPictureControl`, whose name is in a bubble over it while it has focus.
 - **A graph is one stop.** Every graph card makes a `TVGraph` of what the server answers and hands it to
