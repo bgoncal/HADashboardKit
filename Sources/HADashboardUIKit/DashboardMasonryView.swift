@@ -1,0 +1,45 @@
+import SwiftUI
+
+/// A masonry view: its cards flowed into as many columns as fit, by the frontend's rules.
+struct DashboardMasonryView: View {
+    @EnvironmentObject private var context: DashboardContext
+
+    let view: HADashboardView
+    let width: CGFloat
+
+    var body: some View {
+        let cards = view.cards.filter { !$0.isDisabled }
+        let count = HADashboardMasonry.columnCount(width: width, cardCount: cards.count)
+        let columns = HADashboardMasonry.columns(
+            sizes: cards.map { $0.masonrySize(needsKeypad: needsKeypad) },
+            count: count
+        )
+        VStack(spacing: DesignSystem.Spaces.one) {
+            DashboardViewHeaderView(view: view)
+            HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
+                ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
+                    DashboardCardColumn(cards: column.map { cards[$0] })
+                        .frame(maxWidth: HADashboardMasonry.maximumColumnWidth(width: width))
+                }
+            }
+        }
+        .environment(\.dashboardViewColumns, count)
+        .padding(DesignSystem.Spaces.one)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// An alarm that is not known yet counts as one with a keypad, as in the frontend.
+    private func needsKeypad(_ entityId: String) -> Bool {
+        guard let entity = context.states.entity(entityId) else { return true }
+        return DashboardEntityAttributes(entity).string("code_format") == AlarmPanelRules.numberCodeFormat
+    }
+}
+
+#Preview {
+    GeometryReader { proxy in
+        ScrollView {
+            DashboardMasonryView(view: DashboardPreviewFixtures.overview, width: proxy.size.width)
+        }
+    }
+    .environmentObject(DashboardPreviewFixtures.context)
+}

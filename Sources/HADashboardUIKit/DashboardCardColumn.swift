@@ -1,0 +1,39 @@
+import SwiftUI
+
+/// One column of a view that flows its cards: they keep their own heights, one under the other.
+///
+/// A card its conditions hide leaves no gap.
+struct DashboardCardColumn: View {
+    @EnvironmentObject private var context: DashboardContext
+
+    let cards: [HADashboardCard]
+
+    var body: some View {
+        VStack(spacing: DesignSystem.Spaces.one) {
+            ForEach(cards) { card in
+                if card.visibility.isEmpty {
+                    drawn(card)
+                } else {
+                    DashboardConditional(conditions: card.visibility, states: context.states) {
+                        drawn(card)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func drawn(_ card: HADashboardCard) -> some View {
+        DashboardCardView(card: card)
+            .dashboardTapSource(id: "card/\(card.id)")
+    }
+}
+
+#Preview {
+    DashboardCardColumn(cards: [
+        DashboardPreviewFixtures.card(yaml: "type: tile\nentity: light.ceiling"),
+        DashboardPreviewFixtures.card(yaml: "type: entity\nentity: sensor.temperature"),
+    ])
+    .padding()
+    .environmentObject(DashboardPreviewFixtures.context)
+}

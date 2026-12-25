@@ -15,9 +15,6 @@ public struct DashboardViewScreen: View {
         self.dashboardBackground = dashboardBackground
     }
 
-    /// The widest a column of cards grows in the layouts that have a single one.
-    private static let maximumColumnWidth = HADashboardColumns.maximumColumnWidth
-
     public var body: some View {
         // A view can name a theme of its own, in place of the dashboard's.
         screen
@@ -49,19 +46,11 @@ public struct DashboardViewScreen: View {
                         }
                         .padding(DesignSystem.Spaces.two)
                         .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                    case .masonry, .sidebar, .unknown:
-                        // The layouts that flow cards into columns by their size have no native
-                        // counterpart yet; their cards are stacked in one column, in order.
-                        VStack(spacing: DesignSystem.Spaces.one) {
-                            DashboardViewHeaderView(view: view)
-                            ForEach(view.cards) { card in
-                                DashboardCardView(card: card)
-                                    .dashboardTapSource(id: "card/\(card.id)")
-                            }
-                        }
-                        .padding(DesignSystem.Spaces.two)
-                        .frame(maxWidth: Self.maximumColumnWidth)
-                        .frame(maxWidth: .infinity)
+                    case .masonry, .unknown:
+                        // What the frontend shows for a view that names no layout, too.
+                        DashboardMasonryView(view: view, width: proxy.size.width)
+                    case .sidebar:
+                        DashboardSidebarView(view: view, width: proxy.size.width)
                     }
                 }
                 // What is drawn is not the home as it is now: a tap on it opens nothing and
