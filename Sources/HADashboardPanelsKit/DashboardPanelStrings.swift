@@ -165,6 +165,8 @@ public final class DashboardPanelStrings {
     public var errorLabel = "Error"
     public var historyChangeSources = "Change sources"
     public var historyClearFilter = "Clear filter"
+    /// What a page says when what it reads could not be read and the server gave no reason.
+    public var failedToLoad = "Failed to load"
     public var historyFailed = "The history could not be read."
     public var historyNoResults =
         "No history for the current selection. Try changing the targets, filters, or time range."

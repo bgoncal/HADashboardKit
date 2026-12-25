@@ -15,7 +15,6 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
         case done
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let entryId: String
@@ -32,10 +31,6 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
         self.onReset = onReset
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     public var body: some View {
         IntegrationPageScroll {
             HStack(alignment: .top, spacing: DesignSystem.Spaces.two) {
@@ -43,15 +38,15 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
                 case .notStarted:
                     MaterialDesignIconsImage(icon: .alertCircleIcon, size: 48)
                         .foregroundStyle(Color.haErrorColor)
-                    Text(strings.hardResetControllerNotStartedBody)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsHardResetControllerNotStartedBody)
                 case .inProgress:
                     ProgressView()
                         .frame(width: 48, height: 48)
-                    Text(strings.hardResetControllerInProgressBody)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsHardResetControllerInProgressBody)
                 case .done:
                     MaterialDesignIconsImage(icon: .checkCircleIcon, size: 48)
                         .foregroundStyle(Color.haSuccessColor)
-                    Text(strings.hardResetControllerDoneBody)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsHardResetControllerDoneBody)
                 }
             }
         }
@@ -60,13 +55,13 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
                 Button {
                     // The frontend's second question has no title: its text is the question.
                     confirmation = IntegrationConfirmation(
-                        title: strings.hardResetControllerConfirmation,
-                        confirm: integrationsStrings.continueLabel
+                        title: FrontendStrings.uiPanelConfigZwaveJsHardResetControllerConfirmation,
+                        confirm: FrontendStrings.uiCommonContinue
                     ) {
                         await reset()
                     }
                 } label: {
-                    Text(integrationsStrings.continueLabel)
+                    Text(FrontendStrings.uiCommonContinue)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.negativeButton)
@@ -86,9 +81,9 @@ public struct ZWaveJSHardResetControllerSheet<Host: DashboardIntegrationsHost>: 
 
     private var title: String {
         switch status {
-        case .notStarted: strings.hardResetControllerNotStartedTitle
-        case .inProgress: strings.hardResetControllerInProgressTitle
-        case .done: strings.hardResetControllerDoneTitle
+        case .notStarted: FrontendStrings.uiPanelConfigZwaveJsHardResetControllerNotStartedTitle
+        case .inProgress: FrontendStrings.uiPanelConfigZwaveJsHardResetControllerInProgressTitle
+        case .done: FrontendStrings.uiPanelConfigZwaveJsHardResetControllerDoneTitle
         }
     }
 

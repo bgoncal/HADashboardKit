@@ -7,7 +7,6 @@ import SwiftUI
 /// has for it. The system's search filters by what the table's columns say, and opens on a
 /// scanner's address when the page was reached from that scanner.
 public struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
     @State private var search: String
@@ -16,10 +15,6 @@ public struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: V
     public init(host: Host, source: String? = nil) {
         self.host = host
         _search = State(initialValue: source ?? "")
-    }
-
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
     }
 
     private struct SourceGroup: Identifiable {
@@ -49,7 +44,8 @@ public struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: V
             ].contains { $0.lowercased().contains(text) }
         }
         return Dictionary(grouping: rows, by: \.source)
-            .map { SourceGroup(id: $0.key, name: sourceName($0.key), rows: $0.value.sorted { $0.address < $1.address }) }
+            .map { SourceGroup(id: $0.key, name: sourceName($0.key), rows: $0.value.sorted { $0.address < $1.address })
+            }
             .sorted { ($0.name, $0.id) < ($1.name, $1.id) }
     }
 
@@ -58,7 +54,10 @@ public struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: V
         ScrollView {
             LazyVStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 if groups.isEmpty {
-                    HAEmptyStateView(icon: .linkVariantIcon, description: strings.noConnections)
+                    HAEmptyStateView(
+                        icon: .linkVariantIcon,
+                        description: FrontendStrings.uiPanelConfigBluetoothNoConnections
+                    )
                 }
                 ForEach(groups) { group in
                     HAGroupedList(header: group.name) {
@@ -74,8 +73,8 @@ public struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: V
             }
             .padding(DesignSystem.Spaces.two)
         }
-        .searchable(text: $search, prompt: allStrings.search)
-        .navigationTitle(strings.connections)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationConnections)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.loadDevices(on: host)

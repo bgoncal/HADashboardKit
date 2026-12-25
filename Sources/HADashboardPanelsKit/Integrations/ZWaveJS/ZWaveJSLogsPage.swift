@@ -6,7 +6,6 @@ import SwiftUI
 /// The bar's button hands the lines to the system's share sheet as `zwave_js.log`, as the
 /// frontend downloads them.
 public struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var level: ZWaveJSLogLevel?
@@ -18,30 +17,26 @@ public struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     public var body: some View {
         IntegrationPageScroll {
-            IntegrationSectionHeader(strings.logsTitle)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZwaveJsLogsTitle)
             if let level {
                 HASelect(
-                    label: strings.logsLogLevel,
+                    label: FrontendStrings.uiPanelConfigZwaveJsLogsLogLevel,
                     options: ZWaveJSLogLevel.allCases.map { HASelectOption(id: $0, title: $0.rawValue.capitalized) },
                     selection: Binding(get: { level }, set: { change(to: $0) })
                 )
             }
             HACodeText(lines.joined(separator: "\n"))
         }
-        .navigationTitle(strings.logsCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsLogsCaption)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     download()
                 } label: {
-                    Label(strings.logsDownloadLogs, systemSymbol: .squareAndArrowDown)
+                    Label(FrontendStrings.uiPanelConfigZwaveJsLogsDownloadLogs, systemSymbol: .squareAndArrowDown)
                 }
                 .disabled(lines.isEmpty)
             }
@@ -53,7 +48,7 @@ public struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
             }
         }
         .task(id: entryId) {
-            lines.append(strings.logsSubscribedToLogs)
+            lines.append(FrontendStrings.uiPanelConfigZwaveJsLogsSubscribedToLogs)
             for await message in host.integrationsEvents(.zwaveJS(.logUpdates(entryId: entryId))) {
                 switch ZWaveJSLogUpdate(value: message) {
                 case let .lines(new): lines.append(contentsOf: new)
@@ -71,7 +66,7 @@ public struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
             return
         }
         level = new
-        lines.append(strings.logsLogLevelChanged(new.rawValue.capitalized))
+        lines.append(FrontendStrings.uiPanelConfigZwaveJsLogsLogLevelChanged(level: new.rawValue.capitalized))
         Task {
             _ = await host.integrations(.zwaveJS(.setLogLevel(entryId: entryId, level: new)))
         }
@@ -87,6 +82,9 @@ public struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
 
 #Preview {
     NavigationStack {
-        ZWaveJSLogsPage(host: DashboardIntegrationsPreviewFixtures.host(), entryId: DashboardZWaveJSPreviewFixtures.entryId)
+        ZWaveJSLogsPage(
+            host: DashboardIntegrationsPreviewFixtures.host(),
+            entryId: DashboardZWaveJSPreviewFixtures.entryId
+        )
     }
 }

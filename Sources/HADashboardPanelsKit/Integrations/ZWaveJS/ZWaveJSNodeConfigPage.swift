@@ -17,7 +17,6 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
     }
 
     @Environment(\.haRadii) private var radii
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var state = DashboardSystemLoadState<[ZWaveJSConfigParameter]>.loading
@@ -37,22 +36,21 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     public var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.nodeConfigErrorDeviceNotFound) {}
+                HAEmptyStateView(
+                    icon: .alertCircleOutlineIcon,
+                    description: FrontendStrings.uiPanelConfigZwaveJsNodeConfigErrorDeviceNotFound
+                ) {}
             case let .loaded(parameters):
                 content(parameters)
             }
         }
-        .navigationTitle(strings.nodeConfigHeader)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsNodeConfigHeader)
         .navigationBarTitleDisplayMode(.inline)
         .integrationConfirmation($confirmation)
         .task(id: deviceId) {
@@ -68,30 +66,42 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
     private func content(_ parameters: [ZWaveJSConfigParameter]) -> some View {
         let endpoints = Dictionary(grouping: parameters) { $0.endpoint ?? 0 }.sorted { $0.key < $1.key }
         return IntegrationPageScroll {
-            Text(strings.nodeConfigIntroduction)
+            Text(FrontendStrings.uiPanelConfigZwaveJsNodeConfigIntroduction)
                 .haFont(.system(size: 14))
-            Text(strings.nodeConfigAttribution(strings.nodeConfigZwaveJsDeviceDatabase))
-                .haFont(.system(size: 14))
-                .foregroundStyle(.secondary)
+            Text(
+                FrontendStrings
+                    .uiPanelConfigZwaveJsNodeConfigAttribution(
+                        deviceDatabase: FrontendStrings
+                            .uiPanelConfigZwaveJsNodeConfigZwaveJsDeviceDatabase
+                    )
+            )
+            .haFont(.system(size: 14))
+            .foregroundStyle(.secondary)
             ForEach(endpoints, id: \.key) { endpoint, list in
-                IntegrationSectionHeader(strings.nodeConfigEndpoint(String(endpoint)))
+                IntegrationSectionHeader(
+                    FrontendStrings
+                        .uiPanelConfigZwaveJsNodeConfigEndpoint(endpoint: String(endpoint))
+                )
                 ForEach(list) { parameter in
                     row(parameter)
                 }
             }
             if canResetAll {
-                IntegrationProgressButton(strings.nodeConfigResetToDefaultButtonLabel, state: resetState) {
+                IntegrationProgressButton(
+                    FrontendStrings.uiPanelConfigZwaveJsNodeConfigResetToDefaultButtonLabel,
+                    state: resetState
+                ) {
                     confirmation = IntegrationConfirmation(
-                        title: strings.nodeConfigResetToDefaultDialogTitle,
-                        text: strings.nodeConfigResetToDefaultDialogText,
-                        confirm: strings.nodeConfigResetToDefaultDialogReset
+                        title: FrontendStrings.uiPanelConfigZwaveJsNodeConfigResetToDefaultDialogTitle,
+                        text: FrontendStrings.uiPanelConfigZwaveJsNodeConfigResetToDefaultDialogText,
+                        confirm: FrontendStrings.uiPanelConfigZwaveJsNodeConfigResetToDefaultDialogReset
                     ) {
                         await resetAll()
                     }
                 }
             }
-            IntegrationSectionHeader(strings.nodeConfigCustomConfig)
-            Text(strings.nodeConfigCustomConfigDescription)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZwaveJsNodeConfigCustomConfig)
+            Text(FrontendStrings.uiPanelConfigZwaveJsNodeConfigCustomConfigDescription)
                 .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             custom
@@ -106,8 +116,8 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         let result = results[parameter.id]
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Text([
-                "\(strings.nodeConfigParameter) \(parameter.property)",
-                parameter.bitmaskText.map { "\(strings.nodeConfigBitmask) \($0)" },
+                "\(FrontendStrings.uiPanelConfigZwaveJsNodeConfigParameter) \(parameter.property)",
+                parameter.bitmaskText.map { "\(FrontendStrings.uiPanelConfigZwaveJsNodeConfigBitmask) \($0)" },
             ].compactMap { $0 }.joined(separator: " · "))
                 .haFont(.system(size: 12))
                 .foregroundStyle(.secondary)
@@ -119,8 +129,11 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
                 Text(description)
                     .haFont(.system(size: 14))
             }
-            if let defaultText = parameter.defaultText(yes: integrationsStrings.yes, no: integrationsStrings.no) {
-                Text("\(strings.nodeConfigDefault): \(defaultText)")
+            if let defaultText = parameter.defaultText(
+                yes: FrontendStrings.uiCommonYes,
+                no: FrontendStrings.uiCommonNo
+            ) {
+                Text("\(FrontendStrings.uiPanelConfigZwaveJsNodeConfigDefault): \(defaultText)")
                     .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
@@ -128,7 +141,7 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
                 control(parameter)
             } else {
                 Text(parameter.value.map { parameter.label(of: $0) ?? String($0) } ?? "")
-                Text(strings.nodeConfigParameterIsReadOnly)
+                Text(FrontendStrings.uiPanelConfigZwaveJsNodeConfigParameterIsReadOnly)
                     .haFont(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
@@ -163,13 +176,13 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
             .toggleStyle(.haSwitch)
         case let .select(states), let .picker(states):
             HASelect(
-                label: parameter.label ?? strings.nodeConfigValue,
+                label: parameter.label ?? FrontendStrings.uiPanelConfigZwaveJsNodeConfigValue,
                 options: states.map { HASelectOption(id: $0.value, title: $0.label) },
                 selection: Binding(get: { parameter.value ?? Int.min }, set: { set(parameter, to: $0) })
             )
         case .manualEntry, .text:
             HAInput(
-                label: parameter.label ?? strings.nodeConfigValue,
+                label: parameter.label ?? FrontendStrings.uiPanelConfigZwaveJsNodeConfigValue,
                 text: Binding(
                     get: { typed[parameter.id] ?? parameter.value.map(String.init) ?? "" },
                     set: { typed[parameter.id] = $0 }
@@ -181,10 +194,13 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
                 submit(parameter)
             }
             if let min = parameter.min, let max = parameter.max {
-                HAInputHelperText(strings.nodeConfigBetweenMinMax(String(min), String(max)))
+                HAInputHelperText(FrontendStrings.uiPanelConfigZwaveJsNodeConfigBetweenMinMax(
+                    min: String(min),
+                    max: String(max)
+                ))
             }
             if typed[parameter.id] != nil {
-                Button(strings.nodeConfigSetValue) {
+                Button(FrontendStrings.uiPanelConfigZwaveJsNodeConfigSetValue) {
                     submit(parameter)
                 }
                 .buttonStyle(.haCompact(appearance: .plain))
@@ -197,30 +213,30 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         if let customError {
             HAAlertView(customError, alertType: .error)
         }
-        HAInput(label: strings.nodeConfigParameter, text: $customParameter, type: .number)
+        HAInput(label: FrontendStrings.uiPanelConfigZwaveJsNodeConfigParameter, text: $customParameter, type: .number)
         HASelect(
-            label: strings.nodeConfigSize,
+            label: FrontendStrings.uiPanelConfigZwaveJsNodeConfigSize,
             options: [1, 2, 4].map { HASelectOption(id: $0, title: String($0)) },
             selection: $customSize
         )
-        HAInput(label: strings.nodeConfigValue, text: $customValue, type: .number)
+        HAInput(label: FrontendStrings.uiPanelConfigZwaveJsNodeConfigValue, text: $customValue, type: .number)
         HASelect(
-            label: strings.nodeConfigFormat,
+            label: FrontendStrings.uiPanelConfigZwaveJsNodeConfigFormat,
             options: [
-                HASelectOption(id: 0, title: strings.nodeConfigSigned),
-                HASelectOption(id: 1, title: strings.nodeConfigUnsigned),
-                HASelectOption(id: 2, title: strings.nodeConfigEnumerated),
-                HASelectOption(id: 3, title: strings.nodeConfigBitfield),
+                HASelectOption(id: 0, title: FrontendStrings.uiPanelConfigZwaveJsNodeConfigSigned),
+                HASelectOption(id: 1, title: FrontendStrings.uiPanelConfigZwaveJsNodeConfigUnsigned),
+                HASelectOption(id: 2, title: FrontendStrings.uiPanelConfigZwaveJsNodeConfigEnumerated),
+                HASelectOption(id: 3, title: FrontendStrings.uiPanelConfigZwaveJsNodeConfigBitfield),
             ],
             selection: $customFormat
         )
         HStack(spacing: DesignSystem.Spaces.one) {
             Spacer(minLength: .zero)
-            Button(strings.nodeConfigGetValue) {
+            Button(FrontendStrings.uiPanelConfigZwaveJsNodeConfigGetValue) {
                 Task { await getCustom() }
             }
             .buttonStyle(.haCompact(appearance: .plain))
-            Button(strings.nodeConfigSetValue) {
+            Button(FrontendStrings.uiPanelConfigZwaveJsNodeConfigSetValue) {
                 Task { await setCustom() }
             }
             .buttonStyle(.haCompact())
@@ -229,9 +245,9 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
 
     private func resultText(_ status: ZWaveJSSetConfigParameterStatus) -> String {
         switch status {
-        case .accepted: strings.nodeConfigSetParamAccepted
-        case .queued: strings.nodeConfigSetParamQueued
-        case .unknown: strings.nodeConfigSetParamError
+        case .accepted: FrontendStrings.uiPanelConfigZwaveJsNodeConfigSetParamAccepted
+        case .queued: FrontendStrings.uiPanelConfigZwaveJsNodeConfigSetParamQueued
+        case .unknown: FrontendStrings.uiPanelConfigZwaveJsNodeConfigSetParamError
         }
     }
 
@@ -245,11 +261,17 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
             typed[parameter.id] = nil
             set(parameter, to: value)
         case .notNumeric:
-            results[parameter.id] = SetResult(status: .unknown, error: strings.nodeConfigErrorNotNumeric)
+            results[parameter.id] = SetResult(
+                status: .unknown,
+                error: FrontendStrings.uiPanelConfigZwaveJsNodeConfigErrorNotNumeric
+            )
         case let .notInRange(min, max):
             results[parameter.id] = SetResult(
                 status: .unknown,
-                error: strings.nodeConfigErrorNotInRange(min.map(String.init) ?? "", max.map(String.init) ?? "")
+                error: FrontendStrings.uiPanelConfigZwaveJsNodeConfigErrorNotInRange(
+                    min: min.map(String.init) ?? "",
+                    max: max.map(String.init) ?? ""
+                )
             )
         }
     }
@@ -260,7 +282,8 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
         Task {
             switch await host.integrations(.zwaveJS(parameter.setRequest(deviceId: deviceId, value: value))) {
             case let .success(answer):
-                results[parameter.id] = SetResult(status: ZWaveJSSetConfigParameterStatus(name: answer["status"]?.stringValue))
+                results[parameter.id] =
+                    SetResult(status: ZWaveJSSetConfigParameterStatus(name: answer["status"]?.stringValue))
                 change(parameter.id, to: value)
             case let .failure(failure):
                 results[parameter.id] = SetResult(status: .unknown, error: failure.message)
@@ -302,7 +325,8 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
             return
         }
         if case let .success(value) = await host.integrations(.zwaveJS(.nodeCapabilities(deviceId: deviceId))) {
-            canResetAll = ZWaveJSConfigParameter.canResetAll(capabilities: ZWaveJSEndpointCapability.byEndpoint(from: value))
+            canResetAll = ZWaveJSConfigParameter
+                .canResetAll(capabilities: ZWaveJSEndpointCapability.byEndpoint(from: value))
         }
     }
 
@@ -321,7 +345,11 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
 
     private func getCustom() async {
         guard let parameter = Int(customParameter) else {
-            customError = strings.nodeConfigErrorRequired(strings.nodeConfigParameter)
+            customError = FrontendStrings
+                .uiPanelConfigZwaveJsNodeConfigErrorRequired(
+                    entity: FrontendStrings
+                        .uiPanelConfigZwaveJsNodeConfigParameter
+                )
             return
         }
         customError = nil
@@ -335,11 +363,19 @@ public struct ZWaveJSNodeConfigPage<Host: DashboardIntegrationsHost>: View {
 
     private func setCustom() async {
         guard let parameter = Int(customParameter) else {
-            customError = strings.nodeConfigErrorRequired(strings.nodeConfigParameter)
+            customError = FrontendStrings
+                .uiPanelConfigZwaveJsNodeConfigErrorRequired(
+                    entity: FrontendStrings
+                        .uiPanelConfigZwaveJsNodeConfigParameter
+                )
             return
         }
         guard let value = Int(customValue) else {
-            customError = strings.nodeConfigErrorRequired(strings.nodeConfigValue)
+            customError = FrontendStrings
+                .uiPanelConfigZwaveJsNodeConfigErrorRequired(
+                    entity: FrontendStrings
+                        .uiPanelConfigZwaveJsNodeConfigValue
+                )
             return
         }
         customError = nil

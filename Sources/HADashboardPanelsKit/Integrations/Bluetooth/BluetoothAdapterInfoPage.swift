@@ -7,7 +7,6 @@ import SwiftUI
 /// its connections; a warning under one that scans in another mode than it was asked to; the
 /// disabled adapters with a button to enable them; and the way to the integration's page.
 public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
@@ -21,16 +20,12 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
-    }
-
     public var body: some View {
         let adapters = model.adapters ?? BluetoothAdapters()
         IntegrationPageScroll {
             HAGroupedList {
                 if adapters.enabled.isEmpty {
-                    HAListItemText(headline: strings.noScannerStateAvailable)
+                    HAListItemText(headline: FrontendStrings.uiPanelConfigBluetoothNoScannerStateAvailable)
                         .padding(DesignSystem.Spaces.oneAndHalf)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .haThemedText()
@@ -42,27 +37,30 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
                 ForEach(adapters.disabled) { adapter in
                     BluetoothDisabledAdapterRow(
                         headline: adapter.name,
-                        supportingText: [areaName(adapter.device.areaId), strings.disabledByUser]
-                            .compactMap { $0 }.joined(separator: " · "),
-                        enable: strings.enable,
+                        supportingText: [
+                            areaName(adapter.device.areaId),
+                            FrontendStrings.uiPanelConfigBluetoothDisabledByUser,
+                        ]
+                        .compactMap { $0 }.joined(separator: " · "),
+                        enable: FrontendStrings.uiCommonEnable,
                         onEnable: { enable(adapter.entry) }
                     )
                 }
                 ForEach(adapters.disabledEntriesWithoutDevice) { entry in
                     BluetoothDisabledAdapterRow(
                         headline: entry.title,
-                        supportingText: strings.disabledByUser,
-                        enable: strings.enable,
+                        supportingText: FrontendStrings.uiPanelConfigBluetoothDisabledByUser,
+                        enable: FrontendStrings.uiCommonEnable,
                         onEnable: { enable(entry) }
                     )
                 }
             }
-            Button(strings.manageIntegration) {
+            Button(FrontendStrings.uiPanelConfigBluetoothManageIntegration) {
                 host.context.perform(.navigate(path: Self.integrationPath))
             }
             .buttonStyle(.haCompact(appearance: .plain))
         }
-        .navigationTitle(strings.adapterInfoTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothAdapterInfoTitle)
         .navigationBarTitleDisplayMode(.inline)
         .dashboardDataEntryFlow(host: host, start: $optionsFlow)
         .alert(
@@ -120,7 +118,7 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
                     optionsFlow = .options(entryId: optionsEntry.entryId, domain: optionsEntry.domain)
                 }
             },
-            onUnavailable: { host.presentUnavailable(strings.connections) }
+            onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationConnections) }
         )
         if let state, state.isMismatch, details != nil {
             mismatchWarning(name: adapter.name, state: state, type: type)
@@ -129,9 +127,10 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
 
     private func optionsLabel(isRemote: Bool, entry: ConfigEntry?) -> String {
         guard isRemote, let entry else {
-            return strings.optionFlow
+            return FrontendStrings.uiPanelConfigBluetoothOptionFlow
         }
-        return strings.sourceOptionFlow(host.context.presenter.integrationName(entry.domain))
+        return FrontendStrings
+            .uiPanelConfigBluetoothSourceOptionFlow(integration: host.context.presenter.integrationName(entry.domain))
     }
 
     /// `_getSourceConfigEntry`: the Bluetooth integration makes its own device for a remote
@@ -155,17 +154,21 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
     ) -> some View {
         var instructions: [String] = []
         if type == .remote || type == .unknown {
-            instructions.append(strings.scannerModeMismatchRemote)
+            instructions.append(FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchRemote)
         }
         if type == .usb || type == .unknown {
-            instructions.append(strings.scannerModeMismatchUSB)
+            instructions.append(FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchUsb)
         }
         if type == .uart || type == .unknown {
-            instructions.append(strings.scannerModeMismatchUART)
+            instructions.append(FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchUart)
         }
         return HAAlertView(alertType: .warning) {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                Text(strings.scannerModeMismatch(name, mode(state.requestedMode), mode(state.currentMode)))
+                Text(FrontendStrings.uiPanelConfigBluetoothScannerModeMismatch(
+                    name: name,
+                    requested: mode(state.requestedMode),
+                    current: mode(state.currentMode)
+                ))
                 ForEach(instructions, id: \.self) { instruction in
                     Text("• \(instruction)")
                 }
@@ -179,9 +182,9 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
     /// `_formatMode`
     private func mode(_ mode: BluetoothScannerMode?) -> String {
         switch mode {
-        case nil: strings.scanningModeNone
-        case .active: strings.scanningModeActive
-        case .passive: strings.scanningModePassive
+        case nil: FrontendStrings.uiPanelConfigBluetoothScanningModeNone
+        case .active: FrontendStrings.uiPanelConfigBluetoothScanningModeActive
+        case .passive: FrontendStrings.uiPanelConfigBluetoothScanningModePassive
         case .auto, .unknown: mode?.rawValue ?? ""
         }
     }
@@ -189,9 +192,9 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
     /// `_formatModeLabel`
     private func modeLabel(_ mode: BluetoothScannerMode?) -> String {
         switch mode {
-        case nil: strings.scanningModeNoneLabel
-        case .active: strings.scanningModeActiveLabel
-        case .passive: strings.scanningModePassiveLabel
+        case nil: FrontendStrings.uiPanelConfigBluetoothScanningModeNoneLabel
+        case .active: FrontendStrings.uiPanelConfigBluetoothScanningModeActiveLabel
+        case .passive: FrontendStrings.uiPanelConfigBluetoothScanningModePassiveLabel
         case .auto, .unknown: mode?.rawValue ?? ""
         }
     }
@@ -199,26 +202,26 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
     /// `_formatScannerModeText`
     private func modeText(_ state: BluetoothScannerState?) -> String {
         guard let state else {
-            return strings.scannerStateUnknown
+            return FrontendStrings.uiPanelConfigBluetoothScannerStateUnknown
         }
         if state.requestedMode == .auto {
-            return strings.scanningModeAutoWithCurrent(mode(state.currentMode))
+            return FrontendStrings.uiPanelConfigBluetoothScanningModeAutoWithCurrent(current: mode(state.currentMode))
         }
         return modeLabel(state.currentMode)
     }
 
     private func connectionText(_ allocation: BluetoothAllocation?) -> String {
         guard let allocation else {
-            return strings.noConnectionSlotAllocations
+            return FrontendStrings.uiPanelConfigBluetoothNoConnectionSlotAllocations
         }
         guard allocation.slots > 0 else {
-            return strings.noConnectionSlots
+            return FrontendStrings.uiPanelConfigBluetoothNoConnectionSlots
         }
-        return "\(allocation.used)/\(allocation.slots) \(strings.activeConnections)"
+        return "\(allocation.used)/\(allocation.slots) \(FrontendStrings.uiPanelConfigBluetoothActiveConnections)"
     }
 
     private func loadEntries() async {
-        await model.loadEntries(domain: nil, on: host, unknownError: strings.unknownError)
+        await model.loadEntries(domain: nil, on: host, unknownError: FrontendStrings.uiCommonUnknownError)
     }
 
     /// `_handleEnable`: enables the entry, says when a restart is needed, and reads the entries
@@ -228,11 +231,17 @@ public struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
             switch await host.integrations(.bluetooth(.enableConfigEntry(entryId: entry.entryId))) {
             case let .success(result):
                 if result["require_restart"]?.boolValue == true {
-                    notice = BluetoothNotice(text: strings.enableRestartConfirm)
+                    notice = BluetoothNotice(
+                        text: FrontendStrings
+                            .uiPanelConfigIntegrationsConfigEntryEnableRestartConfirm
+                    )
                 }
                 await loadEntries()
             case let .failure(error):
-                notice = BluetoothNotice(title: strings.enableError, text: error.message ?? strings.unknownError)
+                notice = BluetoothNotice(
+                    title: FrontendStrings.uiPanelConfigIntegrationsConfigEntryDisableError,
+                    text: error.message ?? FrontendStrings.uiCommonUnknownError
+                )
             }
         }
     }

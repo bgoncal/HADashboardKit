@@ -9,7 +9,6 @@ import SwiftUI
 /// Opening the network is what the page is for, so it does not ask first; it is opened once per
 /// search and never again by itself.
 public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     /// The device to add through; `nil` for the whole network.
     private let viaIEEE: String?
@@ -25,20 +24,16 @@ public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
         self.viaIEEE = viaIEEE
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     public var body: some View {
         IntegrationPageScroll {
             VStack(spacing: DesignSystem.Spaces.two) {
                 if isActive {
-                    Text(strings.addDevicePageSpinner)
+                    Text(FrontendStrings.uiPanelConfigZhaAddDevicePageSpinner)
                         .haFont(.system(size: 20, weight: .medium))
                         .multilineTextAlignment(.center)
-                    HAProgressBar(label: strings.addDevicePageSpinner)
+                    HAProgressBar(label: FrontendStrings.uiPanelConfigZhaAddDevicePageSpinner)
                 } else {
-                    Button(strings.addDevicePageSearchAgain) {
+                    Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain) {
                         search += 1
                     }
                     .buttonStyle(.haCompact(appearance: .plain))
@@ -47,8 +42,17 @@ public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
             .frame(maxWidth: .infinity)
             if devices.isEmpty {
                 VStack(spacing: DesignSystem.Spaces.one) {
-                    Text(strings.addDevicePagePairingMode(strings.addDevicePagePairingModeLink))
-                    Text(isActive ? strings.addDevicePageDiscoveredText : strings.addDevicePageNoDevicesFound)
+                    Text(
+                        FrontendStrings
+                            .uiPanelConfigZhaAddDevicePagePairingMode(
+                                documentationLink: FrontendStrings
+                                    .uiPanelConfigZhaAddDevicePagePairingModeLink
+                            )
+                    )
+                    Text(
+                        isActive ? FrontendStrings.uiPanelConfigZhaAddDevicePageDiscoveredText : FrontendStrings
+                            .uiPanelConfigZhaAddDevicePageNoDevicesFound
+                    )
                 }
                 .haFont(.system(size: 14))
                 .multilineTextAlignment(.center)
@@ -63,7 +67,7 @@ public struct ZHAAddDevicesPage<Host: DashboardIntegrationsHost>: View {
                 HACodeText(log)
             }
         }
-        .navigationTitle(strings.addDevice)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaAddDevice)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

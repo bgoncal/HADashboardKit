@@ -5,7 +5,6 @@ import SwiftUI
 /// is for, the button that starts it, then that it is under way (it goes on when the sheet is
 /// left), and whether it completed or failed.
 public struct MatterReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = MatterTaskStatus.idle
@@ -15,19 +14,15 @@ public struct MatterReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View 
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     public var body: some View {
         MatterTaskSheetLayout(
-            title: strings.reinterviewNodeTitle,
-            introduction: strings.reinterviewNodeIntroduction,
-            warning: strings.reinterviewNodeBatteryDeviceWarning,
-            start: strings.reinterviewNodeStartReinterview,
-            inProgress: strings.reinterviewNodeInProgress,
-            background: strings.reinterviewNodeRunInBackground,
-            failed: strings.reinterviewNodeInterviewFailed,
+            title: FrontendStrings.uiPanelConfigMatterReinterviewNodeTitle,
+            introduction: FrontendStrings.uiPanelConfigMatterReinterviewNodeIntroduction,
+            warning: FrontendStrings.uiPanelConfigMatterReinterviewNodeBatteryDeviceWarning,
+            start: FrontendStrings.uiPanelConfigMatterReinterviewNodeStartReinterview,
+            inProgress: FrontendStrings.uiPanelConfigMatterReinterviewNodeInProgress,
+            background: FrontendStrings.uiPanelConfigMatterReinterviewNodeRunInBackground,
+            failed: FrontendStrings.uiPanelConfigMatterReinterviewNodeInterviewFailed,
             status: status,
             onStart: {
                 Task {
@@ -39,7 +34,7 @@ public struct MatterReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View 
                 }
             }
         ) {
-            HAAlertView(strings.reinterviewNodeInterviewComplete, alertType: .success)
+            HAAlertView(FrontendStrings.uiPanelConfigMatterReinterviewNodeInterviewComplete, alertType: .success)
         }
     }
 }

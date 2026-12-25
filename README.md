@@ -8,6 +8,7 @@ only when it is used.
 |---|---|---|
 | `HADashboardKit` | Reads a dashboard (Lovelace) configuration into a typed model. Nothing else. | all |
 | `HAEntityDisplayKit` | Writes an entity's state and attributes as the frontend does. | all |
+| `HAFrontendStringsKit` | The frontend's own strings, each by its key, in the language the host has translations for. | all |
 | `HADashboardStrategiesKit` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
 | `HADashboardRuntimeKit` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
 | `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |

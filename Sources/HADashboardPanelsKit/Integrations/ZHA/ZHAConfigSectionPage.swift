@@ -6,7 +6,7 @@ import SwiftUI
 /// server's translations (`component.zha.config_panel.<section>.<field>`), and the button that
 /// saves the whole configuration.
 public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
+    @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let sectionId: String
     @State private var state = DashboardSystemLoadState<ZHAConfiguration>.loading
@@ -16,10 +16,6 @@ public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
     public init(host: Host, sectionId: String) {
         self.host = host
         self.sectionId = sectionId
-    }
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
     }
 
     private func word(_ key: String) -> String? {
@@ -43,7 +39,10 @@ public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                     .dashboardBottomButtons {
-                        HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
+                        HAProgressButton(
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageUpdateButton,
+                            state: saveState
+                        ) {
                             Task {
                                 await save(configuration)
                             }
@@ -52,7 +51,7 @@ public struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         .frame(maxWidth: .infinity)
                     }
                 } else {
-                    HAEmptyStateView(icon: .tuneIcon, description: integrationsStrings.failedToLoad) {}
+                    HAEmptyStateView(icon: .tuneIcon, description: panelStrings.failedToLoad) {}
                 }
             }
         }

@@ -14,7 +14,6 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
         case requested
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -29,10 +28,6 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     private var name: String {
         host.context.hass.devices[deviceId]?.displayName ?? ""
     }
@@ -41,28 +36,39 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
         IntegrationPageScroll {
             switch status {
             case .idle:
-                Text(strings.refreshNodeValuesIntroduction(name))
+                Text(FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesIntroduction(device: name))
                 if let capabilitiesError {
-                    HAAlertView(strings.refreshNodeValuesCapabilitiesFailed(capabilitiesError), alertType: .warning)
+                    HAAlertView(
+                        FrontendStrings
+                            .uiPanelConfigZwaveJsRefreshNodeValuesCapabilitiesFailed(error: capabilitiesError),
+                        alertType: .warning
+                    )
                 }
                 HASelect(
-                    label: strings.refreshNodeValuesValuesToRefresh,
-                    options: [HASelectOption(id: -1, title: strings.refreshNodeValuesAllValues)]
+                    label: FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesValuesToRefresh,
+                    options: [HASelectOption(
+                        id: -1,
+                        title: FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesAllValues
+                    )]
                         + commandClasses.map { HASelectOption(id: $0.id, title: $0.name) },
                     selection: $commandClass
                 )
-                Text(strings.refreshNodeValuesBatteryDeviceWarning)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesBatteryDeviceWarning)
                     .italic()
             case .sending:
-                HAProgressBar(label: strings.refreshNodeValuesSending(name))
-                Text(strings.refreshNodeValuesSending(name))
+                HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesSending(device: name))
+                Text(FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesSending(device: name))
             case .failed:
                 HAAlertView(
-                    [strings.refreshNodeValuesRefreshFailed(name), error].compactMap { $0 }.joined(separator: "\n"),
+                    [FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesRefreshFailed(device: name), error]
+                        .compactMap { $0 }.joined(separator: "\n"),
                     alertType: .error
                 )
             case .requested:
-                HAAlertView(strings.refreshNodeValuesRefreshRequested(name), alertType: .success)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesRefreshRequested(device: name),
+                    alertType: .success
+                )
             }
         }
         .dashboardBottomButtons {
@@ -72,13 +78,13 @@ public struct ZWaveJSRefreshNodeValuesSheet<Host: DashboardIntegrationsHost>: Vi
                         await refresh()
                     }
                 } label: {
-                    Text(strings.refreshNodeValuesStartRefresh)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesStartRefresh)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
             }
         }
-        .navigationTitle(strings.refreshNodeValuesTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsRefreshNodeValuesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
