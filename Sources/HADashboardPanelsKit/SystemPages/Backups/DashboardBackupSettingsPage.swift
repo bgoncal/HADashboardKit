@@ -18,6 +18,8 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
     @State private var hasCloud = false
     @State private var cloudStatus: CloudStatus?
     @State private var updateSettings: SupervisorUpdateSettings?
+    @StateObject private var saver = DashboardSettingsSaver<BackupSettings>()
+    @StateObject private var updateSaver = DashboardSettingsSaver<SupervisorUpdateSettings>()
     /// The location whose page is pushed.
     @State private var location: String?
     /// The address of the server a button leads to.
@@ -73,23 +75,19 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         }
         .task(id: draft) {
             // Saved once the changes pause, as the frontend's debounced save.
-            guard let saved = state.value, saved != draft else {
+            guard saver.needsSaving(draft) else {
                 return
             }
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else {
                 return
             }
-            await save(draft)
+            save(draft)
         }
         .onDisappear {
             // Leaving before the pause is over keeps the change, as the frontend's debounce does.
-            guard let saved = state.value, saved != draft else {
-                return
-            }
-            let sent = draft
-            Task {
-                await save(sent)
+            if saver.needsSaving(draft) {
+                save(draft)
             }
         }
     }
@@ -169,19 +167,27 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
         if hasSupervisor {
             switch await host.systemPages(.supervisorUpdateConfig) {
             case let .success(value):
-                updateSettings = SupervisorUpdateSettings(value: value)
+                let settings = SupervisorUpdateSettings(value: value)
+                if updateSettings.map(updateSaver.needsSaving) != true {
+                    updateSettings = settings
+                    updateSaver.read(settings)
+                }
             case let .failure(error):
                 failure = strings.appUpdateLoadError(error.message ?? panelStrings.errorLabel)
             }
         }
         // Coming back from a location's page reads again; what was changed meanwhile is kept.
-        guard state.value.map({ $0 == draft }) ?? true else {
+        guard !saver.needsSaving(draft) else {
             return
         }
         switch await host.systemPages(.backupConfig) {
         case let .success(value):
+            guard !saver.needsSaving(draft) else {
+                return
+            }
             let settings = BackupSettings(value: value)
             draft = settings
+            saver.read(settings)
             state = .loaded(settings)
         case let .failure(error):
             state = .failed(error.message)
@@ -190,28 +196,29 @@ public struct DashboardBackupSettingsPage<Host: DashboardSystemPagesHost>: View 
 
     /// `_supervisorUpdateConfigChanged`: the choice shows at once and goes back when refused.
     private func setBacksUpCore(_ backsUpCore: Bool) {
-        guard let saved = updateSettings else {
+        guard var changed = updateSettings else {
             return
         }
-        var changed = saved
         changed.backsUpCore = backsUpCore
         updateSettings = changed
-        Task {
-            if case let .failure(error) = await host.systemPages(.setSupervisorUpdateConfig(changed)) {
-                updateSettings = saved
-                failure = strings.appUpdateSaveError(error.message ?? panelStrings.errorLabel)
+        updateSaver.save(changed) { sent in
+            await host.systemPages(.setSupervisorUpdateConfig(sent))
+        } onFailure: { error, sent in
+            failure = strings.appUpdateSaveError(error.message ?? panelStrings.errorLabel)
+            if updateSettings == sent {
+                updateSettings = updateSaver.saved
             }
         }
     }
 
     /// `saveBackupConfig`; what the server refuses is said, and the settings go back to what it holds.
-    private func save(_ sent: BackupSettings) async {
-        switch await host.systemPages(.updateBackupConfig(sent.update)) {
-        case .success:
-            state = .loaded(sent)
-        case let .failure(error):
+    private func save(_ settings: BackupSettings) {
+        saver.save(settings) { sent in
+            await host.systemPages(.updateBackupConfig(sent.update))
+        } onFailure: { error, sent in
             failure = error.message ?? panelStrings.errorLabel
-            if let saved = state.value {
+            // What was changed since is kept, and saved in its turn.
+            if draft == sent, let saved = saver.saved {
                 draft = saved
             }
         }

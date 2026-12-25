@@ -8,8 +8,7 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @ObservedObject private var host: Host
-    /// What the server holds; `nil` until it is read.
-    @State private var saved: SupervisorUpdateSettings?
+    @StateObject private var saver = DashboardSettingsSaver<SupervisorUpdateSettings>()
     @State private var draft = SupervisorUpdateSettings()
     @State private var error: String?
 
@@ -27,7 +26,7 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
                 HAAlertView(error, alertType: .error)
                     .listRowInsets(EdgeInsets())
             }
-            if saved != nil {
+            if saver.saved != nil {
                 Section {
                     Picker(selection: $draft.backsUpApps) {
                         Text(strings.updateSkip).tag(false)
@@ -51,7 +50,7 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
             }
         }
         .overlay {
-            if saved == nil, error == nil {
+            if saver.saved == nil, error == nil {
                 ProgressView()
             }
         }
@@ -61,23 +60,19 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
             await load()
         }
         .task(id: draft) {
-            guard let saved, saved != draft else {
+            guard saver.needsSaving(draft) else {
                 return
             }
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else {
                 return
             }
-            await save(draft)
+            save(draft)
         }
         .onDisappear {
             // Leaving before the pause is over keeps the change, as the frontend's debounce does.
-            guard let saved, saved != draft else {
-                return
-            }
-            let sent = draft
-            Task {
-                await save(sent)
+            if saver.needsSaving(draft) {
+                save(draft)
             }
         }
     }
@@ -87,18 +82,17 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
         case let .success(value):
             let settings = SupervisorUpdateSettings(value: value)
             draft = settings
-            saved = settings
+            saver.read(settings)
         case let .failure(failure):
             error = strings.appUpdateLoadError(failure.message ?? panelStrings.errorLabel)
         }
     }
 
-    private func save(_ sent: SupervisorUpdateSettings) async {
+    private func save(_ settings: SupervisorUpdateSettings) {
         error = nil
-        switch await host.systemPages(.setSupervisorUpdateConfig(sent)) {
-        case .success:
-            saved = sent
-        case let .failure(failure):
+        saver.save(settings) { sent in
+            await host.systemPages(.setSupervisorUpdateConfig(sent))
+        } onFailure: { failure, _ in
             error = strings.appUpdateSaveError(failure.message ?? panelStrings.errorLabel)
         }
     }

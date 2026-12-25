@@ -15,6 +15,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
     @State private var agents: [BackupAgent] = []
     /// How many backups the location keeps, as chosen here; `nil` when it follows the settings.
     @State private var ownRetention: BackupRetention?
+    @StateObject private var saver = DashboardSettingsSaver<BackupRetention?>()
     @State private var isAskingToTurnOff = false
     @State private var failure: String?
 
@@ -67,23 +68,19 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
             await load()
         }
         .task(id: ownRetention) {
-            guard let settings = state.value.flatMap({ $0 }), settings.agentRetention[agentId] != ownRetention else {
+            guard saver.needsSaving(ownRetention) else {
                 return
             }
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else {
                 return
             }
-            await saveRetention(ownRetention)
+            saveRetention(ownRetention)
         }
         .onDisappear {
             // Leaving before the pause is over keeps the change, as the frontend's debounce does.
-            guard let settings = state.value.flatMap({ $0 }), settings.agentRetention[agentId] != ownRetention else {
-                return
-            }
-            let sent = ownRetention
-            Task {
-                await saveRetention(sent)
+            if saver.needsSaving(ownRetention) {
+                saveRetention(ownRetention)
             }
         }
     }
@@ -181,6 +178,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
         case let .success(value):
             let settings = BackupSettings(value: value)
             ownRetention = settings.agentRetention[agentId]
+            saver.read(ownRetention)
             state = .loaded(settings)
         case let .failure(error):
             state = .failed(error.message)
@@ -189,16 +187,15 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
 
     /// `updateBackupConfig` with the location's `retention` alone; back to what the server holds
     /// when it refuses.
-    private func saveRetention(_ sent: BackupRetention?) async {
-        switch await host.systemPages(.updateBackupConfig(BackupSettings.retention(of: agentId, sent))) {
-        case .success:
-            if var settings = state.value.flatMap({ $0 }) {
-                settings.agentRetention[agentId] = sent
-                state = .loaded(settings)
-            }
-        case let .failure(error):
+    private func saveRetention(_ retention: BackupRetention?) {
+        saver.save(retention) { sent in
+            await host.systemPages(.updateBackupConfig(BackupSettings.retention(of: agentId, sent)))
+        } onFailure: { error, sent in
             failure = strings.locationSaveError(error.message ?? panelStrings.errorLabel)
-            ownRetention = state.value.flatMap { $0 }?.agentRetention[agentId]
+            // What was changed since is kept, and saved in its turn.
+            if ownRetention == sent, let saved = saver.saved {
+                ownRetention = saved
+            }
         }
     }
 

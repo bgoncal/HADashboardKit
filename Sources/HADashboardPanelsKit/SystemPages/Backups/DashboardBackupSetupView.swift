@@ -16,6 +16,7 @@ struct DashboardBackupSetupView<Host: DashboardSystemPagesHost>: View {
     private let onFinish: () -> Void
     @State private var step: BackupSetupStep
     @State private var draft: BackupSettings
+    @StateObject private var saves = DashboardSaveQueue()
     @State private var isSaving = false
     @State private var failure: String?
 
@@ -99,7 +100,7 @@ struct DashboardBackupSetupView<Host: DashboardSystemPagesHost>: View {
             .task(id: step) {
                 // The key is saved as soon as it is shown: what is written down is what is used.
                 if step == .key {
-                    await save(isDone: false)
+                    save(isDone: false)
                 }
             }
     }
@@ -208,9 +209,7 @@ struct DashboardBackupSetupView<Host: DashboardSystemPagesHost>: View {
 
     private func goOn() {
         if step.savesOnNext {
-            Task {
-                await save(isDone: false)
-            }
+            save(isDone: false)
         }
         move(by: 1)
     }
@@ -226,7 +225,7 @@ struct DashboardBackupSetupView<Host: DashboardSystemPagesHost>: View {
     private func finish() async {
         isSaving = true
         defer { isSaving = false }
-        if await save(isDone: true) {
+        if await save(isDone: true).value {
             dismiss()
             onFinish()
         } else {
@@ -234,15 +233,17 @@ struct DashboardBackupSetupView<Host: DashboardSystemPagesHost>: View {
         }
     }
 
-    /// `_save`. A step in between that is not saved is not said, as in the frontend: the last one
-    /// sends everything again.
+    /// `_save`, after the saves of the steps before it: a slow one would undo the last. A step in
+    /// between that is not saved is not said, as in the frontend: the last one sends everything again.
     @discardableResult
-    private func save(isDone: Bool) async -> Bool {
+    private func save(isDone: Bool) -> Task<Bool, Never> {
         let update = draft.setupUpdate(isDone: isDone, hasSupervisor: hasSupervisor)
-        if case .success = await host.systemPages(.updateBackupConfig(update)) {
-            return true
+        return saves.add { [host] in
+            if case .success = await host.systemPages(.updateBackupConfig(update)) {
+                return true
+            }
+            return false
         }
-        return false
     }
 }
 
