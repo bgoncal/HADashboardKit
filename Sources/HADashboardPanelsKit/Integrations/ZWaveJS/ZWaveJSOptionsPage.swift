@@ -5,7 +5,6 @@ import SwiftUI
 /// remove a device from it, each opening its dialog as a sheet. Rebuilding waits for the client to
 /// be connected; removing for the controller to be free to exclude.
 public struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var state = DashboardSystemLoadState<ZWaveJSNetwork>.loading
@@ -15,10 +14,6 @@ public struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
     public init(host: Host, entryId: String) {
         self.host = host
         self.entryId = entryId
-    }
-
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
     }
 
     public var body: some View {
@@ -32,17 +27,17 @@ public struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     HAGroupedList {
                         ZWaveJSActionRow(
-                            headline: strings.commonRebuildNetworkRoutes,
-                            supportingText: strings.dashboardRebuildRoutesDescription,
-                            action: strings.dashboardRebuildRoutesAction,
+                            headline: FrontendStrings.uiPanelConfigZwaveJsCommonRebuildNetworkRoutes,
+                            supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardRebuildRoutesDescription,
+                            action: FrontendStrings.uiPanelConfigZwaveJsDashboardRebuildRoutesAction,
                             isDisabled: network.client.state == .disconnected
                         ) {
                             isRebuilding = true
                         }
                         ZWaveJSActionRow(
-                            headline: strings.commonRemoveNode,
-                            supportingText: strings.dashboardRemoveNodeDescription,
-                            action: strings.dashboardRemoveNodeAction,
+                            headline: FrontendStrings.uiPanelConfigZwaveJsCommonRemoveNode,
+                            supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardRemoveNodeDescription,
+                            action: FrontendStrings.uiPanelConfigZwaveJsDashboardRemoveNodeAction,
                             isDisabled: !network.allowsInclusion
                         ) {
                             isRemoving = true
@@ -51,7 +46,7 @@ public struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.dashboardOptionsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsDashboardOptionsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isRebuilding) {
             NavigationStack {
@@ -88,6 +83,9 @@ public struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
 
 #Preview {
     NavigationStack {
-        ZWaveJSOptionsPage(host: DashboardIntegrationsPreviewFixtures.host(), entryId: DashboardZWaveJSPreviewFixtures.entryId)
+        ZWaveJSOptionsPage(
+            host: DashboardIntegrationsPreviewFixtures.host(),
+            entryId: DashboardZWaveJSPreviewFixtures.entryId
+        )
     }
 }

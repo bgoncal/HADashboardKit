@@ -29,6 +29,7 @@ jobs:
           swift build --target HADashboardKit
           swift build --target HADashboardStrategiesKit
           swift build --target HAEntityDisplayKit
+          swift build --target HAFrontendStringsKit
 
   # Every layer's tests, snapshots included, on the same Xcode and simulator as the Home Assistant iOS
   # app's CI: the snapshot references are recorded on an iPhone 17 running iOS 27.0.

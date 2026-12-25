@@ -12,7 +12,6 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
         URL(string: "https://www.home-assistant.io/integrations/matter/#lock-user-and-credential-management")
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.openURL) private var openURL
     @ObservedObject private var host: Host
     private let entityId: String
@@ -28,10 +27,6 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
         self.entityId = entityId
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     public var body: some View {
         Group {
             switch state {
@@ -39,13 +34,16 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):
                 DashboardSystemLoadingView(
-                    failure: .some([strings.lockErrorsLoadFailed, message].compactMap { $0 }.joined(separator: "\n"))
+                    failure: .some(
+                        [FrontendStrings.uiPanelConfigMatterLockErrorsLoadFailed, message].compactMap { $0 }
+                            .joined(separator: "\n")
+                    )
                 )
             case let .loaded(lock):
                 content(lock)
             }
         }
-        .navigationTitle(strings.lockDialogTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigMatterLockDialogTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -71,24 +69,27 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
     private func content(_ lock: MatterLockInfo) -> some View {
         IntegrationPageScroll {
             if !lock.supportsUserManagement {
-                HAAlertView(strings.lockErrorsNoUserManagement, alertType: .warning)
+                HAAlertView(FrontendStrings.uiPanelConfigMatterLockErrorsNoUserManagement, alertType: .warning)
                 documentationLink
             } else {
                 if lock.supportedCredentialTypes.isEmpty {
-                    HAAlertView(strings.lockErrorsNoCredentialTypesSupported, alertType: .warning)
+                    HAAlertView(
+                        FrontendStrings.uiPanelConfigMatterLockErrorsNoCredentialTypesSupported,
+                        alertType: .warning
+                    )
                     documentationLink
                 } else if !lock.supportsPin {
-                    HAAlertView(strings.lockErrorsPinNotSupported, alertType: .info)
+                    HAAlertView(FrontendStrings.uiPanelConfigMatterLockErrorsPinNotSupported, alertType: .info)
                     documentationLink
                 }
                 let occupied = users.filter { $0.userStatus != .available }
                 if occupied.isEmpty {
-                    Text(strings.lockUsersNoUsers)
+                    Text(FrontendStrings.uiPanelConfigMatterLockUsersNoUsers)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(DesignSystem.Spaces.two)
                 } else {
-                    HAGroupedList(header: strings.lockUsersTitle) {
+                    HAGroupedList(header: FrontendStrings.uiPanelConfigMatterLockUsersTitle) {
                         ForEach(occupied) { user in
                             row(user)
                         }
@@ -102,7 +103,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                     edited = nil
                     isEditing = true
                 } label: {
-                    Text(strings.lockUsersAdd)
+                    Text(FrontendStrings.uiPanelConfigMatterLockUsersAdd)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
@@ -111,7 +112,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
     }
 
     private var documentationLink: some View {
-        Button(strings.lockErrorsLearnMore) {
+        Button(FrontendStrings.uiPanelConfigMatterLockErrorsLearnMore) {
             if let url = Self.documentation {
                 openURL(url)
             }
@@ -138,7 +139,7 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
                     .frame(width: 44, height: 44)
             }
             .haTextTint(opacity: 0.75)
-            .accessibilityLabel(integrationsStrings.delete)
+            .accessibilityLabel(FrontendStrings.uiCommonDelete)
         }
         .haThemedText()
         .background(Color.haCardBackground)
@@ -151,11 +152,11 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
 
     /// "Full access - 2 credentials".
     private func summary(of user: MatterLockUser) -> String {
-        let type = strings.lockUserType(user.userType)
+        let type = FrontendStrings.lockUserType(user.userType)
         guard !user.credentials.isEmpty else {
             return type
         }
-        return "\(type) - \(user.credentials.count) \(strings.lockUsersCredentials.lowercased())"
+        return "\(type) - \(user.credentials.count) \(FrontendStrings.uiPanelConfigMatterLockUsersCredentials.lowercased())"
     }
 
     private func ask(_ user: MatterLockUser) {
@@ -163,9 +164,9 @@ public struct MatterLockManageSheet<Host: DashboardIntegrationsHost>: View {
             return
         }
         confirmation = IntegrationConfirmation(
-            title: strings.lockUsersDelete,
-            text: strings.lockConfirmDeleteUser(Self.name(of: user)),
-            confirm: integrationsStrings.delete
+            title: FrontendStrings.uiPanelConfigMatterLockUsersDelete,
+            text: FrontendStrings.uiPanelConfigMatterLockConfirmDeleteUser(name: Self.name(of: user)),
+            confirm: FrontendStrings.uiCommonDelete
         ) {
             // Some locks remove the user themselves once its last credential is gone, and then
             // refuse this: the list is read again either way, as the frontend does.

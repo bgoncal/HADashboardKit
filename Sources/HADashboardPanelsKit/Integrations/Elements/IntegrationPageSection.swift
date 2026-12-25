@@ -15,7 +15,6 @@ struct IntegrationPageSection<Host: DashboardIntegrationsHost>: View {
         var id: String { rawValue }
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     @ObservedObject var host: Host
     let domain: String
     let entries: [ConfigEntry]
@@ -40,7 +39,7 @@ struct IntegrationPageSection<Host: DashboardIntegrationsHost>: View {
     /// The panel's name on the button: the connectivity list's ("Zigbee" for ZHA), else the
     /// integration's (`_configPanelName`).
     private var panelName: String {
-        IntegrationConfigPanel.connectivityPage(forDomain: domain).map(strings.pageTitle)
+        IntegrationConfigPanel.connectivityPage(forDomain: domain).map(FrontendStrings.pageTitle)
             ?? host.context.presenter.integrationName(domain)
     }
 
@@ -50,7 +49,7 @@ struct IntegrationPageSection<Host: DashboardIntegrationsHost>: View {
         if panel != nil || addDevice != nil {
             Section {
                 if let panel {
-                    let title = strings.integrationPageOpenConfigPanel(panelName)
+                    let title = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageOpenConfigPanel(name: panelName)
                     IntegrationElementRow(
                         title: title,
                         symbol: .gearshape,
@@ -79,7 +78,7 @@ struct IntegrationPageSection<Host: DashboardIntegrationsHost>: View {
     }
 
     private func addDeviceRow(_ addDevice: IntegrationAddDevice) -> some View {
-        let title = strings.integrationPageAddDevice
+        let title = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageAddDevice
         // The Zigbee search is a page of its own; the others open over this one.
         return IntegrationElementRow(
             title: title,
@@ -94,13 +93,21 @@ struct IntegrationPageSection<Host: DashboardIntegrationsHost>: View {
         switch addDevice {
         case let .setUp(integration):
             let name = integration.name
-            let hardware = strings.configFlowSupportedHardware
+            let hardware = FrontendStrings.uiPanelConfigIntegrationsConfigFlowSupportedHardware
             confirmation = IntegrationConfirmation(
-                title: strings.configFlowMissingTitle(name),
+                title: FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingZwaveZigbeeTitle(integration: name),
                 text: integration == .matter
-                    ? strings.configFlowMissingMatter(name, name, hardware)
-                    : strings.configFlowMissingZwaveZigbee(name, hardware, name),
-                confirm: strings.configFlowProceed,
+                    ? FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingMatter(
+                        brand: name,
+                        integration: name,
+                        supportedHardwareLink: hardware
+                    )
+                    : FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingZwaveZigbee(
+                        brand: name,
+                        supportedHardwareLink: hardware,
+                        integration: name
+                    ),
+                confirm: FrontendStrings.uiPanelConfigIntegrationsConfigFlowProceed,
                 isDestructive: false
             ) {
                 flow = .config(handler: integration.rawValue)

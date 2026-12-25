@@ -5,7 +5,6 @@ import SwiftUI
 /// choice or none to let the server choose, the endpoints to put in it, and the button that
 /// creates it, which waits for a name. Once created the page is left for the groups.
 public struct ZHAAddGroupPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -20,24 +19,20 @@ public struct ZHAAddGroupPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     public var body: some View {
         IntegrationPageScroll {
-            IntegrationSectionHeader(strings.groupsGroupInfo)
-            HAInput(label: strings.groupsGroupNamePlaceholder, text: $name)
-            HAInput(label: strings.groupsGroupIdPlaceholder, text: $groupId, type: .number)
-            IntegrationSectionHeader(strings.groupsAddMembers)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZhaGroupsGroupInfo)
+            HAInput(label: FrontendStrings.uiPanelConfigZhaGroupsGroupNamePlaceholder, text: $name)
+            HAInput(label: FrontendStrings.uiPanelConfigZhaGroupsGroupIdPlaceholder, text: $groupId, type: .number)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZhaGroupsAddMembers)
             ZHADeviceEndpointList(
                 endpoints: endpoints,
-                emptyText: strings.groupsNoDevicesToAdd,
+                emptyText: FrontendStrings.uiPanelConfigZhaGroupsNoDevicesToAdd,
                 selection: $selection
             )
         }
         .dashboardBottomButtons {
-            HAProgressButton(strings.groupsCreate, state: isCreating ? .inProgress : .idle) {
+            HAProgressButton(FrontendStrings.uiPanelConfigZhaGroupsCreate, state: isCreating ? .inProgress : .idle) {
                 Task {
                     await create()
                 }
@@ -45,7 +40,7 @@ public struct ZHAAddGroupPage<Host: DashboardIntegrationsHost>: View {
             .disabled(name.isEmpty || isCreating)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(strings.groupsCreateGroup)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaGroupsCreateGroup)
         .navigationBarTitleDisplayMode(.inline)
         .integrationError($error)
         .task {

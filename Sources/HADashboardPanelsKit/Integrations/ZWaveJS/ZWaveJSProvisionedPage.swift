@@ -7,7 +7,6 @@ import SwiftUI
 /// list after asking, in the words the frontend asks with (an included device stays in the
 /// network).
 public struct ZWaveJSProvisionedPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let entryId: String
@@ -21,17 +20,13 @@ public struct ZWaveJSProvisionedPage<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     public var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                DashboardSystemLoadingView(failure: .some(strings.provisionedLoadFailed))
+                DashboardSystemLoadingView(failure: .some(FrontendStrings.uiPanelConfigZwaveJsProvisionedLoadFailed))
             case let .loaded(entries):
                 let shown = entries.filter {
                     search.isEmpty || $0.dsk.contains(search) || name(of: $0).localizedCaseInsensitiveContains(search)
@@ -39,30 +34,34 @@ public struct ZWaveJSProvisionedPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     ForEach(shown) { entry in
                         HAGroupedList(header: name(of: entry)) {
-                            HAListItemValue(label: strings.provisionedDsk, value: entry.dsk)
+                            HAListItemValue(label: FrontendStrings.uiPanelConfigZwaveJsProvisionedDsk, value: entry.dsk)
                             HAListItemValue(
-                                label: strings.provisionedSecurityClasses,
-                                value: entry.securityClasses.map(strings.securityClass).joined(separator: ", ")
+                                label: FrontendStrings.uiPanelConfigZwaveJsProvisionedSecurityClasses,
+                                value: entry.securityClasses.map(FrontendStrings.securityClass).joined(separator: ", ")
                             )
-                            HAListItemValue(label: strings.provisionedIncluded) {
+                            HAListItemValue(label: FrontendStrings.uiPanelConfigZwaveJsProvisionedIncluded) {
                                 mark(entry.nodeId != nil)
                             }
-                            HAListItemValue(label: strings.provisionedActive) {
+                            HAListItemValue(label: FrontendStrings.uiPanelConfigZwaveJsProvisionedActive) {
                                 mark(entry.status == .active)
                             }
-                            HAListItemButton(headline: strings.provisionedUnprovision, icon: .deleteIcon, endIcon: nil) {
+                            HAListItemButton(
+                                headline: FrontendStrings.uiPanelConfigZwaveJsProvisionedUnprovision,
+                                icon: .deleteIcon,
+                                endIcon: nil
+                            ) {
                                 ask(entry)
                             }
                         }
                     }
                 }
-                .searchable(text: $search, prompt: integrationsStrings.search)
+                .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
                 .refreshable {
                     await load()
                 }
             }
         }
-        .navigationTitle(strings.provisionedCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsProvisionedCaption)
         .navigationBarTitleDisplayMode(.inline)
         .integrationConfirmation($confirmation)
         .integrationError($error)
@@ -87,11 +86,11 @@ public struct ZWaveJSProvisionedPage<Host: DashboardIntegrationsHost>: View {
 
     private func ask(_ entry: ZWaveJSProvisioningEntry) {
         confirmation = IntegrationConfirmation(
-            title: strings.provisionedConfirmUnprovisionTitle,
+            title: FrontendStrings.uiPanelConfigZwaveJsProvisionedConfirmUnprovisionTitle,
             text: entry.nodeId != nil
-                ? strings.provisionedConfirmUnprovisionTextIncluded
-                : strings.provisionedConfirmUnprovisionText,
-            confirm: strings.provisionedUnprovision
+                ? FrontendStrings.uiPanelConfigZwaveJsProvisionedConfirmUnprovisionTextIncluded
+                : FrontendStrings.uiPanelConfigZwaveJsProvisionedConfirmUnprovisionText,
+            confirm: FrontendStrings.uiPanelConfigZwaveJsProvisionedUnprovision
         ) {
             let request = ZWaveJSServerRequest.unprovisionSmartStartNode(entryId: entryId, dsk: entry.dsk, nodeId: nil)
             if case let .failure(failure) = await host.integrations(.zwaveJS(request)) {

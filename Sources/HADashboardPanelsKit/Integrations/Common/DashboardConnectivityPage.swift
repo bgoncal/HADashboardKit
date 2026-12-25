@@ -6,7 +6,6 @@ import SwiftUI
 /// through `filterNavigationPages`), with what the frontend says under each. Bluetooth is listed
 /// only when it has config entries, which is asked for once.
 public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     @ObservedObject private var host: Host
     @State private var hasBluetoothConfigEntries = false
 
@@ -35,7 +34,7 @@ public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.connectivityTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigDashboardConnectivityMain)
         .navigationBarTitleDisplayMode(.large)
         .task {
             guard host.context.hass.components.contains("bluetooth") else {
@@ -49,12 +48,12 @@ public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private func row(_ page: ConnectivityPage) -> some View {
-        let title = strings.pageTitle(page)
+        let title = FrontendStrings.pageTitle(page)
         if page.icon != nil {
             DashboardConfigNavigationRow(
                 path: page.path,
                 title: title,
-                description: strings.pageDescription(page),
+                description: FrontendStrings.pageDescription(page),
                 icon: page.icon,
                 onUnavailable: { host.presentUnavailable(title) }
             )
@@ -67,7 +66,7 @@ public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
                 DashboardConfigNavigationRow(
                     path: page.path,
                     title: title,
-                    description: strings.pageDescription(page),
+                    description: FrontendStrings.pageDescription(page),
                     onUnavailable: { host.presentUnavailable(title) }
                 )
             }
@@ -77,6 +76,9 @@ public struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
 
 #Preview {
     NavigationStack {
-        DashboardConnectivityPage(host: DashboardPanelsPreviewHost(context: DashboardIntegrationsPreviewFixtures.context))
+        DashboardConnectivityPage(host: DashboardPanelsPreviewHost(
+            context: DashboardIntegrationsPreviewFixtures
+                .context
+        ))
     }
 }

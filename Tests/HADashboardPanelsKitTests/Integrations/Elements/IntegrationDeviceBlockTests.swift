@@ -8,8 +8,6 @@ import Testing
 /// frontend's types (`ha-device-info-*`, `device-actions.ts`).
 @MainActor
 struct IntegrationDeviceBlockTests {
-    private let strings = DashboardIntegrationsStrings()
-
     private func pairs(_ block: IntegrationDeviceBlock) -> [String] {
         block.rows.map { "\($0.label): \($0.value)" }
     }
@@ -20,7 +18,7 @@ struct IntegrationDeviceBlockTests {
         let server = DashboardZHAPreviewServer()
         let answer = try server.answer(.device(ieee: DashboardZHAPreviewFixtures.plugIEEE)).get()
         let device = try #require(ZHADevice(value: answer))
-        let block = IntegrationDeviceBlock.zha(device, lastSeen: "2 minutes ago", strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(device, lastSeen: "2 minutes ago")
         #expect(block.id == .zha)
         #expect(block.title == "Zigbee info")
         #expect(pairs(block) == [
@@ -42,7 +40,7 @@ struct IntegrationDeviceBlockTests {
 
     @Test func whatAZigbeeDeviceDoesNotReportIsUnknown() {
         let device = ZHADevice(ieee: "00:11", name: "Sensor", nwk: 4, lqi: 0, deviceType: .endDevice)
-        let block = IntegrationDeviceBlock.zha(device, lastSeen: nil, strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(device, lastSeen: nil)
         #expect(pairs(block) == [
             "NWK: 0x0004", "Device type: End device", "LQI: Unknown", "RSSI: Unknown", "Last seen: Unknown",
             "Power source: Unknown",
@@ -51,9 +49,9 @@ struct IntegrationDeviceBlockTests {
 
     @Test func aGreenPowerDeviceGoesByItsSourceIdOrItsAddress() {
         let addressed = ZHADevice(ieee: "00:22", name: "Switch", deviceType: .greenPower, signature: ["src_id": 0x1234])
-        #expect(pairs(.zha(addressed, lastSeen: nil, strings: strings.zha)).first == "Source ID: 0x00001234")
+        #expect(pairs(.zha(addressed, lastSeen: nil)).first == "Source ID: 0x00001234")
         let plain = ZHADevice(ieee: "00:22", name: "Switch", deviceType: .greenPower)
-        let block = IntegrationDeviceBlock.zha(plain, lastSeen: nil, strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(plain, lastSeen: nil)
         #expect(pairs(block).first == "IEEE: 00:22")
         #expect(block.actions.map(\.title) == ["Remove"])
     }
@@ -78,9 +76,7 @@ struct IntegrationDeviceBlockTests {
                 supportsLongRange: true
             ),
             deviceId: "dev-1",
-            hasLock: hasLock,
-            strings: strings.zwaveJS,
-            shared: strings
+            hasLock: hasLock
         )
     }
 
@@ -139,7 +135,7 @@ struct IntegrationDeviceBlockTests {
         )
         let block = zwave(node: ZWaveJSNode(nodeId: 12), alerts: alerts)
         #expect(block.alerts.map(\.level) == [.info, .warning, .error, .info])
-        #expect(block.alerts.first?.text == strings.zwaveJS.deviceInfoCustomDeviceConfig)
+        #expect(block.alerts.first?.text == FrontendStrings.uiPanelConfigZwaveJsDeviceInfoCustomDeviceConfig)
         #expect(zwave(node: nil).isEmpty)
     }
 
@@ -151,8 +147,7 @@ struct IntegrationDeviceBlockTests {
             diagnostics,
             isBridged: false,
             isThreadLoaded: true,
-            lockEntityId: "lock.front_door",
-            strings: strings.matter
+            lockEntityId: "lock.front_door"
         )
         #expect(block.title == "Matter info")
         #expect(pairs(block) == [
@@ -175,8 +170,7 @@ struct IntegrationDeviceBlockTests {
             nil,
             isBridged: false,
             isThreadLoaded: true,
-            lockEntityId: nil,
-            strings: strings.matter
+            lockEntityId: nil
         )
         #expect(block.rows.isEmpty)
         #expect(block.actions.map(\.title) == ["Ping device"])
@@ -186,8 +180,7 @@ struct IntegrationDeviceBlockTests {
             offline,
             isBridged: false,
             isThreadLoaded: true,
-            lockEntityId: nil,
-            strings: strings.matter
+            lockEntityId: nil
         )
         #expect(offlineBlock.actions.map(\.title) == ["Ping device"])
         #expect(pairs(offlineBlock) == [
@@ -201,8 +194,7 @@ struct IntegrationDeviceBlockTests {
             diagnostics,
             isBridged: true,
             isThreadLoaded: true,
-            lockEntityId: "lock.front_door",
-            strings: strings.matter
+            lockEntityId: "lock.front_door"
         )
         #expect(block.isEmpty)
     }
@@ -210,7 +202,7 @@ struct IntegrationDeviceBlockTests {
     // MARK: MQTT
 
     @Test func anMQTTDeviceOffersItsDebugInformation() {
-        let block = IntegrationDeviceBlock.mqtt(strings: strings.mqtt)
+        let block = IntegrationDeviceBlock.mqtt()
         #expect(block.title == "MQTT")
         #expect(block.actions.map(\.title) == ["MQTT Info"])
         #expect(block.actions.map(\.kind) == [.sheet(.mqttDebugInfo)])

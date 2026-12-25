@@ -6,7 +6,6 @@ import SwiftUI
 /// The map of what MQTT set up (`/config/mqtt/visualization`) is a graph with an explorer in the
 /// frontend and has no native version yet: its address says so.
 public struct MQTTRouteView<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     private let route: MQTTRoute
     @ObservedObject private var host: Host
 
@@ -20,8 +19,8 @@ public struct MQTTRouteView<Host: DashboardIntegrationsHost>: View {
         case .dashboard:
             MQTTConfigPage(host: host)
         case .visualization:
-            HAEmptyStateView(icon: .vectorPolylineIcon, heading: strings.mqtt.showMap) {}
-                .navigationTitle(strings.mqtt.showMap)
+            HAEmptyStateView(icon: .vectorPolylineIcon, heading: FrontendStrings.uiPanelConfigMqttShowMap) {}
+                .navigationTitle(FrontendStrings.uiPanelConfigMqttShowMap)
                 .navigationBarTitleDisplayMode(.inline)
         }
     }

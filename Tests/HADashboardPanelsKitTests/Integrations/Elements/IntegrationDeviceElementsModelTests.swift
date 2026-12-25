@@ -8,8 +8,6 @@ import Testing
 /// its actions send: nothing that takes a device away before the question is answered.
 @MainActor
 struct IntegrationDeviceElementsModelTests {
-    private let strings = DashboardIntegrationsStrings()
-
     private func model(
         _ device: ConfigDevice,
         domains: [String],
@@ -39,7 +37,7 @@ struct IntegrationDeviceElementsModelTests {
         let model = await model(plug, domains: ["zha", "hue"])
         #expect(model.host.integrationsServer.requests == [.zha(.device(ieee: DashboardZHAPreviewFixtures.plugIEEE))])
         #expect(model.zha?.ieee == DashboardZHAPreviewFixtures.plugIEEE)
-        let blocks = model.blocks(strings: strings) { _ in "now" }
+        let blocks = model.blocks { _ in "now" }
         #expect(blocks.map(\.id) == [.zha])
         #expect(blocks.first?.rows.contains(IntegrationDeviceInfoRow(label: "Last seen", value: "now")) == true)
     }
@@ -47,7 +45,7 @@ struct IntegrationDeviceElementsModelTests {
     @Test func aDeviceWithoutAZigbeeAddressAsksNothing() async {
         let model = await model(ConfigDevice(id: "d", name: "Lamp"), domains: ["zha"])
         #expect(model.host.integrationsServer.requests.isEmpty)
-        #expect(model.blocks(strings: strings) { $0 }.isEmpty)
+        #expect(model.blocks { $0 }.isEmpty)
     }
 
     @Test func aZWaveDeviceIsAskedForThroughItsEntry() async {
@@ -65,8 +63,11 @@ struct IntegrationDeviceElementsModelTests {
         #expect(model.zwaveJS?.node?.nodeId == 5)
         // The fixture's SmartStart entry for this device was included: it is a node like any other.
         #expect(model.zwaveJS?.provisioningEntry?.nodeId == 5)
-        let block = model.blocks(strings: strings) { $0 }.first
-        #expect(block?.alerts.map(\.text) == [strings.zwaveJS.deviceInfoCustomDeviceConfig, "Update the firmware."])
+        let block = model.blocks { $0 }.first
+        #expect(block?.alerts.map(\.text) == [
+            FrontendStrings.uiPanelConfigZwaveJsDeviceInfoCustomDeviceConfig,
+            "Update the firmware.",
+        ])
         #expect(block?.actions.map(\.id) == [
             "zwave_js.device_config", "zwave_js.reinterview_device", "zwave_js.refresh_values",
             "zwave_js.rebuild_routes", "zwave_js.node_statistics", "zwave_js.remove",
@@ -79,35 +80,39 @@ struct IntegrationDeviceElementsModelTests {
             "node_id": 1, "ready": true, "status": 4, "is_controller_node": true,
         ]
         let model = await model(zwaveDevice, domains: ["zwave_js"], host: host)
-        #expect(host.integrationsServer.requests.last
-            == .zwaveJS(.networkStatus(entryId: DashboardZWaveJSPreviewFixtures.entryId)))
-        #expect(model.blocks(strings: strings) { $0 }.first?.actions.map(\.id)
-            == ["zwave_js.add_node", "zwave_js.device_config", "zwave_js.hard_reset_controller"])
+        #expect(
+            host.integrationsServer.requests.last
+                == .zwaveJS(.networkStatus(entryId: DashboardZWaveJSPreviewFixtures.entryId))
+        )
+        #expect(
+            model.blocks { $0 }.first?.actions.map(\.id)
+                == ["zwave_js.add_node", "zwave_js.device_config", "zwave_js.hard_reset_controller"]
+        )
     }
 
     @Test func aDeviceOfAnotherZWaveNetworkGetsNothing() async {
         let device = ConfigDevice(id: "zwave-9", name: "Switch", configEntries: ["another"])
         let model = await model(device, domains: ["zwave_js"])
         #expect(model.host.integrationsServer.requests == [.common(.configEntries(domain: "zwave_js"))])
-        #expect(model.blocks(strings: strings) { $0 }.isEmpty)
+        #expect(model.blocks { $0 }.isEmpty)
     }
 
     @Test func aMatterNodeIsAskedForUnlessItIsBridged() async {
         let node = await model(ConfigDevice(id: "matter-1", name: "Bulb"), domains: ["matter"])
         #expect(node.host.integrationsServer.requests == [.matter(.nodeDiagnostics(deviceId: "matter-1"))])
-        #expect(node.blocks(strings: strings) { $0 }.first?.actions.last?.id == "matter.ping_device")
+        #expect(node.blocks { $0 }.first?.actions.last?.id == "matter.ping_device")
         let bridgedDevice = ConfigDevice(id: "matter-2", name: "Bulb", viaDeviceId: "bridge")
         let bridged = await model(bridgedDevice, domains: ["matter"])
         #expect(bridged.host.integrationsServer.requests.isEmpty)
-        #expect(bridged.blocks(strings: strings) { $0 }.isEmpty)
+        #expect(bridged.blocks { $0 }.isEmpty)
     }
 
     @Test func anMQTTDeviceAsksNothingUntilItsInformationIsOpened() async throws {
         let model = await model(ConfigDevice(id: "mqtt-1", name: "Sensor"), domains: ["mqtt"])
         #expect(model.host.integrationsServer.requests.isEmpty)
-        let action = try #require(model.blocks(strings: strings) { $0 }.first?.actions.first)
+        let action = try #require(model.blocks { $0 }.first?.actions.first)
         #expect(model.presenter == nil)
-        model.perform(action, strings: strings) {}
+        model.perform(action, failedToLoad: "Failed to load") {}
         #expect(model.sheet == .mqttDebugInfo)
         // The row that was chosen is the one that presents.
         #expect(model.presenter == "mqtt.debug_info")
@@ -115,9 +120,9 @@ struct IntegrationDeviceElementsModelTests {
 
     @Test func removingAZigbeeDeviceAsksFirstAndThenLeavesThePage() async throws {
         let model = await model(plug, domains: ["zha"])
-        let remove = try #require(model.blocks(strings: strings) { $0 }.first?.actions.last)
+        let remove = try #require(model.blocks { $0 }.first?.actions.last)
         var hasLeft = false
-        model.perform(remove, strings: strings) { hasLeft = true }
+        model.perform(remove, failedToLoad: "Failed to load") { hasLeft = true }
         #expect(model.presenter == "zha.remove")
         let question = try #require(model.confirmation)
         #expect(question.title == "Remove device")
@@ -127,16 +132,18 @@ struct IntegrationDeviceElementsModelTests {
         // Nothing was sent yet.
         #expect(model.host.integrationsServer.requests.count == 1)
         await question.action()
-        #expect(model.host.integrationsServer.requests.last
-            == .zha(.removeDevice(ieee: DashboardZHAPreviewFixtures.plugIEEE)))
+        #expect(
+            model.host.integrationsServer.requests.last
+                == .zha(.removeDevice(ieee: DashboardZHAPreviewFixtures.plugIEEE))
+        )
         #expect(hasLeft)
     }
 
     @Test func aRefusedRemovalIsSaidAndThePageStays() async throws {
         let model = await model(plug, domains: ["zha"])
-        let remove = try #require(model.blocks(strings: strings) { $0 }.first?.actions.last)
+        let remove = try #require(model.blocks { $0 }.first?.actions.last)
         var hasLeft = false
-        model.perform(remove, strings: strings) { hasLeft = true }
+        model.perform(remove, failedToLoad: "Failed to load") { hasLeft = true }
         model.host.integrationsServer.refusal = DashboardPanelError(message: "Not allowed")
         await model.confirmation?.action()
         #expect(model.error == "Not allowed")
@@ -155,7 +162,7 @@ struct IntegrationDeviceElementsModelTests {
             isWarning: true,
             kind: .unprovisionZWaveDevice(entryId: DashboardZWaveJSPreviewFixtures.entryId, dsk: dsk)
         )
-        model.perform(action, strings: strings) {}
+        model.perform(action, failedToLoad: "Failed to load") {}
         let question = try #require(model.confirmation)
         #expect(question.title == "Remove device?")
         let sent = host.integrationsServer.requests.count
@@ -170,8 +177,8 @@ struct IntegrationDeviceElementsModelTests {
 
     @Test func aLinkIsTheRowsToFollow() async throws {
         let model = await model(plug, domains: ["zha"])
-        let manage = try #require(model.blocks(strings: strings) { $0 }.first?.actions.first { $0.id == "zha.manage" })
-        model.perform(manage, strings: strings) {}
+        let manage = try #require(model.blocks { $0 }.first?.actions.first { $0.id == "zha.manage" })
+        model.perform(manage, failedToLoad: "Failed to load") {}
         #expect(model.presenter == nil)
         #expect(model.sheet == nil)
         #expect(model.confirmation == nil)
@@ -189,7 +196,7 @@ struct IntegrationDeviceElementsModelTests {
         #expect(lock.lockEntities?.lock == "lock.front_door")
         #expect(lock.lockEntities?.events == ["event.front_door_alarm"])
         // "Manage access" opens the lock's users, by its entity.
-        let manage = lock.blocks(strings: strings) { $0 }.first?.actions.first { $0.id == "matter.manage_lock" }
+        let manage = lock.blocks { $0 }.first?.actions.first { $0.id == "matter.manage_lock" }
         #expect(manage?.kind == .sheet(.matterManageLock(entityId: "lock.front_door")))
         let bulb = await model(ConfigDevice(id: "matter-1", name: "Bulb"), domains: ["matter"], host: host)
         #expect(!bulb.hasLock)

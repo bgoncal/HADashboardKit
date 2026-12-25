@@ -8,7 +8,6 @@ import SwiftUI
 ///
 /// The frontend's second switch shows the payloads as YAML; here they are shown as JSON only.
 public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var state = DashboardSystemLoadState<MQTTDeviceDebugInfo>.loading
@@ -17,10 +16,6 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
     public init(host: Host, deviceId: String) {
         self.host = host
         self.deviceId = deviceId
-    }
-
-    private var strings: DashboardMQTTStrings {
-        integrationsStrings.mqtt
     }
 
     public var body: some View {
@@ -32,11 +27,11 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: .some(message))
             case let .loaded(info):
                 IntegrationPageScroll {
-                    IntegrationSectionHeader(strings.debugInfoPayloadDisplay)
-                    HASwitchField(label: strings.debugInfoDeserialize, isOn: $deserializes)
-                    IntegrationSectionHeader(strings.debugInfoEntities)
+                    IntegrationSectionHeader(FrontendStrings.uiDialogsMqttDeviceDebugInfoPayloadDisplay)
+                    HASwitchField(label: FrontendStrings.uiDialogsMqttDeviceDebugInfoDeserialize, isOn: $deserializes)
+                    IntegrationSectionHeader(FrontendStrings.uiDialogsMqttDeviceDebugInfoEntities)
                     if info.entities.isEmpty {
-                        Text(strings.debugInfoNoEntityDebugInfo)
+                        Text(FrontendStrings.uiDialogsMqttDeviceDebugInfoNoEntityDebugInfo)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(info.entities) { entity in
@@ -46,15 +41,23 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
                             self.discovery(discovery)
                         }
                         ForEach(entity.subscriptions) { topic in
-                            messages(topic, title: strings.debugInfoRecentMessages(topic.messages.count))
+                            messages(
+                                topic,
+                                title: FrontendStrings
+                                    .uiDialogsMqttDeviceDebugInfoRecentMessages(n: topic.messages.count)
+                            )
                         }
                         ForEach(entity.transmitted) { topic in
-                            messages(topic, title: strings.debugInfoRecentTxMessages(topic.messages.count))
+                            messages(
+                                topic,
+                                title: FrontendStrings
+                                    .uiDialogsMqttDeviceDebugInfoRecentTxMessages(n: topic.messages.count)
+                            )
                         }
                     }
-                    IntegrationSectionHeader(strings.debugInfoTriggers)
+                    IntegrationSectionHeader(FrontendStrings.uiDialogsMqttDeviceDebugInfoTriggers)
                     if info.triggers.isEmpty {
-                        Text(strings.debugInfoNoTriggerDebugInfo)
+                        Text(FrontendStrings.uiDialogsMqttDeviceDebugInfoNoTriggerDebugInfo)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(Array(info.triggers.enumerated()), id: \.offset) { _, trigger in
@@ -63,7 +66,10 @@ public struct MQTTDeviceDebugInfoSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.debugInfoTitle(host.context.hass.devices[deviceId]?.displayName ?? ""))
+        .navigationTitle(
+            FrontendStrings
+                .uiDialogsMqttDeviceDebugInfoTitle(device: host.context.hass.devices[deviceId]?.displayName ?? "")
+        )
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

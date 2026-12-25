@@ -15,7 +15,6 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
         case networkRebuilding
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -26,10 +25,6 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     private var name: String {
         host.context.hass.devices[deviceId]?.displayName ?? ""
     }
@@ -38,24 +33,31 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
         IntegrationPageScroll {
             switch status {
             case .idle:
-                Text(strings.rebuildNodeRoutesIntroduction(name))
-                Text(strings.rebuildNodeRoutesTrafficWarning)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesIntroduction(device: name))
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesTrafficWarning)
                     .italic()
             case .started:
-                HAProgressBar(label: strings.rebuildNodeRoutesInProgress(name))
-                Text(strings.rebuildNodeRoutesInProgress(name))
+                HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesInProgress(device: name))
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesInProgress(device: name))
                     .bold()
             case .failed:
                 HAAlertView(
-                    [strings.rebuildNodeRoutesRebuildingRoutesFailed(name), error].compactMap { $0 }
+                    [FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesFailed(device: name), error]
+                        .compactMap { $0 }
                         .joined(separator: "\n"),
                     alertType: .error
                 )
-                Text(strings.rebuildNodeRoutesRebuildingRoutesFailedCheckLogs)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesFailedCheckLogs)
             case .finished:
-                HAAlertView(strings.rebuildNodeRoutesRebuildingRoutesComplete(name), alertType: .success)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesComplete(device: name),
+                    alertType: .success
+                )
             case .networkRebuilding:
-                HAAlertView(strings.rebuildNodeRoutesRoutesRebuildInProgress, alertType: .warning)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRoutesRebuildInProgress,
+                    alertType: .warning
+                )
             }
         }
         .dashboardBottomButtons {
@@ -65,13 +67,13 @@ public struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: Vi
                         await start()
                     }
                 } label: {
-                    Text(strings.rebuildNodeRoutesStartRebuildingRoutes)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesStartRebuildingRoutes)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
             }
         }
-        .navigationTitle(strings.rebuildNodeRoutesTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

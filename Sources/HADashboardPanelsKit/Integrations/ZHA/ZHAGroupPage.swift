@@ -8,7 +8,6 @@ import SwiftUI
 /// The frontend deletes a group as soon as its button is pressed. Deleting cannot be taken back,
 /// so here it asks first.
 public struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -25,17 +24,16 @@ public struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
         self.groupId = groupId
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     public var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.groupsGroupNotFound) {}
+                HAEmptyStateView(
+                    icon: .alertCircleOutlineIcon,
+                    description: FrontendStrings.uiPanelConfigZhaGroupsGroupNotFound
+                ) {}
             case let .loaded(group):
                 content(group)
             }
@@ -47,14 +45,14 @@ public struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive) {
                         confirmation = IntegrationConfirmation(
-                            title: strings.groupsDelete,
+                            title: FrontendStrings.uiPanelConfigZhaGroupsDelete,
                             text: state.value?.name,
-                            confirm: integrationsStrings.delete
+                            confirm: FrontendStrings.uiCommonDelete
                         ) {
                             await delete()
                         }
                     } label: {
-                        Label(strings.groupsDelete, systemSymbol: .trash)
+                        Label(FrontendStrings.uiPanelConfigZhaGroupsDelete, systemSymbol: .trash)
                     }
                 }
             }
@@ -79,21 +77,24 @@ public struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
 
     private func content(_ group: ZHAGroup) -> some View {
         IntegrationPageScroll {
-            HAGroupedList(header: strings.groupsGroupInfo) {
-                HAListItemValue(label: integrationsStrings.name, value: group.name)
-                HAListItemValue(label: strings.groupsGroupId, value: group.formattedId)
-                HAListItemValue(label: strings.groupsMembers, value: String(group.members.count))
+            HAGroupedList(header: FrontendStrings.uiPanelConfigZhaGroupsGroupInfo) {
+                HAListItemValue(label: FrontendStrings.uiCommonName, value: group.name)
+                HAListItemValue(label: FrontendStrings.uiPanelConfigZhaGroupsGroupId, value: group.formattedId)
+                HAListItemValue(
+                    label: FrontendStrings.uiPanelConfigZhaGroupsMembers,
+                    value: String(group.members.count)
+                )
             }
-            IntegrationSectionHeader(strings.groupsMembers)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZhaGroupsMembers)
             ZHADeviceEndpointList(
                 endpoints: group.members,
-                emptyText: strings.groupsNoMembers,
+                emptyText: FrontendStrings.uiPanelConfigZhaGroupsNoMembers,
                 selection: group.members.isEmpty ? nil : $selection
             )
             HStack(spacing: DesignSystem.Spaces.one) {
                 Spacer(minLength: .zero)
                 if !group.members.isEmpty {
-                    Button(strings.groupsRemoveMembers) {
+                    Button(FrontendStrings.uiPanelConfigZhaGroupsRemoveMembers) {
                         Task {
                             await removeMembers(of: group)
                         }
@@ -104,7 +105,7 @@ public struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
                 Button {
                     isAdding = true
                 } label: {
-                    Label(strings.groupsAddMembers, systemSymbol: .plus)
+                    Label(FrontendStrings.uiPanelConfigZhaGroupsAddMembers, systemSymbol: .plus)
                 }
                 .buttonStyle(.haCompact())
             }

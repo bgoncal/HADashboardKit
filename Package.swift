@@ -6,6 +6,8 @@ import PackageDescription
 // - HADashboardKit reads a dashboard's configuration into a typed model, and does nothing else.
 //   Foundation and Yams (for YAML) only, every platform.
 // - HAEntityDisplayKit writes an entity's state and attributes as the frontend does.
+// - HAFrontendStringsKit has the frontend's own strings, each by its key, in the user's language once
+//   the host says where the translations are. Foundation only, every platform.
 // - HADashboardStrategiesKit generates the dashboards the frontend generates (the home overview, an
 //   area, the summaries).
 // - HADashboardRuntimeKit holds what a dashboard runs on, without drawing it: the states, the rules of
@@ -29,6 +31,7 @@ let package = Package(
     products: [
         .library(name: "HADashboardKit", targets: ["HADashboardKit"]),
         .library(name: "HAEntityDisplayKit", targets: ["HAEntityDisplayKit"]),
+        .library(name: "HAFrontendStringsKit", targets: ["HAFrontendStringsKit"]),
         .library(name: "HADashboardStrategiesKit", targets: ["HADashboardStrategiesKit"]),
         .library(name: "HADashboardRuntimeKit", targets: ["HADashboardRuntimeKit"]),
         .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
@@ -61,6 +64,9 @@ let package = Package(
             exclude: ["__Snapshots__"]
         ),
 
+        .target(name: "HAFrontendStringsKit"),
+        .testTarget(name: "HAFrontendStringsKitTests", dependencies: ["HAFrontendStringsKit"]),
+
         .target(name: "HADashboardStrategiesKit", dependencies: ["HADashboardKit"]),
         .testTarget(
             name: "HADashboardStrategiesKitTests",
@@ -78,6 +84,7 @@ let package = Package(
                 "HADashboardKit",
                 "HADashboardStrategiesKit",
                 "HAEntityDisplayKit",
+                "HAFrontendStringsKit",
                 "HAIconicKit",
                 "HAVocabularyKit",
                 .product(name: "HAKit", package: "HAKit"),

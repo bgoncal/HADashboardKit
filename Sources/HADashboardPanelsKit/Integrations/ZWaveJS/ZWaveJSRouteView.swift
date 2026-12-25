@@ -6,7 +6,6 @@ import SwiftUI
 /// The network's map (`/config/zwave_js/visualization`) is a graph in the frontend and has no
 /// native version yet: its address says so.
 public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     private let route: ZWaveJSRoute
     @ObservedObject private var host: Host
 
@@ -38,11 +37,11 @@ public struct ZWaveJSRouteView<Host: DashboardIntegrationsHost>: View {
         case .visualization:
             HAEmptyStateView(
                 icon: .vectorPolylineIcon,
-                heading: strings.zwaveJS.navigationVisualization,
-                description: strings.zwaveJS.dashboardVisualizationDescription
+                heading: FrontendStrings.uiPanelConfigZwaveJsNavigationVisualization,
+                description: FrontendStrings.uiPanelConfigZwaveJsDashboardVisualizationDescription
             ) {}
-            .navigationTitle(strings.zwaveJS.navigationVisualization)
-            .navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsNavigationVisualization)
+                .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
