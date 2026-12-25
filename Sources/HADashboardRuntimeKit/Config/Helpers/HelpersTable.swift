@@ -68,7 +68,7 @@ public struct HelpersTable: Equatable, Sendable {
         // The entries of a helper that could not be set up, or whose entity is not there yet. The
         // first entity of an entry says whether it is only disabled, as in the frontend.
         for entry in helperEntries where !usedEntries.contains(entry.entryId) {
-            let entity = registries.entities.first { $0.configEntryId == entry.entryId }
+            let entity = registries.entities(ofEntry: entry.entryId).first
             if entity?.disabledBy == nil {
                 rows.append(HelpersTableRow(entry: entry))
             }

@@ -43,8 +43,8 @@ public struct AutomationsTable: Equatable, Sendable {
                     categoryId: entry?.categories[kind.categoryScope.rawValue],
                     labelIds: entry?.labels ?? [],
                     lastTriggered: state.lastRun(of: kind),
-                    isEnabled: kind != .automation || state.state == "on",
-                    isUnavailable: state.state == "unavailable"
+                    isEnabled: state.isEnabled(of: kind),
+                    isUnavailable: state.isUnavailable
                 )
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

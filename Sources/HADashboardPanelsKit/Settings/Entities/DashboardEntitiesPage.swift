@@ -9,6 +9,7 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    @StateObject private var model = ConfigTableModel<EntitiesTable>()
     @State private var registries: ConfigRegistries?
     @State private var hasFailed = false
     @State private var query = ""
@@ -27,8 +28,8 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         Group {
-            if let registries {
-                list(table(registries))
+            if let table = model.table {
+                list(table)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {
@@ -36,6 +37,8 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // From the start, so that the bar is not laid out again in the middle of the push.
+        .searchable(text: $query, prompt: model.table.map { Text(strings.config.entitiesSearch($0.rows.count)) })
         .navigationTitle(strings.config.entitiesTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -71,25 +74,35 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
         .task {
             await load()
         }
+        .onReceive(context.$hass.dropFirst()) { _ in
+            Task { await buildTable() }
+        }
     }
 
-    private func table(_ registries: ConfigRegistries) -> EntitiesTable {
-        let entryIds: Set<String>? = configEntryId.map { [$0] } ?? integration.map { registries.entryIds(of: $0) }
-        let scoped = entryIds.map { entryIds in
-            ConfigRegistries(
-                devices: registries.devices,
-                entities: registries.entities.filter { $0.configEntryId.map(entryIds.contains) ?? false },
-                configEntries: registries.configEntries
+    private func buildTable() async {
+        guard let registries else {
+            return
+        }
+        let (hass, presenter, states) = (context.hass, context.presenter, context.states.snapshot)
+        let (configEntryId, integration) = (configEntryId, integration)
+        await model.build {
+            let entryIds: Set<String>? = configEntryId.map { [$0] } ?? integration.map { registries.entryIds(of: $0) }
+            let scoped = entryIds.map { entryIds in
+                ConfigRegistries(
+                    devices: registries.devices,
+                    entities: registries.entities.filter { $0.configEntryId.map(entryIds.contains) ?? false },
+                    configEntries: registries.configEntries
+                )
+            } ?? registries
+            return EntitiesTable(
+                registries: scoped,
+                hass: hass,
+                stateIds: entryIds == nil ? hass.entityIds : [],
+                state: { states[$0] },
+                name: { entityId, entity in presenter.name(entityId: entityId, entity: entity) },
+                integrationName: presenter.integrationName
             )
-        } ?? registries
-        return EntitiesTable(
-            registries: scoped,
-            hass: context.hass,
-            stateIds: entryIds == nil ? context.hass.entityIds : [],
-            state: context.states.entity,
-            name: { entityId, entity in context.presenter.name(entityId: entityId, entity: entity) },
-            integrationName: context.presenter.integrationName
-        )
+        }
     }
 
     private func list(_ table: EntitiesTable) -> some View {
@@ -108,7 +121,6 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: strings.config.entitiesSearch(table.rows.count))
         .refreshable {
             await load()
         }
@@ -165,6 +177,7 @@ public struct DashboardEntitiesPage<Host: DashboardPanelsHost>: View {
         let loaded = await ConfigRegistries.load(from: host)
         hasFailed = loaded == nil
         registries = loaded ?? registries
+        await buildTable()
     }
 }
 

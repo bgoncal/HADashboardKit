@@ -19,9 +19,9 @@ public struct IntegrationCard: Identifiable, Equatable, Sendable {
         self.entries = entries
         self.state = IntegrationCardSummary.state(of: entries)
         let entryIds = Set(entries.map(\.entryId))
-        let devices = registries.devices.filter { device in device.configEntries.contains(where: entryIds.contains) }
+        let devices = registries.devices(ofEntries: entryIds)
         let entityCount = devices.isEmpty
-            ? registries.entities.filter { $0.configEntryId.map(entryIds.contains) ?? false }.count
+            ? entryIds.reduce(0) { $0 + registries.entities(ofEntry: $1).count }
             : 0
         self.summary = IntegrationCardSummary(entries: entries, devices: devices, entityCount: entityCount)
     }

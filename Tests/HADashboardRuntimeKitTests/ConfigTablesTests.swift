@@ -102,6 +102,29 @@ struct ConfigTablesTests {
         }
     }
 
+    @Test func whatIsLookedUpIsWhatASearchWouldFind() {
+        for device in registries.devices {
+            #expect(registries.entities(ofDevice: device.id) == registries.entities.filter { $0.deviceId == device.id })
+        }
+        for entry in registries.configEntries {
+            let id = entry.entryId
+            #expect(registries.entities(ofEntry: id) == registries.entities.filter { $0.configEntryId == id })
+            #expect(registries.devices(ofEntries: [id]) == registries.devices.filter { $0.configEntries.contains(id) })
+        }
+        #expect(registries.devices(ofEntries: ["met", "hue", "shelly"]) == registries.devices)
+        #expect(registries.entities(ofDevice: "none").isEmpty)
+        #expect(registries.entities(ofEntry: "none").isEmpty)
+        #expect(registries.devices(ofEntries: []).isEmpty)
+    }
+
+    @Test func registriesReadAgainWithoutAChangeAreTheSame() {
+        let again = ConfigRegistries(
+            devices: registries.devices, entities: registries.entities, configEntries: registries.configEntries
+        )
+        #expect(again == registries)
+        #expect(ConfigRegistries(devices: registries.devices) != registries)
+    }
+
     @Test func aDevicesEntitiesAreSortedIntoTheCardsOfItsPage() {
         let categories = registries.entities(ofDevice: "lamp").map { DeviceEntityCategory(entity: $0) }
         #expect(categories == [.control, .sensor, .sensor, .config, .diagnostic, .event])

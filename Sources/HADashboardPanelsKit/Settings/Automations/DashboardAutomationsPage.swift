@@ -13,8 +13,7 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
-    /// The states as they are: a row's switch and when it last ran follow them.
-    @ObservedObject private var states: DashboardStateStore
+    @StateObject private var model = ConfigTableModel<AutomationsTable>()
     private let kind: ConfigAutomationKind
     @State private var registries: ConfigRegistries?
     @State private var categories: [ConfigCategory] = []
@@ -32,7 +31,6 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
     /// - Parameter blueprint: the path of a blueprint, to list what uses it.
     public init(host: Host, kind: ConfigAutomationKind, blueprint: String? = nil) {
         self.host = host
-        self.states = host.context.states
         self.kind = kind
         _blueprint = State(initialValue: blueprint)
     }
@@ -47,14 +45,8 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         Group {
-            if let registries {
-                list(AutomationsTable(
-                    kind: kind,
-                    registries: registries,
-                    hass: context.hass,
-                    live: { states.entity($0).map(AutomationsLiveState.init(entity:)) },
-                    name: context.entityName
-                ))
+            if let table = model.table {
+                list(table)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {
@@ -62,6 +54,9 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // From the start, and not once the list is there: that would be in the middle of the push,
+        // and the bar would be laid out again while it animates.
+        .searchable(text: $query, prompt: searchPrompt)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -83,6 +78,20 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
         .task(id: kind) {
             await load()
         }
+        .onReceive(context.$hass.dropFirst()) { _ in
+            Task { await buildTable() }
+        }
+    }
+
+    private var searchPrompt: Text? {
+        guard let count = model.table?.rows.count else {
+            return nil
+        }
+        return switch kind {
+        case .automation: Text(strings.config.automationsSearch(count))
+        case .scene: Text(strings.config.scenesSearch(count))
+        case .script: Text(strings.config.scriptsSearch(count))
+        }
     }
 
     private func list(_ table: AutomationsTable) -> some View {
@@ -91,11 +100,6 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
             categories: categories,
             among: blueprint == nil ? nil : blueprintUsers
         )
-        let search = switch kind {
-        case .automation: strings.config.automationsSearch(table.rows.count)
-        case .scene: strings.config.scenesSearch(table.rows.count)
-        case .script: strings.config.scriptsSearch(table.rows.count)
-        }
         return HAInsetList {
             if let blueprint {
                 blueprintFilter(blueprint)
@@ -115,7 +119,7 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
                             DashboardAutomationDetailPage(host: host, entityId: row.entityId)
                                 .modifier(host.surroundings())
                         } label: {
-                            DashboardAutomationRow(kind: kind, row: row)
+                            DashboardAutomationRow(kind: kind, row: row, states: context.states)
                         }
                     }
                 } header: {
@@ -138,7 +142,6 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: search)
         .refreshable {
             await load()
         }
@@ -179,13 +182,35 @@ public struct DashboardAutomationsPage<Host: DashboardPanelsHost>: View {
 
     private func load() async {
         await loadBlueprint()
-        let loaded = await ConfigRegistries.load(from: host)
-        let loadedCategories = await host.config(.categories(scope: kind.categoryScope), ConfigCategory.list(from:))
+        async let reading = ConfigRegistries.load(from: host)
+        async let readingCategories = host.config(
+            .categories(scope: kind.categoryScope),
+            ConfigCategory.list(from:)
+        )
+        let loaded = await reading
+        categories = await readingCategories ?? categories
         hasFailed = loaded == nil
         registries = loaded ?? registries
-        categories = loadedCategories ?? categories
+        await buildTable()
         if case let .success(configuration) = await host.system(.coreConfiguration) {
             version = configuration["version"]?.stringValue
+        }
+    }
+
+    /// The rows as the states have them now; each follows its own entity from then on.
+    private func buildTable() async {
+        guard let registries else {
+            return
+        }
+        let (kind, hass, presenter, states) = (kind, context.hass, context.presenter, context.states.snapshot)
+        await model.build {
+            AutomationsTable(
+                kind: kind,
+                registries: registries,
+                hass: hass,
+                live: { states[$0].map(AutomationsLiveState.init(entity:)) },
+                name: { presenter.name(entityId: $0, entity: states[$0]) }
+            )
         }
     }
 }

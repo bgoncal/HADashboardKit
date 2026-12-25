@@ -10,6 +10,7 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    @StateObject private var model = ConfigTableModel<IntegrationsOverview>()
     @State private var registries: ConfigRegistries?
     @State private var hasFailed = false
     @State private var query = ""
@@ -23,8 +24,8 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         Group {
-            if let registries {
-                list(IntegrationsOverview(registries: registries, integrationName: context.presenter.integrationName))
+            if let overview = model.table {
+                list(overview)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {
@@ -32,6 +33,8 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // From the start, so that the bar is not laid out again in the middle of the push.
+        .searchable(text: $query, prompt: strings.config.integrationsSearch)
         .navigationTitle(strings.config.integrationsTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -61,6 +64,9 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
         }
         .task {
             await load()
+        }
+        .onReceive(context.$hass.dropFirst()) { _ in
+            Task { await buildTable() }
         }
     }
 
@@ -111,7 +117,6 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: strings.config.integrationsSearch)
         .refreshable {
             await load()
         }
@@ -132,6 +137,17 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
         let loaded = await ConfigRegistries.load(from: host)
         hasFailed = loaded == nil
         registries = loaded ?? registries
+        await buildTable()
+    }
+
+    private func buildTable() async {
+        guard let registries else {
+            return
+        }
+        let presenter = context.presenter
+        await model.build {
+            IntegrationsOverview(registries: registries, integrationName: presenter.integrationName)
+        }
     }
 }
 

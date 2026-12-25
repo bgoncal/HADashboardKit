@@ -9,6 +9,7 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
     @Environment(\.registriesStrings) private var registriesStrings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    @StateObject private var model = ConfigTableModel<DevicesTable>()
     @State private var registries: ConfigRegistries?
     @State private var hasFailed = false
     @State private var query = ""
@@ -25,8 +26,8 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         Group {
-            if let registries {
-                list(table(registries))
+            if let table = model.table {
+                list(table)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {
@@ -34,6 +35,8 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // From the start, so that the bar is not laid out again in the middle of the push.
+        .searchable(text: $query, prompt: model.table.map { Text(strings.config.devicesSearch($0.rows.count)) })
         .navigationTitle(strings.config.devicesTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -49,16 +52,26 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
         .task {
             await load()
         }
+        .onReceive(context.$hass.dropFirst()) { _ in
+            Task { await buildTable() }
+        }
     }
 
-    private func table(_ registries: ConfigRegistries) -> DevicesTable {
-        DevicesTable(
-            registries: registries,
-            hass: context.hass,
-            unnamed: strings.config.unnamedDevice,
-            integrationName: context.presenter.integrationName,
-            state: context.states.entity
-        )
+    private func buildTable() async {
+        guard let registries else {
+            return
+        }
+        let (hass, presenter, states) = (context.hass, context.presenter, context.states.snapshot)
+        let unnamed = strings.config.unnamedDevice
+        await model.build {
+            DevicesTable(
+                registries: registries,
+                hass: hass,
+                unnamed: unnamed,
+                integrationName: presenter.integrationName,
+                state: { states[$0] }
+            )
+        }
     }
 
     private func list(_ table: DevicesTable) -> some View {
@@ -88,7 +101,6 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: strings.config.devicesSearch(table.rows.count))
         .refreshable {
             await load()
         }
@@ -141,6 +153,7 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
         let loaded = await ConfigRegistries.load(from: host)
         hasFailed = loaded == nil
         registries = loaded ?? registries
+        await buildTable()
     }
 }
 

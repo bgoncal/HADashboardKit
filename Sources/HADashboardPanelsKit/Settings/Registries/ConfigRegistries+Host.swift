@@ -2,14 +2,26 @@ import HADashboardUIKit
 import SwiftUI
 
 extension ConfigRegistries {
-    /// Reads the registries from the server, all three. `nil` when one could not be read.
+    /// Reads the registries from the server, all three at once. `nil` when one could not be read.
+    ///
+    /// They are thousands of rows on a large home, so they are taken apart away from the main actor:
+    /// a page is read while it is being pushed.
     @MainActor
     static func load(from host: some DashboardPanelsHost) async -> ConfigRegistries? {
-        guard let devices = await host.config(.devices, ConfigDevice.list(from:)),
-              let entities = await host.config(.entities, ConfigEntity.list(from:)),
-              let entries = await host.config(.configEntries(types: []), ConfigEntry.list(from:)) else {
+        async let devices = host.config(.devices)
+        async let entities = host.config(.entities)
+        async let entries = host.config(.configEntries(types: []))
+        guard case let .success(devices) = await devices,
+              case let .success(entities) = await entities,
+              case let .success(entries) = await entries else {
             return nil
         }
-        return ConfigRegistries(devices: devices, entities: entities, configEntries: entries)
+        return await Task.detached(priority: .userInitiated) {
+            ConfigRegistries(
+                devices: ConfigDevice.list(from: devices),
+                entities: ConfigEntity.list(from: entities),
+                configEntries: ConfigEntry.list(from: entries)
+            )
+        }.value
     }
 }

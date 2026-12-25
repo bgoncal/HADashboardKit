@@ -11,6 +11,7 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
+    @StateObject private var model = ConfigTableModel<HelpersTable>()
     @State private var registries: ConfigRegistries?
     @State private var helperEntries: [ConfigEntry] = []
     @State private var integrations = HelperIntegrations()
@@ -25,16 +26,8 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         Group {
-            if let registries {
-                list(HelpersTable(
-                    registries: registries,
-                    helperEntries: helperEntries,
-                    integrations: integrations,
-                    hass: context.hass,
-                    // The states as they are: the snapshot does not keep these attributes.
-                    attributes: { context.states.entity($0)?.attributes.dictionary[$1] as? Bool },
-                    name: context.entityName
-                ))
+            if let table = model.table {
+                list(table)
             } else if hasFailed {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.config.loadFailed) {}
             } else {
@@ -42,6 +35,8 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // From the start, so that the bar is not laid out again in the middle of the push.
+        .searchable(text: $query, prompt: model.table.map { Text(strings.config.helpersSearch($0.rows.count)) })
         .navigationTitle(strings.config.helpersTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -71,6 +66,9 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
         .task {
             await load()
         }
+        .onReceive(context.$hass.dropFirst()) { _ in
+            Task { await buildTable() }
+        }
     }
 
     private func list(_ table: HelpersTable) -> some View {
@@ -85,7 +83,6 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: strings.config.helpersSearch(table.rows.count))
         .refreshable {
             await load()
         }
@@ -117,12 +114,34 @@ public struct DashboardHelpersPage<Host: DashboardPanelsHost>: View {
     }
 
     private func load() async {
-        let loaded = await ConfigRegistries.load(from: host)
-        let entries = await host.config(.configEntries(types: [.helper]), ConfigEntry.list(from:))
+        async let reading = ConfigRegistries.load(from: host)
+        async let readingEntries = host.config(.configEntries(types: [.helper]), ConfigEntry.list(from:))
         await loadIntegrations()
+        let loaded = await reading
+        let entries = await readingEntries
         hasFailed = loaded == nil
         registries = loaded ?? registries
         helperEntries = entries ?? helperEntries
+        await buildTable()
+    }
+
+    private func buildTable() async {
+        guard let registries else {
+            return
+        }
+        let (hass, presenter, states) = (context.hass, context.presenter, context.states.snapshot)
+        let (helperEntries, integrations) = (helperEntries, integrations)
+        await model.build {
+            HelpersTable(
+                registries: registries,
+                helperEntries: helperEntries,
+                integrations: integrations,
+                hass: hass,
+                // The states as they are: the snapshot does not keep these attributes.
+                attributes: { states[$0]?.attributes.dictionary[$1] as? Bool },
+                name: { presenter.name(entityId: $0, entity: states[$0]) }
+            )
+        }
     }
 
     private func loadIntegrations() async {

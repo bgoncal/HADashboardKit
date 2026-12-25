@@ -20,4 +20,13 @@ public struct AutomationsLiveState: Equatable, Sendable {
         case .automation, .script: ServerDate.date(lastTriggered.map(HADashboardValue.string))
         }
     }
+
+    /// Whether an automation is on; a scene and a script always are.
+    public func isEnabled(of kind: ConfigAutomationKind) -> Bool {
+        kind != .automation || state == "on"
+    }
+
+    public var isUnavailable: Bool {
+        state == "unavailable"
+    }
 }

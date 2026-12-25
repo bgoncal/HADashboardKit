@@ -53,6 +53,32 @@ struct AutomationsLiveStateTests {
         #expect(partial.rows.map(\.isEnabled) == [true])
     }
 
+    @Test func aRowFollowsItsEntitysStateAfterTheTableWasBuilt() {
+        let listed = AutomationsTableRow(
+            entityId: "automation.morning", name: "Morning", areaName: "Kitchen",
+            categoryId: "lighting", labelIds: ["a"], isEnabled: true
+        )
+        let ran = AutomationsLiveState(state: "off", lastTriggered: "2026-06-01T08:00:00+00:00")
+        #expect(listed.following(ran, of: .automation) == AutomationsTableRow(
+            entityId: "automation.morning", name: "Morning", areaName: "Kitchen",
+            categoryId: "lighting", labelIds: ["a"],
+            lastTriggered: Date(timeIntervalSince1970: 1_780_300_800), isEnabled: false
+        ))
+        // Without a state it stays as the table has it.
+        #expect(listed.following(nil, of: .automation) == listed)
+        #expect(listed.following(AutomationsLiveState(state: "unavailable"), of: .automation).isUnavailable)
+    }
+
+    @Test func onlyAnAutomationCanBeOff() {
+        let off = AutomationsLiveState(state: "off")
+        #expect(!off.isEnabled(of: .automation))
+        #expect(off.isEnabled(of: .script))
+        #expect(off.isEnabled(of: .scene))
+        #expect(AutomationsLiveState(state: "on").isEnabled(of: .automation))
+        #expect(!off.isUnavailable)
+        #expect(AutomationsLiveState(state: "unavailable").isUnavailable)
+    }
+
     @Test func anEntitysStateSaysWhenItLastRan() throws {
         let entity = try HAEntity(
             entityId: "automation.morning",

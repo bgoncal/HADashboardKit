@@ -38,6 +38,24 @@ public struct AutomationsTableRow: Identifiable, Equatable, Sendable {
         self.isUnavailable = isUnavailable
     }
 
+    /// The row as the entity's state has it now, which moves on after the table was built. Without
+    /// a state it stays as the table has it.
+    public func following(_ live: AutomationsLiveState?, of kind: ConfigAutomationKind) -> AutomationsTableRow {
+        guard let live else {
+            return self
+        }
+        return AutomationsTableRow(
+            entityId: entityId,
+            name: name,
+            areaName: areaName,
+            categoryId: categoryId,
+            labelIds: labelIds,
+            lastTriggered: live.lastRun(of: kind),
+            isEnabled: live.isEnabled(of: kind),
+            isUnavailable: live.isUnavailable
+        )
+    }
+
     public func matches(_ query: String) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else {
