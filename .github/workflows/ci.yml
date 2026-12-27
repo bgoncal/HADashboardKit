@@ -51,9 +51,26 @@ jobs:
           fi
           echo "udid=$device" >> "$GITHUB_OUTPUT"
 
+      # Before the simulator boots: an iOS 27.0 simulator that is starting takes most of the runner, and
+      # compiling at the same time has left both of them stuck until the job ran out of time.
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -scheme HADashboardKit-Package \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -skipPackagePluginValidation -skipMacroValidation
+
+      # Two of the simulator's services restart without an end on a virtual Mac, and take a core with them.
+      - name: Boot the simulator
+        run: |
+          udid="${{ steps.simulator.outputs.udid }}"
+          xcrun simctl bootstatus "$udid" -b
+          for service in com.apple.apsd com.apple.intelligencetasksd; do
+            xcrun simctl spawn "$udid" launchctl bootout "user/foreground/$service" || true
+          done
+
       - name: Test
         run: |
-          xcodebuild test -scheme HADashboardKit-Package \
+          xcodebuild test-without-building -scheme HADashboardKit-Package \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
             -parallel-testing-enabled NO -skipPackagePluginValidation -skipMacroValidation
 
