@@ -3,6 +3,8 @@ import SwiftUI
 /// A masonry view: its cards flowed into as many columns as fit, by the frontend's rules.
 struct DashboardMasonryView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
 
     let view: HADashboardView
     let width: CGFloat
@@ -14,17 +16,27 @@ struct DashboardMasonryView: View {
             sizes: cards.map { $0.masonrySize(needsKeypad: needsKeypad) },
             count: count
         )
+        let metrics = HADashboardMasonryMetrics(
+            palette: palette ?? HAThemeStore.current,
+            isDark: colorScheme == .dark,
+            width: width
+        )
         VStack(spacing: DesignSystem.Spaces.one) {
             DashboardViewHeaderView(view: view)
-            HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
+            HStack(alignment: .top, spacing: metrics.columnSpacing) {
                 ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
-                    DashboardCardColumn(cards: column.map { cards[$0] })
-                        .frame(maxWidth: HADashboardMasonry.maximumColumnWidth(width: width))
+                    DashboardCardColumn(cards: column.map { cards[$0] }, spacing: metrics.cardSpacing)
+                        .frame(maxWidth: metrics.maximumColumnWidth)
                 }
             }
         }
         .environment(\.dashboardViewColumns, count)
-        .padding(DesignSystem.Spaces.one)
+        .padding(EdgeInsets(
+            top: metrics.top,
+            leading: metrics.leading,
+            bottom: metrics.bottom,
+            trailing: metrics.trailing
+        ))
         .frame(maxWidth: .infinity)
     }
 

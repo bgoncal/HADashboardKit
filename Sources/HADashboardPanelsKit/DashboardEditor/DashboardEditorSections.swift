@@ -8,6 +8,8 @@ import SwiftUI
 struct DashboardEditorSections: View {
     @EnvironmentObject private var model: DashboardEditorModel
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
 
     let viewIndex: Int
     let view: HADashboardView
@@ -19,11 +21,15 @@ struct DashboardEditorSections: View {
         let list = path.appending("sections")
         let sections = model.document.items(in: list)
         let count = (try? model.document.count(at: list)) ?? 0
-        let columns = HADashboardColumns(width: width, maxColumns: view.maxColumns)
+        let metrics = HADashboardColumnMetrics(
+            palette: palette ?? HAThemeStore.current,
+            isDark: colorScheme == .dark
+        )
+        let columns = HADashboardColumns(width: width, maxColumns: view.maxColumns, metrics: metrics)
         // One more, for the button that creates a section.
         let wanted = sections.reduce(1) { $0 + Self.columnSpan($1) }
         let columnCount = columns.count(sectionColumns: min(columns.available, wanted), hasSidebar: false)
-        VStack(spacing: HADashboardColumns.rowSpacing) {
+        VStack(spacing: metrics.rowSpacing) {
             DashboardEditorSlotCard(
                 path: path.appending(["header", "card"]),
                 place: .header,
@@ -36,7 +42,7 @@ struct DashboardEditorSections: View {
             HADashboardGrid(
                 columns: columnCount,
                 columnSpacing: columns.spacing,
-                rowSpacing: HADashboardColumns.rowSpacing
+                rowSpacing: metrics.rowSpacing
             ) {
                 ForEach(sections) { section in
                     let span = min(Self.columnSpan(section), columnCount)
@@ -60,7 +66,7 @@ struct DashboardEditorSections: View {
         }
         .environment(\.dashboardViewColumns, columns.available)
         .padding(.horizontal, columns.spacing)
-        .padding(.vertical, HADashboardColumns.rowSpacing)
+        .padding(.vertical, metrics.rowSpacing)
         .frame(maxWidth: columns.maximumContentWidth(count: columnCount) + columns.spacing * 2)
         .frame(maxWidth: .infinity)
     }

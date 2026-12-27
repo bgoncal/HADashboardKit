@@ -4,6 +4,8 @@ import SwiftUI
 /// app's side of the frontend's `hui-sections-view`.
 struct DashboardSectionsView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
     /// On a narrow screen, whether the view's named sidebar is showing in place of its sections.
     @State private var showsSidebar = false
 
@@ -12,7 +14,11 @@ struct DashboardSectionsView: View {
     let width: CGFloat
 
     var body: some View {
-        let columns = HADashboardColumns(width: width, maxColumns: view.maxColumns)
+        let metrics = HADashboardColumnMetrics(
+            palette: palette ?? HAThemeStore.current,
+            isDark: colorScheme == .dark
+        )
+        let columns = HADashboardColumns(width: width, maxColumns: view.maxColumns, metrics: metrics)
         // Sections are shown or hidden by the screen's width in every generated dashboard. A
         // section hidden by an entity's state is settled when the view is laid out, and follows
         // the state the next time it is.
@@ -44,7 +50,7 @@ struct DashboardSectionsView: View {
         let showsContent = switchLabels == nil || !showsSidebar
         let showsSidebarSections = hasSidebar && (switchLabels == nil || showsSidebar)
 
-        VStack(spacing: HADashboardColumns.rowSpacing) {
+        VStack(spacing: metrics.rowSpacing) {
             if let switchLabels {
                 Picker(switchLabels.content, selection: $showsSidebar) {
                     Text(switchLabels.content).tag(false)
@@ -59,18 +65,18 @@ struct DashboardSectionsView: View {
                 .padding(
                     .bottom,
                     hasHeader && opensWithHeading(shownSections(sections, conditions: conditions))
-                        ? Self.headerGapReduction
+                        ? Self.headerGapReduction(rowSpacing: metrics.rowSpacing)
                         : .zero
                 )
             HADashboardGrid(
                 columns: isStacked ? 1 : columnCount,
                 columnSpacing: columns.spacing,
-                rowSpacing: HADashboardColumns.rowSpacing
+                rowSpacing: metrics.rowSpacing
             ) {
                 HADashboardGrid(
                     columns: contentColumns,
                     columnSpacing: columns.spacing,
-                    rowSpacing: HADashboardColumns.rowSpacing
+                    rowSpacing: metrics.rowSpacing
                 ) {
                     ForEach(Array((showsContent ? sections : []).enumerated()), id: \.element.id) { index, section in
                         let span = min(section.columnSpan, contentColumns)
@@ -84,7 +90,7 @@ struct DashboardSectionsView: View {
                 }
                 .haDashboardGridCell(columns: isStacked ? 1 : contentColumns, rows: nil)
                 if showsSidebarSections {
-                    VStack(spacing: HADashboardColumns.rowSpacing) {
+                    VStack(spacing: metrics.rowSpacing) {
                         ForEach(sidebarSections) { section in
                             DashboardSectionView(section: section, columnSpan: 1)
                         }
@@ -95,7 +101,7 @@ struct DashboardSectionsView: View {
         }
         .environment(\.dashboardViewColumns, columns.available)
         .padding(.horizontal, columns.spacing)
-        .padding(.vertical, HADashboardColumns.rowSpacing)
+        .padding(.vertical, metrics.rowSpacing)
         // Columns stop growing at their maximum width; past it the view centers.
         .frame(maxWidth: columns.maximumContentWidth(count: columnCount) + columns.spacing * 2)
         .frame(maxWidth: .infinity)
@@ -136,8 +142,8 @@ struct DashboardSectionsView: View {
     }
 
     /// What the gap under the header gives back of the row gap: 8 points are left.
-    private static var headerGapReduction: CGFloat {
-        DesignSystem.Spaces.one - HADashboardColumns.rowSpacing
+    private static func headerGapReduction(rowSpacing: CGFloat) -> CGFloat {
+        min(0, DesignSystem.Spaces.one - rowSpacing)
     }
 }
 

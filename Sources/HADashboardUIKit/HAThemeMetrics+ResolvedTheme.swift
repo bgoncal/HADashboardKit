@@ -5,7 +5,8 @@ extension HAThemeMetrics {
     /// a single length or number, every `…shadow` variable that comes to a `box-shadow` and every
     /// `…backdrop-filter` that comes to one (many variables say `none`, and only for a shadow does
     /// that mean "no shadow"), and the families and weights of its `…font-family` and
-    /// `…font-weight` variables.
+    /// `…font-weight` variables. A `…margin` of several lengths comes as one length for each side,
+    /// `…margin-top` and on.
     ///
     /// Only the theme's rules are read, not the frontend's light defaults under them: the design
     /// system already draws those, and a default must not pass for a theme's choice.
@@ -25,6 +26,11 @@ extension HAThemeMetrics {
                 numbers[name] = ThemeFont.weight(css: value)
             } else if let length = ThemeLength.points(css: value) {
                 lengths[name] = length
+            } else if name.hasSuffix("margin"), let sides = ThemeLength.sides(css: value) {
+                lengths["\(name)-top"] = sides.top
+                lengths["\(name)-right"] = sides.right
+                lengths["\(name)-bottom"] = sides.bottom
+                lengths["\(name)-left"] = sides.left
             } else if name.contains("shadow"), let list = ThemeShadow.list(css: value) {
                 shadows[name] = list.map(HAThemeShadow.init)
             } else if name.hasSuffix("backdrop-filter"), let filter = ThemeBackdropFilter(css: value) {

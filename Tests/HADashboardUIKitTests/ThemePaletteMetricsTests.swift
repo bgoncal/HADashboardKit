@@ -146,6 +146,18 @@ struct ThemePaletteMetricsTests {
         #expect(palette.length("ha-card-border-radius", isDark: false) == 16)
     }
 
+    /// Metro's margin around the cards of a masonry view.
+    @Test func theSidesOfAMarginAreResolved() {
+        let palette = Self.palette(["masonry-view-card-margin": "2px 1px"])
+
+        #expect(palette.lightMetrics.lengths == [
+            "masonry-view-card-margin-top": 2,
+            "masonry-view-card-margin-right": 1,
+            "masonry-view-card-margin-bottom": 2,
+            "masonry-view-card-margin-left": 1,
+        ])
+    }
+
     /// The frontend's own theme sets none of a card's variables, in either mode, so a card under
     /// it is drawn exactly as without a theme.
     @Test func theDefaultThemeLeavesTheCardAlone() {

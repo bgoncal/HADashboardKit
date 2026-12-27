@@ -27,6 +27,22 @@ struct ThemeLengthTests {
         #expect(ThemeLength.points(css: css) == nil)
     }
 
+    @Test(arguments: [
+        ("3px", [3.0, 3, 3, 3]),
+        ("2px 1px", [2, 1, 2, 1]),
+        ("4px  5px 8px", [4, 5, 8, 5]),
+        ("1px 2px calc(1px + 2px) 0", [1, 2, 3, 0]),
+    ])
+    func theSidesOfABoxAreRead(css: String, sides: [Double]) throws {
+        let read = try #require(ThemeLength.sides(css: css))
+        #expect([read.top, read.right, read.bottom, read.left] == sides)
+    }
+
+    @Test(arguments: ["", "auto", "4px auto", "1px 2px 3px 4px 5px"])
+    func whatIsNotTheSidesOfABoxIsNotRead(css: String) {
+        #expect(ThemeLength.sides(css: css) == nil)
+    }
+
     @Test func aNumberHasNoUnit() {
         #expect(ThemeLength.unitless(css: " 1.25 ") == 1.25)
         #expect(ThemeLength.unitless(css: "calc(1 / 2)") == 0.5)

@@ -8,14 +8,22 @@ import SwiftUI
 /// keeps it for as long as the app runs, so the same words are the same colour in every chart.
 enum HistoryTimelineColor {
     static func color(forState state: String, of entity: HAEntity) -> Color {
-        variable(forState: state, of: entity).color
+        if let color = stateColor(forState: state, of: entity) {
+            return color.color
+        }
+        return .haGraph(graphIndex(forState: state, of: entity))
     }
 
-    /// The theme's variable the stretch is painted with.
+    /// The frontend's variable the stretch is painted with, where a theme sets no graph colours of its own.
     static func variable(forState state: String, of entity: HAEntity) -> FrontendColors {
         stateColor(forState: state, of: entity)
-            ?? optionColor(forState: state, of: entity)
-            ?? Palette.shared.color(forState: state)
+            ?? FrontendColors(rawValue: "--color-\(graphIndex(forState: state, of: entity) % 54 + 1)")
+            ?? .color1
+    }
+
+    /// The place among the graph colours of a state the theme has no colour for.
+    private static func graphIndex(forState state: String, of entity: HAEntity) -> Int {
+        optionIndex(forState: state, of: entity) ?? Palette.shared.index(forState: state)
     }
 
     /// `computeTimelineStateColor`.
@@ -46,7 +54,7 @@ enum HistoryTimelineColor {
     }
 
     /// `computeTimelineEnumColor`: the state's place among the states the entity can take.
-    private static func optionColor(forState state: String, of entity: HAEntity) -> FrontendColors? {
+    private static func optionIndex(forState state: String, of entity: HAEntity) -> Int? {
         let domain = Domain(entityId: entity.entityId)
         let attributes = entity.attributes.dictionary
         let options: [String]
@@ -58,7 +66,7 @@ enum HistoryTimelineColor {
         } else {
             options = []
         }
-        return options.firstIndex(of: state).map(Palette.color(at:))
+        return options.firstIndex(of: state)
     }
 
     /// The chart colours given to states nothing else colours, in the order they were first seen:
@@ -67,22 +75,17 @@ enum HistoryTimelineColor {
         static let shared = Palette()
 
         private let lock = NSLock()
-        private var colors: [String: FrontendColors] = [:]
+        private var indexes: [String: Int] = [:]
 
-        func color(forState state: String) -> FrontendColors {
+        func index(forState state: String) -> Int {
             lock.lock()
             defer { lock.unlock() }
-            if let color = colors[state] {
-                return color
+            if let index = indexes[state] {
+                return index
             }
-            let color = Self.color(at: colors.count)
-            colors[state] = color
-            return color
-        }
-
-        /// `getGraphColorByIndex`: `--color-1` to `--color-54`, round and round.
-        static func color(at index: Int) -> FrontendColors {
-            FrontendColors(rawValue: "--color-\(index % 54 + 1)") ?? .color1
+            let index = indexes.count
+            indexes[state] = index
+            return index
         }
     }
 }

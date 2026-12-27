@@ -126,7 +126,7 @@ struct DashboardMoreInfoHistorySections: View {
                     series: [HAChartSeries(
                         id: entity.entityId,
                         name: name,
-                        color: FrontendColors.color1.color,
+                        color: .haGraph(0),
                         points: numbers + [HAChartSeries.Point(date: now, value: numbers[numbers.count - 1].value)],
                         ranges: ranges
                     )],

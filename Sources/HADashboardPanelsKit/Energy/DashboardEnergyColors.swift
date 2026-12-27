@@ -32,12 +32,12 @@ enum DashboardEnergyColors {
         return color(category, index: index ?? 0)
     }
 
-    /// `--color-N` of the frontend's chart palette, N from 1.
+    /// The colour of a graph's line by its place; grey for what has none.
     static func palette(_ index: Int?) -> Color {
         guard let index else {
             return FrontendColors.historyUnknownColor.color
         }
-        return FrontendColors(rawValue: "--color-\(index % 54 + 1)")?.color ?? .haPrimary
+        return .haGraph(index)
     }
 
     /// Darker by 18 points of lightness for each further source, as the frontend shades them.

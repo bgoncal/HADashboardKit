@@ -18,6 +18,33 @@ public enum ThemeLength {
         return single(value) ?? number(value).flatMap { $0 == 0 ? 0 : nil }
     }
 
+    /// Reads the lengths of the four sides of a box (`2px 1px`), as CSS spreads one to four values.
+    /// `nil` when any of them is not a length.
+    public static func sides(css: String) -> (top: Double, right: Double, bottom: Double, left: Double)? {
+        var parts = [""]
+        var depth = 0
+        for character in css {
+            depth += character == "(" ? 1 : character == ")" ? -1 : 0
+            if depth == 0, character.isWhitespace {
+                parts.append("")
+            } else {
+                parts[parts.count - 1].append(character)
+            }
+        }
+        parts.removeAll(where: \.isEmpty)
+        let lengths = parts.compactMap(points(css:))
+        guard (1 ... 4).contains(parts.count), lengths.count == parts.count else {
+            return nil
+        }
+        let right = lengths.count > 1 ? lengths[1] : lengths[0]
+        return (
+            top: lengths[0],
+            right: right,
+            bottom: lengths.count > 2 ? lengths[2] : lengths[0],
+            left: lengths.count > 3 ? lengths[3] : right
+        )
+    }
+
     /// Reads one CSS number without a unit, or a `calc()` that comes to one.
     public static func unitless(css: String) -> Double? {
         let value = css.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

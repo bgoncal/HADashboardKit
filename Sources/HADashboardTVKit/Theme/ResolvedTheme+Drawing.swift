@@ -46,9 +46,11 @@ extension ResolvedTheme {
         isDark ? .white : color(.primaryText)
     }
 
-    /// The colour of a graph's lines and bars by their place, the frontend's `--color-1` and on.
+    /// The colour of a graph's lines and bars by their place: the theme's `--graph-color-1` and on,
+    /// else the frontend's `--color-1` and on.
     func graphColor(_ index: Int) -> Color {
-        color(of: "color-\(index % Self.graphColorCount + 1)").map(Color.init) ?? .blue
+        (color(of: "graph-color-\(index + 1)") ?? color(of: "color-\(index % Self.graphColorCount + 1)"))
+            .map(Color.init) ?? .blue
     }
 
     private static let graphColorCount = 54

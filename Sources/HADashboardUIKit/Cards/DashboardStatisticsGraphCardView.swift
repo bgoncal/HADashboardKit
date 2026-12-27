@@ -178,7 +178,7 @@ struct DashboardStatisticsGraphCardView: View {
 
     private func color(ofStatistic statisticId: String, index: Int) -> Color {
         let configured = card.entities.first { $0.entity == statisticId }?.color
-        return DashboardColor.color(named: configured) ?? Self.palette[index % Self.palette.count].color
+        return DashboardColor.color(named: configured) ?? .haGraph(index)
     }
 
     /// The configured name, the entity's, what the recorder calls it, or its id.
@@ -257,11 +257,6 @@ struct DashboardStatisticsGraphCardView: View {
         }
         statistics = loaded ?? [:]
         readAt = now
-    }
-
-    /// The frontend's chart colours, one statistic after the other.
-    private static var palette: [FrontendColors] {
-        [.color1, .color2, .color3, .color4, .color5, .color6, .color7, .color8, .color9, .color10]
     }
 
     /// The chart's height on a card.

@@ -9,6 +9,9 @@ struct DashboardStackCardView: View {
         case grid
     }
 
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
+
     let stack: HADashboardStackCard
     let arrangement: Arrangement
 
@@ -17,6 +20,7 @@ struct DashboardStackCardView: View {
             if let title = stack.title, !title.isEmpty {
                 Text(title)
                     .haFont(.cardHeader)
+                    .haTextColor(.cardHeader)
                     .haThemedText()
                     .padding(.top, DesignSystem.Spaces.three)
                     .padding([.horizontal, .bottom], DesignSystem.Spaces.two)
@@ -24,22 +28,33 @@ struct DashboardStackCardView: View {
             }
             switch arrangement {
             case .vertical:
-                VStack(spacing: DesignSystem.Spaces.one) {
+                VStack(spacing: gap("vertical-stack-card-gap", "stack-card-gap")) {
                     cards
                 }
                 .environment(\.haCardFillsHeight, false)
             case .horizontal:
-                DashboardCardGrid {
+                DashboardCardGrid(spacing: gap("horizontal-stack-card-gap", "stack-card-gap")) {
                     cards
                 }
                 .environment(\.haCardFillsHeight, true)
             case .grid:
-                DashboardCardGrid(columns: max(stack.columns, 1), isSquare: stack.isSquare ?? true) {
+                DashboardCardGrid(
+                    columns: max(stack.columns, 1),
+                    isSquare: stack.isSquare ?? true,
+                    spacing: gap("grid-card-gap")
+                ) {
                     cards
                 }
                 .environment(\.haCardFillsHeight, true)
             }
         }
+    }
+
+    /// The space between two cards: the first of the theme's variables that is set, or the frontend's 8.
+    private func gap(_ variables: String...) -> CGFloat {
+        let palette = palette ?? HAThemeStore.current
+        let length = variables.lazy.compactMap { palette?.length($0, isDark: colorScheme == .dark) }.first
+        return length.map { max(0, $0) } ?? DesignSystem.Spaces.one
     }
 
     private var cards: some View {

@@ -7,9 +7,10 @@ struct DashboardCardColumn: View {
     @EnvironmentObject private var context: DashboardContext
 
     let cards: [HADashboardCard]
+    var spacing: CGFloat = DesignSystem.Spaces.one
 
     var body: some View {
-        VStack(spacing: DesignSystem.Spaces.one) {
+        VStack(spacing: spacing) {
             ForEach(cards) { card in
                 if card.visibility.isEmpty {
                     drawn(card)

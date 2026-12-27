@@ -78,16 +78,11 @@ struct DashboardDistributionCardView: View {
             return HABarSegment(
                 id: configured.entity,
                 value: entity.flatMap(DistributionRules.value(of:)) ?? 0,
-                color: DashboardColor.color(named: configured.color) ?? Self.palette[index % Self.palette.count].color,
+                color: DashboardColor.color(named: configured.color) ?? .haGraph(index),
                 label: name,
                 formattedValue: entity.map(presenter.stateText)
             )
         }
-    }
-
-    /// The frontend's chart colours, by the entity's place in the configuration.
-    private static var palette: [FrontendColors] {
-        [.color1, .color2, .color3, .color4, .color5, .color6, .color7, .color8, .color9, .color10]
     }
 }
 

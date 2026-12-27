@@ -9,10 +9,9 @@ enum HADashboardMasonry {
     /// A column smaller than this takes the next card, whatever the others hold.
     private static let fillsFirstBelow = 5.0
 
-    /// The widest a column's cards are, on a narrow screen and on the others. The frontend's 600
-    /// and 500 include the margins around its cards.
-    private static let narrowColumnWidth: CGFloat = 592
-    private static let wideColumnWidth: CGFloat = 492
+    /// The widest a column is, on a narrow screen and on the others, with the margins around its cards.
+    private static let narrowColumnWidth: CGFloat = 600
+    private static let wideColumnWidth: CGFloat = 500
 
     /// How many columns fit, never more than there are cards.
     static func columnCount(width: CGFloat, cardCount: Int) -> Int {
