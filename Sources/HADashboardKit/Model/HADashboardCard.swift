@@ -5,6 +5,10 @@ public struct HADashboardCard: Equatable, Sendable, Identifiable {
     /// Unique among the cards of one section, and the same for the same card after the dashboard
     /// is generated again, so a list of cards keeps each card's identity.
     public let id: String
+    /// The card's place in the list it is written in, for whoever edits the configuration. A card
+    /// that is not written in a list has none: the heading made of a section's `title`, or the
+    /// single card of a conditional one.
+    public let configIndex: Int?
     /// The card's `type`, as written: `tile`, `heading`, `custom:mushroom-light-card`.
     public let type: String
     public let content: HADashboardCardContent
@@ -20,7 +24,8 @@ public struct HADashboardCard: Equatable, Sendable, Identifiable {
     /// The whole configuration, for what the typed model does not carry.
     public let raw: HADashboardValue
 
-    init(value: HADashboardValue, index: Int) {
+    init(value: HADashboardValue, index: Int, configIndex: Int? = nil) {
+        self.configIndex = configIndex
         self.type = value["type"]?.stringValue ?? ""
         self.content = HADashboardCardContent(type: type, value: value)
         self.gridOptions = HADashboardGridOptions(card: value)
@@ -35,7 +40,7 @@ public struct HADashboardCard: Equatable, Sendable, Identifiable {
 
     static func list(from value: HADashboardValue?) -> [HADashboardCard] {
         (value?.arrayValue ?? []).enumerated().map { index, card in
-            HADashboardCard(value: card, index: index)
+            HADashboardCard(value: card, index: index, configIndex: index)
         }
     }
 

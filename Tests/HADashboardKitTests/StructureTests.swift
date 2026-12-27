@@ -91,4 +91,24 @@ struct StructureTests {
         #expect(view.isSubview)
         #expect(view.backPath == "/lovelace/home")
     }
+
+    @Test func cardsAndSectionsKnowTheirPlaceInTheConfiguration() throws {
+        let view = try #require(try HADashboardParser.dashboard(yaml: Self.yaml).views.first)
+        #expect(view.sections.map(\.configIndex) == [0])
+        #expect(view.sections[0].cards.map(\.configIndex) == [0, 1])
+        #expect(view.header?.card?.configIndex == nil)
+    }
+
+    @Test func aSectionsTitleIsNoCardOfTheConfiguration() {
+        let view = HADashboardParser.view(from: [
+            "type": "sections",
+            "sections": [
+                [
+                    "title": "Kitchen",
+                    "cards": [["type": "tile", "entity": "light.one"], ["type": "tile", "entity": "light.two"]],
+                ],
+            ],
+        ])
+        #expect(view.sections[0].cards.map(\.configIndex) == [nil, 0, 1])
+    }
 }

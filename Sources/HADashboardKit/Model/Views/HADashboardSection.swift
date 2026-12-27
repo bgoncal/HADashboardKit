@@ -3,6 +3,8 @@ import Foundation
 /// A section of a `sections` view: the frontend's `LovelaceSectionConfig`.
 public struct HADashboardSection: Equatable, Sendable, Identifiable {
     public let id: String
+    /// The section's place in the list it is written in, for whoever edits the configuration.
+    public let configIndex: Int?
     /// The section's `type`. `grid` is the only one the frontend has.
     public let type: String
     /// How many of the view's columns the section takes.
@@ -25,7 +27,8 @@ public struct HADashboardSection: Equatable, Sendable, Identifiable {
     /// The whole configuration, for what the typed model does not carry.
     public let raw: HADashboardValue
 
-    init(value: HADashboardValue, index: Int) {
+    init(value: HADashboardValue, index: Int, configIndex: Int? = nil) {
+        self.configIndex = configIndex
         self.raw = value
         self.type = value["type"]?.stringValue ?? "grid"
         self.columnSpan = max(1, value["column_span"]?.intValue ?? 1)
@@ -53,7 +56,7 @@ public struct HADashboardSection: Equatable, Sendable, Identifiable {
 
     static func list(from value: HADashboardValue?) -> [HADashboardSection] {
         (value?.arrayValue ?? []).enumerated().map { index, section in
-            HADashboardSection(value: section, index: index)
+            HADashboardSection(value: section, index: index, configIndex: index)
         }
     }
 }

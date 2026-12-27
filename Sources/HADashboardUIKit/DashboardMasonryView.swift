@@ -25,7 +25,7 @@ struct DashboardMasonryView: View {
             DashboardViewHeaderView(view: view)
             HStack(alignment: .top, spacing: metrics.columnSpacing) {
                 ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
-                    DashboardCardColumn(cards: column.map { cards[$0] }, spacing: metrics.cardSpacing)
+                    DashboardCardColumn(cards: column.map { cards[$0] }, spacing: metrics.cardSpacing, list: ["cards"])
                         .frame(maxWidth: metrics.maximumColumnWidth)
                 }
             }

@@ -7,6 +7,8 @@ struct DashboardGridCardView: View {
     let card: HADashboardCard
     /// The card's name as a transition source, unique in its view.
     let sourceID: String
+    /// The list of the view the card is in, from the view on. `nil` for one that stays where it is.
+    var list: DashboardConfigPath?
 
     var body: some View {
         let size = card.gridSize
@@ -27,12 +29,14 @@ struct DashboardGridCardView: View {
                 // A card given a number of rows fills them; one that is not hugs its content.
                 .environment(\.haCardFillsHeight, rows != nil)
                 .dashboardTapSource(id: sourceID)
+                .dashboardCardDrag(card, in: list)
                 .haDashboardGridCell(columns: columns, rows: rows)
         } else {
             DashboardConditional(conditions: card.visibility, states: context.states) {
                 DashboardCardView(card: card)
                     .environment(\.haCardFillsHeight, rows != nil)
                     .dashboardTapSource(id: sourceID)
+                    .dashboardCardDrag(card, in: list)
                     .haDashboardGridCell(columns: columns, rows: rows)
             }
         }

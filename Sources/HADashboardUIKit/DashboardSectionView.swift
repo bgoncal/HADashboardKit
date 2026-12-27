@@ -11,6 +11,8 @@ struct DashboardSectionView: View {
     /// Whether the section sits beside one with a background, and is moved to stay in line
     /// with it.
     var alignsWithBackground = false
+    /// The section's list of cards, from the view on. `nil` when they stay where they are.
+    var list: DashboardConfigPath?
 
     var body: some View {
         // A section whose cards all have conditions is there only while one of them shows, so a
@@ -51,7 +53,7 @@ struct DashboardSectionView: View {
         let background = section.background
         let grid = HADashboardGrid(columns: HADashboardGrid.sectionColumns * max(1, columnSpan)) {
             ForEach(section.cards) { card in
-                DashboardGridCardView(card: card, sourceID: "\(section.id)/\(card.id)")
+                DashboardGridCardView(card: card, sourceID: "\(section.id)/\(card.id)", list: list)
             }
         }
         Group {

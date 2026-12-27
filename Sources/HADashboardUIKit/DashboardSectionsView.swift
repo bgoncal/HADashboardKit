@@ -83,7 +83,8 @@ struct DashboardSectionsView: View {
                         DashboardSectionView(
                             section: section,
                             columnSpan: span,
-                            alignsWithBackground: needingMargin.contains(index)
+                            alignsWithBackground: needingMargin.contains(index),
+                            list: Self.cardList(of: section)
                         )
                         .haDashboardGridCell(columns: span, rows: nil)
                     }
@@ -117,7 +118,6 @@ struct DashboardSectionsView: View {
         }
     }
 
-    /// Whether the first section shown starts with a heading.
     /// The sections showing now: a section whose cards all have conditions shows while one of
     /// them holds (``DashboardSectionView``).
     private func shownSections(
@@ -139,6 +139,12 @@ struct DashboardSectionsView: View {
             return false
         }
         return true
+    }
+
+    /// Where a section's cards are, from the view on. The sidebar's sections are kept elsewhere, and
+    /// their cards stay where they are.
+    static func cardList(of section: HADashboardSection) -> DashboardConfigPath? {
+        section.configIndex.map { ["sections", .index($0), "cards"] }
     }
 
     /// What the gap under the header gives back of the row gap: 8 points are left.

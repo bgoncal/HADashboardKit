@@ -18,13 +18,13 @@ struct DashboardSidebarView: View {
             DashboardViewHeaderView(view: view)
             if hasSidebar {
                 HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
-                    DashboardCardColumn(cards: cards.filter { !Self.isInSidebar($0) })
+                    DashboardCardColumn(cards: cards.filter { !Self.isInSidebar($0) }, list: ["cards"])
                         .frame(maxWidth: Self.maximumMainWidth)
-                    DashboardCardColumn(cards: cards.filter(Self.isInSidebar))
+                    DashboardCardColumn(cards: cards.filter(Self.isInSidebar), list: ["cards"])
                         .frame(width: Self.sidebarWidth)
                 }
             } else {
-                DashboardCardColumn(cards: cards)
+                DashboardCardColumn(cards: cards, list: ["cards"])
             }
         }
         .environment(\.dashboardViewColumns, hasSidebar ? 2 : 1)

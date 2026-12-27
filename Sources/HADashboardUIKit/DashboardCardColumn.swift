@@ -8,6 +8,8 @@ struct DashboardCardColumn: View {
 
     let cards: [HADashboardCard]
     var spacing: CGFloat = DesignSystem.Spaces.one
+    /// The list of the view the cards are in, from the view on. `nil` when they stay where they are.
+    var list: DashboardConfigPath?
 
     var body: some View {
         VStack(spacing: spacing) {
@@ -27,6 +29,7 @@ struct DashboardCardColumn: View {
     private func drawn(_ card: HADashboardCard) -> some View {
         DashboardCardView(card: card)
             .dashboardTapSource(id: "card/\(card.id)")
+            .dashboardCardDrag(card, in: list)
     }
 }
 
