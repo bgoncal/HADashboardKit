@@ -24,7 +24,7 @@ Asking for every state of a home is slow on a watch, so the views say which enti
 they are on screen, through ``WatchDashboardEntityUpdates``. The host asks for those often, writes each
 with ``DashboardStateStore/update(_:)-(HAEntity)``, and marks one it hasn't heard of in a while with
 ``DashboardStateStore/setStale(_:entityId:)``, which puts a badge on it. What counts across the home (the
-summaries) still needs all of the states, now and then.
+summaries) still needs all of the states, now and then, and goes by ``DashboardStateStore/isStale``.
 
 ## How it differs from the iOS renderer
 

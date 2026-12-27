@@ -10,7 +10,8 @@ struct WatchCompactTile: View {
     let color: Color
     let primary: String
     var secondary: String?
-    var isStale = false
+    /// What is said of a state that may be out of date, for one that may.
+    var staleLabel: String?
     /// Gives the whole tile the colour of its icon, for what asks for attention.
     var isHighlighted = false
     var onTap: (() -> Void)?
@@ -23,8 +24,8 @@ struct WatchCompactTile: View {
                 MaterialIcon(icon: icon)
                     .foregroundStyle(color)
                     .overlay(alignment: .bottomTrailing) {
-                        if isStale {
-                            WatchStaleBadge()
+                        if let staleLabel {
+                            WatchStaleBadge(label: staleLabel)
                                 .offset(x: 4, y: 4)
                         }
                     }

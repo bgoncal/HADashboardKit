@@ -32,7 +32,7 @@ struct WatchEntityTileView: View {
                 entityId: tile.entity,
                 entity: state
             ),
-            isStale: entity.isStale,
+            staleLabel: entity.isStale ? context.strings.staleState : nil,
             onIconTap: tile.iconAction(domain: Domain(rawValue: domain)).map { action in
                 { context.run(action, entityId: tile.entity) }
             },

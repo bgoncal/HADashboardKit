@@ -23,6 +23,7 @@ struct WatchToggleGroupCardView: View {
             color: isOn ? theme.color(named: card.color) ?? theme.color(.primary) : theme.color(.secondaryText),
             primary: card.title ?? action,
             secondary: card.title == nil ? nil : action,
+            staleLabel: card.entities.contains(where: states.isStale) ? context.strings.staleState : nil,
             onIconTap: {
                 // One call for the group, so that its entities change together.
                 context.setPower(!isOn, entityIds: card.entities)

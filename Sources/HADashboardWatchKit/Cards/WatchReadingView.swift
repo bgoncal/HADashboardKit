@@ -39,12 +39,15 @@ struct WatchReadingView: View {
                         .lineLimit(1)
                 }
                 if entity.isStale {
-                    WatchStaleBadge(size: 10)
+                    WatchStaleBadge(label: context.strings.staleState, size: 10)
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel(presenter.name(entityId: entityId, entity: state))
-            .accessibilityValue(presenter.stateText(state))
+            .accessibilityValue(
+                [presenter.stateText(state), entity.isStale ? context.strings.staleState : nil]
+                    .compactMap { $0 }.joined(separator: ", ")
+            )
             .updatesEntities([entityId])
         }
     }

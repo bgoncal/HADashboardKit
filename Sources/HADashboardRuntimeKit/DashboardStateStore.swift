@@ -11,6 +11,10 @@ import HAKit
 public final class DashboardStateStore: ObservableObject {
     /// Counts up while states are changing, throttled, for the views that read many entities.
     @Published public private(set) var revision = 0
+    /// Whether the states as a whole may no longer be how things are, for a host that asks for them and
+    /// hasn't been answered in a while. What counts across the home goes by this, and a card about one
+    /// entity by that entity's (``setStale(_:entityId:)``).
+    @Published public var isStale = false
 
     /// What a change of states is made inside of, for a renderer that moves its views to what
     /// they now show instead of jumping to it. `isFirstStates` says the states are the first the
@@ -93,9 +97,16 @@ public final class DashboardStateStore: ObservableObject {
     /// Says whether an entity's state is too old to go by.
     public func setStale(_ isStale: Bool, entityId: String) {
         let observable = observable(for: entityId)
-        if observable.isStale != isStale {
-            observable.isStale = isStale
+        guard observable.isStale != isStale else {
+            return
         }
+        observable.isStale = isStale
+        // For the views about several entities, which watch none of them.
+        scheduleRevision()
+    }
+
+    public func isStale(_ entityId: String) -> Bool {
+        observables[entityId]?.isStale ?? false
     }
 
     /// Moves `revision` right away for a first change, then no more than once per interval while

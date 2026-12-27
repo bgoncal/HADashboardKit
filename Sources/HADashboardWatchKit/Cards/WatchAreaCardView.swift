@@ -32,7 +32,7 @@ struct WatchAreaCardView: View {
             color: theme.color(named: card.color) ?? theme.color(.icon),
             primary: card.name ?? area?.name ?? context.strings.areaNotFound,
             secondary: readings.isEmpty ? nil : readings.joined(separator: DashboardEntityPresenter.separator),
-            isStale: shown.contains(where: \.isStale),
+            staleLabel: shown.contains(where: \.isStale) ? context.strings.staleState : nil,
             onTap: navigation.isAvailable(card.tapAction) ? { context.run(card.tapAction) } : nil
         )
         .updatesEntities(shown.map(\.entityId))

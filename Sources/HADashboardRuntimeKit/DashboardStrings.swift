@@ -235,6 +235,8 @@ public struct DashboardStrings {
     /// `ui.card.common.turn_on` and `turn_off`.
     public var turnOn = "Turn on"
     public var turnOff = "Turn off"
+    /// What is said of a state that may no longer be how things are.
+    public var staleState = "Couldn't refresh from the server. This value may be out of date."
     /// `ui.dialogs.more_info_control.calendar.*`: a calendar's details, its next seven days.
     public var calendarUpcomingEvents = "Upcoming events"
     public var calendarNoUpcomingEvents = "No events in the next 7 days"

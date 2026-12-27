@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Marks a state that may no longer be how things are: the server hasn't been heard in a while.
 struct WatchStaleBadge: View {
+    /// What the badge means, for VoiceOver.
+    let label: String
     var size: CGFloat = 12
 
     var body: some View {
@@ -10,11 +12,11 @@ struct WatchStaleBadge: View {
             .symbolRenderingMode(.palette)
             .foregroundStyle(.black, .orange)
             .font(.system(size: size))
-            .accessibilityHidden(true)
+            .accessibilityLabel(label)
     }
 }
 
 #Preview {
-    WatchStaleBadge()
+    WatchStaleBadge(label: "This value may be out of date.")
 }
 #endif

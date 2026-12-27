@@ -30,6 +30,7 @@ struct WatchHomeSummaryCardView: View {
                 color: theme.color(named: card.summary.color) ?? theme.color(.primary),
                 primary: context.strings.home.label(for: card.summary),
                 secondary: status,
+                staleLabel: status != nil && states.isStale ? context.strings.staleState : nil,
                 isHighlighted: card.summary == .alerts,
                 onTap: opens ? { context.run(card.tapAction) } : nil
             )

@@ -79,10 +79,17 @@ struct DashboardStateStoreTests {
         let store = DashboardStateStore()
         store.setStale(true, entityId: "light.counter")
         #expect(store.observable(for: "light.counter").isStale)
-        #expect(!store.observable(for: "fan.ceiling").isStale)
+        #expect(store.isStale("light.counter"))
+        #expect(!store.isStale("fan.ceiling"))
+        // The views about several entities hear of it too, once.
+        #expect(store.revision == 1)
+        store.setStale(true, entityId: "light.counter")
+        #expect(store.revision == 1)
 
         store.setStale(false, entityId: "light.counter")
-        #expect(!store.observable(for: "light.counter").isStale)
+        #expect(!store.isStale("light.counter"))
+        // One entity says nothing of the rest.
+        #expect(!store.isStale)
     }
 
     @Test func aChangeIsMadeInsideWhateverTheRendererMovesItsViewsWith() throws {

@@ -13,7 +13,8 @@ struct WatchTile: View {
     let color: Color
     let primary: String
     var secondary: String?
-    var isStale = false
+    /// What is said of a state that may be out of date, for one that may.
+    var staleLabel: String?
     var onIconTap: (() -> Void)?
     var onTap: (() -> Void)?
 
@@ -48,8 +49,8 @@ struct WatchTile: View {
         .overlay(alignment: .leading) {
             iconView
                 .overlay(alignment: .bottomTrailing) {
-                    if isStale {
-                        WatchStaleBadge()
+                    if let staleLabel {
+                        WatchStaleBadge(label: staleLabel)
                     }
                 }
                 .padding(.leading, 8)
@@ -77,7 +78,7 @@ struct WatchTile: View {
 #Preview {
     ScrollView {
         WatchTile(icon: .lightbulbIcon, color: .yellow, primary: "Ceiling light", secondary: "60%", onIconTap: {}, onTap: {})
-        WatchTile(icon: .thermometerIcon, color: .blue, primary: "Temperature", secondary: "20.5 °C", isStale: true)
+        WatchTile(icon: .thermometerIcon, color: .blue, primary: "Temperature", secondary: "20.5 °C", staleLabel: "Out of date")
     }
 }
 #endif
