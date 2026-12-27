@@ -10,6 +10,9 @@ public final class DashboardEntityObservable: ObservableObject {
     public let entityId: String
     /// `nil` while the server has no such entity.
     @Published public var entity: HAEntity?
+    /// Whether the state may no longer be how things are, for a host that asks for it and hasn't been
+    /// answered in a while.
+    @Published public internal(set) var isStale = false
 
     public init(entityId: String, entity: HAEntity? = nil) {
         self.entityId = entityId

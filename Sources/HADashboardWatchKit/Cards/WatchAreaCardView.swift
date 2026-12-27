@@ -32,8 +32,21 @@ struct WatchAreaCardView: View {
             color: theme.color(named: card.color) ?? theme.color(.icon),
             primary: card.name ?? area?.name ?? context.strings.areaNotFound,
             secondary: readings.isEmpty ? nil : readings.joined(separator: DashboardEntityPresenter.separator),
+            isStale: shown.contains(where: \.isStale),
             onTap: navigation.isAvailable(card.tapAction) ? { context.run(card.tapAction) } : nil
         )
+        .updatesEntities(shown.map(\.entityId))
+    }
+
+    /// The entities the readings are of.
+    private var shown: [DashboardEntityObservable] {
+        card.sensorClasses.compactMap { sensorClass in
+            switch DeviceClass(rawValue: sensorClass) {
+            case .temperature: temperature
+            case .humidity: humidity
+            default: nil
+            }
+        }
     }
 }
 

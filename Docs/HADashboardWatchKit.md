@@ -10,6 +10,7 @@ import HADashboardWatchKit
 WatchDashboardView(view: view)
     .environmentObject(context)          // the runtime's DashboardContext
     .environment(\.watchDashboardNavigation, WatchDashboardNavigation { path in pages.contains(path) })
+    .environment(\.watchDashboardEntityUpdates, WatchDashboardEntityUpdates(start: ask, stop: stopAsking))
 ```
 
 Whoever shows it feeds the `DashboardContext` its states and carries out what the cards ask through
@@ -18,6 +19,12 @@ Whoever shows it feeds the `DashboardContext` its states and carries out what th
 **A watch has no WebSocket.** watchOS does not let an app open one, so nothing here expects a subscription
 or a command only answered over it. The registries a home is generated from have to come from somewhere
 else (in the Home Assistant app, from the iPhone); states and actions have REST endpoints.
+
+Asking for every state of a home is slow on a watch, so the views say which entities they are about while
+they are on screen, through ``WatchDashboardEntityUpdates``. The host asks for those often, writes each
+with ``DashboardStateStore/update(_:)-(HAEntity)``, and marks one it hasn't heard of in a while with
+``DashboardStateStore/setStale(_:entityId:)``, which puts a badge on it. What counts across the home (the
+summaries) still needs all of the states, now and then.
 
 ## How it differs from the iOS renderer
 

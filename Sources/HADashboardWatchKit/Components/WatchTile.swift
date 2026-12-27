@@ -13,6 +13,7 @@ struct WatchTile: View {
     let color: Color
     let primary: String
     var secondary: String?
+    var isStale = false
     var onIconTap: (() -> Void)?
     var onTap: (() -> Void)?
 
@@ -46,6 +47,11 @@ struct WatchTile: View {
         .disabled(onTap == nil && onIconTap == nil)
         .overlay(alignment: .leading) {
             iconView
+                .overlay(alignment: .bottomTrailing) {
+                    if isStale {
+                        WatchStaleBadge()
+                    }
+                }
                 .padding(.leading, 8)
         }
         .accessibilityElement(children: .combine)
@@ -71,7 +77,7 @@ struct WatchTile: View {
 #Preview {
     ScrollView {
         WatchTile(icon: .lightbulbIcon, color: .yellow, primary: "Ceiling light", secondary: "60%", onIconTap: {}, onTap: {})
-        WatchTile(icon: .thermometerIcon, color: .blue, primary: "Temperature", secondary: "20.5 °C")
+        WatchTile(icon: .thermometerIcon, color: .blue, primary: "Temperature", secondary: "20.5 °C", isStale: true)
     }
 }
 #endif

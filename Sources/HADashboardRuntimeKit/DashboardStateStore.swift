@@ -76,6 +76,28 @@ public final class DashboardStateStore: ObservableObject {
         }
     }
 
+    /// Takes the latest state of one entity, for a host that asks for them one by one. One older than what
+    /// is known is left out: answers can come in another order than they were asked for.
+    public func update(_ entity: HAEntity) {
+        let known = states[entity.entityId]
+        guard known != entity, known.map({ $0.lastUpdated <= entity.lastUpdated }) ?? true else {
+            return
+        }
+        transaction(states.all.isEmpty) {
+            states[entity.entityId] = entity
+            observables[entity.entityId]?.entity = entity
+            scheduleRevision()
+        }
+    }
+
+    /// Says whether an entity's state is too old to go by.
+    public func setStale(_ isStale: Bool, entityId: String) {
+        let observable = observable(for: entityId)
+        if observable.isStale != isStale {
+            observable.isStale = isStale
+        }
+    }
+
     /// Moves `revision` right away for a first change, then no more than once per interval while
     /// changes keep coming.
     private func scheduleRevision() {

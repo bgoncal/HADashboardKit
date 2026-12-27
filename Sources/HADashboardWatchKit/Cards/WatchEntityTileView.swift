@@ -32,11 +32,13 @@ struct WatchEntityTileView: View {
                 entityId: tile.entity,
                 entity: state
             ),
+            isStale: entity.isStale,
             onIconTap: tile.iconAction(domain: Domain(rawValue: domain)).map { action in
                 { context.run(action, entityId: tile.entity) }
             },
             onTap: navigation.isAvailable(tapAction) ? { context.run(tapAction, entityId: tile.entity) } : nil
         )
+        .updatesEntities([tile.entity])
     }
 }
 

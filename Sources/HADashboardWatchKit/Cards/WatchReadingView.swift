@@ -38,10 +38,14 @@ struct WatchReadingView: View {
                         .foregroundStyle(theme.color(.secondaryText))
                         .lineLimit(1)
                 }
+                if entity.isStale {
+                    WatchStaleBadge(size: 10)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel(presenter.name(entityId: entityId, entity: state))
             .accessibilityValue(presenter.stateText(state))
+            .updatesEntities([entityId])
         }
     }
 }

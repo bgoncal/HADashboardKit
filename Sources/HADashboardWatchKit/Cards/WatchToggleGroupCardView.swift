@@ -28,6 +28,7 @@ struct WatchToggleGroupCardView: View {
                 context.setPower(!isOn, entityIds: card.entities)
             }
         )
+        .updatesEntities(card.entities)
     }
 }
 

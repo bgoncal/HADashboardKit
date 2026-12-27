@@ -10,6 +10,7 @@ struct WatchCompactTile: View {
     let color: Color
     let primary: String
     var secondary: String?
+    var isStale = false
     /// Gives the whole tile the colour of its icon, for what asks for attention.
     var isHighlighted = false
     var onTap: (() -> Void)?
@@ -21,6 +22,12 @@ struct WatchCompactTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 MaterialIcon(icon: icon)
                     .foregroundStyle(color)
+                    .overlay(alignment: .bottomTrailing) {
+                        if isStale {
+                            WatchStaleBadge()
+                                .offset(x: 4, y: 4)
+                        }
+                    }
                 Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(primary)

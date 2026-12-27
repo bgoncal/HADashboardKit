@@ -44,6 +44,47 @@ struct DashboardStateStoreTests {
         #expect(fan.entity == nil)
     }
 
+    private func light(_ state: String, at time: TimeInterval) throws -> HAEntity {
+        let date = Date(timeIntervalSince1970: time)
+        return try HAEntity(
+            entityId: "light.counter",
+            state: state,
+            lastChanged: date,
+            lastUpdated: date,
+            attributes: [:],
+            context: .init(id: "", userId: nil, parentId: nil)
+        )
+    }
+
+    /// For a host that asks for entities one by one.
+    @Test func oneEntityIsUpdatedAloneAndNeverToAnOlderState() throws {
+        let store = DashboardStateStore()
+        store.update(try states([("fan.ceiling", "off")]))
+        let light = store.observable(for: "light.counter")
+
+        store.update(try self.light("on", at: 10))
+        #expect(light.entity?.state == "on")
+        #expect(store.state("light.counter") == "on")
+        #expect(store.state("fan.ceiling") == "off")
+
+        store.update(try self.light("off", at: 5))
+        #expect(store.state("light.counter") == "on")
+
+        store.update(try self.light("off", at: 20))
+        #expect(light.entity?.state == "off")
+        #expect(store.all.count == 2)
+    }
+
+    @Test func anEntityIsStaleUntilSaidOtherwise() {
+        let store = DashboardStateStore()
+        store.setStale(true, entityId: "light.counter")
+        #expect(store.observable(for: "light.counter").isStale)
+        #expect(!store.observable(for: "fan.ceiling").isStale)
+
+        store.setStale(false, entityId: "light.counter")
+        #expect(!store.observable(for: "light.counter").isStale)
+    }
+
     @Test func aChangeIsMadeInsideWhateverTheRendererMovesItsViewsWith() throws {
         let store = DashboardStateStore()
         var transactions: [Bool] = []
