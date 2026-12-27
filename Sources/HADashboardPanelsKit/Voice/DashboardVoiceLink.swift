@@ -1,22 +1,32 @@
 import HADashboardUIKit
 import SwiftUI
 
-/// Something that leads to another page by its address: the page the host draws for the address
+/// Something that leads to another page by its address: an editor the host shows over the whole
+/// screen (``SwiftUICore/EnvironmentValues/dashboardAutomationEditor``), the page it draws for the address
 /// when it draws one (``SwiftUICore/EnvironmentValues/dashboardConfigDestination``), else this
 /// slice's own page for it, else a navigation the host is asked for (which says so when the page
 /// has no native version).
 struct DashboardVoiceLink<Host: DashboardVoiceHost, Label: View>: View {
     @Environment(\.dashboardConfigDestination) private var destination
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     @ObservedObject var host: Host
     let address: String
     @ViewBuilder let label: () -> Label
 
     var body: some View {
         if let page = destination(address) {
-            NavigationLink {
-                page
-            } label: {
-                label()
+            if let openEditor, let route = AutomationsRoute(address: address), route.isEditor {
+                Button {
+                    openEditor(route)
+                } label: {
+                    label()
+                }
+            } else {
+                NavigationLink {
+                    page
+                } label: {
+                    label()
+                }
             }
         } else if let route = VoiceRoute(address: address) {
             NavigationLink {

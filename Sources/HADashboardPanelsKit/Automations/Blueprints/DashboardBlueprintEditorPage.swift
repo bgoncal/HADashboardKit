@@ -7,6 +7,7 @@ import SwiftUI
 /// itself and the inputs it asks) and starts a new automation or script from it.
 public struct DashboardBlueprintEditorPage<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     @ObservedObject private var host: Host
     private let path: String
     @State private var blueprint: Blueprint?
@@ -38,7 +39,11 @@ public struct DashboardBlueprintEditorPage<Host: DashboardAutomationsHost>: View
                         HASectionTitle(words.inputs)
                         DashboardBlueprintInputsForm(blueprint: blueprint, input: .constant([:]), isDisabled: true)
                         Button(blueprint.domain == .script ? words.createScript : words.createAutomation) {
-                            showsEditor = true
+                            if let openEditor {
+                                openEditor(blueprint.newItemRoute, initialConfig: blueprint.newItemConfig)
+                            } else {
+                                showsEditor = true
+                            }
                         }
                         .buttonStyle(.primaryButton)
                         .disabled(blueprint.error != nil)
@@ -58,9 +63,9 @@ public struct DashboardBlueprintEditorPage<Host: DashboardAutomationsHost>: View
         .navigationDestination(isPresented: $showsEditor) {
             if let blueprint {
                 AutomationsRouteView(
-                    route: blueprint.domain == .script ? .scriptEditor(id: nil) : .automationEditor(id: nil),
+                    route: blueprint.newItemRoute,
                     host: host,
-                    initialConfig: ["use_blueprint": ["path": .string(blueprint.path)]]
+                    initialConfig: blueprint.newItemConfig
                 )
             }
         }

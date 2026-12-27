@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The rows of an automation's, script's or scene's page that lead to its editor and its traces,
 /// by their address (`/config/automation/edit/<id>`, `/config/automation/trace/<id>`): the host
-/// pushes the pages it draws, and says of any other that it has no native version.
+/// shows the editor over the whole screen or pushes it, pushes the traces, and says of a page it
+/// does not draw that it has no native version.
 struct DashboardAutomationEditorLinks<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @ObservedObject var host: Host

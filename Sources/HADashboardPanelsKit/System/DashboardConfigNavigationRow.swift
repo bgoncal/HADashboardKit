@@ -3,10 +3,13 @@ import SwiftUI
 
 /// A row of a settings list that leads to another page (`ha-config-navigation-list`'s item), drawn
 /// the way the app's settings are: the page's icon, its name and what it is about, and a chevron.
-/// It pushes the page when the host draws it (``EnvironmentValues/dashboardConfigDestination``);
-/// otherwise a tap says the page has no native version yet.
+/// It pushes the page when the host draws it (``EnvironmentValues/dashboardConfigDestination``), or
+/// asks the host for it when it is an editor the host shows over the whole screen
+/// (``SwiftUICore/EnvironmentValues/dashboardAutomationEditor``); otherwise a tap says the page has
+/// no native version yet.
 public struct DashboardConfigNavigationRow: View {
     @Environment(\.dashboardConfigDestination) private var destination
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     private let path: String
     private let title: String
     private let description: String?
@@ -36,24 +39,32 @@ public struct DashboardConfigNavigationRow: View {
 
     public var body: some View {
         if let page = destination(path) {
-            NavigationLink {
-                page
-            } label: {
-                label
-            }
-        } else {
-            Button(action: onUnavailable) {
-                HStack {
+            if let openEditor, let route = AutomationsRoute(address: path), route.isEditor {
+                button { openEditor(route) }
+            } else {
+                NavigationLink {
+                    page
+                } label: {
                     label
-                    Spacer(minLength: 8)
-                    // Every row leads somewhere, as a link of the list does.
-                    Image(systemSymbol: .chevronRight)
-                        .font(.footnote.weight(.semibold))
-                        .haTextStyle(.tertiary)
                 }
             }
-            .haTextTint()
+        } else {
+            button(action: onUnavailable)
         }
+    }
+
+    private func button(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                label
+                Spacer(minLength: 8)
+                // Every row leads somewhere, as a link of the list does.
+                Image(systemSymbol: .chevronRight)
+                    .font(.footnote.weight(.semibold))
+                    .haTextStyle(.tertiary)
+            }
+        }
+        .haTextTint()
     }
 
     private var label: some View {

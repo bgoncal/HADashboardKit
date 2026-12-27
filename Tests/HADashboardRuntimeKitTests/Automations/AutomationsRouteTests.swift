@@ -29,6 +29,23 @@ struct AutomationsRouteTests {
         #expect(route.address == address)
     }
 
+    @Test(arguments: [
+        ("/config/automation/edit/new", true),
+        ("/config/automation/edit/1700000000001", true),
+        ("/config/script/edit/good_night", true),
+        ("/config/scene/edit/1700000000010", true),
+        ("/config/automation/show/automation.night", false),
+        ("/config/automation/trace/1700000000001", false),
+        ("/config/script/show/script.good_night", false),
+        ("/config/script/trace/good_night", false),
+        ("/config/blueprint/dashboard", false),
+        ("/config/blueprint/dashboard/import", false),
+        ("/config/blueprint/edit/homeassistant/motion_light.yaml", false),
+    ])
+    func onlyWhatEditsAnAutomationAScriptOrASceneIsAnEditor(address: String, isEditor: Bool) throws {
+        #expect(try #require(AutomationsRoute(address: address)).isEditor == isEditor)
+    }
+
     @Test func theBareBlueprintAddressIsTheList() {
         #expect(AutomationsRoute(address: "/config/blueprint") == .blueprints)
         #expect(AutomationsRoute(address: "/config/blueprint/") == .blueprints)

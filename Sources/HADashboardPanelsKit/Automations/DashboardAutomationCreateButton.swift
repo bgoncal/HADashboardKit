@@ -3,11 +3,13 @@ import SwiftUI
 
 /// The button of the automations, scripts and scenes pages that creates one (the frontend's
 /// "Create automation"): it leads to the editor of a new one, by its address
-/// (`/config/automation/edit/new`), which the host pushes when it draws it. An automation or a
-/// script can start from a blueprint, which the page asks first (``DashboardAutomationCreation``).
+/// (`/config/automation/edit/new`), which the host shows over the whole screen or pushes when it
+/// draws it. An automation or a script can start from a blueprint, which the page asks first
+/// (``DashboardAutomationCreation``).
 struct DashboardAutomationCreateButton<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @Environment(\.dashboardConfigDestination) private var destination
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     @ObservedObject var host: Host
     let kind: ConfigAutomationKind
     /// Asks what to start from.
@@ -31,14 +33,20 @@ struct DashboardAutomationCreateButton<Host: DashboardPanelsHost>: View {
 
     var body: some View {
         if let page = destination(route.address) {
-            if kind == .scene {
-                NavigationLink {
-                    page
+            if kind != .scene {
+                Button(action: onCreate) {
+                    Label(title, systemSymbol: .plus)
+                }
+            } else if let openEditor {
+                Button {
+                    openEditor(route)
                 } label: {
                     Label(title, systemSymbol: .plus)
                 }
             } else {
-                Button(action: onCreate) {
+                NavigationLink {
+                    page
+                } label: {
                     Label(title, systemSymbol: .plus)
                 }
             }

@@ -82,6 +82,16 @@ public enum AutomationsRoute: Equatable, Sendable {
         }
     }
 
+    /// Whether the page edits an automation, a script or a scene, and is not one that shows it
+    /// read-only, its traces or a blueprint.
+    public var isEditor: Bool {
+        switch self {
+        case .automationEditor, .scriptEditor, .sceneEditor: true
+        case .automationShow, .automationTrace, .scriptShow, .scriptTrace, .blueprints, .blueprintImport,
+             .blueprintEditor: false
+        }
+    }
+
     /// The page's address on the server, as the frontend writes it.
     public var address: String {
         var components = URLComponents()
