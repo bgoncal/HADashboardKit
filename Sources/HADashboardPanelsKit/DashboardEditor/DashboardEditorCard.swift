@@ -26,8 +26,8 @@ struct DashboardEditorCard: View {
             frame
         } else {
             frame
-                .draggable(model.dragged(item.path))
-                .dropDestination(for: String.self) { dropped, _ in
+                .dashboardMovable(model.dragged(item.path))
+                .dashboardMoveDestination { dropped in
                     model.drop(dropped, on: .item(item.path))
                 } isTargeted: { isTargeted = $0 }
                 .opacity(isTargeted ? DashboardEditorMetrics.targetedOpacity : 1)

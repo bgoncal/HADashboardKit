@@ -14,7 +14,7 @@ struct DashboardCardDragModifier: ViewModifier {
     func body(content: Content) -> some View {
         if let mover, let place = mover.place(of: card, in: list) {
             draggable(content, mover: mover, place: place)
-                .dropDestination(for: String.self) { dropped, _ in
+                .dashboardMoveDestination { dropped in
                     mover.drop(dropped, on: place)
                 } isTargeted: { isTargeted in
                     self.isTargeted = isTargeted
@@ -34,7 +34,7 @@ struct DashboardCardDragModifier: ViewModifier {
         place: DashboardConfigPath
     ) -> some View {
         if card.raw["hold_action"] == nil {
-            content.draggable(mover.payload(for: place))
+            content.dashboardMovable(mover.payload(for: place))
         } else {
             content
         }

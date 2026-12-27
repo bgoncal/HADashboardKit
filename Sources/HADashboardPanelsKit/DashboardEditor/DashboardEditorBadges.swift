@@ -21,7 +21,7 @@ struct DashboardEditorBadges: View {
                 Text(model.strings.addBadge)
             }
             .accessibilityLabel(model.strings.addBadge)
-            .dropDestination(for: String.self) { dropped, _ in
+            .dashboardMoveDestination { dropped in
                 model.drop(dropped, on: .end(ofList: list))
             }
         }

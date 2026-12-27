@@ -22,7 +22,7 @@ struct DashboardEditorSection: View {
             frame
         } else {
             frame
-                .dropDestination(for: String.self) { dropped, _ in
+                .dashboardMoveDestination { dropped in
                     model.drop(dropped, on: .item(section.path)) || model.drop(dropped, on: .end(ofList: cardsPath))
                 } isTargeted: { isTargeted = $0 }
                 .opacity(isTargeted ? DashboardEditorMetrics.targetedOpacity : 1)
@@ -48,7 +48,7 @@ struct DashboardEditorSection: View {
             MaterialDesignIconsImage(icon: .dragHorizontalVariantIcon, size: 20)
                 .padding(DesignSystem.Spaces.one)
                 .contentShape(Rectangle())
-                .draggable(model.dragged(section.path))
+                .dashboardMovable(model.dragged(section.path))
                 .accessibilityHidden(true)
             Menu {
                 DashboardEditorMenuItems(
@@ -95,7 +95,7 @@ struct DashboardEditorSection: View {
             HAAddCardButton(model.strings.addCard) {
                 model.addCard(to: cardsPath)
             }
-            .dropDestination(for: String.self) { dropped, _ in
+            .dashboardMoveDestination { dropped in
                 model.drop(dropped, on: .end(ofList: cardsPath)) || model.drop(dropped, on: .item(section.path))
             }
             .haDashboardGridCell(columns: DashboardEditorMetrics.addCardColumns, rows: 1)

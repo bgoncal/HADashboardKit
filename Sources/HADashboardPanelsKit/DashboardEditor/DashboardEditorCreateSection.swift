@@ -13,7 +13,7 @@ struct DashboardEditorCreateSection: View {
         HAAddCardButton(model.strings.createSection, icon: .viewGridPlusIcon, showsTitle: true) {
             model.sheet = .createSection(viewIndex: viewIndex)
         }
-        .dropDestination(for: String.self) { dropped, _ in
+        .dashboardMoveDestination { dropped in
             model.drop(dropped, on: .newSection(view: .view(viewIndex)))
         }
     }

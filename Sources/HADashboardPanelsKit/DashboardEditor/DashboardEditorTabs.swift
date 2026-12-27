@@ -61,8 +61,8 @@ struct DashboardEditorTabs: View {
                 .accessibilityAddTraits(.isButton)
             }
         }
-        .draggable(model.dragged(.view(index)))
-        .dropDestination(for: String.self) { dropped, _ in
+        .dashboardMovable(model.dragged(.view(index)))
+        .dashboardMoveDestination { dropped in
             model.drop(dropped, on: .item(.view(index)))
         }
         .id(index)

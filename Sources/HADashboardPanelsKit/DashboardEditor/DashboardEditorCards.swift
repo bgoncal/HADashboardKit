@@ -103,7 +103,7 @@ struct DashboardEditorCards: View {
             model.addCard(to: list)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .dropDestination(for: String.self) { dropped, _ in
+        .dashboardMoveDestination { dropped in
             model.drop(dropped, on: .end(ofList: list))
         }
     }
