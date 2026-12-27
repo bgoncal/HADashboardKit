@@ -10,6 +10,7 @@ import SwiftUI
 /// a list of the steps the graph would draw, or from the timeline.
 public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     @StateObject private var model: DashboardTraceModel
@@ -121,9 +122,13 @@ public struct DashboardTracePage<Host: DashboardAutomationsHost>: View {
                 Label(strings.traces.showInfo, systemSymbol: .infoCircle)
             }
             .disabled(entityId == nil)
-            if editorRoute != nil {
+            if let editorRoute {
                 Button {
-                    showsEditor = true
+                    if let openEditor {
+                        openEditor(editorRoute)
+                    } else {
+                        showsEditor = true
+                    }
                 } label: {
                     Label(strings.traces.edit(model.domain), systemSymbol: .pencil)
                 }

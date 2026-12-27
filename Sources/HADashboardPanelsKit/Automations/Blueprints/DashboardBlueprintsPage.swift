@@ -8,6 +8,7 @@ import SwiftUI
 public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
     @Environment(\.dashboardAutomationsStrings) private var strings
     @Environment(\.dashboardConfigDestination) private var destination
+    @Environment(\.dashboardAutomationEditor) private var openEditor
     @Environment(\.openURL) private var openURL
     @ObservedObject private var host: Host
     private let importURL: String?
@@ -114,9 +115,9 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
         .navigationDestination(isPresented: $showsEditor) {
             if let creating {
                 AutomationsRouteView(
-                    route: creating.domain == .script ? .scriptEditor(id: nil) : .automationEditor(id: nil),
+                    route: creating.newItemRoute,
                     host: host,
-                    initialConfig: ["use_blueprint": ["path": .string(creating.path)]]
+                    initialConfig: creating.newItemConfig
                 )
             }
         }
@@ -265,8 +266,12 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
     }
 
     private func create(from blueprint: Blueprint) {
-        creating = blueprint
-        showsEditor = true
+        if let openEditor {
+            openEditor(blueprint.newItemRoute, initialConfig: blueprint.newItemConfig)
+        } else {
+            creating = blueprint
+            showsEditor = true
+        }
     }
 
     /// The list of what uses the blueprint, at its address (`/config/<domain>/dashboard?blueprint=`).
