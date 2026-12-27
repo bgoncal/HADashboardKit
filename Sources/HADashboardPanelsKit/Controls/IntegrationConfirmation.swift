@@ -5,14 +5,14 @@ import Foundation
 /// ahead, and whether going ahead cannot be taken back.
 public struct IntegrationConfirmation: Identifiable {
     public let id = UUID()
-    let title: String
-    var text: String?
+    public let title: String
+    public var text: String?
     /// The word on the button that goes ahead (`confirmText`).
-    let confirm: String
+    public let confirm: String
     /// Whether the button is drawn as one that destroys (`destructive`).
-    var isDestructive = true
+    public var isDestructive = true
     /// What going ahead does.
-    let action: @MainActor () async -> Void
+    public let action: @MainActor () async -> Void
 
     public init(
         title: String,
