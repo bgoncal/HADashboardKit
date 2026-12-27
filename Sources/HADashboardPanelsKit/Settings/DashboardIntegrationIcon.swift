@@ -3,7 +3,7 @@ import SwiftUI
 
 /// An integration's icon, from Home Assistant's brands, as the repairs and integrations pages
 /// show it.
-struct DashboardIntegrationIcon: View {
+public struct DashboardIntegrationIcon: View {
     let domain: String
     var size: CGFloat = 30
     @Environment(\.colorScheme) private var colorScheme
@@ -12,9 +12,14 @@ struct DashboardIntegrationIcon: View {
     /// Whether the server was asked and gave nothing, which leaves the public site.
     @State private var usesPublicSite = false
 
+    public init(domain: String, size: CGFloat = 30) {
+        self.domain = domain
+        self.size = size
+    }
+
     private var isDark: Bool { colorScheme == .dark }
 
-    var body: some View {
+    public var body: some View {
         Group {
             if let icon = icons?.cachedIcon(of: domain, isDark: isDark) ?? serverIcon {
                 Image(uiImage: icon)
