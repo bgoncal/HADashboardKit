@@ -6,6 +6,7 @@ import SwiftUI
 /// state onto ``HATileCard``.
 struct DashboardTileCardView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.dashboardEditEntry) private var editEntry
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var picture: UIImage?
 
@@ -107,7 +108,7 @@ struct DashboardTileCardView: View {
             }
             picture = await context.loadImage(.serverPath(path))
         }
-        // Held, a tile offers what a tap on it and on its icon do, as a menu of the system's. A
+        // Held, a tile offers its details and, to whoever may edit the dashboard, the editor. A
         // tile with features is left alone: a hold on one of its sliders is the start of a drag.
         // So is a tile whose configuration says what a hold does, `none` included: the frontend's
         // word on it replaces the menu.
@@ -118,16 +119,11 @@ struct DashboardTileCardView: View {
                 } label: {
                     Label(context.strings.details, systemSymbol: .infoCircle)
                 }
-                if Domain(rawValue: domain)?.togglesOnTap == true, state != nil {
+                if let editEntry {
                     Button {
-                        context.run(.toggle, entityId: card.entity)
+                        editEntry()
                     } label: {
-                        Label(
-                            presenter.isActive(state)
-                                ? HADesignSystemEnvironment.current.strings.turnOff
-                                : HADesignSystemEnvironment.current.strings.turnOn,
-                            systemSymbol: .power
-                        )
+                        Label(editEntry.title, systemSymbol: .pencil)
                     }
                 }
             }
