@@ -1,12 +1,12 @@
 import Foundation
 
 /// Where a system page is with what it reads from the server.
-enum DashboardSystemLoadState<Value> {
+public enum DashboardSystemLoadState<Value> {
     case loading
     case loaded(Value)
     case failed(String?)
 
-    var value: Value? {
+    public var value: Value? {
         if case let .loaded(value) = self {
             return value
         }

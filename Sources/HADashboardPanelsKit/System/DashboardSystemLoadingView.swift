@@ -2,12 +2,16 @@ import HADashboardUIKit
 import SwiftUI
 
 /// What a system page shows until what it reads has come: a spinner, or why it could not be read.
-struct DashboardSystemLoadingView: View {
+public struct DashboardSystemLoadingView: View {
     @Environment(\.dashboardPanelStrings) private var strings
     /// `nil` while loading; what went wrong, once it did.
     let failure: String??
 
-    var body: some View {
+    public init(failure: String??) {
+        self.failure = failure
+    }
+
+    public var body: some View {
         if let failure {
             HAEmptyStateView(
                 icon: .alertCircleOutlineIcon,

@@ -3,14 +3,26 @@ import SwiftUI
 
 /// The menu that sorts and groups a table, for the pages whose table on the web has both: the
 /// columns to sort by, the chosen one with its direction, and those to group by.
-struct DashboardTableMenu<Column: Hashable & Sendable>: View {
+public struct DashboardTableMenu<Column: Hashable & Sendable>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @Binding var arrangement: TableArrangement<Column>
     let sortable: [Column]
     let groupable: [Column]
     let title: (Column) -> String
 
-    var body: some View {
+    public init(
+        arrangement: Binding<TableArrangement<Column>>,
+        sortable: [Column],
+        groupable: [Column],
+        title: @escaping (Column) -> String
+    ) {
+        _arrangement = arrangement
+        self.sortable = sortable
+        self.groupable = groupable
+        self.title = title
+    }
+
+    public var body: some View {
         Menu {
             Section(strings.config.sortBy(title(arrangement.sort))) {
                 ForEach(sortable, id: \.self) { column in
