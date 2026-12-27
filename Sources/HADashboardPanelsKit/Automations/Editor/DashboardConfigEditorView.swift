@@ -25,7 +25,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     @State private var naming: DashboardAutomationNaming?
     @State private var changesMode = false
     @State private var confirmsDelete = false
-    @State private var confirmsUnsaved = false
+    /// Where the user is going while they are asked what to do with the changes.
+    @State private var asking: DashboardAutomationExit?
     /// Where the user goes once the changes are saved or let go of, when that is why they are.
     @State private var exit: DashboardAutomationExit?
     /// The page the frontend's own editor was opened on, while it is shown instead of this one.
@@ -33,6 +34,8 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
     /// The automation the frontend's editor is on, which this one opens on again.
     @State private var webSource: DashboardEditorSource?
     @State private var confirmsMigrate = false
+    /// The same question, asked from the alert that says it is read-only.
+    @State private var confirmsMigrateFromAlert = false
     @State private var showsTraces = false
     /// What a copy of this one starts with, once asked for.
     @State private var copy: HADashboardValue?
@@ -100,8 +103,10 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         .toolbar {
             if model.isDirty {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(editor.cancel) {
-                        askAboutChanges(before: .leave)
+                    askingAboutChanges(before: .leave) {
+                        Button(editor.cancel) {
+                            asking = .leave
+                        }
                     }
                 }
             } else if !isPushed {
@@ -116,12 +121,32 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 .disabled(!model.isDirty || model.isSaving || model.phase != .loaded)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    menu
-                } label: {
-                    Image(systemSymbol: .ellipsisCircle)
+                askingAboutChanges(before: .webEditor) {
+                    askingToMigrate($confirmsMigrate) {
+                        Menu {
+                            menu
+                        } label: {
+                            Image(systemSymbol: .ellipsisCircle)
+                        }
+                        .disabled(model.phase != .loaded)
+                        .confirmationDialog(
+                            isScript ? editor.deleteScriptTitle : editor.deleteAutomationTitle,
+                            isPresented: $confirmsDelete,
+                            titleVisibility: .visible
+                        ) {
+                            Button(editor.delete, role: .destructive) {
+                                Task {
+                                    if await model.delete() {
+                                        dismiss()
+                                    }
+                                }
+                            }
+                            Button(editor.cancel, role: .cancel) {}
+                        } message: {
+                            Text(editor.deleteText(title))
+                        }
+                    }
                 }
-                .disabled(model.phase != .loaded)
             }
         }
         .sheet(item: $naming) { naming in
@@ -150,45 +175,6 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             .environmentObject(context)
             .modifier(host.surroundings())
             .environment(\.dashboardAutomationEditorStyle, style)
-        }
-        .confirmationDialog(
-            isScript ? editor.deleteScriptTitle : editor.deleteAutomationTitle,
-            isPresented: $confirmsDelete,
-            titleVisibility: .visible
-        ) {
-            Button(editor.delete, role: .destructive) {
-                Task {
-                    if await model.delete() {
-                        dismiss()
-                    }
-                }
-            }
-            Button(editor.cancel, role: .cancel) {}
-        } message: {
-            Text(editor.deleteText(title))
-        }
-        .confirmationDialog(editor.unsavedTitle, isPresented: $confirmsUnsaved, titleVisibility: .visible) {
-            Button(editor.save) {
-                save(then: exit)
-            }
-            Button(editor.discard, role: .destructive) {
-                go(exit)
-            }
-            Button(editor.cancel, role: .cancel) {}
-        } message: {
-            Text(isScript ? editor.unsavedScriptText : editor.unsavedAutomationText)
-        }
-        .confirmationDialog(
-            isScript ? editor.migrateScriptTitle : editor.migrateAutomationTitle,
-            isPresented: $confirmsMigrate,
-            titleVisibility: .visible
-        ) {
-            Button(editor.migrate) {
-                openCopy(keepingAlias: true)
-            }
-            Button(editor.cancel, role: .cancel) {}
-        } message: {
-            Text(isScript ? editor.migrateScriptText : editor.migrateAutomationText)
         }
         .navigationDestination(isPresented: $showsTraces) {
             if let id = model.id {
@@ -441,8 +427,10 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             HAAlertView(alertType: .warning) {
                 Text(isScript ? editor.scriptReadOnly : editor.automationReadOnly)
             } action: {
-                Button(editor.migrate) {
-                    confirmsMigrate = true
+                askingToMigrate($confirmsMigrateFromAlert) {
+                    Button(editor.migrate) {
+                        confirmsMigrateFromAlert = true
+                    }
                 }
             }
         }
@@ -526,7 +514,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         if !isScript, host.offersWebAutomationEditor {
             Button {
                 if model.isDirty {
-                    askAboutChanges(before: .webEditor)
+                    asking = .webEditor
                 } else {
                     go(.webEditor)
                 }
@@ -555,6 +543,57 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
         .disabled(model.id == nil || model.isReadOnly)
     }
 
+    // MARK: Questions, each on the button that asks it
+
+    /// What asks to leave the changes behind, with the question what to do with them.
+    private func askingAboutChanges(
+        before exit: DashboardAutomationExit,
+        @ViewBuilder trigger: () -> some View
+    ) -> some View {
+        let editor = strings.editor
+        return trigger()
+            .confirmationDialog(
+                editor.unsavedTitle,
+                isPresented: Binding(get: { asking == exit }, set: { isAsking in
+                    if !isAsking, asking == exit {
+                        asking = nil
+                    }
+                }),
+                titleVisibility: .visible
+            ) {
+                Button(editor.save) {
+                    save(then: exit)
+                }
+                Button(editor.discard, role: .destructive) {
+                    go(exit)
+                }
+                Button(editor.cancel, role: .cancel) {}
+            } message: {
+                Text(isScript ? editor.unsavedScriptText : editor.unsavedAutomationText)
+            }
+    }
+
+    /// What asks to migrate one that is read-only, with the question whether to.
+    private func askingToMigrate(
+        _ isAsking: Binding<Bool>,
+        @ViewBuilder trigger: () -> some View
+    ) -> some View {
+        let editor = strings.editor
+        return trigger()
+            .confirmationDialog(
+                isScript ? editor.migrateScriptTitle : editor.migrateAutomationTitle,
+                isPresented: isAsking,
+                titleVisibility: .visible
+            ) {
+                Button(editor.migrate) {
+                    openCopy(keepingAlias: true)
+                }
+                Button(editor.cancel, role: .cancel) {}
+            } message: {
+                Text(isScript ? editor.migrateScriptText : editor.migrateAutomationText)
+            }
+    }
+
     // MARK: Actions
 
     /// Saves, asking a new one's name first when it has none (`_promptAutomationAlias`).
@@ -574,11 +613,6 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
                 go(exit)
             }
         }
-    }
-
-    private func askAboutChanges(before exit: DashboardAutomationExit) {
-        self.exit = exit
-        confirmsUnsaved = true
     }
 
     private func go(_ exit: DashboardAutomationExit?) {

@@ -88,7 +88,7 @@ public struct DashboardsManagementPage<Host: DashboardDashboardsHost>: View {
                 request: request,
                 taken: ManagedDashboard.takenURLPaths(dashboards: state.value ?? [], panels: panels),
                 onDelete: { dashboard in
-                    deleting = dashboard
+                    await delete(dashboard)
                 },
                 onChange: {
                     await load()
@@ -101,21 +101,6 @@ public struct DashboardsManagementPage<Host: DashboardDashboardsHost>: View {
                 await load()
             }
             .modifier(host.surroundings())
-        }
-        .confirmationDialog(
-            deleting.map { strings.confirmDeleteTitle(strings.title(of: $0)) } ?? "",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { dashboard in
-            Button(allStrings.common.delete, role: .destructive) {
-                Task {
-                    await delete(dashboard)
-                }
-            }
-            Button(allStrings.common.cancel, role: .cancel) {}
-        } message: { _ in
-            Text(strings.confirmDeleteText)
         }
         .alert(
             strings.setDefaultConfirmTitle,
@@ -172,6 +157,20 @@ public struct DashboardsManagementPage<Host: DashboardDashboardsHost>: View {
                         onOpen: { host.context.perform(.navigate(path: "/\(item.urlPath)")) },
                         onAction: { perform($0, on: item) }
                     )
+                    .confirmationDialog(
+                        strings.confirmDeleteTitle(strings.title(of: item)),
+                        isPresented: .asking($deleting, about: item),
+                        titleVisibility: .visible
+                    ) {
+                        Button(allStrings.common.delete, role: .destructive) {
+                            Task {
+                                await delete(item)
+                            }
+                        }
+                        Button(allStrings.common.cancel, role: .cancel) {}
+                    } message: {
+                        Text(strings.confirmDeleteText)
+                    }
                 }
             }
         }

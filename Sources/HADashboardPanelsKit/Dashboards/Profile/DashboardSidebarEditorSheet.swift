@@ -55,6 +55,18 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
                     } label: {
                         Label(strings.common.menu, systemSymbol: .ellipsisCircle)
                     }
+                    .confirmationDialog(
+                        strings.profile.resetConfirmation,
+                        isPresented: $isConfirmingReset,
+                        titleVisibility: .visible
+                    ) {
+                        Button(strings.common.reset, role: .destructive) {
+                            Task {
+                                await reset()
+                            }
+                        }
+                        Button(strings.common.cancel, role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isSaving {
@@ -68,18 +80,6 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
                         .disabled(editor?.isDirty != true)
                     }
                 }
-            }
-            .confirmationDialog(
-                strings.profile.resetConfirmation,
-                isPresented: $isConfirmingReset,
-                titleVisibility: .visible
-            ) {
-                Button(strings.common.reset, role: .destructive) {
-                    Task {
-                        await reset()
-                    }
-                }
-                Button(strings.common.cancel, role: .cancel) {}
             }
         }
         .task {

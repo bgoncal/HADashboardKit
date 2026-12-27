@@ -73,30 +73,6 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
             }
             .modifier(host.surroundings())
         }
-        .confirmationDialog(words.confirmDeleteTitle, isPresented: presence($deleting), titleVisibility: .visible) {
-            Button(words.delete, role: .destructive) {
-                if let blueprint = deleting {
-                    Task { await delete(blueprint) }
-                }
-            }
-            Button(words.cancel, role: .cancel) {}
-        } message: {
-            Text(words.confirmDeleteText(deleting?.name ?? ""))
-        }
-        .confirmationDialog(
-            words.reImportConfirmTitle,
-            isPresented: presence($reimporting),
-            titleVisibility: .visible
-        ) {
-            Button(words.reImportConfirmAction) {
-                if let blueprint = reimporting {
-                    Task { await reimport(blueprint) }
-                }
-            }
-            Button(words.cancel, role: .cancel) {}
-        } message: {
-            Text(words.overrideDescription)
-        }
         .alert(words.inUseTitle, isPresented: presence($inUse)) {
             if let blueprint = inUse {
                 Button(blueprint.domain == .script ? words.inUseViewScripts : words.inUseViewAutomations) {
@@ -187,11 +163,12 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
     }
 
     private func row(_ blueprint: Blueprint) -> some View {
-        HAListItemButton(isDisabled: blueprint.error != nil) {
+        let words = strings.blueprints
+        return HAListItemButton(isDisabled: blueprint.error != nil) {
             create(from: blueprint)
         } content: {
             HAListItemText(
-                headline: blueprint.error == nil ? blueprint.name : strings.blueprints.couldNotBeLoaded(blueprint.path),
+                headline: blueprint.error == nil ? blueprint.name : words.couldNotBeLoaded(blueprint.path),
                 supportingText: source(blueprint),
                 wrapsSupportingText: true
             )
@@ -203,6 +180,30 @@ public struct DashboardBlueprintsPage<Host: DashboardAutomationsHost>: View {
             } label: {
                 Image(systemSymbol: .ellipsis)
                     .frame(width: 44, height: 44)
+            }
+            .confirmationDialog(
+                words.confirmDeleteTitle,
+                isPresented: .asking($deleting, about: blueprint),
+                titleVisibility: .visible
+            ) {
+                Button(words.delete, role: .destructive) {
+                    Task { await delete(blueprint) }
+                }
+                Button(words.cancel, role: .cancel) {}
+            } message: {
+                Text(words.confirmDeleteText(blueprint.name))
+            }
+            .confirmationDialog(
+                words.reImportConfirmTitle,
+                isPresented: .asking($reimporting, about: blueprint),
+                titleVisibility: .visible
+            ) {
+                Button(words.reImportConfirmAction) {
+                    Task { await reimport(blueprint) }
+                }
+                Button(words.cancel, role: .cancel) {}
+            } message: {
+                Text(words.overrideDescription)
             }
         }
     }

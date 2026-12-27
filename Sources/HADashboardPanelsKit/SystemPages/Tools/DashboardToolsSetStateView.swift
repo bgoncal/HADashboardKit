@@ -25,11 +25,9 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
     private let picksEntity: Bool
 
     /// What leaving the form's changes behind is for.
-    private enum Discard: Identifiable {
+    private enum Discard {
         case close
         case refresh
-
-        var id: Self { self }
     }
 
     /// - Parameters:
@@ -135,6 +133,15 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.secondaryButton)
+                .confirmationDialog(
+                    strings.statesDiscardTitle,
+                    isPresented: isAsking(before: .refresh),
+                    titleVisibility: .visible
+                ) {
+                    discardChoices(for: .refresh)
+                } message: {
+                    Text(strings.statesDiscardText)
+                }
                 Button {
                     Task {
                         await setState()
@@ -159,6 +166,15 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
                 CloseButton {
                     leave(for: .close)
                 }
+                .confirmationDialog(
+                    strings.statesDiscardTitle,
+                    isPresented: isAsking(before: .close),
+                    titleVisibility: .visible
+                ) {
+                    discardChoices(for: .close)
+                } message: {
+                    Text(strings.statesDiscardText)
+                }
             }
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
@@ -173,23 +189,6 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
             }
         }
         .interactiveDismissDisabled(isDirty)
-        .confirmationDialog(
-            strings.statesDiscardTitle,
-            isPresented: Binding(get: { discarding != nil }, set: { isShown in
-                if !isShown {
-                    discarding = nil
-                }
-            }),
-            titleVisibility: .visible,
-            presenting: discarding
-        ) { reason in
-            Button(strings.leave, role: .destructive) {
-                discard(for: reason)
-            }
-            Button(strings.stay, role: .cancel) {}
-        } message: { _ in
-            Text(strings.statesDiscardText)
-        }
     }
 
     private func current(_ label: String, @ViewBuilder value: () -> some View) -> some View {
@@ -223,6 +222,23 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
         } else {
             discard(for: reason)
         }
+    }
+
+    /// Whether the question is asked by the button that leaves for this reason.
+    private func isAsking(before reason: Discard) -> Binding<Bool> {
+        Binding(get: { discarding == reason }, set: { isAsking in
+            if !isAsking, discarding == reason {
+                discarding = nil
+            }
+        })
+    }
+
+    @ViewBuilder
+    private func discardChoices(for reason: Discard) -> some View {
+        Button(strings.leave, role: .destructive) {
+            discard(for: reason)
+        }
+        Button(strings.stay, role: .cancel) {}
     }
 
     private func discard(for reason: Discard) {

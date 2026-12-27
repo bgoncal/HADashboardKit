@@ -101,7 +101,8 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
                     model: model,
                     group: group,
                     items: document.items(in: group),
-                    onRemove: { removing = $0 }
+                    removing: $removing,
+                    notice: $notice
                 )
             }
         }
@@ -141,7 +142,7 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
-        .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice))
+        .modifier(DashboardsNoticeAlert(notice: $notice))
         .navigationDestination(isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
             if let adding {
                 DashboardEnergyConfigEditorPage(model: model, group: adding.group, item: nil, preselected: adding)

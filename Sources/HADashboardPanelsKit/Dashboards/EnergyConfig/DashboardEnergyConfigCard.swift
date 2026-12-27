@@ -9,8 +9,10 @@ struct DashboardEnergyConfigCard<Host: DashboardDashboardsHost>: View {
     @ObservedObject var model: DashboardEnergyConfigModel<Host>
     let group: EnergyConfigGroup
     let items: [EnergyConfigItem]
-    /// Asks to remove an item, which the page confirms first.
-    let onRemove: (EnergyConfigItem) -> Void
+    /// The item asked about before it is removed.
+    @Binding var removing: EnergyConfigItem?
+    /// What the page says when the server refused.
+    @Binding var notice: DashboardsNotice?
 
     private var strings: DashboardsEnergyStrings {
         allStrings.energy
@@ -43,12 +45,20 @@ struct DashboardEnergyConfigCard<Host: DashboardDashboardsHost>: View {
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     if model.isAdmin {
-                        Button(allStrings.common.delete, role: .destructive) {
-                            onRemove(item)
+                        // A destructive role would take the row away before the question is answered.
+                        Button(allStrings.common.delete) {
+                            removing = item
                         }
+                        .tint(.red)
                         .accessibilityLabel(words.delete)
                     }
                 }
+                .modifier(DashboardEnergyConfigRemoval(
+                    model: model,
+                    item: item,
+                    removing: $removing,
+                    notice: $notice
+                ))
             }
             if model.isAdmin {
                 NavigationLink {

@@ -82,20 +82,6 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
             }
             .modifier(host.surroundings())
         }
-        .confirmationDialog(
-            strings.statisticsMultiDeleteTitle,
-            isPresented: $isAskingToDeleteSelected,
-            titleVisibility: .visible
-        ) {
-            Button(strings.delete, role: .destructive) {
-                Task {
-                    await deleteSelected()
-                }
-            }
-            Button(panelStrings.cancelLabel, role: .cancel) {}
-        } message: {
-            Text(strings.statisticsMultiDeleteText(selection.count))
-        }
         .systemPagesFailureAlert($failure)
         .task {
             await load()
@@ -130,6 +116,20 @@ public struct DashboardToolsStatisticsPage<Host: DashboardSystemPagesHost>: View
             }
         } label: {
             Label(strings.menu, systemSymbol: editMode.isEditing ? .checkmarkCircleFill : .checkmarkCircle)
+        }
+        .confirmationDialog(
+            strings.statisticsMultiDeleteTitle,
+            isPresented: $isAskingToDeleteSelected,
+            titleVisibility: .visible
+        ) {
+            Button(strings.delete, role: .destructive) {
+                Task {
+                    await deleteSelected()
+                }
+            }
+            Button(panelStrings.cancelLabel, role: .cancel) {}
+        } message: {
+            Text(strings.statisticsMultiDeleteText(selection.count))
         }
     }
 

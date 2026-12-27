@@ -81,6 +81,20 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
                     Button(editor.cancel) {
                         confirmsLeave = true
                     }
+                    .confirmationDialog(words.unsavedTitle, isPresented: $confirmsLeave, titleVisibility: .visible) {
+                        Button(editor.leave, role: .destructive) {
+                            Task {
+                                // The home is put back as it was before the scene was tried on it.
+                                if model.mode == .live {
+                                    await model.exitLive()
+                                }
+                                dismiss()
+                            }
+                        }
+                        Button(editor.stay, role: .cancel) {}
+                    } message: {
+                        Text(words.unsavedText)
+                    }
                 }
             } else if !isPushed {
                 ToolbarItem(placement: .cancellationAction) {
@@ -100,45 +114,19 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
                     Image(systemSymbol: .ellipsisCircle)
                 }
                 .disabled(model.phase != .loaded)
-            }
-        }
-        .confirmationDialog(words.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(editor.delete, role: .destructive) {
-                Task {
-                    if await model.delete() {
-                        dismiss()
+                .confirmationDialog(words.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
+                    Button(editor.delete, role: .destructive) {
+                        Task {
+                            if await model.delete() {
+                                dismiss()
+                            }
+                        }
                     }
+                    Button(editor.cancel, role: .cancel) {}
+                } message: {
+                    Text(editor.deleteText(title))
                 }
             }
-            Button(editor.cancel, role: .cancel) {}
-        } message: {
-            Text(editor.deleteText(title))
-        }
-        .confirmationDialog(words.unsavedTitle, isPresented: $confirmsLeave, titleVisibility: .visible) {
-            Button(editor.leave, role: .destructive) {
-                Task {
-                    // The home is put back as it was before the scene was tried on it.
-                    if model.mode == .live {
-                        await model.exitLive()
-                    }
-                    dismiss()
-                }
-            }
-            Button(editor.stay, role: .cancel) {}
-        } message: {
-            Text(words.unsavedText)
-        }
-        .confirmationDialog(words.liveEdit, isPresented: $confirmsLive, titleVisibility: .visible) {
-            Button(words.saveBeforeLive) {
-                Task {
-                    if await model.save() {
-                        await model.enterLive(sceneEntityId: sceneEntityId)
-                    }
-                }
-            }
-            Button(editor.cancel, role: .cancel) {}
-        } message: {
-            Text(words.enterLiveUnsaved)
         }
         .navigationDestination(isPresented: $showsCopy) {
             DashboardSceneEditorPage(host: host, sceneId: nil, initialConfig: copy)
@@ -163,6 +151,7 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
     @ViewBuilder
     private func alerts(isLive: Bool) -> some View {
         let words = strings.scenes
+        let editor = strings.editor
         if let error = model.error {
             HAAlertView(error.isEmpty ? strings.editor.failed : error, alertType: .error)
         }
@@ -171,6 +160,18 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
         } action: {
             Button(isLive ? words.switchToReview : words.liveEdit) {
                 toggleLive()
+            }
+            .confirmationDialog(words.liveEdit, isPresented: $confirmsLive, titleVisibility: .visible) {
+                Button(words.saveBeforeLive) {
+                    Task {
+                        if await model.save() {
+                            await model.enterLive(sceneEntityId: sceneEntityId)
+                        }
+                    }
+                }
+                Button(editor.cancel, role: .cancel) {}
+            } message: {
+                Text(words.enterLiveUnsaved)
             }
         }
     }

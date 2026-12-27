@@ -70,21 +70,6 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
             }
             .modifier(host.surroundings())
         }
-        .confirmationDialog(
-            strings.resourceConfirmDeleteTitle,
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { resource in
-            Button(allStrings.common.delete, role: .destructive) {
-                Task {
-                    await delete(resource)
-                }
-            }
-            Button(allStrings.common.cancel, role: .cancel) {}
-        } message: { resource in
-            Text(strings.resourceConfirmDeleteText(resource.url))
-        }
         .alert(
             notice?.title ?? "",
             isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
@@ -121,12 +106,29 @@ public struct DashboardResourcesPage<Host: DashboardDashboardsHost>: View {
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if isAdmin {
-                            Button(allStrings.common.delete, role: .destructive) {
+                            // Without the destructive role, which takes the row away, and the question
+                            // on it, before it is answered.
+                            Button(allStrings.common.delete) {
                                 if canChange() {
                                     deleting = resource
                                 }
                             }
+                            .tint(.red)
                         }
+                    }
+                    .confirmationDialog(
+                        strings.resourceConfirmDeleteTitle,
+                        isPresented: .asking($deleting, about: resource),
+                        titleVisibility: .visible
+                    ) {
+                        Button(allStrings.common.delete, role: .destructive) {
+                            Task {
+                                await delete(resource)
+                            }
+                        }
+                        Button(allStrings.common.cancel, role: .cancel) {}
+                    } message: {
+                        Text(strings.resourceConfirmDeleteText(resource.url))
                     }
                 }
             }

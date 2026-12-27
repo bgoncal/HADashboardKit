@@ -49,27 +49,6 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
                 .modifier(host.surroundings())
             }
         }
-        .confirmationDialog(
-            confirming == true ? strings.exposeConfirmTitle : strings.unexposeConfirmTitle,
-            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
-            titleVisibility: .visible,
-            presenting: confirming
-        ) { shouldExpose in
-            Button(shouldExpose ? strings.expose : strings.unexpose) {
-                let entityIds = Array(selected)
-                selected = []
-                isSelecting = false
-                Task { await expose(entityIds, shouldExpose) }
-            }
-            Button(strings.cancel, role: .cancel) {}
-        } message: { shouldExpose in
-            let names = (exposure?.actionAssistants ?? []).map(strings.assistantName).joined(separator: ", ")
-            Text(
-                shouldExpose
-                    ? strings.exposeConfirmText(selected.count, names)
-                    : strings.unexposeConfirmText(selected.count, names)
-            )
-        }
     }
 
     private func list(_ exposure: VoiceExposure) -> some View {
@@ -102,14 +81,8 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
         .dashboardBottomButtons {
             if isSelecting, !selected.isEmpty {
                 HStack(spacing: DesignSystem.Spaces.two) {
-                    Button(strings.expose) {
-                        confirming = true
-                    }
-                    .buttonStyle(.secondaryButton)
-                    Button(strings.unexpose) {
-                        confirming = false
-                    }
-                    .buttonStyle(.secondaryButton)
+                    exposeButton(true, exposure)
+                    exposeButton(false, exposure)
                 }
             }
         }
@@ -134,6 +107,38 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Exposes what is selected, or stops exposing it, after asking.
+    private func exposeButton(_ shouldExpose: Bool, _ exposure: VoiceExposure) -> some View {
+        let names = exposure.actionAssistants.map(strings.assistantName).joined(separator: ", ")
+        return Button(shouldExpose ? strings.expose : strings.unexpose) {
+            confirming = shouldExpose
+        }
+        .buttonStyle(.secondaryButton)
+        .confirmationDialog(
+            shouldExpose ? strings.exposeConfirmTitle : strings.unexposeConfirmTitle,
+            isPresented: Binding(get: { confirming == shouldExpose }, set: { isAsking in
+                if !isAsking, confirming == shouldExpose {
+                    confirming = nil
+                }
+            }),
+            titleVisibility: .visible
+        ) {
+            Button(shouldExpose ? strings.expose : strings.unexpose) {
+                let entityIds = Array(selected)
+                selected = []
+                isSelecting = false
+                Task { await expose(entityIds, shouldExpose) }
+            }
+            Button(strings.cancel, role: .cancel) {}
+        } message: {
+            Text(
+                shouldExpose
+                    ? strings.exposeConfirmText(selected.count, names)
+                    : strings.unexposeConfirmText(selected.count, names)
+            )
         }
     }
 

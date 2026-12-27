@@ -12,8 +12,8 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
     let request: DashboardDetailRequest
     /// The addresses a new dashboard cannot take.
     let taken: Set<String>
-    /// Asks to delete the dashboard, which the page confirms first.
-    let onDelete: (ManagedDashboard) -> Void
+    /// Deletes the dashboard, once the sheet has asked.
+    let onDelete: (ManagedDashboard) async -> Void
     /// Says the dashboards changed.
     let onChange: () async -> Void
 
@@ -21,6 +21,7 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
     @State private var original = DashboardDraft()
     @State private var hasStarted = false
     @State private var isSubmitting = false
+    @State private var isConfirmingDelete = false
     @State private var error: String?
 
     private var strings: DashboardsManagementStrings {
@@ -57,10 +58,24 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
                         )
                         if let dashboard = request.dashboard, dashboard.mode == .storage {
                             Button(strings.delete, role: .destructive) {
-                                onDelete(dashboard)
+                                isConfirmingDelete = true
                             }
                             .buttonStyle(.secondaryNegativeButton)
                             .disabled(isSubmitting)
+                            .confirmationDialog(
+                                strings.confirmDeleteTitle(strings.title(of: dashboard)),
+                                isPresented: $isConfirmingDelete,
+                                titleVisibility: .visible
+                            ) {
+                                Button(allStrings.common.delete, role: .destructive) {
+                                    Task {
+                                        await onDelete(dashboard)
+                                    }
+                                }
+                                Button(allStrings.common.cancel, role: .cancel) {}
+                            } message: {
+                                Text(strings.confirmDeleteText)
+                            }
                         }
                     }
                 }

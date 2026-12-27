@@ -54,6 +54,14 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                         }
                         .buttonStyle(.secondaryNegativeButton)
                         .disabled(isSaving)
+                        .modifier(DashboardEnergyConfigRemoval(
+                            model: model,
+                            item: item,
+                            removing: $removing,
+                            notice: $notice
+                        ) {
+                            dismiss()
+                        })
                     }
                 }
             }
@@ -69,6 +77,18 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(allStrings.common.cancel) {
                         isConfirmingLeave = true
+                    }
+                    .confirmationDialog(
+                        strings.unsavedConfirmTitle,
+                        isPresented: $isConfirmingLeave,
+                        titleVisibility: .visible
+                    ) {
+                        Button(strings.leave, role: .destructive) {
+                            dismiss()
+                        }
+                        Button(allStrings.common.cancel, role: .cancel) {}
+                    } message: {
+                        Text(strings.unsavedConfirmText)
                     }
                 }
             }
@@ -92,17 +112,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 }
             }
         }
-        .confirmationDialog(strings.unsavedConfirmTitle, isPresented: $isConfirmingLeave, titleVisibility: .visible) {
-            Button(strings.leave, role: .destructive) {
-                dismiss()
-            }
-            Button(allStrings.common.cancel, role: .cancel) {}
-        } message: {
-            Text(strings.unsavedConfirmText)
-        }
-        .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice) {
-            dismiss()
-        })
+        .modifier(DashboardsNoticeAlert(notice: $notice))
         .dashboardDataEntryFlow(host: model.host, start: $forecastFlow) { step in
             guard let entryId = step?.result?["entry_id"]?.stringValue else {
                 return

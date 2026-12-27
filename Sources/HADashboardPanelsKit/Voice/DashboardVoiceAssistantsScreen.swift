@@ -67,19 +67,6 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
             }
             .modifier(host.surroundings())
         }
-        .confirmationDialog(
-            deleting.map { strings.deleteConfirmTitle($0.name) } ?? "",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { pipeline in
-            Button(strings.delete, role: .destructive) {
-                Task { await delete(pipeline) }
-            }
-            Button(strings.cancel, role: .cancel) {}
-        } message: { pipeline in
-            Text(strings.deleteConfirmText(pipeline.name))
-        }
         .alert(
             alert ?? "",
             isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })
@@ -218,6 +205,18 @@ public struct DashboardVoiceAssistantsScreen<Host: DashboardVoiceHost>: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(strings.menu)
+        .confirmationDialog(
+            strings.deleteConfirmTitle(pipeline.name),
+            isPresented: .asking($deleting, about: pipeline),
+            titleVisibility: .visible
+        ) {
+            Button(strings.delete, role: .destructive) {
+                Task { await delete(pipeline) }
+            }
+            Button(strings.cancel, role: .cancel) {}
+        } message: {
+            Text(strings.deleteConfirmText(pipeline.name))
+        }
     }
 
     private var discoverCard: some View {

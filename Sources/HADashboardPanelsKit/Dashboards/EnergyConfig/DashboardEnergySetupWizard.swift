@@ -50,7 +50,8 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
                         model: model,
                         group: group,
                         items: document.items(in: group),
-                        onRemove: { removing = $0 }
+                        removing: $removing,
+                        notice: $notice
                     )
                 }
                 .dashboardBottomButtons {
@@ -64,7 +65,7 @@ public struct DashboardEnergySetupWizard<Host: DashboardDashboardsHost>: View {
         }
         .navigationTitle(strings.text("caption"))
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(DashboardEnergyConfigRemoval(model: model, removing: $removing, notice: $notice))
+        .modifier(DashboardsNoticeAlert(notice: $notice))
         .task {
             await model.load()
         }
