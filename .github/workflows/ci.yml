@@ -26,10 +26,15 @@ jobs:
       - name: Simulator
         id: simulator
         run: |
-          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json, sys; print(next(r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["version"] == "27.2" and r["isAvailable"] and "iOS" in r["name"]))')
-          device=$(xcrun simctl list devices -j | python3 -c 'import json, sys; print(next((d["udid"] for d in json.load(sys.stdin)["devices"].get(sys.argv[1], []) if d["name"] == "iPhone 17" and d["isAvailable"]), ""))' "$runtime")
+          xcrun simctl runtime list
+          for id in $(xcrun simctl runtime list | grep '(Unusable' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}'); do
+            xcrun simctl runtime delete "$id" || true
+          done
+          xcrun simctl list runtimes
+          xcrun simctl list devices available | grep -E '^--|iPhone 17'
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next((d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if r.endswith("iOS-27-2") for d in l if d["name"] == "iPhone 17"), ""))')
           if [ -z "$device" ]; then
-            device=$(xcrun simctl create "iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+            device=$(xcrun simctl create "iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-27-2)
           fi
           echo "udid=$device" >> "$GITHUB_OUTPUT"
 
