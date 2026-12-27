@@ -3,6 +3,8 @@
 public enum StateColorVariable: String, CaseIterable, Sendable {
     /// What an active entity is drawn in when nothing gives it a colour of its own.
     case icon = "--state-icon-color"
+    /// What an active entity's badge is drawn in when nothing gives it a colour of its own.
+    case primary = "--primary-color"
     /// What an entity at rest is drawn in.
     case inactive = "--state-inactive-color"
     case unavailable = "--state-unavailable-color"

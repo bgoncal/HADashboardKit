@@ -29,7 +29,7 @@ struct DashboardGlanceCardView: View {
                         ?? presenter.name(entityId: row.entity, entity: state),
                     icon: card.showsIcon ? presenter
                         .icon(entityId: row.entity, entity: state, override: row.icon) : nil,
-                    color: presenter.color(entity: state),
+                    color: presenter.badgeColor(entity: state),
                     state: state.map(presenter.stateText)
                 )
             },

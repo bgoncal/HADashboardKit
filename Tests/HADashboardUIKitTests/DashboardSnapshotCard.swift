@@ -54,6 +54,13 @@ enum DashboardSnapshotCard: String, CaseIterable {
     case error
     case errorWarning = "error-warning"
     case pictureElements = "picture-elements"
+    case alarmPanel = "alarm-panel"
+    case pictureGlance = "picture-glance"
+    case entitiesControls = "entities-controls"
+    case gridSquare = "grid-square"
+    case verticalStackTitle = "vertical-stack-title"
+    case logbookEntity = "logbook-entity"
+    case logbookEntities = "logbook-entities"
     case unsupported
 
     var yaml: String {
@@ -309,6 +316,57 @@ enum DashboardSnapshotCard: String, CaseIterable {
             "type: error\nerror: No card type configured"
         case .errorWarning:
             "type: error\nseverity: warning"
+        case .alarmPanel:
+            "type: alarm-panel\nentity: alarm_control_panel.garage\nname: Alarm"
+        case .pictureGlance:
+            """
+            type: picture-glance
+            title: Front door
+            camera_image: camera.front_door
+            entities:
+              - light.ceiling
+              - lock.back_door
+              - binary_sensor.back_door
+            """
+        case .entitiesControls:
+            """
+            type: entities
+            show_header_toggle: false
+            entities:
+              - lock.back_door
+              - cover.office_blinds
+              - switch.coffee_machine
+              - type: section
+                label: More
+              - button.doorbell
+            """
+        case .gridSquare:
+            """
+            type: grid
+            title: Lights
+            columns: 2
+            cards:
+              - type: button
+                entity: light.ceiling
+              - type: button
+                entity: light.floor_lamp
+              - type: button
+                entity: switch.coffee_machine
+            """
+        case .verticalStackTitle:
+            """
+            type: vertical-stack
+            title: Doors
+            cards:
+              - type: tile
+                entity: lock.front_door
+              - type: tile
+                entity: lock.back_door
+            """
+        case .logbookEntity:
+            "type: logbook\ntitle: Back door\nentities:\n  - binary_sensor.back_door"
+        case .logbookEntities:
+            "type: logbook\ntitle: Activity\nentities:\n  - binary_sensor.back_door\n  - switch.coffee_machine"
         case .pictureElements:
             """
             type: picture-elements

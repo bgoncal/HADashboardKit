@@ -9,6 +9,8 @@ struct DashboardRowView: View {
     @EnvironmentObject private var context: DashboardContext
 
     let row: HADashboardRow
+    /// Whether the row starts its card, where a section has nothing to be divided from.
+    var isFirst = false
 
     var body: some View {
         switch row.content {
@@ -17,7 +19,7 @@ struct DashboardRowView: View {
         case .divider:
             Divider()
         case let .section(label):
-            HAEntitiesSectionRow(label: label)
+            HAEntitiesSectionRow(label: label, isFirst: isFirst)
         case let .text(text):
             HAEntityRow(
                 name: text.name ?? "",
@@ -25,7 +27,6 @@ struct DashboardRowView: View {
                 color: FrontendColors.stateIconColor.color
             ) {
                 Text(text.text)
-                    .haSecondaryText()
             }
         case let .weblink(link):
             HAEntityRow(
@@ -51,7 +52,7 @@ struct DashboardRowView: View {
                         doubleTap: button.doubleTapAction
                     )
                 }
-                .tint(.haPrimary)
+                .buttonStyle(.haCompact(.brand, appearance: .plain, size: .small))
                 // As in the frontend, it is the button that is held, not its row.
                 .haHoldAction(context.hold(button.holdAction, entityId: button.entity), isOverButton: true)
             }
@@ -64,7 +65,7 @@ struct DashboardRowView: View {
                 Button(action.actionName ?? context.strings.run) {
                     context.perform(.performAction(action.call))
                 }
-                .tint(.haPrimary)
+                .buttonStyle(.haCompact(.brand, appearance: .plain, size: .small))
             }
         case let .attribute(attribute):
             DashboardAttributeRowView(row: attribute, entity: context.states.observable(for: attribute.entity))

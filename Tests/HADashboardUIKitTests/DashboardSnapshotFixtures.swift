@@ -200,6 +200,13 @@ enum DashboardSnapshotFixtures {
             "precipitation_unit": "mm",
             "supported_features": 1,
         ]),
+        // Armed at home or away, with a code of digits.
+        DashboardPreviewFixtures.entity("alarm_control_panel.garage", "disarmed", [
+            "friendly_name": "Garage alarm",
+            "code_format": "number",
+            "code_arm_required": true,
+            "supported_features": 1 | 2,
+        ]),
         DashboardPreviewFixtures.entity("camera.front_door", "idle", ["friendly_name": "Front door camera"]),
         DashboardPreviewFixtures.entity("image.doorbell", "2026-12-21T08:00:00+00:00", [
             "friendly_name": "Doorbell snapshot",
@@ -357,9 +364,33 @@ enum DashboardSnapshotFixtures {
         hass.entities["fan.bedroom"] = DashboardEntityRegistryEntry(entityId: "fan.bedroom", areaId: "bedroom")
         // Hidden, so the updates card keeps counting the two it was drawn with.
         hass.entities["update.core"] = DashboardEntityRegistryEntry(entityId: "update.core", isHidden: true)
+        // Hidden, so the summary cards keep saying what they were drawn with.
+        hass.entities["alarm_control_panel.garage"] = DashboardEntityRegistryEntry(
+            entityId: "alarm_control_panel.garage",
+            isHidden: true
+        )
         return hass
     }()
 
+    /// What the logbook cards list at `now`: a door today and yesterday, and a switch turned on by
+    /// an automation.
+    static let logbook: [HADashboardValue] = [
+        [
+            "when": .number(now.timeIntervalSince1970 - 600), "entity_id": "binary_sensor.back_door", "state": "off",
+        ],
+        [
+            "when": .number(now.timeIntervalSince1970 - 900), "entity_id": "binary_sensor.back_door", "state": "on",
+        ],
+        [
+            "when": .number(now.timeIntervalSince1970 - 7200), "entity_id": "switch.coffee_machine", "state": "on",
+            "context_domain": "automation", "context_name": "Morning coffee",
+            "context_event_type": "automation_triggered",
+        ],
+        [
+            "when": .number(now.timeIntervalSince1970 - 50000), "entity_id": "binary_sensor.back_door",
+            "state": "unavailable",
+        ],
+    ]
 
     /// The entities whose past the charts read. Only theirs: the details of the others are drawn
     /// as they were, without a history.
@@ -397,6 +428,13 @@ enum DashboardSnapshotFixtures {
                 }
                 continuation.finish()
             }
+        }
+        // The cards' hours only: the details, which ask for another range, are drawn without any.
+        context.loadLogbook = { entityIds, hours in
+            guard hours == HADashboardLogbookCard(value: .object([:])).hoursToShow else {
+                return []
+            }
+            return logbook.filter { entityIds.contains($0["entity_id"]?.stringValue ?? "") }
         }
         context.loadStateHistory = { entityId, hours in
             guard chartEntityIds.contains(entityId), let entity = context.states.entity(entityId) else {

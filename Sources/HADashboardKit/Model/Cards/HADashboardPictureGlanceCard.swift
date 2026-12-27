@@ -23,6 +23,9 @@ public struct HADashboardPictureGlanceCard: Equatable, Sendable {
     public let holdAction: HADashboardAction?
     public let doubleTapAction: HADashboardAction?
     public let showsState: Bool?
+    /// Whether every entity is drawn among those that open their details, also the ones a tap would
+    /// switch.
+    public let forcesDialog: Bool
     /// The theme the card is drawn in, in place of the dashboard's.
     public let theme: String?
 
@@ -42,6 +45,7 @@ public struct HADashboardPictureGlanceCard: Equatable, Sendable {
         self.holdAction = HADashboardAction(value: value["hold_action"])
         self.doubleTapAction = HADashboardAction(value: value["double_tap_action"])
         self.showsState = value["show_state"]?.boolValue
+        self.forcesDialog = value["force_dialog"]?.boolValue ?? false
         self.theme = value["theme"]?.stringValue
     }
 }

@@ -166,6 +166,16 @@ public struct DashboardEntityPresenter {
         return color
     }
 
+    /// The colour of an `entity` badge (`hui-entity-badge`): a tile's, except that an active entity
+    /// nothing gives a colour is in the theme's primary colour.
+    public func themedEntityBadgeColor(entity: HAEntity, override: String? = nil) -> DashboardEntityColor {
+        var color = themedColor(entity: entity, override: override)
+        if color.isActive {
+            color.fallback = .primary
+        }
+        return color
+    }
+
     /// The colour of an entity's icon on the row that names it, in its details and among a
     /// group's members: the frontend's `state-badge` told to colour by state.
     ///

@@ -3,16 +3,19 @@ import HAKit
 /// What an alarm panel card offers for its alarm as it is now: the frontend's `hui-alarm-panel-card`.
 ///
 /// A disarmed alarm offers the modes the card names (home and away when it names none), as far as
-/// the alarm supports them; an alarm in any other state offers only to disarm. A code is typed on a
-/// keypad when the alarm asks for a number.
+/// the alarm supports them; an alarm in any other state offers only to disarm. A code is asked for when
+/// the alarm wants one and no default code is set for it: on a keypad when it is a number.
 public struct AlarmPanelRules {
     public let modes: [AlarmMode]
+    public let asksForCode: Bool
     public let showsKeypad: Bool
+    /// Whether the alarm is going off, or about to change: its state then pulses.
+    public let isChanging: Bool
 
     /// The modes a card offers when its configuration names none.
     public static let defaultStates: [HADashboardAlarmPanelState] = [.armHome, .armAway]
 
-    public init(entity: HAEntity, states: [HADashboardAlarmPanelState]?) {
+    public init(entity: HAEntity, states: [HADashboardAlarmPanelState]?, defaultCode: String? = nil) {
         let attributes = DashboardEntityAttributes(entity)
         if entity.state == AlarmMode.disarmed.rawValue {
             let configured = states ?? Self.defaultStates
@@ -23,7 +26,16 @@ public struct AlarmPanelRules {
         } else {
             self.modes = [.disarmed]
         }
-        self.showsKeypad = attributes.string("code_format") == Self.numberCodeFormat
+        let format = attributes.string("code_format")
+        self.asksForCode = format?.isEmpty == false && defaultCode?.isEmpty != false
+        self.showsKeypad = asksForCode && format == Self.numberCodeFormat
+        self.isChanging = AlarmTransitionState.contains(entity.state)
+    }
+
+    /// The default code an alarm's settings hold, `nil` when there is none.
+    public static func defaultCode(inSettings settings: HADashboardValue?) -> String? {
+        let code = settings?["options"]?["alarm_control_panel"]?["default_code"]?.stringValue
+        return code?.isEmpty == false ? code : nil
     }
 
     /// The code format of an alarm whose code is digits.

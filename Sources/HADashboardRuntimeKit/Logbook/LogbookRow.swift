@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardKit
 import HAKit
 
 /// A row of the activity page as the frontend's `computeLogbookItem` makes it of an entry of the
@@ -20,10 +21,28 @@ public struct LogbookRow: Equatable {
     public let value: String?
     /// Whether the value is a state rather than a message.
     public let valueIsState: Bool
-    /// The area and device: "Kitchen ▸ Hue bulb".
-    public let context: String?
+    /// The area the entity is in.
+    public let area: String?
+    /// The entity's device, when the subject is the entity's own name.
+    public let device: String?
     public let cause: LogbookCause?
     public let when: Date
+
+    /// The area and device: "Kitchen ▸ Hue bulb".
+    public var context: String? {
+        context(for: .area)
+    }
+
+    /// Where it is, in as much detail as a card asks for.
+    public func context(for detail: HADashboardLogbookNameDetail) -> String? {
+        switch detail {
+        case .none, .entity: return nil
+        case .device: return device
+        case .area, .auto, .unknown:
+            let parts = [area, device].compactMap { $0 }
+            return parts.isEmpty ? nil : parts.joined(separator: " ▸ ")
+        }
+    }
 
     /// The domains whose state is the moment something happened, and what each did then
     /// (`localizeStateMessage`).
@@ -94,16 +113,8 @@ public extension LogbookRow {
         }
 
         // Where it is.
-        var location: String?
-        if let registry {
-            let device = registry.deviceId.flatMap { context.hass.devices[$0] }
-            let areaId = registry.areaId ?? device?.areaId
-            let area = areaId.flatMap { id in context.hass.areas.first { $0.areaId == id }?.name }
-            // The device only when the entity is named on its own; otherwise it is the subject.
-            let deviceName = ownName != nil ? device?.displayName : nil
-            let parts = [area, deviceName].compactMap { $0 }
-            location = parts.isEmpty ? nil : parts.joined(separator: " ▸ ")
-        }
+        let device = registry?.deviceId.flatMap { context.hass.devices[$0] }
+        let areaId = registry?.areaId ?? device?.areaId
 
         self.init(
             category: category,
@@ -112,7 +123,9 @@ public extension LogbookRow {
             subject: subject,
             value: value,
             valueIsState: valueIsState,
-            context: location,
+            area: areaId.flatMap { id in context.hass.areas.first { $0.areaId == id }?.name },
+            // The device only when the entity is named on its own; otherwise it is the subject.
+            device: ownName != nil ? device?.displayName : nil,
             cause: Self.cause(of: entry, context: context, userNames: userNames, isRun: category == .automation),
             when: Date(timeIntervalSince1970: seconds)
         )

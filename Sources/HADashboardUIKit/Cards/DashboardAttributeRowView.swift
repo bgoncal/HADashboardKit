@@ -1,4 +1,3 @@
-import HAKit
 import SwiftUI
 
 /// A row showing one attribute of an entity in place of its state: the app's side of the
@@ -21,22 +20,11 @@ struct DashboardAttributeRowView: View {
             name: presenter.text(row.name, defaultParts: [], entityId: row.entity, entity: state)
                 ?? presenter.name(entityId: row.entity, entity: state),
             icon: presenter.icon(entityId: row.entity, entity: state, override: row.icon),
-            color: presenter.color(entity: state),
+            color: presenter.badgeColor(entity: state),
             onTap: { context.perform(.moreInfo(entityId: row.entity)) }
         ) {
-            Text(value(of: state) ?? "—")
-                .haSecondaryText()
+            Text(EntityAttributeText.text(row.attribute, of: state, prefix: row.prefix, suffix: row.suffix) ?? "—")
         }
-    }
-
-    /// The attribute as text between the row's prefix and suffix, or `nil` when the entity has
-    /// no such attribute.
-    private func value(of state: HAEntity?) -> String? {
-        guard let state, let value = state.attributes.dictionary[row.attribute], !(value is NSNull) else {
-            return nil
-        }
-        let text = HADashboardValue(any: value).stringValue ?? String(describing: value)
-        return (row.prefix ?? "") + text + (row.suffix ?? "")
     }
 }
 

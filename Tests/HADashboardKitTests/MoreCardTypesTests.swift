@@ -256,4 +256,36 @@ struct MoreCardTypesTests {
         #expect(sensor.limits?.min == 0)
         #expect(sensor.limits?.max == 3000)
     }
+
+    @Test func aPictureGlanceCanOpenDetailsInPlaceOfSwitching() throws {
+        let forces: (String) throws -> Bool? = { options in
+            let card = try HADashboardParser.card(yaml: "type: picture-glance\nentities: [light.lamp]\n\(options)")
+            guard case let .pictureGlance(glance) = card.content else { return nil }
+            return glance.forcesDialog
+        }
+        #expect(try forces("") == false)
+        #expect(try forces("force_dialog: true") == true)
+    }
+
+    @Test func aLogbookKeepsWhatItIsAimedAt() throws {
+        let card = try HADashboardParser.card(yaml: """
+        type: logbook
+        target:
+          area_id: kitchen
+          entity_id: light.lamp
+        """)
+        guard case let .logbook(logbook) = card.content else {
+            Issue.record("not a logbook card")
+            return
+        }
+        #expect(logbook.entities == ["light.lamp"])
+        #expect(logbook.target?.raw["area_id"]?.stringValue == "kitchen")
+        let older = try HADashboardParser.card(yaml: "type: logbook\nentities: [light.lamp]")
+        guard case let .logbook(list) = older.content else {
+            Issue.record("not a logbook card")
+            return
+        }
+        #expect(list.target == nil)
+        #expect(list.entities == ["light.lamp"])
+    }
 }

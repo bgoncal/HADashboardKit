@@ -32,15 +32,11 @@ struct DashboardPictureEntityCardView: View {
         ) }
         Group {
             if let image {
-                // The frame comes from the grid; the picture fills it and is cropped to it.
+                // In a grid the picture fills its frame and is cropped to it; elsewhere it keeps its shape.
                 HAPictureEntityCard(
                     image: Image(uiImage: image),
-                    caption: card.showsName || card.showsState ? [
-                        card.showsName ? name : nil,
-                        card.showsState ? entity.entity.map(presenter.stateText) : nil,
-                    ]
-                    .compactMap { $0 }
-                    .joined(separator: DashboardEntityPresenter.separator) : nil
+                    name: card.showsName ? name : nil,
+                    state: card.showsState ? entity.entity.map(presenter.stateText) : nil
                 )
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onTap)
@@ -60,7 +56,6 @@ struct DashboardPictureEntityCardView: View {
                 .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
             }
         }
-        .frame(minHeight: HADashboardGrid.sectionRowHeight * 2)
         .task(id: card.entity) {
             let source: DashboardImageSource = card.image.map(DashboardImageSource.serverPath)
                 ?? .camera(entityId: card.cameraImage ?? card.entity)

@@ -44,71 +44,64 @@ struct DashboardHumidifierCardView: View {
             let labelColor = action?.isWorking == true && isActive ? color : nil
             // The reading under the target, or the target under the reading.
             let secondary: String? = if showsCurrentAsPrimary {
-                humidity.map { _ in "\(presenter.format(target.value)) %" }
+                humidity.map { _ in "\(presenter.format(target.value))%" }
             } else {
-                current.map { "\(presenter.format($0)) %" }
+                current.map { "\(presenter.format($0))%" }
             }
-            HACard {
-                VStack(spacing: DesignSystem.Spaces.one) {
-                    HACardTitleBar(
-                        title: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: humidifier)
-                            ?? presenter.name(entityId: card.entity, entity: humidifier),
-                        moreLabel: HADesignSystemEnvironment.current.strings.moreInformation
-                    ) {
-                        context.run(.moreInfo(entityId: card.entity))
-                    }
-                    if humidity != nil, !isUnavailable {
-                        HAStateControlCircularSlider(
-                            value: Binding(
-                                get: { target.value },
-                                set: { newValue in
-                                    target.set(newValue) { humidity in
-                                        context.callService(
-                                            domain: .humidifier,
-                                            service: .setHumidity,
-                                            entityId: card.entity,
-                                            data: HumidifierTargetHumidity.data(humidity.rounded())
-                                        )
-                                    }
+            DashboardDialCard(
+                title: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: humidifier)
+                    ?? presenter.name(entityId: card.entity, entity: humidifier),
+                entity: entity,
+                entityId: card.entity,
+                features: card.features
+            ) { diameter in
+                if humidity != nil, !isUnavailable {
+                    HAStateControlCircularSlider(
+                        value: Binding(
+                            get: { target.value },
+                            set: { newValue in
+                                target.set(newValue) { humidity in
+                                    context.callService(
+                                        domain: .humidifier,
+                                        service: .setHumidity,
+                                        entityId: card.entity,
+                                        data: HumidifierTargetHumidity.data(humidity.rounded())
+                                    )
                                 }
-                            ),
-                            scale: scale,
-                            // A dehumidifier works down from the top, so the ring fills from the end.
-                            mode: attributes.string("device_class") == "dehumidifier" ? .end : .start,
-                            current: current,
-                            color: color,
-                            isInactive: !isActive,
-                            label: label,
-                            labelColor: labelColor,
-                            secondary: secondary,
-                            secondaryIcon: showsCurrentAsPrimary ? .thermostatIcon : .waterPercentIcon,
-                            unit: "%",
-                            unitPosition: .bottom,
-                            fractionLength: showsCurrentAsPrimary ? Self.fractionLength(of: current) : 0,
-                            primaryValue: showsCurrentAsPrimary ? current : nil
-                        )
-                    } else {
-                        // No target, or nothing to reach it with: the dial stays, around its state.
-                        HAStateControlCircularSlider(
-                            state: isUnavailable ? nil : presenter.stateText(humidifier),
-                            scale: scale,
-                            current: current,
-                            color: color,
-                            isInactive: !isActive,
-                            isDisabled: isUnavailable,
-                            label: label,
-                            labelColor: labelColor,
-                            secondary: secondary,
-                            secondaryIcon: .waterPercentIcon
-                        )
-                    }
-                    // The dial's step buttons hang below its frame, into the gap of its arc.
-                    Color.clear
-                        .frame(height: DesignSystem.Spaces.two)
-                    DashboardCardFeaturesView(features: card.features, entity: entity)
+                            }
+                        ),
+                        scale: scale,
+                        // A dehumidifier works down from the top, so the ring fills from the end.
+                        mode: attributes.string("device_class") == "dehumidifier" ? .end : .start,
+                        current: current,
+                        color: color,
+                        isInactive: !isActive,
+                        label: label,
+                        labelColor: labelColor,
+                        secondary: secondary,
+                        secondaryIcon: showsCurrentAsPrimary ? .thermostatIcon : .waterPercentIcon,
+                        unit: "%",
+                        unitPosition: .bottom,
+                        fractionLength: showsCurrentAsPrimary ? Self.fractionLength(of: current) : 0,
+                        primaryValue: showsCurrentAsPrimary ? current : nil,
+                        diameter: diameter
+                    )
+                } else {
+                    // No target, or nothing to reach it with: the dial stays, around its state.
+                    HAStateControlCircularSlider(
+                        state: isUnavailable ? nil : presenter.stateText(humidifier),
+                        scale: scale,
+                        current: current,
+                        color: color,
+                        isInactive: !isActive,
+                        isDisabled: isUnavailable,
+                        label: label,
+                        labelColor: labelColor,
+                        secondary: secondary,
+                        secondaryIcon: .waterPercentIcon,
+                        diameter: diameter
+                    )
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity)
             }
             .onAppear { target.sync(humidity ?? scale.min) }
             .onChange(of: humidity) { target.sync($0 ?? scale.min) }

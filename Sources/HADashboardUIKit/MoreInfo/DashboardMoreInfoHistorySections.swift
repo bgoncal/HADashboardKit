@@ -229,9 +229,10 @@ struct DashboardMoreInfoHistorySections: View {
                 id: String(index),
                 text: state.map { context.presenter.stateName($0, of: entity) } ?? event["message"]?.stringValue ?? "",
                 color: state.map { HistoryTimelineColor.color(forState: $0, of: entity) } ?? Color.haDisabled,
-                cause: cause.map { badge(for: $0) },
+                cause: cause.map(context.logbookBadge),
                 causeName: cause?.name ?? "",
-                time: when.map(context.presenter.timeWithSecondsText)
+                time: when.map(context.presenter.timeWithSecondsText),
+                isUnavailable: state == Domain.State.unavailable.rawValue
             )
             if let last = days.last, isSameDay(when, last.date) {
                 days[days.count - 1].entries.append(entry)
@@ -240,48 +241,15 @@ struct DashboardMoreInfoHistorySections: View {
             }
         }
         return days.enumerated().map { index, day in
-            HAMoreInfoLogbookDay(id: String(index), title: day.date.map(dayHeader) ?? "", entries: day.entries)
+            HAMoreInfoLogbookDay(id: String(index), title: day.date.map { context.logbookDayTitle($0, now: now) } ?? "", entries: day.entries)
         }
-    }
-
-    /// A person is drawn by their initials, anything else by its icon.
-    private func badge(for cause: LogbookCause) -> HALogbookCause {
-        if cause.kind == .user {
-            return .user(initials: LogbookCause.initials(of: cause.name))
-        }
-        if let icon = cause.kind.icon {
-            return .icon(icon)
-        }
-        return .icon(cause.domain.flatMap(Domain.init(rawValue:)).map(context.describer.domainIcon) ?? .puzzleIcon)
-    }
-
-    private var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = context.presenter.timeZone
-        return calendar
     }
 
     private func isSameDay(_ date: Date?, _ other: Date?) -> Bool {
         guard let date, let other else {
             return date == nil && other == nil
         }
-        return calendar.isDate(date, inSameDayAs: other)
-    }
-
-    /// `_formatDateHeader`: the date in words, after "Today" or "Yesterday" when it is one.
-    private func dayHeader(for date: Date) -> String {
-        let fullDate = context.presenter.dateText(date)
-        let days = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: date),
-            to: calendar.startOfDay(for: now)
-        ).day ?? 0
-        guard days == 0 || days == 1 else { return fullDate }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.dateTimeStyle = .named
-        formatter.locale = context.presenter.language
-        let relative = formatter.localizedString(from: DateComponents(day: -days))
-        return [relative.leadingCapitalized, fullDate].joined(separator: DashboardEntityPresenter.separator)
+        return context.logbookCalendar.isDate(date, inSameDayAs: other)
     }
 
     /// How many of the day's entries the details list before leaving the rest to the frontend.

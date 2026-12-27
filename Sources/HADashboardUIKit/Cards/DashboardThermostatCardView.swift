@@ -44,77 +44,71 @@ struct DashboardThermostatCardView: View {
         let sendRange: () -> Void = {
             setTemperature(["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)])
         }
-        HACard {
-            VStack(spacing: DesignSystem.Spaces.one) {
-                HACardTitleBar(
-                    title: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
-                        ?? presenter.name(entityId: card.entity, entity: state),
-                    moreLabel: HADesignSystemEnvironment.current.strings.moreInformation
-                ) {
-                    context.run(.moreInfo(entityId: card.entity))
-                }
-                if climate.supportsTargetTemperatureRange, climate.targetTemperatureLow != nil,
-                   climate.targetTemperatureHigh != nil {
-                    HAStateControlCircularSlider(
-                        low: Binding(get: { low.value }, set: { newValue in low.set(newValue) { _ in sendRange() } }),
-                        high: Binding(
-                            get: { high.value },
-                            set: { newValue in high.set(newValue) { _ in sendRange() } }
-                        ),
-                        scale: scale,
-                        current: climate.currentTemperature,
-                        lowColor: isActive ? FrontendColors.stateClimateHeatColor.color : .haDisabled,
-                        highColor: isActive ? FrontendColors.stateClimateCoolColor.color : .haDisabled,
-                        isInactive: !isActive,
-                        isDisabled: isUnavailable,
-                        label: mode,
-                        labelColor: modeColor,
-                        secondary: current,
-                        secondaryIcon: .thermometerIcon,
-                        unit: unit,
-                        fractionLength: fractionLength
-                    )
-                } else if climate.supportsTargetTemperature, climate.targetTemperature != nil {
-                    HAStateControlCircularSlider(
-                        value: Binding(
-                            get: { target.value },
-                            set: { newValue in
-                                target.set(newValue) { setTemperature(["temperature": .number($0)]) }
-                            }
-                        ),
-                        scale: scale,
-                        mode: climate.hvacMode == "cool" ? .end : .start,
-                        current: climate.currentTemperature,
-                        color: color,
-                        isInactive: !isActive,
-                        isDisabled: isUnavailable,
-                        label: mode,
-                        labelColor: modeColor,
-                        secondary: current,
-                        secondaryIcon: .thermometerIcon,
-                        unit: unit,
-                        fractionLength: fractionLength
-                    )
-                } else {
-                    // Off, or a mode with nothing to set: the dial stays, around what it measures.
-                    HAStateControlCircularSlider(
-                        state: current ?? state.map(presenter.stateText),
-                        scale: scale,
-                        current: climate.currentTemperature,
-                        color: color,
-                        isInactive: !isActive,
-                        isDisabled: isUnavailable,
-                        label: mode,
-                        labelColor: modeColor
-                    )
-                }
-                // The dial's step buttons hang below its frame, into the gap of its arc.
-                Color.clear
-                    .frame(height: DesignSystem.Spaces.two)
-                DashboardCardFeaturesView(features: card.features, entity: entity)
+        DashboardDialCard(
+            title: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
+                ?? presenter.name(entityId: card.entity, entity: state),
+            entity: entity,
+            entityId: card.entity,
+            features: card.features
+        ) { diameter in
+            if climate.supportsTargetTemperatureRange, climate.targetTemperatureLow != nil,
+               climate.targetTemperatureHigh != nil {
+                HAStateControlCircularSlider(
+                    low: Binding(get: { low.value }, set: { newValue in low.set(newValue) { _ in sendRange() } }),
+                    high: Binding(
+                        get: { high.value },
+                        set: { newValue in high.set(newValue) { _ in sendRange() } }
+                    ),
+                    scale: scale,
+                    current: climate.currentTemperature,
+                    lowColor: isActive ? FrontendColors.stateClimateHeatColor.color : .haDisabled,
+                    highColor: isActive ? FrontendColors.stateClimateCoolColor.color : .haDisabled,
+                    isInactive: !isActive,
+                    isDisabled: isUnavailable,
+                    label: mode,
+                    labelColor: modeColor,
+                    secondary: current,
+                    secondaryIcon: .thermometerIcon,
+                    unit: unit,
+                    fractionLength: fractionLength,
+                    diameter: diameter
+                )
+            } else if climate.supportsTargetTemperature, climate.targetTemperature != nil {
+                HAStateControlCircularSlider(
+                    value: Binding(
+                        get: { target.value },
+                        set: { newValue in
+                            target.set(newValue) { setTemperature(["temperature": .number($0)]) }
+                        }
+                    ),
+                    scale: scale,
+                    mode: climate.hvacMode == "cool" ? .end : .start,
+                    current: climate.currentTemperature,
+                    color: color,
+                    isInactive: !isActive,
+                    isDisabled: isUnavailable,
+                    label: mode,
+                    labelColor: modeColor,
+                    secondary: current,
+                    secondaryIcon: .thermometerIcon,
+                    unit: unit,
+                    fractionLength: fractionLength,
+                    diameter: diameter
+                )
+            } else {
+                // Off, or a mode with nothing to set: the dial stays, around what it measures.
+                HAStateControlCircularSlider(
+                    state: current ?? state.map(presenter.stateText),
+                    scale: scale,
+                    current: climate.currentTemperature,
+                    color: color,
+                    isInactive: !isActive,
+                    isDisabled: isUnavailable,
+                    label: mode,
+                    labelColor: modeColor,
+                    diameter: diameter
+                )
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity)
         }
         .onAppear {
             target.sync(climate.targetTemperature ?? climate.minTemperature)

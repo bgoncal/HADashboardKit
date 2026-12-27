@@ -22,9 +22,7 @@ struct DashboardMoreInfoWeatherView: View {
         let entries = streamed.flatMap { $0.count > 2 ? $0 : nil }
             ?? (entity.attributes.dictionary["forecast"] as? [Any])?.map { HADashboardValue(any: $0) }
         let steps = entries?.compactMap(WeatherPresentation.Step.init)
-        let attribute: (String, Double?) -> String = { name, value in
-            presenter.attributeText(name, of: entity, value: value)
-        }
+        let readings = WeatherReadings(entity: entity, presenter: presenter)
         let degrees: (Double) -> String = { "\(presenter.number($0))°" }
         let label: (WeatherPresentation.Step) -> String = { step in
             switch type {
@@ -39,16 +37,16 @@ struct DashboardMoreInfoWeatherView: View {
             fallbackIcon: presenter.icon(entityId: entity.entityId, entity: entity),
             lastChanged: entity.lastChanged,
             now: now,
-            temperature: attributes.number("temperature").map(presenter.number),
-            temperatureUnit: attributes.string("temperature_unit") ?? presenter.temperatureUnit,
-            secondary: secondary(steps: steps ?? [], attributes: attributes, attribute: attribute),
+            temperature: readings.temperature(),
+            temperatureUnit: readings.temperatureUnit,
+            secondary: readings.summary(of: steps ?? [], now: now, calendar: calendar)?.text,
             readings: [
                 attributes.number("pressure").map { _ in
                     .init(
                         id: "pressure",
                         icon: .gaugeIcon,
                         label: context.strings.weatherAirPressure,
-                        value: attribute("pressure", nil)
+                        value: presenter.attributeText("pressure", of: entity)
                     )
                 },
                 attributes.number("humidity").map { _ in
@@ -56,15 +54,15 @@ struct DashboardMoreInfoWeatherView: View {
                         id: "humidity",
                         icon: .waterPercentIcon,
                         label: context.strings.weatherHumidity,
-                        value: attribute("humidity", nil)
+                        value: presenter.attributeText("humidity", of: entity)
                     )
                 },
-                attributes.number("wind_speed").map { speed in
+                attributes.number("wind_speed").map { _ in
                     .init(
                         id: "wind_speed",
                         icon: .weatherWindyIcon,
                         label: context.strings.weatherWindSpeed,
-                        value: wind(speed: attribute("wind_speed", speed), attributes: attributes)
+                        value: readings.wind
                     )
                 },
                 attributes.number("visibility").map { _ in
@@ -72,7 +70,7 @@ struct DashboardMoreInfoWeatherView: View {
                         id: "visibility",
                         icon: .eyeIcon,
                         label: context.strings.weatherVisibility,
-                        value: attribute("visibility", nil)
+                        value: presenter.attributeText("visibility", of: entity)
                     )
                 },
             ].compactMap { $0 },
@@ -118,39 +116,6 @@ struct DashboardMoreInfoWeatherView: View {
         case .twiceDaily: context.strings.weatherTwiceDaily
         case .hourly: context.strings.weatherHourly
         }
-    }
-
-    /// The line under the temperature: today's high and low, or how much it will rain, or the
-    /// humidity. `getSecondaryWeatherAttribute`.
-    private func secondary(
-        steps: [WeatherPresentation.Step],
-        attributes: DashboardEntityAttributes,
-        attribute: (String, Double?) -> String
-    ) -> String? {
-        if let extrema = WeatherPresentation.extrema(of: steps, now: now, calendar: calendar) {
-            return [extrema.high, extrema.low].compactMap { $0 }.map { attribute("temperature", $0) }
-                .joined(separator: " / ")
-        }
-        if let precipitation = steps.first?.precipitation {
-            return attribute("precipitation", (precipitation * 10).rounded() / 10)
-        }
-        if let humidity = attributes.number("humidity") {
-            return attribute("humidity", (humidity * 10).rounded() / 10)
-        }
-        return nil
-    }
-
-    /// The wind's speed, and where it comes from when the entity says: `getWind`.
-    private func wind(speed: String, attributes: DashboardEntityAttributes) -> String {
-        let bearing = attributes.number("wind_bearing") ?? attributes.string("wind_bearing").flatMap(Double.init)
-        if let direction = bearing.flatMap(CardinalDirection.init(bearing:)) {
-            return "\(speed) (\(context.strings.weatherCardinalDirection(direction)))"
-        }
-        // A bearing that is already words is written as it is.
-        if let words = attributes.string("wind_bearing") {
-            return "\(speed) (\(words))"
-        }
-        return speed
     }
 }
 

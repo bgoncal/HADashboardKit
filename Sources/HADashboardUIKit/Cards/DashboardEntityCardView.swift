@@ -1,3 +1,4 @@
+import HAKit
 import SwiftUI
 
 /// The `entity` card: one entity's state, or one of its attributes, in large type.
@@ -25,7 +26,7 @@ struct DashboardEntityCardView: View {
             name: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
                 ?? presenter.name(entityId: card.entity, entity: state),
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
-            color: presenter.color(entity: state, override: card.color),
+            color: color(of: state),
             value: number.map(context.presenter.format) ?? text ?? context.strings.entityNotFound,
             unit: number == nil ? (card.attribute == nil ? nil : card.unit) : unit,
             onTap: { context.run(
@@ -36,6 +37,19 @@ struct DashboardEntityCardView: View {
             ) }
         )
         .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
+    }
+
+    /// The icon's colour, which says nothing of the state unless the card asks for it. Only a
+    /// light's does on its own.
+    private func color(of state: HAEntity?) -> Color {
+        if let named = card.color, named != "state", named != "none" {
+            return context.presenter.color(entity: state, override: named)
+        }
+        let isLight = DashboardEntityState.domain(of: card.entity) == Domain.light.rawValue
+        guard card.color != "none", card.color == "state" || card.usesStateColor ?? isLight else {
+            return FrontendColors.stateIconColor.color
+        }
+        return context.presenter.badgeColor(entity: state)
     }
 }
 

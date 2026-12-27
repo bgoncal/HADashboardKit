@@ -1,3 +1,4 @@
+import HAKit
 import SwiftUI
 
 /// The `button` card: an icon over a name, which acts on a tap. The card may have no entity at
@@ -23,10 +24,7 @@ struct DashboardButtonCardView: View {
         HAButtonCard(
             name: card.showsName ? name : nil,
             icon: card.showsIcon ? presenter.icon(entityId: entityId ?? "", entity: state, override: card.icon) : nil,
-            // A button with no entity has the colour of an icon that stands for no state.
-            color: entityId == nil
-                ? DashboardColor.color(named: card.color) ?? FrontendColors.stateIconColor.color
-                : presenter.color(entity: state, override: card.color),
+            color: color(of: state),
             state: card.showsState ? state.map(presenter.stateText) : nil,
             action: {
                 context.run(
@@ -38,6 +36,22 @@ struct DashboardButtonCardView: View {
             }
         )
         .haHoldAction(context.hold(card.holdAction, entityId: entityId), isOverButton: true)
+    }
+
+    /// The icon's colour: the state's unless the card names one or turns the state's off. A button
+    /// with no entity has the colour of an icon that stands for no state.
+    private func color(of state: HAEntity?) -> Color {
+        let atRest = FrontendColors.stateIconColor.color
+        guard card.entity != nil else {
+            return DashboardColor.color(named: card.color) ?? atRest
+        }
+        guard card.usesStateColor != false, card.color != "none" else {
+            return atRest
+        }
+        guard let named = card.color, named != "state" else {
+            return context.presenter.badgeColor(entity: state)
+        }
+        return context.presenter.color(entity: state, override: named)
     }
 }
 

@@ -38,7 +38,7 @@ struct DashboardEntityBadgeView: View {
                 icon: badge.showsIcon ? presenter
                     .icon(entityId: badge.entity, entity: state, override: badge.icon) : nil,
                 label: label,
-                color: presenter.color(entity: state, override: badge.color),
+                color: presenter.entityBadgeColor(entity: state, override: badge.color),
                 iconOnly: !showsContent || content == nil,
                 image: badge.showsIcon ? picture.map(Image.init(uiImage:)) : nil,
                 action: { context.run(

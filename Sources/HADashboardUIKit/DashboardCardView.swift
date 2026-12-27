@@ -53,31 +53,13 @@ struct DashboardCardView: View {
         case let .mediaControl(media):
             DashboardMediaControlCardView(card: media, entity: states.observable(for: media.entity))
         case let .entities(entities):
-            DashboardEntitiesCardView(card: entities)
+            DashboardEntitiesCardView(card: entities, states: states)
         case let .verticalStack(stack):
-            VStack(spacing: DesignSystem.Spaces.one) {
-                ForEach(stack.cards) { card in
-                    DashboardCardView(card: card)
-                }
-            }
+            DashboardStackCardView(stack: stack, arrangement: .vertical)
         case let .horizontalStack(stack):
-            HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
-                ForEach(stack.cards) { card in
-                    DashboardCardView(card: card)
-                }
-            }
+            DashboardStackCardView(stack: stack, arrangement: .horizontal)
         case let .grid(stack):
-            LazyVGrid(
-                columns: Array(
-                    repeating: GridItem(.flexible(), spacing: DesignSystem.Spaces.one, alignment: .top),
-                    count: stack.columns
-                ),
-                spacing: DesignSystem.Spaces.one
-            ) {
-                ForEach(stack.cards) { card in
-                    DashboardCardView(card: card)
-                }
-            }
+            DashboardStackCardView(stack: stack, arrangement: .grid)
         case let .button(button):
             DashboardButtonCardView(card: button, entity: states.observable(for: button.entity ?? ""))
         case let .entity(entity):

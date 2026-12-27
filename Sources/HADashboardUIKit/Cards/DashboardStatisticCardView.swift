@@ -43,7 +43,7 @@ struct DashboardStatisticCardView: View {
         HAStatisticCard(
             name: name,
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
-            color: presenter.color(entity: state, override: nil),
+            color: FrontendColors.stateIconColor.color,
             value: value.map { $0.map(presenter.format) ?? "?" } ?? "",
             unit: card.unit ?? state.flatMap { DashboardEntityAttributes($0).string("unit_of_measurement") }
                 ?? metadata?.unit,

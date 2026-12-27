@@ -246,6 +246,15 @@ struct DashboardEntityPresenterTests {
         #expect(presenter.themedBadgeColor(entity: on) == presenter.themedColor(entity: on))
     }
 
+    @Test func anActiveEntityBadgeWithNoColourOfItsOwnIsInThePrimaryOne() throws {
+        let presenter = presenter()
+        let on = try entity("remote.tv", "on")
+        #expect(presenter.themedEntityBadgeColor(entity: on).fallback == .primary)
+        #expect(presenter.themedEntityBadgeColor(entity: on, override: "red").configuredName == "red")
+        let off = try entity("remote.tv", "off")
+        #expect(presenter.themedEntityBadgeColor(entity: off) == presenter.themedColor(entity: off))
+    }
+
     @Test func aGroupStandingInForALightHasTheLightsColour() throws {
         let members = [try entity("light.lamp", "on", ["rgb_color": [255, 0, 0]])]
         let group = try entity("group.lights", "on", ["entity_id": ["light.lamp"]])
@@ -275,6 +284,7 @@ struct DashboardEntityPresenterTests {
     @Test func theVariablesAnEntityFallsBackOnAreTheFrontends() {
         #expect(StateColorVariable.allCases.map(\.rawValue) == [
             "--state-icon-color",
+            "--primary-color",
             "--state-inactive-color",
             "--state-unavailable-color",
             "--state-sensor-battery-high-color",
