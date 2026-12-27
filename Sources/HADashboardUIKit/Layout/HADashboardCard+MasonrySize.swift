@@ -70,8 +70,11 @@ extension HADashboardCard {
             return Self.gridSize(of: grid, needsKeypad: needsKeypad)
         case let .button(button):
             return (button.showsIcon ? 4 : 0) + (button.showsName ? 1 : 0)
-        case .entity, .sensor, .statistic:
-            return 2 + (raw["footer"] == nil ? 0 : Self.headerFooterSize)
+        case .entity, .statistic:
+            return Self.readingSize(hasFooter: raw["footer"] != nil)
+        case let .sensor(sensor):
+            // The frontend draws the graph as the card's footer.
+            return Self.readingSize(hasFooter: sensor.showsGraph || raw["footer"] != nil)
         case let .glance(glance):
             let lines = [glance.showsIcon, glance.showsName, glance.showsState].filter { $0 }.count
             let rows = (Double(glance.entities.count) / Double(max(1, glance.columns ?? 5))).rounded(.up)
@@ -109,6 +112,10 @@ extension HADashboardCard {
     }
 
     private static let headerFooterSize = 3.0
+
+    private static func readingSize(hasFooter: Bool) -> Double {
+        2 + (hasFooter ? headerFooterSize : 0)
+    }
 
     private static func size(of headerFooter: HADashboardHeaderFooter?) -> Double {
         headerFooter == nil ? 0 : headerFooterSize

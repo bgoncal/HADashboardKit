@@ -241,7 +241,11 @@ struct DashboardMoreInfoHistorySections: View {
             }
         }
         return days.enumerated().map { index, day in
-            HAMoreInfoLogbookDay(id: String(index), title: day.date.map { context.logbookDayTitle($0, now: now) } ?? "", entries: day.entries)
+            HAMoreInfoLogbookDay(
+                id: String(index),
+                title: day.date.map { context.logbookDayTitle($0, now: now) } ?? "",
+                entries: day.entries
+            )
         }
     }
 

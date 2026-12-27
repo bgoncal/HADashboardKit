@@ -45,6 +45,37 @@ struct HADashboardMasonryTests {
         #expect(size("type: markdown\ncontent: Hello") == 1)
         #expect(size("type: map\nentities: [zone.home]") == 7)
         #expect(size("type: map\nentities: [zone.home]\naspect_ratio: 100%") == 5)
+        #expect(size("type: sensor\nentity: sensor.outside") == 2)
+        #expect(size("type: sensor\nentity: sensor.outside\ngraph: line") == 5)
+        #expect(size("type: entity\nentity: sensor.outside\nfooter:\n  type: graph\n  entity: sensor.outside") == 5)
     }
+
+    /// The columns the frontend was seen to make of the same cards.
+    @MainActor
+    @Test(arguments: [
+        (2, [[0, 1, 4, 6, 9, 10], [2, 3, 5, 7, 8, 11]]),
+        (3, [[0, 1, 7, 9], [2, 4, 6, 10], [3, 5, 8, 11]]),
+    ])
+    func aDashboardFallsInTheFrontendsColumns(count: Int, expected: [[Int]]) {
+        let sizes = Self.dashboard.map { yaml in
+            DashboardPreviewFixtures.card(yaml: yaml).masonrySize { _ in false }
+        }
+        #expect(HADashboardMasonry.columns(sizes: sizes, count: count) == expected)
+    }
+
+    private static let dashboard = [
+        "type: weather-forecast\nentity: weather.home\nforecast_type: daily",
+        "type: entities\ntitle: Room\nentities: [light.a, light.b, cover.c, switch.d, sensor.e]",
+        "type: glance\ntitle: Glance\nentities: [light.a, light.b, cover.c, switch.d, sensor.e]",
+        "type: thermostat\nentity: climate.living",
+        "type: light\nentity: light.a",
+        "type: horizontal-stack\ncards:\n  - type: button\n    entity: light.a\n  - type: button\n    entity: light.b",
+        "type: sensor\nentity: sensor.e\ngraph: line",
+        "type: media-control\nentity: media_player.living",
+        "type: gauge\nentity: sensor.e",
+        "type: markdown\ntitle: Notes\ncontent: |-\n  Bins go out.\n\n  - Paper\n  - Glass",
+        "type: entity\nentity: sensor.e",
+        "type: tile\nentity: light.a\nfeatures:\n  - type: light-brightness",
+    ]
 }
 #endif
