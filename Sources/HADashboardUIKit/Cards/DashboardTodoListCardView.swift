@@ -15,7 +15,6 @@ struct DashboardTodoListCardView: View {
     @State private var items: [TodoItem]?
     @State private var newItem = ""
     @State private var editing: TodoItem?
-    @State private var isConfirmingClear = false
 
     init(card: HADashboardTodoListCard, entity: DashboardEntityObservable) {
         self.card = card
@@ -93,13 +92,21 @@ struct DashboardTodoListCardView: View {
                     id: "clear",
                     title: strings.clearItems,
                     icon: .deleteSweepIcon,
-                    isDestructive: true
+                    isDestructive: true,
+                    confirmation: HATodoListConfirmation(
+                        title: strings.deleteConfirmTitle,
+                        message: strings.deleteConfirmText(sections.checked.count),
+                        confirmTitle: strings.delete,
+                        cancelTitle: context.strings.cancel
+                    )
                 ) {
-                    isConfirmingClear = true
+                    context.changeTodoList(TodoActions.remove(
+                        uids: sections.checked.map(\.uid),
+                        entityId: entityId
+                    ))
                 }] : []
             ))
         }
-        let checkedCount = sections.checked.count
         return HATodoListCard(
             title: card.title,
             addField: card.hidesCreate != true && TodoListFeature.createItem.isSupported(by: features)
@@ -116,21 +123,6 @@ struct DashboardTodoListCardView: View {
                 ? strings.noUncheckedItems
                 : nil
         )
-        .confirmationDialog(
-            strings.deleteConfirmTitle,
-            isPresented: $isConfirmingClear,
-            titleVisibility: .visible
-        ) {
-            Button(strings.delete, role: .destructive) {
-                context.changeTodoList(TodoActions.remove(
-                    uids: sections.checked.map(\.uid),
-                    entityId: entityId
-                ))
-            }
-            Button(context.strings.cancel, role: .cancel) {}
-        } message: {
-            Text(strings.deleteConfirmText(checkedCount))
-        }
     }
 
     private func row(_ item: TodoItem, features: Int, isUnavailable: Bool, now: Date) -> HATodoListRow {
