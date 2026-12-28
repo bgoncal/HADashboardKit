@@ -5,6 +5,7 @@ import SwiftUI
 /// ``RegistriesRoute`` reads from an address. It is pushed, or put in a sheet's stack, under the
 /// system's bar.
 public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
+    @Environment(\.dashboardAddIntegration) private var addIntegration
     @ObservedObject private var host: Host
     private let route: RegistriesRoute
     private let isPushed: Bool
@@ -58,11 +59,17 @@ public struct RegistriesRouteView<Host: DashboardRegistriesHost>: View {
             AnyView(RegistriesDevicePage(host: host, deviceId: deviceId))
         case let .integration(domain):
             AnyView(RegistriesIntegrationPage(host: host, domain: domain))
-        case let .addIntegration(domain, _):
-            if let domain {
+        case let .addIntegration(domain, brand):
+            if let addIntegration {
+                addIntegration(
+                    brand.map(DashboardAddIntegrationStart.brand)
+                        ?? domain.map(DashboardAddIntegrationStart.domain) ?? .all,
+                    isPushed: isPushed
+                )
+            } else if let domain {
                 AnyView(DashboardDataEntryFlowPage(host: host, start: .config(handler: domain), isPushed: isPushed))
             } else {
-                AnyView(DashboardAddIntegrationPage(host: host, isPushed: isPushed))
+                AnyView(EmptyView())
             }
         case .applicationCredentials:
             AnyView(RegistriesApplicationCredentialsPage(host: host))

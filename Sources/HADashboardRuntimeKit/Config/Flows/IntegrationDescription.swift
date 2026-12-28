@@ -21,6 +21,10 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
     public let isSingleConfigEntry: Bool
     /// Whether it is a custom integration rather than one of Home Assistant's own.
     public let isCustom: Bool
+    /// Whether it is a custom one in the place of Home Assistant's own (`overwrites_built_in`).
+    public let replacesBuiltIn: Bool
+    /// Whether it needs the internet (an `iot_class` of the cloud).
+    public let isCloud: Bool
 
     public init(
         domain: String,
@@ -31,7 +35,9 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
         integrations: [IntegrationDescription] = [],
         iotStandards: [String] = [],
         isSingleConfigEntry: Bool = false,
-        isCustom: Bool = false
+        isCustom: Bool = false,
+        replacesBuiltIn: Bool = false,
+        isCloud: Bool = false
     ) {
         self.domain = domain
         self.name = name
@@ -42,6 +48,8 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
         self.iotStandards = iotStandards
         self.isSingleConfigEntry = isSingleConfigEntry
         self.isCustom = isCustom
+        self.replacesBuiltIn = replacesBuiltIn
+        self.isCloud = isCloud
     }
 
     init(domain: String, value: HADashboardValue, name: String?, isCustom: Bool) {
@@ -57,7 +65,9 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
             integrations: children,
             iotStandards: value["iot_standards"]?.stringArrayValue ?? [],
             isSingleConfigEntry: value.flag("single_config_entry"),
-            isCustom: isCustom
+            isCustom: isCustom,
+            replacesBuiltIn: value.flag("overwrites_built_in"),
+            isCloud: value["iot_class"]?.stringValue?.hasPrefix("cloud_") ?? false
         )
     }
 
@@ -118,7 +128,9 @@ public struct IntegrationDescription: Identifiable, Equatable, Sendable {
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
             iotStandards: iotStandards,
             isSingleConfigEntry: isSingleConfigEntry,
-            isCustom: isCustom
+            isCustom: isCustom,
+            replacesBuiltIn: replacesBuiltIn,
+            isCloud: isCloud
         )
     }
 

@@ -19,7 +19,9 @@ struct IntegrationDescriptionsTests {
                 "matter": ["name": "Matter", "config_flow": true, "integration_type": "hub"],
                 "yellow": ["name": "Yellow", "config_flow": true, "integration_type": "hardware"],
                 "command_line": ["name": "Command Line", "integration_type": "hub"],
-                "roborock": ["name": "Roborock", "config_flow": true, "integration_type": "hub"],
+                "roborock": [
+                    "name": "Roborock", "config_flow": true, "integration_type": "hub", "iot_class": "cloud_polling",
+                ],
                 "raven": ["name": "Raven", "supported_by": "roborock", "integration_type": "virtual"],
                 "lost": ["name": "Lost", "supported_by": "gone", "integration_type": "virtual"],
             ],
@@ -29,7 +31,9 @@ struct IntegrationDescriptionsTests {
         ],
         "custom": [
             "integration": [
-                "hue": ["name": "Hue, my own", "config_flow": true, "integration_type": "hub"],
+                "hue": [
+                    "name": "Hue, my own", "config_flow": true, "integration_type": "hub", "overwrites_built_in": true,
+                ],
                 "itunes": ["name": "iTunes, my own", "config_flow": true, "integration_type": "hub"],
             ],
         ],
@@ -52,6 +56,13 @@ struct IntegrationDescriptionsTests {
         #expect(try integration("hue").isCustom)
         let child = try #require(try integration("apple").integrations.first { $0.domain == "itunes" })
         #expect(child.name == "iTunes, my own")
+        #expect(try integration("hue").replacesBuiltIn)
+        #expect(!child.replacesBuiltIn)
+    }
+
+    @Test func whatNeedsTheInternetSaysSo() throws {
+        #expect(try integration("roborock").isCloud)
+        #expect(try !integration("matter").isCloud)
     }
 
     @Test func anIntegrationInsideABrandIsFound() throws {

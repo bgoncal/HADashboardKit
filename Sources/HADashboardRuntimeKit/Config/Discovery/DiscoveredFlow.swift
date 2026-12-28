@@ -17,6 +17,9 @@ public struct DiscoveredFlow: Identifiable, Equatable, Sendable {
     public let titlePlaceholders: [String: String]
     /// The device's own page, when it has one.
     public let configurationURL: URL?
+    /// Another integration the device can be set up with (`alternative_domain`), under which it is
+    /// listed too: a HomeKit device under its maker's.
+    public let alternativeDomain: String?
 
     public init(
         flowId: String,
@@ -24,7 +27,8 @@ public struct DiscoveredFlow: Identifiable, Equatable, Sendable {
         source: ConfigFlowDiscoverySource,
         uniqueId: String? = nil,
         titlePlaceholders: [String: String] = [:],
-        configurationURL: URL? = nil
+        configurationURL: URL? = nil,
+        alternativeDomain: String? = nil
     ) {
         self.flowId = flowId
         self.handler = handler
@@ -32,6 +36,7 @@ public struct DiscoveredFlow: Identifiable, Equatable, Sendable {
         self.uniqueId = uniqueId
         self.titlePlaceholders = titlePlaceholders
         self.configurationURL = configurationURL
+        self.alternativeDomain = alternativeDomain
     }
 
     /// Reads a flow as the server sends it; `nil` for one that is not a discovery.
@@ -55,8 +60,14 @@ public struct DiscoveredFlow: Identifiable, Equatable, Sendable {
             source: source,
             uniqueId: context?["unique_id"]?.stringValue,
             titlePlaceholders: placeholders,
-            configurationURL: url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }
+            configurationURL: url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil },
+            alternativeDomain: context?["alternative_domain"]?.stringValue
         )
+    }
+
+    /// Whether it is among the devices of some integrations (`_getFlowsInProgressForDomains`).
+    public func belongs(to domains: Set<String>) -> Bool {
+        domains.contains(handler) || alternativeDomain.map(domains.contains) ?? false
     }
 
     /// Whether it can be ignored: a discovery that says which device it is.

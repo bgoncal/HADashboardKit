@@ -15,7 +15,6 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
     case failed
     case options
     case repair
-    case addIntegration
     case createHelper
     /// A form on an iPad, whose button bar reaches both edges.
     case wideForm
@@ -73,8 +72,6 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
                         placeholders: ["domain": "command_line"]
                     )
                 )
-            case .addIntegration:
-                DashboardAddIntegrationPage(host: host)
             case .createHelper:
                 DashboardCreateHelperPage(host: host)
             case .pushedForm:

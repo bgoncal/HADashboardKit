@@ -48,6 +48,19 @@ struct DiscoveredDevicesPageTests {
         #expect(page.rows.map(\.integration) == ["Google Cast", "Philips Hue", "Shelly"])
     }
 
+    @Test func aDeviceIsAlsoAmongThoseOfTheOtherIntegrationItCanBeSetUpWith() throws {
+        let flow = try #require(DiscoveredFlow(value: [
+            "flow_id": "1",
+            "handler": "homekit_controller",
+            "context": ["source": "zeroconf", "alternative_domain": "ecobee"],
+        ]))
+        #expect(flow.alternativeDomain == "ecobee")
+        #expect(flow.belongs(to: ["ecobee"]))
+        #expect(flow.belongs(to: ["homekit_controller", "hue"]))
+        #expect(!flow.belongs(to: ["hue"]))
+        #expect(!DiscoveredFlow(flowId: "2", handler: "hue", source: .ssdp).belongs(to: ["ecobee"]))
+    }
+
     @Test func onlyADeviceThatSaysWhichItIsCanBeIgnored() {
         #expect(DiscoveredFlow(flowId: "1", handler: "hue", source: .ssdp, uniqueId: "a").canBeIgnored)
         #expect(!DiscoveredFlow(flowId: "2", handler: "hue", source: .ssdp).canBeIgnored)

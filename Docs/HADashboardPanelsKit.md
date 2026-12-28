@@ -35,8 +35,8 @@ menus, progress, external steps, the end of a flow), its words looked up in the 
 `DataEntryFlowServerRequest` that carries the REST path and method of a flow's step as the frontend sends it
 (`config/config_entries/flow`, `config/config_entries/options/flow`, `repairs/issues/fix`), or the WebSocket
 command's fields (`integration/descriptions`, `frontend/get_translations`). Its default answers that the host runs
-no flows. `DashboardAddIntegrationPage` and `DashboardCreateHelperPage` list what can be set up and run the flow of
-the one picked; `dashboardDataEntryFlow(host:start:)` shows a flow in a sheet. Their words are in
+no flows. `DashboardCreateHelperPage` lists the helpers that can be set up and runs the flow of the one picked. The
+"Add integration" page is the host's, which gives it to the settings' pages in `\.dashboardAddIntegration`; `dashboardDataEntryFlow(host:start:)` shows a flow in a sheet. Their words are in
 `DashboardPanelStrings.flow` (`DashboardFlowStrings`).
 
 The automation and script editors and the trace page say an action the way the frontend does ("Light: Turn on") and

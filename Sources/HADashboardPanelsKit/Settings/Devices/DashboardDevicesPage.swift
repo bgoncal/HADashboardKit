@@ -7,6 +7,7 @@ import SwiftUI
 public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
     @Environment(\.registriesStrings) private var registriesStrings
+    @Environment(\.dashboardAddIntegration) private var addIntegration
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     @StateObject private var model = ConfigTableModel<DevicesTable>()
@@ -114,9 +115,10 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
         }
         .sheet(isPresented: $isAdding) {
             NavigationStack {
-                DashboardAddIntegrationPage(host: host) { _ in
+                // For the integration whose devices are listed, as the frontend's filter has it.
+                addIntegration?(integration.map(DashboardAddIntegrationStart.device) ?? .all, onFinish: { _ in
                     Task { await load() }
-                }
+                })
             }
             .modifier(host.surroundings())
         }

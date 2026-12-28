@@ -40,24 +40,10 @@ public struct DashboardFlowStrings: Sendable {
     public var previewUnavailable = "This step's preview has no native version yet."
     /// `config.integrations.add_integration`.
     public var addIntegration = "Add integration"
-    /// `config.integrations.search_brand`.
-    public var searchIntegrations = "Search for a brand name"
-    /// `config.integrations.note_about_integrations`-like message for an integration added in YAML.
-    public var yamlOnly: (_ name: String) -> String = {
-        "\($0) cannot be set up from the UI. It is set up in your configuration.yaml file."
-    }
-
-    /// What is said for an integration another one sets up, `%@`s being the two.
-    public var supportedBy: (_ name: String, _ supporter: String) -> String = {
-        "\($0) is supported by \($1). Set up \($1) to add it."
-    }
-
     /// `config.helpers.picker.create_helper`.
     public var createHelper = "Create helper"
     /// `config.integrations.config_entry.configure`.
     public var configure = "Configure"
-    /// What a custom integration is marked with.
-    public var custom = "Custom integration"
     public var noResults = "No integrations found"
 
     public init() {}

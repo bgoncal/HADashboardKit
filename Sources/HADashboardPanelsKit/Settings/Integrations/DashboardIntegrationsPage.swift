@@ -8,6 +8,7 @@ import SwiftUI
 /// integration the server can set up, and runs the flow of the one picked.
 public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
     @Environment(\.dashboardPanelStrings) private var strings
+    @Environment(\.dashboardAddIntegration) private var addIntegration
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var host: Host
     @StateObject private var model = ConfigTableModel<IntegrationsOverview>()
@@ -46,9 +47,9 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
                 }
                 .sheet(isPresented: $isAdding) {
                     NavigationStack {
-                        DashboardAddIntegrationPage(host: host) { _ in
+                        addIntegration?(onFinish: { _ in
                             Task { await load() }
-                        }
+                        })
                     }
                     .modifier(host.surroundings())
                 }
