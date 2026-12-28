@@ -9,7 +9,8 @@ struct DashboardCardMoverHostTests {
             host: DashboardPanelsPreviewHost(context: DashboardContext()),
             urlPath: urlPath,
             viewIndex: 0,
-            drawn: drawn
+            drawn: drawn,
+            queue: DashboardCardMoveQueue()
         ) { _ in }
     }
 
