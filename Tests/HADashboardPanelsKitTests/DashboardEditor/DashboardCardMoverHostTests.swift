@@ -4,14 +4,19 @@ import Testing
 
 @MainActor
 struct DashboardCardMoverHostTests {
-    private func mover(drawn: HADashboardValue, urlPath: String? = nil) -> DashboardCardMover {
+    private func mover(
+        drawn: HADashboardValue,
+        server: String = "home",
+        urlPath: String? = nil
+    ) -> DashboardCardMover {
         DashboardCardMover(
             host: DashboardPanelsPreviewHost(context: DashboardContext()),
+            server: server,
             urlPath: urlPath,
             viewIndex: 0,
             drawn: drawn,
             queue: DashboardCardMoveQueue()
-        ) { _ in }
+        ) {}
     }
 
     private let cards: HADashboardValue = ["views": [["cards": [["type": "tile", "entity": "light.a"]]]]]
@@ -28,6 +33,7 @@ struct DashboardCardMoverHostTests {
         let payload = mover(drawn: cards).payload(for: place)
         #expect(mover(drawn: cards).payload(for: place) == payload)
         #expect(mover(drawn: cards, urlPath: "other").payload(for: place) != payload)
+        #expect(mover(drawn: cards, server: "cabin").payload(for: place) != payload)
         #expect(mover(drawn: ["views": []]).payload(for: place) != payload)
     }
 }
