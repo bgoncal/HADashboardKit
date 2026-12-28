@@ -14,6 +14,18 @@ public extension View {
         }
     }
 
+    /// The same for something that is only taken by the view it is in. `provider` is asked once it is
+    /// held long enough to be dragged.
+    @ViewBuilder
+    func dashboardMovable(_ provider: @escaping () -> NSItemProvider) -> some View {
+        if #available(iOS 27.0, macOS 26.0, visionOS 27.0, *) {
+            onDrag(provider)
+                .dragConfiguration(DragConfiguration(allowMove: true))
+        } else {
+            onDrag(provider)
+        }
+    }
+
     /// Takes what `dashboardMovable(_:)` lets the user drag. `action` returns whether anything moved.
     @ViewBuilder
     func dashboardMoveDestination(

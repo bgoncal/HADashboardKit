@@ -13,6 +13,10 @@ struct DashboardSectionView: View {
     var alignsWithBackground = false
     /// The section's list of cards, from the view on. `nil` when they stay where they are.
     var list: DashboardConfigPath?
+    /// Moves the view's cards. `nil` where they stay.
+    var drag: DashboardCardDrag?
+    /// The cards while one of the view is dragged. `nil` for the section's own.
+    var previewCards: [DashboardReorderableCard]?
 
     var body: some View {
         // A section whose cards all have conditions is there only while one of them shows, so a
@@ -24,6 +28,10 @@ struct DashboardSectionView: View {
         } else {
             themedBody
         }
+    }
+
+    static func cards(of section: HADashboardSection) -> [DashboardReorderableCard] {
+        section.cards.map { DashboardReorderableCard($0, scope: section.id) }
     }
 
     private var themedBody: some View {
@@ -52,8 +60,8 @@ struct DashboardSectionView: View {
         // it takes a little space around the cards, in a rounded panel.
         let background = section.background
         let grid = HADashboardGrid(columns: HADashboardGrid.sectionColumns * max(1, columnSpan)) {
-            ForEach(section.cards) { card in
-                DashboardGridCardView(card: card, sourceID: "\(section.id)/\(card.id)", list: list)
+            ForEach(previewCards ?? Self.cards(of: section)) { item in
+                DashboardGridCardView(item: item, list: list, drag: drag)
             }
         }
         Group {

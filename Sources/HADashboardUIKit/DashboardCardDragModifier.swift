@@ -1,40 +1,41 @@
 import SwiftUI
 
-/// Lets a card of a view be held and dragged onto another, whose place it takes.
+/// Lets a card be held and dragged to another place of its view, where the user may edit it.
 struct DashboardCardDragModifier: ViewModifier {
-    private static let targetedOpacity = 0.5
+    private static let draggedOpacity = 0.35
 
     @Environment(\.dashboardCardMover) private var mover
-    @State private var isTargeted = false
-
-    let card: HADashboardCard
+    @ObservedObject var drag: DashboardCardDrag
+    let item: DashboardReorderableCard
     /// The list the card is in, from its view on. `nil` for a card that stays where it is.
     let list: DashboardConfigPath?
 
     func body(content: Content) -> some View {
-        if let mover, let place = mover.place(of: card, in: list) {
-            draggable(content, mover: mover, place: place)
-                .dashboardMoveDestination { dropped in
-                    mover.drop(dropped, on: place)
-                } isTargeted: { isTargeted in
-                    self.isTargeted = isTargeted
+        // While one is dragged, a card can be in another list than the one it has its place in.
+        if let mover, drag.preview != nil || mover.place(of: item.card, in: list) != nil {
+            draggable(content)
+                // Where it would be dropped, under the one that goes with the finger.
+                .opacity(drag.dragged == item.id ? Self.draggedOpacity : 1)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: DashboardCardFramesKey.self,
+                            value: [item.id: proxy.frame(in: .named(DashboardCardReorderModifier.space))]
+                        )
+                    }
                 }
-                .opacity(isTargeted ? Self.targetedOpacity : 1)
         } else {
             content
         }
     }
 
-    /// A card whose configuration says what a hold does keeps the hold for that. It still makes room
-    /// for the others.
     @ViewBuilder
-    private func draggable(
-        _ content: Content,
-        mover: DashboardCardMover,
-        place: DashboardConfigPath
-    ) -> some View {
-        if card.raw["hold_action"] == nil {
-            content.dashboardMovable(mover.payload(for: place))
+    private func draggable(_ content: Content) -> some View {
+        if item.canBeDragged {
+            content.dashboardMovable {
+                drag.lift(item.id)
+                return DashboardCardDrag.provider(for: item.id)
+            }
         } else {
             content
         }
@@ -42,8 +43,17 @@ struct DashboardCardDragModifier: ViewModifier {
 }
 
 extension View {
-    /// Lets the card be dragged to the place of another in its view, where the user may edit it.
-    func dashboardCardDrag(_ card: HADashboardCard, in list: DashboardConfigPath?) -> some View {
-        modifier(DashboardCardDragModifier(card: card, list: list))
+    /// Lets the card be dragged to another place of its view, where the user may edit it.
+    @ViewBuilder
+    func dashboardCardDrag(
+        _ item: DashboardReorderableCard,
+        in list: DashboardConfigPath?,
+        drag: DashboardCardDrag?
+    ) -> some View {
+        if let drag, list != nil {
+            modifier(DashboardCardDragModifier(drag: drag, item: item, list: list))
+        } else {
+            self
+        }
     }
 }

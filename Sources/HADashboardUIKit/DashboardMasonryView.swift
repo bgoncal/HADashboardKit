@@ -8,6 +8,7 @@ struct DashboardMasonryView: View {
 
     let view: HADashboardView
     let width: CGFloat
+    @StateObject private var drag = DashboardCardDrag()
 
     var body: some View {
         let cards = view.cards.filter { !$0.isDisabled }
@@ -21,15 +22,28 @@ struct DashboardMasonryView: View {
             isDark: colorScheme == .dark,
             width: width
         )
+        let arrangement = DashboardCardArrangement(Dictionary(uniqueKeysWithValues: columns.enumerated().map { index, column in
+            (
+                DashboardCardCollection(list: ["cards"], column: index),
+                column.map { DashboardReorderableCard(cards[$0], scope: "card") }
+            )
+        }))
         VStack(spacing: DesignSystem.Spaces.one) {
             DashboardViewHeaderView(view: view)
             HStack(alignment: .top, spacing: metrics.columnSpacing) {
-                ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
-                    DashboardCardColumn(cards: column.map { cards[$0] }, spacing: metrics.cardSpacing, list: ["cards"])
+                ForEach(columns.indices, id: \.self) { index in
+                    let collection = DashboardCardCollection(list: ["cards"], column: index)
+                    DashboardCardColumn(
+                        cards: (drag.preview ?? arrangement).cards[collection] ?? [],
+                        spacing: metrics.cardSpacing,
+                        collection: collection,
+                        drag: drag
+                    )
                         .frame(maxWidth: metrics.maximumColumnWidth)
                 }
             }
         }
+        .modifier(DashboardCardReorderModifier(arrangement: arrangement, drag: drag))
         .environment(\.dashboardViewColumns, count)
         .padding(EdgeInsets(
             top: metrics.top,

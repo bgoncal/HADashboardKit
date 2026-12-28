@@ -9,10 +9,18 @@ public struct DashboardCardMove: Equatable, Sendable {
     public let source: DashboardConfigPath
     /// The place it takes. The card that has it, and those after it, make room.
     public let destination: DashboardConfigPath
+    /// The card it was put beside, whose column it goes to in a view that keeps several columns in one
+    /// list. `nil` for the one whose place it takes.
+    public let neighbor: DashboardConfigPath?
 
-    public init(from source: DashboardConfigPath, to destination: DashboardConfigPath) {
+    public init(
+        from source: DashboardConfigPath,
+        to destination: DashboardConfigPath,
+        beside neighbor: DashboardConfigPath? = nil
+    ) {
         self.source = source
         self.destination = destination
+        self.neighbor = neighbor
     }
 
     /// Whether a configuration has a card at a place. What a strategy generates is drawn and is not
@@ -49,7 +57,7 @@ public struct DashboardCardMove: Equatable, Sendable {
 
     /// The configuration with the card in its new place.
     func applied(to document: DashboardDocument) throws -> DashboardDocument {
-        let target = try document.value(at: destination)
+        let target = try document.value(at: neighbor ?? destination)
         let moved = try document.moving(source, to: destination)
         // A sidebar view keeps the cards of both its columns in one list, and each card says which
         // column it is in: dropped on a card of the other column, it goes there.

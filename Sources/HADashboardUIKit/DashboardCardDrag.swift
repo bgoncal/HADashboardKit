@@ -1,0 +1,110 @@
+import SwiftUI
+
+/// A card of a view that is being dragged: the others make room for it as it goes, as if it were
+/// dropped where the finger is, and the configuration only changes once it is.
+@MainActor
+final class DashboardCardDrag: ObservableObject {
+    /// The cards in the order they are drawn in while one is dragged, and until the server has them in
+    /// it. `nil` for the order of the configuration.
+    @Published private(set) var preview: DashboardCardArrangement?
+    /// The card that is dragged, while it has a place among the others.
+    @Published private(set) var dragged: DashboardReorderableCard.ID?
+
+    /// Where each card is drawn, in the view the drag goes over.
+    var frames: [DashboardReorderableCard.ID: CGRect] = [:]
+
+    private var lifted: DashboardReorderableCard.ID?
+    /// The card that last made room. It does so once: of two of different sizes, the finger can still be
+    /// on it afterwards, and it would go back and forth.
+    private var last: DashboardReorderableCard.ID?
+    private var isSaving = false
+
+    /// What is dragged when a card is. Its name tells it from a text of another app, which a card that
+    /// was lifted and let go before is not to be moved by.
+    static func provider(for id: DashboardReorderableCard.ID) -> NSItemProvider {
+        let provider = NSItemProvider(object: id as NSString)
+        provider.suggestedName = id
+        return provider
+    }
+
+    /// Whether what is dragged over the view is the card that was lifted from it.
+    func takes(_ providers: [NSItemProvider]) -> Bool {
+        takesDrag && providers.contains { $0.suggestedName == lifted }
+    }
+
+    /// Whether a card is lifted. The move of the one before has to be saved first: the places on the
+    /// screen are not those of the configuration until then.
+    var takesDrag: Bool {
+        lifted != nil && !isSaving
+    }
+
+    /// A card was held long enough to be dragged. SwiftUI says so again each time the card is drawn while
+    /// it is dragged, which begins nothing new.
+    func lift(_ id: DashboardReorderableCard.ID) {
+        guard !isSaving, lifted != id else {
+            return
+        }
+        lifted = id
+        last = nil
+    }
+
+    /// The finger moved over the view. It does so many times a second, and only what changes is told and
+    /// animated: an animation that is begun again each time never gets anywhere.
+    func move(to point: CGPoint, from arrangement: DashboardCardArrangement, animation: Animation? = nil) {
+        guard takesDrag, let lifted else {
+            return
+        }
+        if dragged != lifted {
+            withAnimation(animation) {
+                dragged = lifted
+            }
+        }
+        guard let target = frames.first(where: { $0.value.contains(point) })?.key, target != lifted else {
+            last = nil
+            return
+        }
+        guard target != last else {
+            return
+        }
+        last = target
+        if let moved = (preview ?? arrangement).moving(lifted, toPlaceOf: target) {
+            withAnimation(animation) {
+                preview = moved
+            }
+        }
+    }
+
+    /// The finger left the view: everything goes back.
+    func leave() {
+        guard !isSaving else {
+            return
+        }
+        preview = nil
+        dragged = nil
+        last = nil
+    }
+
+    /// The card was let go where it is drawn.
+    ///
+    /// - Returns: What that changes in the configuration of the view at `view`. ``finish()`` ends it.
+    func drop(on arrangement: DashboardCardArrangement, view: DashboardConfigPath) -> DashboardCardMove? {
+        defer {
+            lifted = nil
+            dragged = nil
+        }
+        guard let lifted, let place = preview?.position(of: lifted),
+              let move = arrangement.move(lifted, to: place.position, in: place.collection, view: view) else {
+            leave()
+            return nil
+        }
+        isSaving = true
+        return move
+    }
+
+    /// The server has the card in its place, or did not take it: the configuration is drawn again.
+    func finish() {
+        isSaving = false
+        preview = nil
+        last = nil
+    }
+}

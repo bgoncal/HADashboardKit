@@ -4,13 +4,20 @@ import SwiftUI
 struct DashboardGridCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: HADashboardCard
-    /// The card's name as a transition source, unique in its view.
-    let sourceID: String
+    let item: DashboardReorderableCard
     /// The list of the view the card is in, from the view on. `nil` for one that stays where it is.
     var list: DashboardConfigPath?
+    /// Moves the view's cards. `nil` where they stay.
+    var drag: DashboardCardDrag?
+
+    init(item: DashboardReorderableCard, list: DashboardConfigPath? = nil, drag: DashboardCardDrag? = nil) {
+        self.item = item
+        self.list = list
+        self.drag = drag
+    }
 
     var body: some View {
+        let card = item.card
         let size = card.gridSize
         let columns: Int? = {
             if case let .count(count) = size.columns {
@@ -28,15 +35,15 @@ struct DashboardGridCardView: View {
             DashboardCardView(card: card)
                 // A card given a number of rows fills them; one that is not hugs its content.
                 .environment(\.haCardFillsHeight, rows != nil)
-                .dashboardTapSource(id: sourceID)
-                .dashboardCardDrag(card, in: list)
+                .dashboardTapSource(id: item.id)
+                .dashboardCardDrag(item, in: list, drag: drag)
                 .haDashboardGridCell(columns: columns, rows: rows)
         } else {
             DashboardConditional(conditions: card.visibility, states: context.states) {
                 DashboardCardView(card: card)
                     .environment(\.haCardFillsHeight, rows != nil)
-                    .dashboardTapSource(id: sourceID)
-                    .dashboardCardDrag(card, in: list)
+                    .dashboardTapSource(id: item.id)
+                    .dashboardCardDrag(item, in: list, drag: drag)
                     .haDashboardGridCell(columns: columns, rows: rows)
             }
         }
@@ -46,16 +53,13 @@ struct DashboardGridCardView: View {
 #Preview {
     HADashboardGrid {
         DashboardGridCardView(
-            card: DashboardPreviewFixtures.card(yaml: "type: heading\nheading: Living room"),
-            sourceID: "heading:Livingroom"
+            item: DashboardReorderableCard(DashboardPreviewFixtures.card(yaml: "type: heading\nheading: Living room"), scope: "section")
         )
         DashboardGridCardView(
-            card: DashboardPreviewFixtures.card(yaml: "type: tile\nentity: light.ceiling"),
-            sourceID: "entity:light.ceiling"
+            item: DashboardReorderableCard(DashboardPreviewFixtures.card(yaml: "type: tile\nentity: light.ceiling"), scope: "section")
         )
         DashboardGridCardView(
-            card: DashboardPreviewFixtures.card(yaml: "type: tile\nentity: lock.front_door"),
-            sourceID: "entity:lock.front_door"
+            item: DashboardReorderableCard(DashboardPreviewFixtures.card(yaml: "type: tile\nentity: lock.front_door"), scope: "section")
         )
     }
     .padding()

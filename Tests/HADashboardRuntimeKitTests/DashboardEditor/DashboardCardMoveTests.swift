@@ -98,6 +98,37 @@ struct DashboardCardMoveTests {
         #expect(try back.value(at: list.appending(.index(0)))?["view_layout"] == nil)
     }
 
+    /// Put before a card of the other column, it goes to that column, whichever card has the place it takes.
+    @Test func theCardItIsPutBesideSaysTheColumn() throws {
+        let sidebar: HADashboardValue = ["position": "sidebar"]
+        let document = DashboardDocument(raw: ["views": [[
+            "type": "sidebar",
+            "cards": [Self.card("a"), Self.card("b"), ["type": "tile", "entity": "light.c", "view_layout": sidebar]],
+        ]]])
+        let list = DashboardConfigPath.view(0).appending("cards")
+        let before = try DashboardCardMove(
+            from: list.appending(.index(0)),
+            to: list.appending(.index(1)),
+            beside: list.appending(.index(2))
+        ).applied(to: document)
+        #expect(try before.value(at: list.appending(.index(1)))?["view_layout"] == sidebar)
+        let last = try DashboardCardMove(
+            from: list.appending(.index(0)),
+            to: list.appending(.index(2)),
+            beside: list.appending(.index(2))
+        ).applied(to: document)
+        #expect(try last.value(at: list.appending(.index(2)))?["view_layout"] == sidebar)
+    }
+
+    @Test func aCardCanBePutAfterTheLastOfAnotherSection() throws {
+        let document = DashboardDocument(raw: Self.sections)
+        let end = try document.count(at: DashboardConfigPath.section(1, inView: 0).appending("cards"))
+        let there = DashboardConfigPath.section(1, inView: 0).appending(["cards", .index(end)])
+        let card = try document.value(at: Self.place(0))
+        let moved = try DashboardCardMove(from: Self.place(0), to: there).applied(to: document)
+        #expect(try moved.value(at: there) == card)
+    }
+
     @Test func onlyCardsOfTheConfigurationCanMove() {
         #expect(DashboardCardMove.isCard(at: Self.place(2), in: Self.sections))
         #expect(!DashboardCardMove.isCard(at: Self.place(3), in: Self.sections))

@@ -26,26 +26,15 @@ public extension DashboardCardMover {
     ) {
         self.init(
             viewIndex: viewIndex,
-            token: { Self.token(server: server, urlPath: urlPath, drawn: drawn) },
             canMove: { DashboardCardMove.isCard(at: $0, in: drawn) },
             move: { move in
-                queue.add(server: server, urlPath: urlPath) {
+                await queue.add(server: server, urlPath: urlPath) {
                     let store = DashboardEditorServerStore(host: host, urlPath: urlPath)
                     if await !move.save(to: store, drawn: drawn) {
                         await onFailure()
                     }
-                }
+                }.value
             }
         )
-    }
-
-    /// Tells the drawing a drag began on from one of another dashboard or server, or of the same
-    /// dashboard after it changed: places are counted, so a card's place then belongs to another card.
-    private static func token(server: String, urlPath: String?, drawn: HADashboardValue) -> String {
-        let text = try? JSONSerialization.data(
-            withJSONObject: drawn.anyValue,
-            options: [.sortedKeys, .fragmentsAllowed]
-        )
-        return "\(server)/\(urlPath ?? "")#\(text.hashValue)"
     }
 }

@@ -5,14 +5,12 @@ import Testing
 @MainActor
 struct DashboardCardMoverHostTests {
     private func mover(
-        drawn: HADashboardValue,
-        server: String = "home",
-        urlPath: String? = nil
+        drawn: HADashboardValue
     ) -> DashboardCardMover {
         DashboardCardMover(
             host: DashboardPanelsPreviewHost(context: DashboardContext()),
-            server: server,
-            urlPath: urlPath,
+            server: "home",
+            urlPath: nil,
             viewIndex: 0,
             drawn: drawn,
             queue: DashboardCardMoveQueue()
@@ -27,13 +25,5 @@ struct DashboardCardMoverHostTests {
         #expect(mover(drawn: cards).place(of: card, in: ["cards"]) == place)
         let generated: HADashboardValue = ["strategy": ["type": "original-states"]]
         #expect(mover(drawn: generated).place(of: card, in: ["cards"]) == nil)
-    }
-
-    @Test func aDragOnlyCountsOnTheDashboardItBeganOn() {
-        let payload = mover(drawn: cards).payload(for: place)
-        #expect(mover(drawn: cards).payload(for: place) == payload)
-        #expect(mover(drawn: cards, urlPath: "other").payload(for: place) != payload)
-        #expect(mover(drawn: cards, server: "cabin").payload(for: place) != payload)
-        #expect(mover(drawn: ["views": []]).payload(for: place) != payload)
     }
 }

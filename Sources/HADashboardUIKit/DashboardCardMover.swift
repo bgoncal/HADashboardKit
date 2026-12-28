@@ -4,24 +4,20 @@ import SwiftUI
 /// ``SwiftUI/EnvironmentValues/dashboardCardMover``, where the user may edit the dashboard.
 public struct DashboardCardMover {
     private let viewIndex: Int
-    private let token: () -> String
     private let canMove: (DashboardConfigPath) -> Bool
-    private let move: @MainActor (DashboardCardMove) -> Void
+    private let move: @MainActor (DashboardCardMove) async -> Void
 
     /// - Parameters:
     ///   - viewIndex: The view's place in the dashboard's configuration.
-    ///   - token: Tells the dashboard, as it is drawn now, apart from any other. A card dragged from
-    ///     another one, or before this one changed, is not taken.
     ///   - canMove: Whether what is at a place is a card of the configuration.
-    ///   - move: Called when a card is dropped on another.
+    ///   - move: Called when a card is dropped in another place. It is over once the dashboard is drawn
+    ///     with the card there, or the card is to go back.
     public init(
         viewIndex: Int,
-        token: @escaping () -> String,
         canMove: @escaping (DashboardConfigPath) -> Bool,
-        move: @escaping @MainActor (DashboardCardMove) -> Void
+        move: @escaping @MainActor (DashboardCardMove) async -> Void
     ) {
         self.viewIndex = viewIndex
-        self.token = token
         self.canMove = canMove
         self.move = move
     }
@@ -37,21 +33,18 @@ public struct DashboardCardMover {
         return canMove(path) ? path : nil
     }
 
-    /// What is dragged when the card at a place is.
-    func payload(for place: DashboardConfigPath) -> String {
-        DashboardDragPayload(path: place, token: token()).string
+    /// The view whose cards are moved.
+    var viewPath: DashboardConfigPath {
+        .view(viewIndex)
     }
 
-    /// Whether what was dropped on the card at a place is another card of the view, which then moves
-    /// there.
+    /// Whether what a move is about is a card of the configuration.
+    func canPerform(_ move: DashboardCardMove) -> Bool {
+        canMove(move.source)
+    }
+
     @MainActor
-    func drop(_ dropped: [String], on place: DashboardConfigPath) -> Bool {
-        let token = token()
-        guard let source = dropped.lazy.compactMap({ DashboardDragPayload(string: $0, token: token)?.path }).first,
-              source != place, source.itemKind == .card, source.viewIndex == viewIndex else {
-            return false
-        }
-        move(DashboardCardMove(from: source, to: place))
-        return true
+    func perform(_ move: DashboardCardMove) async {
+        await self.move(move)
     }
 }

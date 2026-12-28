@@ -8,6 +8,7 @@ struct DashboardSectionsView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// On a narrow screen, whether the view's named sidebar is showing in place of its sections.
     @State private var showsSidebar = false
+    @StateObject private var drag = DashboardCardDrag()
 
     let view: HADashboardView
     /// The whole width the view has to lay itself out in, margins included.
@@ -84,7 +85,11 @@ struct DashboardSectionsView: View {
                             section: section,
                             columnSpan: span,
                             alignsWithBackground: needingMargin.contains(index),
-                            list: Self.cardList(of: section)
+                            list: Self.cardList(of: section),
+                            drag: drag,
+                            previewCards: Self.cardList(of: section).flatMap {
+                                drag.preview?.cards[DashboardCardCollection(list: $0)]
+                            }
                         )
                         .haDashboardGridCell(columns: span, rows: nil)
                     }
@@ -100,6 +105,7 @@ struct DashboardSectionsView: View {
                 }
             }
         }
+        .modifier(DashboardCardReorderModifier(arrangement: Self.arrangement(of: sections), drag: drag))
         .environment(\.dashboardViewColumns, columns.available)
         .padding(.horizontal, columns.spacing)
         .padding(.vertical, metrics.rowSpacing)
@@ -145,6 +151,13 @@ struct DashboardSectionsView: View {
     /// their cards stay where they are.
     static func cardList(of section: HADashboardSection) -> DashboardConfigPath? {
         section.configIndex.map { ["sections", .index($0), "cards"] }
+    }
+
+    /// The cards that can change places: the sidebar's sections keep theirs.
+    static func arrangement(of sections: [HADashboardSection]) -> DashboardCardArrangement {
+        DashboardCardArrangement(Dictionary(sections.compactMap { section in
+            cardList(of: section).map { (DashboardCardCollection(list: $0), DashboardSectionView.cards(of: section)) }
+        }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// What the gap under the header gives back of the row gap: 8 points are left.
