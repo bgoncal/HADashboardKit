@@ -17,19 +17,34 @@ final class DashboardCardDrag: ObservableObject {
     /// The card that last made room. It does so once: of two of different sizes, the finger can still be
     /// on it afterwards, and it would go back and forth.
     private var last: DashboardReorderableCard.ID?
+    /// Where the finger was when room was last made, until it goes on from there.
+    private var madeRoomAt: CGPoint?
     private var isSaving = false
 
-    /// What is dragged when a card is. Its name tells it from a text of another app, which a card that
-    /// was lifted and let go before is not to be moved by.
-    static func provider(for id: DashboardReorderableCard.ID) -> NSItemProvider {
+    /// Tells the cards lifted from this view from those of another: the same card can be on the screen
+    /// in two windows, and the one of another server can have the same name.
+    private let token = UUID().uuidString
+    /// How far the finger goes before another card makes room.
+    private static let step = 10.0
+
+    /// What is dragged when a card is. Its name tells it from a card of another view and from a text of
+    /// another app, which a card that was lifted and let go before is not to be moved by.
+    func provider(for id: DashboardReorderableCard.ID) -> NSItemProvider {
         let provider = NSItemProvider(object: id as NSString)
-        provider.suggestedName = id
+        provider.suggestedName = name(of: id)
         return provider
+    }
+
+    private func name(of id: DashboardReorderableCard.ID) -> String {
+        "\(token)/\(id)"
     }
 
     /// Whether what is dragged over the view is the card that was lifted from it.
     func takes(_ providers: [NSItemProvider]) -> Bool {
-        takesDrag && providers.contains { $0.suggestedName == lifted }
+        guard takesDrag, let lifted else {
+            return false
+        }
+        return providers.contains { $0.suggestedName == name(of: lifted) }
     }
 
     /// Whether a card is lifted. The move of the one before has to be saved first: the places on the
@@ -46,6 +61,7 @@ final class DashboardCardDrag: ObservableObject {
         }
         lifted = id
         last = nil
+        madeRoomAt = nil
     }
 
     /// The finger moved over the view. It does so many times a second, and only what changes is told and
@@ -59,8 +75,17 @@ final class DashboardCardDrag: ObservableObject {
                 dragged = lifted
             }
         }
+        if let from = madeRoomAt, hypot(point.x - from.x, point.y - from.y) >= Self.step {
+            madeRoomAt = nil
+        }
         guard let target = frames.first(where: { $0.value.contains(point) })?.key, target != lifted else {
             last = nil
+            return
+        }
+        // The cards are laid out anew under a finger that did not go anywhere. The one that comes under
+        // it that way is not one it went to: in columns, that would move the cards again and again.
+        guard madeRoomAt == nil else {
+            last = target
             return
         }
         guard target != last else {
@@ -68,6 +93,7 @@ final class DashboardCardDrag: ObservableObject {
         }
         last = target
         if let moved = (preview ?? arrangement).moving(lifted, toPlaceOf: target) {
+            madeRoomAt = point
             withAnimation(animation) {
                 preview = moved
             }
@@ -82,6 +108,7 @@ final class DashboardCardDrag: ObservableObject {
         preview = nil
         dragged = nil
         last = nil
+        madeRoomAt = nil
     }
 
     /// The card was let go where it is drawn.
@@ -106,5 +133,6 @@ final class DashboardCardDrag: ObservableObject {
         isSaving = false
         preview = nil
         last = nil
+        madeRoomAt = nil
     }
 }

@@ -154,11 +154,38 @@ struct DashboardCardDragTests {
     /// A text dragged in from another app, after a card was lifted and let go.
     @Test func onlyTheLiftedCardIsTaken() {
         let drag = lifted(0)
-        #expect(drag.takes([DashboardCardDrag.provider(for: ids[0])]))
-        #expect(!drag.takes([DashboardCardDrag.provider(for: ids[1])]))
+        #expect(drag.takes([drag.provider(for: ids[0])]))
+        #expect(!drag.takes([drag.provider(for: ids[1])]))
         #expect(!drag.takes([NSItemProvider(object: "A text" as NSString)]))
         #expect(!drag.takes([]))
-        #expect(!DashboardCardDrag().takes([DashboardCardDrag.provider(for: ids[0])]))
+        let other = DashboardCardDrag()
+        #expect(!other.takes([other.provider(for: ids[0])]))
+    }
+
+    /// The same view in two windows, or the ones of two servers whose cards have the same names.
+    @Test func aCardOfAnotherWindowIsNotTakenAfterADragThatWasLetGo() {
+        let here = lifted(0)
+        move(here, to: 150)
+        here.leave()
+        let there = lifted(0)
+        #expect(there.takes([there.provider(for: ids[0])]))
+        #expect(!here.takes([there.provider(for: ids[0])]))
+    }
+
+    /// Laid out anew, another card can come under a finger that stays where it is.
+    @Test func aCardThatComesUnderTheFingerMakesNoRoom() {
+        let drag = lifted(0)
+        let frame = CGRect(x: 0, y: 100, width: 300, height: 100)
+        drag.move(to: CGPoint(x: 150, y: 150), from: arrangement)
+        #expect(names(drag) == "bacd")
+        drag.frames = [ids[2]: frame]
+        drag.move(to: CGPoint(x: 150, y: 152), from: arrangement)
+        drag.move(to: CGPoint(x: 150, y: 175), from: arrangement)
+        #expect(names(drag) == "bacd")
+        // It does once the finger goes to it.
+        drag.move(to: CGPoint(x: 150, y: 250), from: arrangement)
+        drag.move(to: CGPoint(x: 150, y: 175), from: arrangement)
+        #expect(names(drag) == "bcad")
     }
 
     @Test func whatIsNotOfTheViewIsNotTaken() {

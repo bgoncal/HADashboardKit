@@ -34,7 +34,7 @@ struct DashboardCardDragModifier: ViewModifier {
         if item.canBeDragged {
             content.dashboardMovable {
                 drag.lift(item.id)
-                return DashboardCardDrag.provider(for: item.id)
+                return drag.provider(for: item.id)
             }
         } else {
             content
