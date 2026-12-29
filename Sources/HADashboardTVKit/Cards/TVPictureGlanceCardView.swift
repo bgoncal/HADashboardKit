@@ -57,7 +57,7 @@ struct TVPictureGlanceCardView: View {
         .scaleEffect(isPictureFocused && !reduceMotion ? TVDashboardMetrics.borderedScale : 1)
         // One shadow for all of it, not one inside it for each thing on it.
         .compositingGroup()
-        .shadow(color: .black.opacity(isPictureFocused ? 0.45 : 0), radius: 24, y: 16)
+        .focusShadow(isPictureFocused)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isPictureFocused)
         .serverPicture(
             source,

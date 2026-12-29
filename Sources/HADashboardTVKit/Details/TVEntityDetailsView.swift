@@ -14,7 +14,7 @@ public struct TVEntityDetailsView: View {
 
     public init(entity: DashboardEntityObservable, theme: ResolvedTheme) {
         self.entity = entity
-        self.theme = theme
+        self.theme = theme.onTelevision
     }
 
     public var body: some View {

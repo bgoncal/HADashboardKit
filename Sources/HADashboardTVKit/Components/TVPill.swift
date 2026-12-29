@@ -35,7 +35,7 @@ struct TVPill: View {
             )
             .scaleEffect(isFocused ? 1.08 : 1)
             .compositingGroup()
-            .shadow(color: .black.opacity(isFocused ? 0.35 : 0), radius: 16, y: 8)
+            .focusShadow(isFocused, opacity: 0.35, radius: 16, y: 8)
         }
         .buttonStyle(TVPlainButtonStyle())
         .focused($isFocused)

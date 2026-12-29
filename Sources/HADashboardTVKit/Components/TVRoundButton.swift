@@ -28,7 +28,7 @@ struct TVRoundButton: View {
                     .frame(width: size, height: size)
                     .background(fill, in: Circle())
                     .scaleEffect(isFocused && !reduceMotion ? 1.12 : 1)
-                    .shadow(color: .black.opacity(isFocused ? 0.4 : 0), radius: 22, y: 14)
+                    .focusShadow(isFocused, opacity: 0.4, radius: 22, y: 14)
                 if showsLabel {
                     Text(label)
                         .font(.system(size: 25, weight: .medium))

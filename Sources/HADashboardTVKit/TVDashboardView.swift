@@ -38,7 +38,7 @@ public struct TVDashboardView<Header: View>: View {
         self.view = view
         self.dashboardBackground = dashboardBackground
         self.title = title
-        self.theme = theme
+        self.theme = theme.onTelevision
         self.featuredArea = featuredArea
         self.header = header()
     }

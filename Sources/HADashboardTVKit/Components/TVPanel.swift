@@ -22,7 +22,7 @@ struct TVPanel<Content: View>: View {
             // On a light theme the outline is as white as the card, and it is lifted instead.
             // One shadow for all of it, not one inside it for each thing on it.
             .compositingGroup()
-            .shadow(color: .black.opacity(isFocused && !theme.isDark ? 0.35 : 0), radius: 24, y: 12)
+            .focusShadow(isFocused && !theme.isDark)
             .scaleEffect(isFocused && !theme.isDark ? TVDashboardMetrics.borderedScale : 1)
             .focusable()
             .focused($isFocused)

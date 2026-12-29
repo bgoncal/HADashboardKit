@@ -53,5 +53,22 @@ struct ThemeDrawingTests {
     @Test func aHexColourIsRead() {
         #expect(theme.color(named: "#ff0000") == red)
     }
+
+    @Test func theFrontendsLightPageIsDarkerOnATelevision() {
+        let page = Color(ThemeColor(red: 242, green: 242, blue: 242))
+        #expect(ResolvedTheme.light.onTelevision.color(.background) == page)
+        let accent = ResolvedTheme(name: "test", isDark: false, rules: ["primary-color": "#ff0000"]).onTelevision
+        #expect(accent.color(.background) == page)
+        #expect(accent.color(.primary) == red)
+    }
+
+    @Test(arguments: [
+        ResolvedTheme.dark,
+        ResolvedTheme(name: "page", isDark: false, rules: ["primary-background-color": "#ff0000"]),
+        ResolvedTheme(name: "cards", isDark: false, rules: ["card-background-color": "#ff0000"]),
+    ])
+    func aThemeWithColoursOfItsOwnKeepsThem(theme: ResolvedTheme) {
+        #expect(theme.onTelevision == theme)
+    }
 }
 #endif

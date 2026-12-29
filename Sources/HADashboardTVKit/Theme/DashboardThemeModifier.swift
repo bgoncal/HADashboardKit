@@ -16,7 +16,7 @@ struct DashboardThemeModifier: ViewModifier {
         guard let name, name == DashboardThemes.defaultName || context.themes.themes[name] != nil else {
             return current
         }
-        return ThemeEngine.resolve(themes: context.themes, themeName: name, isDark: current.isDark)
+        return ThemeEngine.resolve(themes: context.themes, themeName: name, isDark: current.isDark).onTelevision
     }
 }
 
