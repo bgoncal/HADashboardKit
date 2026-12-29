@@ -9,7 +9,7 @@ import UIKit
 
 /// Draws a page of the registries' slice once it has read what it shows, in light and dark, and
 /// compares each with its reference. The references are kept with the other pages', in the
-/// tests' `__Snapshots__/Registries/<suite>` folder, recorded on an iPhone 17 running iOS 27.0.
+/// tests' `__Snapshots__/Registries/<suite>` folder, recorded on an iPhone 17 running iOS 27.2.
 @MainActor
 enum RegistriesSnapshot {
     /// `…/Tests/HADashboardPanelsKitTests/__Snapshots__/Registries`.

@@ -11,7 +11,7 @@ import UIKit
 /// selection on its card, and cards of the energy page over the period it selects, the fixture
 /// day of `DashboardEnergyCardSnapshotTests`, in light and dark.
 ///
-/// References were recorded on an iPhone 17 simulator running iOS 27.0. To record, set
+/// References were recorded on an iPhone 17 simulator running iOS 27.2. To record, set
 /// `SNAPSHOT_TESTING_RECORD=all` in the environment of the `xcodebuild` call.
 @MainActor
 @Suite(.serialized)

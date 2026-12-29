@@ -12,7 +12,7 @@ import UIKit
 ///
 /// The references are kept with the other pages', in the test target's `__Snapshots__` (the one
 /// folder the package leaves out of the target), under the name of the suite that draws them. They
-/// are recorded as the other pages' are: on an iPhone 17 simulator running iOS 27.0; a reference
+/// are recorded as the other pages' are: on an iPhone 17 simulator running iOS 27.2; a reference
 /// that is missing is written, and the test fails once to say so.
 @MainActor
 enum IntegrationsSnapshot {

@@ -9,7 +9,7 @@ import UIKit
 
 /// Draws the automation, script and scene editors on the fixture host, once each has read what it
 /// shows, in light and dark. Recorded as ``DashboardPanelsSnapshotTests`` says: an iPhone 17
-/// simulator running iOS 27.0.
+/// simulator running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct DashboardAutomationsSnapshotTests {

@@ -61,11 +61,11 @@ server starts and once it has.
 ## Tests
 
 ```sh
-xcodebuild test -scheme HADashboardPanelsKit -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
+xcodebuild test -scheme HADashboardPanelsKit -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
 ```
 
 The snapshot tests draw each page on the preview host, light and dark, and the energy cards over a fixed day.
-Their references were recorded on an iPhone 17 simulator running iOS 27.0, the one the iOS app's CI pins. To
+Their references were recorded on an iPhone 17 simulator running iOS 27.2, the one the iOS app's CI pins. To
 record them again, set `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` in the environment of the `xcodebuild` call.
 
 ## Demo

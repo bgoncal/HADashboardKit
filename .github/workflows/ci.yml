@@ -31,7 +31,8 @@ jobs:
           swift build --target HAEntityDisplayKit
 
   # Every layer's tests, snapshots included, on the same Xcode and simulator as the Home Assistant iOS
-  # app's CI: the snapshot references are recorded on an iPhone 17 running iOS 27.0.
+  # app's CI: the snapshot references are recorded on an iPhone 17 running iOS 27.2. The iOS 27.0
+  # simulator left the runner stuck more often than not.
   test:
     name: All layers on iOS
     runs-on: xcode-27
@@ -44,14 +45,14 @@ jobs:
       - name: Simulator
         id: simulator
         run: |
-          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json, sys; print(next(r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["version"] == "27.0" and r["isAvailable"] and "iOS" in r["name"]))')
+          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json, sys; print(next(r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["identifier"].endswith("iOS-27-2") and r["isAvailable"]))')
           device=$(xcrun simctl list devices -j | python3 -c 'import json, sys; print(next((d["udid"] for d in json.load(sys.stdin)["devices"].get(sys.argv[1], []) if d["name"] == "iPhone 17" and d["isAvailable"]), ""))' "$runtime")
           if [ -z "$device" ]; then
             device=$(xcrun simctl create "iPhone 17" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
           fi
           echo "udid=$device" >> "$GITHUB_OUTPUT"
 
-      # Before the simulator boots: an iOS 27.0 simulator that is starting takes most of the runner, and
+      # Before the simulator boots: a simulator that is starting takes most of the runner, and
       # compiling at the same time has left both of them stuck until the job ran out of time.
       - name: Build
         run: |

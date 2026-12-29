@@ -8,7 +8,7 @@ import Testing
 import UIKit
 
 /// Draws the editors around the home dashboard on the fixture host, once each has read what it
-/// shows, in light and dark. Recorded as the other pages are: on an iPhone 17 running iOS 27.0.
+/// shows, in light and dark. Recorded as the other pages are: on an iPhone 17 running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct HomeEditingSnapshotTests {

@@ -242,10 +242,10 @@ swift build --target HADashboardKit
 ```
 
 Every layer's tests, snapshots included, run in an iOS simulator. The snapshot references are recorded
-on an iPhone 17 running iOS 27.0, as in CI:
+on an iPhone 17 running iOS 27.2, as in CI:
 
 ```bash
-xcodebuild test -scheme HADashboardKit-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0'
+xcodebuild test -scheme HADashboardKit-Package -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
 ```
 
 The tests hold the parser to what this page promises: the same model from YAML, JSON and values,

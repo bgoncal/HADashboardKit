@@ -8,7 +8,7 @@ import Testing
 import UIKit
 
 /// Draws the startup details at each moment of a startup on the fixture host, once it has read what
-/// it shows, in light and dark. Recorded as the other pages are: on an iPhone 17 running iOS 27.0.
+/// it shows, in light and dark. Recorded as the other pages are: on an iPhone 17 running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct DashboardStartupSnapshotTests {

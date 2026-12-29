@@ -7,7 +7,7 @@ import Testing
 
 /// Draws the device, integration, application credentials, helper and entity pages of the
 /// registries' slice on the fixture host, in light and dark. Recorded as the other pages are: on
-/// an iPhone 17 running iOS 27.0.
+/// an iPhone 17 running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct RegistriesDialogsSnapshotTests {

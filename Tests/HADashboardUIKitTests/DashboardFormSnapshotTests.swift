@@ -8,7 +8,7 @@ import UIKit
 
 /// Draws a form with a field for each selector a form maps onto the design system, over the
 /// preview home, in light and dark. Recorded as the other renderer snapshots are: on an iPhone 17
-/// running iOS 27.0.
+/// running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct DashboardFormSnapshotTests {

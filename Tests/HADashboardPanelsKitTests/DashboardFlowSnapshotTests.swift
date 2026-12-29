@@ -9,7 +9,7 @@ import UIKit
 
 /// Draws each step of a data entry flow, and the lists flows start from, on the fixture host once
 /// it has read what it shows, in light and dark. Recorded as the other pages are: on an iPhone 17
-/// running iOS 27.0.
+/// running iOS 27.2.
 @Suite(.serialized)
 @MainActor
 struct DashboardFlowSnapshotTests {
