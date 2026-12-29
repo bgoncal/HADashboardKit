@@ -13,6 +13,9 @@ final class DashboardCardDrag: ObservableObject {
     /// Where each card is drawn, in the view the drag goes over.
     var frames: [DashboardReorderableCard.ID: CGRect] = [:]
 
+    /// How high the cards are in the order of the configuration.
+    private var height: CGFloat?
+
     private var lifted: DashboardReorderableCard.ID?
     /// The card that last made room. It does so once: of two of different sizes, the finger can still be
     /// on it afterwards, and it would go back and forth.
@@ -45,6 +48,18 @@ final class DashboardCardDrag: ObservableObject {
             return false
         }
         return providers.contains { $0.suggestedName == name(of: lifted) }
+    }
+
+    /// The view was laid out. Only the height it has before the cards make room counts.
+    func laidOut(height: CGFloat) {
+        if preview == nil {
+            self.height = height
+        }
+    }
+
+    /// How high the view stays while the cards are in another order.
+    var minimumHeight: CGFloat? {
+        preview == nil ? nil : height
     }
 
     /// Whether a card is lifted. The move of the one before has to be saved first: the places on the

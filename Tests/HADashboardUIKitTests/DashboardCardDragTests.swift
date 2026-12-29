@@ -172,6 +172,21 @@ struct DashboardCardDragTests {
         #expect(!here.takes([there.provider(for: ids[0])]))
     }
 
+    /// With less room taken, the finger would leave the view and come back without moving.
+    @Test func theViewStaysAsHighWhileACardIsDragged() {
+        let drag = lifted(0)
+        drag.laidOut(height: 400)
+        #expect(drag.minimumHeight == nil)
+        move(drag, to: 150)
+        drag.laidOut(height: 250)
+        #expect(drag.minimumHeight == 400)
+        drag.leave()
+        #expect(drag.minimumHeight == nil)
+        drag.laidOut(height: 250)
+        move(drag, to: 250)
+        #expect(drag.minimumHeight == 250)
+    }
+
     /// Laid out anew, another card can come under a finger that stays where it is.
     @Test func aCardThatComesUnderTheFingerMakesNoRoom() {
         let drag = lifted(0)

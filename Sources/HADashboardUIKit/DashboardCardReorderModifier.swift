@@ -10,11 +10,24 @@ struct DashboardCardReorderModifier: ViewModifier {
 
     /// The cards as the configuration has them.
     let arrangement: DashboardCardArrangement
-    let drag: DashboardCardDrag
+    @ObservedObject var drag: DashboardCardDrag
 
     func body(content: Content) -> some View {
         if let mover {
             content
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: DashboardCardAreaHeightKey.self, value: proxy.size.height)
+                    }
+                }
+                .onPreferenceChange(DashboardCardAreaHeightKey.self) { height in
+                    MainActor.assumeIsolated {
+                        drag.laidOut(height: height)
+                    }
+                }
+                // The cards can take less room in another order: a column less, or a shorter one. The
+                // finger would then be out of the view, everything would go back, and it would be in it again.
+                .frame(maxWidth: .infinity, minHeight: drag.minimumHeight, alignment: .top)
                 .coordinateSpace(name: Self.space)
                 .onPreferenceChange(DashboardCardFramesKey.self) { frames in
                     MainActor.assumeIsolated {
