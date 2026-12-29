@@ -248,7 +248,9 @@ public struct DashboardSelectorView: View {
             pickerField(items: statisticItems, isMultiple: isMultiple, custom: true)
         case let .assistPipeline(includeLastUsed):
             pickerField(items: pipelineItems(includeLastUsed: includeLastUsed), isMultiple: false, custom: true)
-        case .action, .condition, .trigger, .location, .numericThreshold, .automationBehavior,
+        case let .location(options):
+            DashboardLocationField(request: request, options: options)
+        case .action, .condition, .trigger, .numericThreshold, .automationBehavior,
              .unitOfMeasurement, .selector, .areasDisplay, .uiCardFeatures, .uiCondition:
             jsonField
         case .addon, .app, .backupLocation, .conversationAgent, .deviceClass, .serialPort, .stateClass, .stt, .tts,

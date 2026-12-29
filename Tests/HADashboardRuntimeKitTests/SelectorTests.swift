@@ -4,6 +4,12 @@ import Testing
 
 /// How a selector, as the server writes it in a form's schema, is read.
 struct SelectorTests {
+    @Test func aLocationSaysWhetherItHasARadius() {
+        #expect(HADashboardSelector(["location": [:]]) == .location(HADashboardLocationSelector()))
+        #expect(HADashboardSelector(["location": ["radius": true, "radius_readonly": true, "icon": "mdi:radar"]])
+            == .location(HADashboardLocationSelector(hasRadius: true, isRadiusReadOnly: true, icon: "mdi:radar")))
+    }
+
     @Test func everySelectorOfTheFrontendHasAType() {
         let keys = HADashboardSelectorType.allCases.filter { $0 != .unknown }.map(\.rawValue)
         #expect(keys.count == 65)

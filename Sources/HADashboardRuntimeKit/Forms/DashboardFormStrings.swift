@@ -15,6 +15,12 @@ public struct DashboardFormStrings: Sendable {
     public var fieldUnavailable = "“%@” has no native version yet."
     /// Under a field written as JSON whose text does not read as JSON.
     public var invalidJSON = "This is not valid JSON."
+    /// `ui.components.selectors.location.*`: what the numbers of a place are called, and the
+    /// radius's unit.
+    public var latitude = "Latitude"
+    public var longitude = "Longitude"
+    public var radius = "Radius"
+    public var meters = "meters"
     /// What the frontend's own selectors (actions, colours, what a card says) and the dashboard
     /// editor say, by the frontend's keys.
     public var words = DashboardFrontendWords.english

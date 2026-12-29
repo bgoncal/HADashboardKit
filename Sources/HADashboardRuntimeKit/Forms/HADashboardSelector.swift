@@ -41,7 +41,7 @@ public enum HADashboardSelector: Equatable, Sendable {
     case icon(placeholder: String?)
     case label(isMultiple: Bool)
     case language(languages: [String], nativeName: Bool, noSort: Bool)
-    case location(radius: Bool, icon: String?)
+    case location(HADashboardLocationSelector)
     case media(options: HADashboardValue)
     case navigation(options: HADashboardValue)
     case number(HADashboardNumberSelector)
@@ -151,7 +151,7 @@ public enum HADashboardSelector: Equatable, Sendable {
                 nativeName: options.flag("native_name"),
                 noSort: options.flag("no_sort")
             )
-        case .location: self = .location(radius: options.flag("radius"), icon: options["icon"]?.stringValue)
+        case .location: self = .location(HADashboardLocationSelector(options))
         case .media: self = .media(options: options)
         case .navigation: self = .navigation(options: options)
         case .number: self = .number(HADashboardNumberSelector(options))

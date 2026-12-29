@@ -58,11 +58,47 @@ struct DashboardFormSnapshotTests {
         "actions": [["action": "light.turn_on"]],
     ]
 
+    private static let locationFields = HADashboardFormField.fields([
+        ["name": "location", "required": true, "selector": ["location": [:]]],
+        ["name": "home", "selector": ["location": [:]]],
+        ["name": "area", "selector": ["location": ["radius": true, "icon": "mdi:radar"]]],
+        ["name": "zone", "selector": ["location": ["radius": true, "radius_readonly": true]]],
+    ])
+
+    private static let locationData: [String: HADashboardValue] = [
+        "location": ["latitude": 52.3731, "longitude": 4.8922],
+        "area": ["latitude": -33.8568, "longitude": 151.2153, "radius": 250],
+        "zone": ["latitude": 40.6892, "longitude": -74.0445],
+    ]
+
     @Test func everySelector() async {
+        await assertForm(
+            DashboardFormView(fields: Self.fields, data: .constant(Self.data), errors: ["name": "already_exists"]),
+            named: "every-selector",
+            height: 1900
+        )
+    }
+
+    /// Without their maps, whose tiles come from the network.
+    @Test func locations() async {
+        await assertForm(
+            DashboardFormView(fields: Self.locationFields, data: .constant(Self.locationData)),
+            named: "locations",
+            height: 1000
+        )
+    }
+
+    private func assertForm(
+        _ form: some View,
+        named name: String,
+        height: CGFloat,
+        testName: String = #function
+    ) async {
         let view = ScrollView {
-            DashboardFormView(fields: Self.fields, data: .constant(Self.data), errors: ["name": "already_exists"])
+            form
                 .padding(DesignSystem.Spaces.two)
         }
+        .environment(\.dashboardFormShowsMap, false)
         .environmentObject(DashboardSnapshotFixtures.context)
         .environment(\.locale, Locale(identifier: "en_US"))
         .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .gmt)
@@ -71,12 +107,13 @@ struct DashboardFormSnapshotTests {
                 of: view,
                 style: style,
                 width: DashboardSnapshotRenderer.phone.width,
-                height: 1900
+                height: height
             )
             assertSnapshot(
                 of: image,
                 as: .image(precision: 0.99, perceptualPrecision: 0.98, scale: DashboardSnapshotRenderer.scale),
-                named: "every-selector-\(style == .light ? "light" : "dark")"
+                named: "\(name)-\(style == .light ? "light" : "dark")",
+                testName: testName
             )
         }
     }
