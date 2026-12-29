@@ -147,7 +147,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
 
     /// `getPanelTitle`: the frontend's word for a built-in panel, a dashboard's own title.
     private func title(of panel: SidebarPanel) -> String {
-        strings.management.panelTitles[panel.title ?? ""] ?? panel.title ?? panel.urlPath
+        strings.management.panelTitle(panel.title) ?? panel.title ?? panel.urlPath
     }
 
     private func load() async {

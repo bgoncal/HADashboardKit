@@ -20,7 +20,7 @@ public enum DataEntryFlowServerRequest: Equatable, Sendable {
     case integrationDescriptions
     /// The server's words of a category for some integrations: `frontend/get_translations` with
     /// `category` and `integration`, in the user's language.
-    case translations(category: String, integrations: [String])
+    case translations(category: FrontendTranslationCategory, integrations: [String])
 
     /// The method of a request sent over REST, `nil` for one sent over the WebSocket.
     public var method: DataEntryFlowHTTPMethod? {
@@ -53,7 +53,7 @@ public enum DataEntryFlowServerRequest: Equatable, Sendable {
         case let .submit(_, _, data): data
         case .fetch, .delete, .flowHandlers, .integrationDescriptions: nil
         case let .translations(category, integrations):
-            ["category": .string(category), "integration": .array(integrations.map(HADashboardValue.string))]
+            ["category": .string(category.rawValue), "integration": .array(integrations.map(HADashboardValue.string))]
         }
     }
 

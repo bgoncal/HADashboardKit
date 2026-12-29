@@ -51,7 +51,7 @@ struct DashboardDataEntryFlowModelTests {
         #expect(model.data == ["host": "", "port": 80])
         #expect(model.words.title(of: model.step!) == "Demo")
         #expect(server.requests.contains(.create(type: .configFlow, body: ["handler": "demo"])))
-        #expect(server.requests.contains(.translations(category: "config", integrations: ["demo"])))
+        #expect(server.requests.contains(.translations(category: .config, integrations: ["demo"])))
     }
 
     @Test func aFormWithAnEmptyRequiredFieldIsNotSent() async {

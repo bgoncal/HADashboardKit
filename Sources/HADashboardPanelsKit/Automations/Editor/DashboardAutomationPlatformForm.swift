@@ -20,8 +20,8 @@ struct DashboardAutomationPlatformForm<Host: DashboardAutomationsHost>: View {
         value[kind == .condition ? "condition" : "trigger"]?.stringValue ?? ""
     }
 
-    private var category: String {
-        kind == .condition ? "conditions" : "triggers"
+    private var category: FrontendTranslationCategory {
+        kind == .condition ? .conditions : .triggers
     }
 
     var body: some View {

@@ -173,17 +173,17 @@ public struct AutomationServerWords: Equatable, Sendable {
     /// What an integration's own trigger or condition is called (`light.turned_on`: "Light turned
     /// on"); the integration's main one is under `_` (`getTriggerObjectId`).
     public func platformName(kind: AutomationElementKind, key: String) -> String? {
-        let category: String
+        let category: FrontendTranslationCategory
         switch kind {
-        case .trigger: category = "triggers"
-        case .condition: category = "conditions"
+        case .trigger: category = .triggers
+        case .condition: category = .conditions
         case .action, .unknown: return nil
         }
         let parts = key.split(separator: ".", maxSplits: 1).map(String.init)
         guard let domain = parts.first, !domain.isEmpty else {
             return nil
         }
-        return word("component.\(domain).\(category).\(parts.count == 2 ? parts[1] : "_").name")
+        return word("component.\(domain).\(category.rawValue).\(parts.count == 2 ? parts[1] : "_").name")
     }
 
     /// An action's description with the server's translated words where it has them: its name,

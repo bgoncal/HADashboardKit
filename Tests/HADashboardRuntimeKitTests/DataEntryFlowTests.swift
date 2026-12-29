@@ -74,7 +74,7 @@ struct DataEntryFlowTests {
                 == "config/config_entries/flow_handlers?type=helper"
         )
         #expect(
-            DataEntryFlowServerRequest.translations(category: "config", integrations: ["hue"]).body
+            DataEntryFlowServerRequest.translations(category: .config, integrations: ["hue"]).body
                 == ["category": "config", "integration": ["hue"]]
         )
         #expect(DataEntryFlowServerRequest.integrationDescriptions.method == nil)

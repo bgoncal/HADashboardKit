@@ -32,7 +32,7 @@ struct AutomationPlatformDescriptionTests {
         #expect(light.defaults["for"] == "00:00:00")
         #expect(light.domain == "light")
         #expect(light.name == "brightness_crossed_threshold")
-        #expect(light.translationKey(category: "triggers", "fields.for.name")
+        #expect(light.translationKey(category: .triggers, "fields.for.name")
             == "component.light.triggers.brightness_crossed_threshold.fields.for.name")
         let sun = try #require(descriptions["sun"])
         #expect(sun.target == nil)

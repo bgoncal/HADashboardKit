@@ -28,6 +28,16 @@ struct DashboardPanelsPreviewHostTests {
         ])
     }
 
+    @Test func wordsAreGivenForTheirIntegrationAndCategoryOnly() async throws {
+        let host = DashboardPanelsPreviewHost()
+        host.flowWords = ["component.zha.config_panel.zha_options.title": "Global options"]
+
+        let asked = try await host.dataEntryFlow(.translations(category: .configPanel, integrations: ["zha"])).get()
+        #expect(asked == ["resources": ["component.zha.config_panel.zha_options.title": "Global options"]])
+        let other = try await host.dataEntryFlow(.translations(category: .config, integrations: ["zha"])).get()
+        #expect(other["resources"]?["component.zha.config_panel.zha_options.title"] == nil)
+    }
+
     @Test func theStartupIsToldAsSetAndThenNoMoreIsSaid() async {
         let host = DashboardPanelsPreviewHost()
         host.bootstrapProgressMessages = [

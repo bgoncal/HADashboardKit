@@ -15,7 +15,7 @@ enum DashboardAutomationWordsLoader {
             let domains = AutomationServerWords.actionDomains(in: services)
             var translations: HADashboardValue?
             if !domains.isEmpty, case let .success(answer) = await host.dataEntryFlow(
-                .translations(category: "services", integrations: domains)
+                .translations(category: .services, integrations: domains)
             ) {
                 translations = answer
             }
@@ -30,7 +30,7 @@ enum DashboardAutomationWordsLoader {
             return
         }
         var words = context.automationWords
-        for category in ["triggers", "conditions"] {
+        for category in [FrontendTranslationCategory.triggers, .conditions] {
             if case let .success(answer) = await host.dataEntryFlow(
                 .translations(category: category, integrations: missing)
             ) {

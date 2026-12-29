@@ -93,7 +93,7 @@ struct RegistriesApplicationCredentialAddPage<Host: DashboardRegistriesHost>: Vi
         }
         var found = context.presenter.wording.translations.merging(words) { _, given in given }
         let request = DataEntryFlowServerRequest.translations(
-            category: "application_credentials",
+            category: .applicationCredentials,
             integrations: read.domains
         )
         if !read.domains.isEmpty, case let .success(answer) = await host.dataEntryFlow(request) {

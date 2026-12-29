@@ -26,12 +26,12 @@ public enum DataEntryFlowType: String, CaseIterable, Sendable {
     }
 
     /// The category of the server's translations the flow's words are in.
-    public var translationCategory: String {
+    public var translationCategory: FrontendTranslationCategory {
         switch self {
-        case .configFlow, .unknown: "config"
-        case .configSubentriesFlow: "config_subentries"
-        case .optionsFlow: "options"
-        case .repairFlow: "issues"
+        case .configFlow, .unknown: .config
+        case .configSubentriesFlow: .configSubentries
+        case .optionsFlow: .options
+        case .repairFlow: .issues
         }
     }
 }

@@ -146,7 +146,7 @@ struct DashboardsProfileTests {
     ])
 
     @Test func theSetUpsWordsAreTheServersByHandlerAndStep() {
-        #expect(MFASetupWords.category == "mfa_setup")
+        #expect(MFASetupWords.category == .mfaSetup)
         #expect(MFASetupWords.integration == "auth")
         #expect(words.title(handler: "totp", stepId: "init") == "Set up two-factor authentication using TOTP")
         #expect(words.title(handler: "notify", stepId: "init") == nil)

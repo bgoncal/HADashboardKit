@@ -84,7 +84,7 @@ struct RegistriesDeviceAutomationsPage<Host: DashboardRegistriesHost>: View {
         }
         var found = context.presenter.wording.translations.merging(words) { _, given in given }
         let domains = RegistriesDeviceAutomation.domains(of: read)
-        let request = DataEntryFlowServerRequest.translations(category: "device_automation", integrations: domains)
+        let request = DataEntryFlowServerRequest.translations(category: .deviceAutomation, integrations: domains)
         if !domains.isEmpty, case let .success(answer) = await host.dataEntryFlow(request) {
             for (key, word) in answer["resources"]?.objectValue ?? answer.objectValue ?? [:] {
                 if let word = word.stringValue, found[key] == nil {

@@ -62,12 +62,22 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
         unavailable.append(name)
     }
 
+    /// More of the server's words, by key: given to who asks for their integration and category, as
+    /// a server does, over the fixtures' own.
+    public var flowWords: [String: String] = [:]
     /// What the flows' pages asked, oldest first.
     @Published public private(set) var flowRequests: [DataEntryFlowServerRequest] = []
 
     public func dataEntryFlow(_ request: DataEntryFlowServerRequest) async
         -> Result<HADashboardValue, DashboardPanelError> {
         flowRequests.append(request)
+        if case let .translations(category, integrations) = request, !flowWords.isEmpty {
+            let prefixes = integrations.map { "component.\($0).\(category.rawValue)." }
+            let asked = flowWords.filter { word in prefixes.contains { word.key.hasPrefix($0) } }
+            if !asked.isEmpty {
+                return .success(["resources": .object(asked.mapValues(HADashboardValue.string))])
+            }
+        }
         return DashboardFlowPreviewFixtures.answer(request)
     }
 

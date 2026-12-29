@@ -15,8 +15,8 @@ struct DashboardAutomationPlatformPicker<Host: DashboardAutomationsHost>: View {
     @State private var words: [String: String] = [:]
     @State private var search = ""
 
-    private var category: String {
-        kind == .condition ? "conditions" : "triggers"
+    private var category: FrontendTranslationCategory {
+        kind == .condition ? .conditions : .triggers
     }
 
     private func name(_ description: AutomationPlatformDescription) -> String {

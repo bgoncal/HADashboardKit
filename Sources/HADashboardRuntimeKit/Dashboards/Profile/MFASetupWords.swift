@@ -17,7 +17,7 @@ public struct MFASetupWords: Equatable, Sendable {
     }
 
     /// The category and the integration the words are asked under.
-    public static let category = "mfa_setup"
+    public static let category = FrontendTranslationCategory.mfaSetup
     public static let integration = "auth"
 
     private func text(_ handler: String, _ key: String, _ placeholders: [String: String] = [:]) -> String? {

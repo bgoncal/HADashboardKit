@@ -41,18 +41,26 @@ struct DashboardProfileSecuritySections<Host: DashboardPanelsHost>: View {
                     },
                     onDisable: { await model.disableMFAModule(module) }
                 )
-            }
-        } header: {
-            Text(strings.profileMFAHeader)
-        }
-        .sheet(item: $settingUpModule) { module in
-            DashboardProfileSheets.mfaSetup(on: model.host, moduleId: module.id) { isSetUp in
-                if isSetUp {
-                    Task {
-                        await model.loadUser()
+                // On the row and not on the section, where the first tap on "Enable" opened nothing.
+                .sheet(isPresented: Binding(
+                    get: { settingUpModule?.id == module.id },
+                    set: { isPresented in
+                        if !isPresented {
+                            settingUpModule = nil
+                        }
+                    }
+                )) {
+                    DashboardProfileSheets.mfaSetup(on: model.host, moduleId: module.id) { isSetUp in
+                        if isSetUp {
+                            Task {
+                                await model.loadUser()
+                            }
+                        }
                     }
                 }
             }
+        } header: {
+            Text(strings.profileMFAHeader)
         }
 
         Section {

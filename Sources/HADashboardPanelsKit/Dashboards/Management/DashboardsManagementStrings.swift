@@ -129,10 +129,15 @@ public struct DashboardsManagementStrings: Sendable {
     /// panel, any other by its own title.
     public func title(of dashboard: ManagedDashboard) -> String {
         if dashboard.kind == .builtIn {
-            return panelTitles[dashboard.title ?? ""] ?? panelTitles[dashboard.urlPath] ?? dashboard.title
+            return panelTitle(dashboard.title) ?? panelTitles[dashboard.urlPath] ?? dashboard.title
                 ?? dashboard.urlPath
         }
         return dashboard.title ?? dashboard.urlPath
+    }
+
+    /// The frontend's word for a built-in panel, by the title the server gives it (`media_browser`).
+    func panelTitle(_ title: String?) -> String? {
+        title.flatMap { NavigationPageStrings.panelTitle(for: $0, in: panelTitles) }
     }
 
     public func resourceTypeName(_ type: DashboardResourceType) -> String {

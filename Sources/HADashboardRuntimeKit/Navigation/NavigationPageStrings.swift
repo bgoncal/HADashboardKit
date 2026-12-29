@@ -27,6 +27,11 @@ public struct NavigationPageStrings: Sendable {
     ///
     /// The server's titles are the panels' addresses but for two.
     func panelTitle(for title: String) -> String? {
+        Self.panelTitle(for: title, in: panelTitles)
+    }
+
+    /// The same, for whoever has the panels' names by their address (`panelTitles`).
+    public static func panelTitle(for title: String, in panelTitles: [String: String]) -> String? {
         switch title {
         case "states": panelTitles["lovelace"]
         case "media_browser": panelTitles["media-browser"]

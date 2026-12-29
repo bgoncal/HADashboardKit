@@ -51,8 +51,8 @@ public struct AutomationPlatformDescription: Equatable, Sendable {
 
     /// The key of one of its words in the server's translations of a category (`triggers`,
     /// `conditions`): `component.<domain>.<category>.<name>.<path>`.
-    public func translationKey(category: String, _ path: String) -> String {
-        "component.\(domain).\(category).\(name).\(path)"
+    public func translationKey(category: FrontendTranslationCategory, _ path: String) -> String {
+        "component.\(domain).\(category.rawValue).\(name).\(path)"
     }
 
     /// What its options start with: each field's default.

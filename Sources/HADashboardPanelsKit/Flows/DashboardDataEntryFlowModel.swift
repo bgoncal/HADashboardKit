@@ -173,7 +173,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         }
         loadedTranslations.insert(domain)
         var translations = words.translations
-        for category in Set([start.type.translationCategory, "title", "selector"]) {
+        for category in Set([start.type.translationCategory, .title, .selector]) {
             if case let .success(value) = await send(.translations(category: category, integrations: [domain])) {
                 let resources = value["resources"]?.objectValue ?? value.objectValue ?? [:]
                 for (key, word) in resources {

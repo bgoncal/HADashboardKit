@@ -21,7 +21,7 @@ final class DashboardIntegrationPickerModel: ObservableObject {
         var translations: [String: String] = [:]
         let translated = IntegrationDescriptions.translatedDomains(value)
         if !translated.isEmpty,
-           case let .success(words) = await send(.translations(category: "title", integrations: translated)) {
+           case let .success(words) = await send(.translations(category: .title, integrations: translated)) {
             translations = (words["resources"]?.objectValue ?? words.objectValue ?? [:]).compactMapValues(\.stringValue)
         }
         if case let .success(handlers) = await send(.flowHandlers(type: type)) {
