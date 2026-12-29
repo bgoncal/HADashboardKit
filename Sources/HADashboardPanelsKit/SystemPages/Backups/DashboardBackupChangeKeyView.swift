@@ -71,7 +71,7 @@ struct DashboardBackupChangeKeyView<Host: DashboardSystemPagesHost>: View {
                     dismiss()
                 }
             } else {
-                Button(strings.back) {
+                Button(strings.back, systemImage: "chevron.backward") {
                     step = .current
                 }
             }

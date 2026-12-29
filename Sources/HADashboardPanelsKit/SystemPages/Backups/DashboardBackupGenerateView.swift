@@ -58,7 +58,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 if isChoosingLocations {
-                    Button(strings.back) {
+                    Button(strings.back, systemImage: "chevron.backward") {
                         isChoosingLocations = false
                     }
                 } else {
