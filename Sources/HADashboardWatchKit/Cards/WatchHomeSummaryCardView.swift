@@ -34,6 +34,7 @@ struct WatchHomeSummaryCardView: View {
                 isHighlighted: card.summary == .alerts,
                 onTap: opens ? { context.run(card.tapAction) } : nil
             )
+            .updatesSummary(card)
         }
     }
 }

@@ -11,6 +11,7 @@ WatchDashboardView(view: view)
     .environmentObject(context)          // the runtime's DashboardContext
     .environment(\.watchDashboardNavigation, WatchDashboardNavigation { path in pages.contains(path) })
     .environment(\.watchDashboardEntityUpdates, WatchDashboardEntityUpdates(start: ask, stop: stopAsking))
+    .environment(\.watchDashboardSummaryUpdates, WatchDashboardSummaryUpdates(start: count, stop: stopCounting))
 ```
 
 Whoever shows it feeds the `DashboardContext` its states and carries out what the cards ask through
@@ -23,8 +24,12 @@ else (in the Home Assistant app, from the iPhone); states and actions have REST 
 Asking for every state of a home is slow on a watch, so the views say which entities they are about while
 they are on screen, through ``WatchDashboardEntityUpdates``. The host asks for those often, writes each
 with ``DashboardStateStore/update(_:)-(HAEntity)``, and marks one it hasn't heard of in a while with
-``DashboardStateStore/setStale(_:entityId:)``, which puts a badge on it. What counts across the home (the
-summaries) still needs all of the states, now and then, and goes by ``DashboardStateStore/isStale``.
+``DashboardStateStore/setStale(_:entityId:)``, which puts a badge on it.
+
+What counts across the home (the summaries) reads too many entities to ask for one by one. A summary says
+when it is on screen through ``WatchDashboardSummaryUpdates``, for the host to ask for the states it reads
+in one go while it is, and to leave them alone once it is scrolled away. It goes by
+``DashboardStateStore/isStale``. Which entities there are still takes all of the states, now and then.
 
 ## How it differs from the iOS renderer
 

@@ -9,7 +9,7 @@ struct WatchDashboardEntityUpdatesModifier: ViewModifier {
     @State private var started: [String] = []
     @State private var hasAppeared = false
     /// Whether it is scrolled into view. A section is laid out as a whole, so its cards appear long before.
-    @State private var isInView = Self.isInViewAtFirst
+    @State private var isInView = WatchScrollVisibilityModifier.isInViewAtFirst
     let entityIds: [String]
 
     func body(content: Content) -> some View {
@@ -29,14 +29,6 @@ struct WatchDashboardEntityUpdatesModifier: ViewModifier {
             .onChange(of: entityIds) { newValue in
                 update(newValue, isOnScreen: hasAppeared && isInView)
             }
-    }
-
-    /// Where there is no telling whether it is in view, it is for as long as it is there.
-    private static var isInViewAtFirst: Bool {
-        if #available(watchOS 11.0, *) {
-            return false
-        }
-        return true
     }
 
     private func update(_ entityIds: [String], isOnScreen: Bool) {

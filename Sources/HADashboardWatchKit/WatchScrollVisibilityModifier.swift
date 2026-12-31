@@ -5,6 +5,14 @@ import SwiftUI
 struct WatchScrollVisibilityModifier: ViewModifier {
     @Binding var isInView: Bool
 
+    /// Where there is no telling whether it is in view, it is for as long as it is there.
+    static var isInViewAtFirst: Bool {
+        if #available(watchOS 11.0, *) {
+            return false
+        }
+        return true
+    }
+
     func body(content: Content) -> some View {
         if #available(watchOS 11.0, *) {
             content
