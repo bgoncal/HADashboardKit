@@ -8,6 +8,15 @@ struct WatchDashboardLayoutTests {
         #expect(WatchDashboardGrid.rows(spans: []).isEmpty)
     }
 
+    @Test func readingsStartANewLineWhenTheNextDoesNotFit() {
+        #expect(WatchDashboardFlow.lines(widths: [60, 40, 70, 50, 45], in: 180, spacing: 10) == [[0, 1], [2, 3], [4]])
+        #expect(WatchDashboardFlow.lines(widths: [60, 40], in: 180, spacing: 10) == [[0, 1]])
+        #expect(WatchDashboardFlow.lines(widths: [85, 85], in: 180, spacing: 10) == [[0, 1]])
+        #expect(WatchDashboardFlow.lines(widths: [85, 86], in: 180, spacing: 10) == [[0], [1]])
+        #expect(WatchDashboardFlow.lines(widths: [200, 40], in: 180, spacing: 10) == [[0], [1]])
+        #expect(WatchDashboardFlow.lines(widths: [], in: 180, spacing: 10).isEmpty)
+    }
+
     @Test(arguments: [
         ("type: area\narea: kitchen", 1),
         ("type: home-summary\nsummary: light", 1),
