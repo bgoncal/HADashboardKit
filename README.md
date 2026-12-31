@@ -1,8 +1,8 @@
 # HADashboardKit
 
-[Home Assistant](https://www.home-assistant.io/) dashboards in Swift, from the configuration to the
-screen, one product per layer. Take only the layers you need: a product's dependencies are fetched
-only when it is used.
+[Home Assistant](https://www.home-assistant.io/) dashboards in Swift, from the configuration to
+what a renderer needs, one product per layer. Take only the layers you need: a product's dependencies
+are fetched only when it is used.
 
 | Product | What it does | Platforms |
 |---|---|---|
@@ -10,13 +10,15 @@ only when it is used.
 | `HAEntityDisplayKit` | Writes an entity's state and attributes as the frontend does. | all |
 | `HADashboardStrategiesKit` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
 | `HADashboardRuntimeKit` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
-| `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
 
 Every layer is developed here and used by the
 [Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS); none of them knows
 anything about that app, so any project can add them as they are. Their own documentation is in
-`Docs/`, and each layer has a demo app in `Examples/`. The drawing layers use [HADesignSystemKit](https://github.com/bgoncal/HADesignSystemKit),
-[HAIconicKit](https://github.com/bgoncal/HAIconicKit) and [HAVocabularyKit](https://github.com/bgoncal/HAVocabularyKit).
+`Docs/`, and each layer has a demo app in `Examples/`.
+
+**Nothing here draws.** The renderers belong to the app that shows a dashboard: the Home Assistant app has
+its own, for iPhone, iPad, Mac, Apple TV and Apple Watch, in
+[`Sources/HADashboardRenderers`](https://github.com/home-assistant/iOS/tree/main/Sources/HADashboardRenderers).
 
 The rest of this page is about the parser:
 

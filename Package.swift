@@ -1,7 +1,7 @@
 // swift-tools-version:5.9
 import PackageDescription
 
-// Home Assistant dashboards, from the configuration to the screen, one product per layer:
+// Home Assistant dashboards, from the configuration to what a renderer needs, one product per layer:
 //
 // - HADashboardKit reads a dashboard's configuration into a typed model, and does nothing else.
 //   Foundation and Yams (for YAML) only, every platform.
@@ -10,7 +10,8 @@ import PackageDescription
 //   area, the summaries).
 // - HADashboardRuntimeKit holds what a dashboard runs on, without drawing it: the states, the rules of
 //   each kind of entity, the server's answers.
-// - HADashboardUIKit draws a dashboard with SwiftUI.
+//
+// None of them draws: how a dashboard looks is the business of the app that shows it.
 //
 // Take only the layers you need: a product's dependencies are fetched only when it is used. See
 // README.md.
@@ -28,15 +29,12 @@ let package = Package(
         .library(name: "HAEntityDisplayKit", targets: ["HAEntityDisplayKit"]),
         .library(name: "HADashboardStrategiesKit", targets: ["HADashboardStrategiesKit"]),
         .library(name: "HADashboardRuntimeKit", targets: ["HADashboardRuntimeKit"]),
-        .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", .upToNextMajor(from: "6.0.0")),
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
-        .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
         .package(url: "https://github.com/bgoncal/HAVocabularyKit.git", from: "0.2.0"),
         .package(url: "https://github.com/bgoncal/HAIconicKit.git", from: "0.2.0"),
-        .package(url: "https://github.com/bgoncal/HADesignSystemKit.git", from: "0.20.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
@@ -82,26 +80,6 @@ let package = Package(
             dependencies: ["HADashboardRuntimeKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
             // The fixtures are read from where the tests are.
             exclude: ["__Snapshots__", "DashboardEditor/Fixtures"]
-        ),
-
-        .target(
-            name: "HADashboardUIKit",
-            dependencies: [
-                "HADashboardKit",
-                "HADashboardRuntimeKit",
-                "HADashboardStrategiesKit",
-                "HADesignSystemKit",
-                "HAEntityDisplayKit",
-                "HAIconicKit",
-                "HAVocabularyKit",
-                "SFSafeSymbols",
-                .product(name: "HAKit", package: "HAKit"),
-            ]
-        ),
-        .testTarget(
-            name: "HADashboardUIKitTests",
-            dependencies: ["HADashboardUIKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
-            exclude: ["__Snapshots__"]
         ),
     ]
 )

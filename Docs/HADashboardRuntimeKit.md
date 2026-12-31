@@ -4,7 +4,7 @@ What a Home Assistant dashboard runs on while something shows it, with nothing i
 is drawn: the live states, the registries, what a tap asks for, what a visibility condition is
 checked against, and what an entity is called, reads as and looks like.
 
-It is the part every renderer shares. `HADashboardUIKit` draws with it in SwiftUI on a phone; a watch,
+It is the part every renderer shares. `HADashboardUIKit`, in the Home Assistant app, draws with it on a phone; a watch,
 a car screen or a widget draws its own way from the same context. It imports no UI framework and
 no design system, builds for iOS, watchOS, tvOS and visionOS, and a lint rule and a test keep it
 that way.
