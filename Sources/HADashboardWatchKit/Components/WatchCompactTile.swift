@@ -47,7 +47,12 @@ struct WatchCompactTile: View {
             }
             .multilineTextAlignment(.leading)
             .padding(10)
-            .frame(maxWidth: .infinity, minHeight: 76, maxHeight: .infinity, alignment: .leading)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: WatchDashboardMetrics.compactTileHeight,
+                maxHeight: .infinity,
+                alignment: .leading
+            )
         }
         .buttonStyle(WatchTileButtonStyle(tint: isHighlighted ? color : nil))
         .disabled(onTap == nil)

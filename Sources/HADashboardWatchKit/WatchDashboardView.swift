@@ -33,15 +33,18 @@ public struct WatchDashboardView<Header: View, Footer: View>: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: WatchDashboardMetrics.sectionSpacing) {
                 header
-                if !badges.isEmpty {
-                    WatchDashboardBadgesView(badges: badges)
+                Group {
+                    if !badges.isEmpty {
+                        WatchDashboardBadgesView(badges: badges)
+                    }
+                    if view.cards.contains(where: { !$0.isDisabled && $0.isOnWatch }) {
+                        WatchDashboardCardsView(cards: view.cards)
+                    }
+                    ForEach(sections) { section in
+                        WatchDashboardSectionView(section: section)
+                    }
                 }
-                if view.cards.contains(where: { !$0.isDisabled && $0.isOnWatch }) {
-                    WatchDashboardCardsView(cards: view.cards)
-                }
-                ForEach(sections) { section in
-                    WatchDashboardSectionView(section: section)
-                }
+                .modifier(WatchDashboardWaitingModifier())
                 footer
             }
         }

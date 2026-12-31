@@ -12,5 +12,9 @@ enum WatchDashboardMetrics {
     static let cornerRadius: CGFloat = 16
     static let iconSize: CGFloat = 22
     static let iconCircleSize: CGFloat = 36
+    /// How tall a tile as wide as the screen is at least.
+    static let tileHeight: CGFloat = 52
+    /// The same for one half as wide.
+    static let compactTileHeight: CGFloat = 76
 }
 #endif

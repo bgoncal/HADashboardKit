@@ -8,6 +8,11 @@ struct WatchDashboardLayoutTests {
         #expect(WatchDashboardGrid.rows(spans: []).isEmpty)
     }
 
+    @Test func aDashboardThatWaitsForTheServerIsDrawnWithoutColour() {
+        #expect(WatchDashboardWaitingModifier.saturation(whileWaiting: true) == 0)
+        #expect(WatchDashboardWaitingModifier.saturation(whileWaiting: false) == 1)
+    }
+
     @Test func readingsStartANewLineWhenTheNextDoesNotFit() {
         #expect(WatchDashboardFlow.lines(widths: [60, 40, 70, 50, 45], in: 180, spacing: 10) == [[0, 1], [2, 3], [4]])
         #expect(WatchDashboardFlow.lines(widths: [60, 40], in: 180, spacing: 10) == [[0, 1]])

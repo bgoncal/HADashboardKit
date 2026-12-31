@@ -42,7 +42,7 @@ struct WatchTile: View {
                 Spacer(minLength: 0)
             }
             .padding(8)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: WatchDashboardMetrics.tileHeight)
         }
         .buttonStyle(WatchTileButtonStyle())
         .disabled(onTap == nil && onIconTap == nil)

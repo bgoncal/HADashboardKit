@@ -12,6 +12,7 @@ WatchDashboardView(view: view)
     .environment(\.watchDashboardNavigation, WatchDashboardNavigation { path in pages.contains(path) })
     .environment(\.watchDashboardEntityUpdates, WatchDashboardEntityUpdates(start: ask, stop: stopAsking))
     .environment(\.watchDashboardSummaryUpdates, WatchDashboardSummaryUpdates(start: count, stop: stopCounting))
+    .environment(\.watchDashboardIsWaiting, isShowingWhatWasSaved)
 ```
 
 Whoever shows it feeds the `DashboardContext` its states and carries out what the cards ask through
@@ -30,6 +31,11 @@ What counts across the home (the summaries) reads too many entities to ask for o
 when it is on screen through ``WatchDashboardSummaryUpdates``, for the host to ask for the states it reads
 in one go while it is, and to leave them alone once it is scrolled away. It goes by
 ``DashboardStateStore/isStale``. Which entities there are still takes all of the states, now and then.
+
+**Until the dashboard can be drawn**, ``WatchDashboardSkeletonView`` stands in for it: tiles with nothing
+on them, under the host's own header. A host that kept the states of the last launch draws the dashboard
+from them at once and sets `watchDashboardIsWaiting` until the server answers: the dashboard is then drawn
+without colour, as the iOS renderer does, and each entity is written over as its state comes.
 
 ## How it differs from the iOS renderer
 
