@@ -10,8 +10,7 @@ import PackageDescription
 //   area, the summaries).
 // - HADashboardRuntimeKit holds what a dashboard runs on, without drawing it: the states, the rules of
 //   each kind of entity, the server's answers.
-// - HADashboardUIKit draws a dashboard with SwiftUI, and HADashboardPanelsKit the built-in pages beside
-//   the dashboards (calendar, to-do lists, energy, history, logbook, map, settings pages).
+// - HADashboardUIKit draws a dashboard with SwiftUI.
 //
 // Take only the layers you need: a product's dependencies are fetched only when it is used. See
 // README.md.
@@ -30,7 +29,6 @@ let package = Package(
         .library(name: "HADashboardStrategiesKit", targets: ["HADashboardStrategiesKit"]),
         .library(name: "HADashboardRuntimeKit", targets: ["HADashboardRuntimeKit"]),
         .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
-        .library(name: "HADashboardPanelsKit", targets: ["HADashboardPanelsKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/jpsim/Yams.git", .upToNextMajor(from: "6.0.0")),
@@ -103,20 +101,6 @@ let package = Package(
         .testTarget(
             name: "HADashboardUIKitTests",
             dependencies: ["HADashboardUIKit", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
-            exclude: ["__Snapshots__"]
-        ),
-
-        .target(
-            name: "HADashboardPanelsKit",
-            dependencies: ["HADashboardUIKit", "SFSafeSymbols", .product(name: "HAKit", package: "HAKit")]
-        ),
-        .testTarget(
-            name: "HADashboardPanelsKitTests",
-            dependencies: [
-                "HADashboardPanelsKit",
-                "SFSafeSymbols",
-                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
-            ],
             exclude: ["__Snapshots__"]
         ),
     ]

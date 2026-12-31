@@ -11,7 +11,6 @@ only when it is used.
 | `HADashboardStrategiesKit` | Generates the dashboards the frontend generates: the home overview, areas, summaries. | all |
 | `HADashboardRuntimeKit` | What a dashboard runs on, without drawing it: states, the rules of each kind of entity, the server's answers. | iOS, watchOS, tvOS, visionOS |
 | `HADashboardUIKit` | Draws a dashboard with SwiftUI, cards, features and more-info. | iOS |
-| `HADashboardPanelsKit` | The built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map, settings pages. | iOS |
 
 Every layer is developed here and used by the
 [Home Assistant app for Apple platforms](https://github.com/home-assistant/iOS); none of them knows
