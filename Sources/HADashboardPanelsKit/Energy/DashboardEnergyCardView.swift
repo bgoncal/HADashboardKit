@@ -21,6 +21,8 @@ struct DashboardEnergyCardView: View {
     let currency: String?
     /// The title a dashboard's configuration gives the card, over the energy dashboard's own.
     var titleOverride: String?
+    /// How a dashboard's configuration puts the devices of a flow diagram together, over the card's own.
+    var groupingOverride: EnergySankeyGrouping?
 
     private var labels: DashboardEnergyLabels {
         DashboardEnergyLabels(context: context, metadata: data.metadata, strings: strings)
@@ -68,33 +70,85 @@ struct DashboardEnergyCardView: View {
             devicesDetail
         case .devicesGraph:
             devices
-        case .energySankey, .gasSankey, .waterSankey, .powerSourcesGraph, .powerSankey, .waterFlowSankey,
-             .gasFlowSankey, .setupWizard:
+        case let .energySankey(isGrouped):
+            sankey(
+                .energy(preferences: preferences, changes: data.changes, grouping: grouping(isGrouped)),
+                unit: "kWh"
+            )
+        case let .gasSankey(isGrouped):
+            sankey(
+                .resource(.gas, preferences: preferences, changes: data.changes, grouping: grouping(isGrouped)),
+                unit: gasUnit
+            )
+        case let .waterSankey(isGrouped):
+            sankey(
+                .resource(.water, preferences: preferences, changes: data.changes, grouping: grouping(isGrouped)),
+                unit: waterUnit
+            )
+        case let .powerSourcesGraph(_, showsLegend):
+            DashboardEnergyPowerGraphCard(
+                states: context.states,
+                title: title,
+                preferences: preferences,
+                range: range,
+                showsLegend: showsLegend,
+                noDataText: noDataText
+            )
+        case let .powerSankey(isGrouped):
+            liveSankey(.power, isGrouped: isGrouped)
+        case let .waterFlowSankey(isGrouped):
+            liveSankey(.water, isGrouped: isGrouped)
+        case let .gasFlowSankey(isGrouped):
+            liveSankey(.gas, isGrouped: isGrouped)
+        case .setupWizard:
             // Not drawn natively yet.
             EmptyView()
         }
     }
 
+    private var title: String {
+        titleOverride ?? card.title?.text(strings) ?? ""
+    }
+
+    // MARK: - Flow diagrams
+
+    private func grouping(_ isGrouped: Bool) -> EnergySankeyGrouping {
+        groupingOverride ?? EnergySankeyGrouping(byFloor: isGrouped, byArea: isGrouped, hass: context.hass)
+    }
+
+    private func sankey(_ sankey: EnergySankey, unit: String) -> some View {
+        DashboardEnergySankeyCard(
+            title: title,
+            sankey: sankey,
+            noDataText: noDataText,
+            labels: labels,
+            figure: { amount($0, unit: unit) }
+        )
+    }
+
+    private func liveSankey(_ flow: DashboardEnergyLiveSankeyCard.Flow, isGrouped: Bool) -> some View {
+        DashboardEnergyLiveSankeyCard(
+            states: context.states,
+            flow: flow,
+            title: title,
+            preferences: preferences,
+            grouping: grouping(isGrouped),
+            labels: labels
+        )
+    }
+
     // MARK: - Formatting
 
-    private func number(_ value: Double, fractionDigits: ClosedRange<Int>) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = presenter.language
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = fractionDigits.lowerBound
-        formatter.maximumFractionDigits = fractionDigits.upperBound
-        return formatter.string(from: NSNumber(value: value)) ?? String(value)
+    private var figures: DashboardEnergyFigures {
+        DashboardEnergyFigures(presenter: presenter)
     }
 
-    /// An amount as the frontend writes the cards' totals: at most two decimals, with its unit.
     private func amount(_ value: Double, unit: String) -> String {
-        "\(number(value, fractionDigits: 0 ... 2)) \(unit)"
+        figures.amount(value, unit: unit)
     }
 
-    /// `formatConsumptionShort`: scaled among Wh … TWh, or into a unit shared with others.
     private func consumption(_ value: Double?, unit: String = "kWh", target: String? = nil) -> String {
-        let quantity = EnergyQuantity.consumption(value, unit: unit, targetUnit: target)
-        return "\(number(quantity.value, fractionDigits: quantity.minimumFractionDigits ... quantity.maximumFractionDigits)) \(quantity.unit)"
+        figures.consumption(value, unit: unit, target: target)
     }
 
     private func money(_ value: Double) -> String {

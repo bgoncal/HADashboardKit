@@ -32,6 +32,26 @@ enum DashboardEnergyColors {
         return color(category, index: index ?? 0)
     }
 
+    /// The line of what the home used: the colour of primary text, which is the system's unless the theme has one.
+    static var usage: Color {
+        Color(uiColor: UIColor { traits in
+            guard let rgba = HAThemeStore.current?
+                .ownColor("--primary-text-color", isDark: traits.userInterfaceStyle == .dark) else {
+                return .label.resolvedColor(with: traits)
+            }
+            return UIColor(red: rgba.red / 255, green: rgba.green / 255, blue: rgba.blue / 255, alpha: rgba.alpha)
+        })
+    }
+
+    /// The colour of a node of a flow diagram.
+    static func color(_ tint: EnergySankey.Node.Tint) -> Color {
+        switch tint {
+        case let .category(category): color(category)
+        case let .palette(index): palette(index)
+        case .other: palette(nil)
+        }
+    }
+
     /// The colour of a graph's line by its place; grey for what has none.
     static func palette(_ index: Int?) -> Color {
         guard let index else {

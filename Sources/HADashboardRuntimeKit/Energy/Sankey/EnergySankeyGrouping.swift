@@ -18,11 +18,16 @@ public struct EnergySankeyGrouping {
         self.place = place
     }
 
-    /// As a card is configured, both unless it says otherwise.
-    public init(options: HADashboardEnergyCardOptions, hass: HomeAssistantSnapshot) {
-        self.init(byFloor: options.groupsByFloor != false, byArea: options.groupsByArea != false) { entityId in
+    /// By where the registries say a device's entity is.
+    public init(byFloor: Bool, byArea: Bool, hass: HomeAssistantSnapshot) {
+        self.init(byFloor: byFloor, byArea: byArea) { entityId in
             let context = hass.context(of: entityId)
             return (context.area, context.floor)
         }
+    }
+
+    /// As a card is configured, both unless it says otherwise.
+    public init(options: HADashboardEnergyCardOptions, hass: HomeAssistantSnapshot) {
+        self.init(byFloor: options.groupsByFloor != false, byArea: options.groupsByArea != false, hass: hass)
     }
 }

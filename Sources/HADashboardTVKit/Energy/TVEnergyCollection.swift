@@ -45,11 +45,7 @@ final class TVEnergyCollection: ObservableObject {
 
     /// The parts the live meters are read in: enough to see the shape of a day, and few enough to draw.
     var powerPeriod: HADashboardStatisticsGraphPeriod {
-        switch range.end.timeIntervalSince(range.start) {
-        case ...(2 * 86400): .fiveMinutes
-        case ...(64 * 86400): .hour
-        default: .day
-        }
+        DashboardStatisticsRequest.powerPeriod(over: range)
     }
 
     // MARK: - The period
@@ -181,15 +177,12 @@ final class TVEnergyCollection: ObservableObject {
         }
         loadingPower?.task.cancel()
         let task = Task {
-            let meters = context.energyPreferences.sources.compactMap(\.rateStatistic)
-            let read = meters.isEmpty ? [:] : await context.loadStatisticsDuringPeriod(DashboardStatisticsRequest(
-                statisticIds: meters,
-                start: range.start,
-                end: range.end,
-                period: powerPeriod,
-                types: [.mean],
-                units: ["power": "kW"]
-            ))
+            let request = DashboardStatisticsRequest.power(of: context.energyPreferences, over: range)
+            let read: [String: [DashboardStatisticsPoint]]? = if let request {
+                await context.loadStatisticsDuringPeriod(request)
+            } else {
+                [:]
+            }
             if !Task.isCancelled, let read {
                 power = read
             }

@@ -25,7 +25,7 @@ extension DashboardEntityPresenter {
 
     /// The colour of an `entity` badge: what is active and has no colour of its own is in the
     /// theme's primary colour.
-    func entityBadgeColor(entity: HAEntity, override: String?) -> Color {
+    public func entityBadgeColor(entity: HAEntity, override: String?) -> Color {
         Self.color(themedEntityBadgeColor(entity: entity, override: override))
     }
 

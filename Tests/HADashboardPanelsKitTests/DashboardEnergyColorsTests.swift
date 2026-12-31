@@ -76,4 +76,24 @@ struct DashboardEnergyColorsTests {
         #expect(isSame(DashboardEnergyColors.palette(54), DashboardEnergyColors.palette(0)))
         #expect(isSame(DashboardEnergyColors.palette(nil), FrontendColors.historyUnknownColor.color))
     }
+
+    @Test func whatTheHomeUsedIsInTheThemesTextColour() {
+        let previous = HAThemeStore.current
+        defer { HAThemeStore.current = previous }
+        HAThemeStore.current = nil
+        #expect(isSame(DashboardEnergyColors.usage, .black))
+        HAThemeStore.current = HAThemePalette(
+            id: "test",
+            light: ["primary-text-color": HAThemeRGBA(red: 255, green: 0, blue: 0)],
+            dark: [:],
+            lightOwn: ["primary-text-color"]
+        )
+        #expect(isSame(DashboardEnergyColors.usage, Color(red: 1, green: 0, blue: 0)))
+    }
+
+    @Test func aNodeOfAFlowDiagramIsInItsSourcesColourOrItsPlaceOnThePalette() {
+        #expect(isSame(DashboardEnergyColors.color(.category(.solar)), DashboardEnergyColors.color(.solar)))
+        #expect(isSame(DashboardEnergyColors.color(.palette(1)), DashboardEnergyColors.palette(1)))
+        #expect(isSame(DashboardEnergyColors.color(.other), FrontendColors.historyUnknownColor.color))
+    }
 }

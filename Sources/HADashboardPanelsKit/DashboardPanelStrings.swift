@@ -47,6 +47,10 @@ public final class DashboardPanelStrings {
     public var discoveredNone = "No devices were discovered"
     public var discoveredOpenConfigurationUrl = "Open device page"
     public var discoveredTitle = "Discovered"
+    /// What the home draws now.
+    public var energyBadgePower = "Power usage"
+    public var energyBadgeGasFlow = "Gas flow rate"
+    public var energyBadgeWaterFlow = "Water flow rate"
     /// "Total energy exported: %@"
     public var energyBalanceExported: (String) -> String = { String(format: "Total energy exported: %@", $0) }
     /// "Total energy imported: %@"
@@ -112,11 +116,15 @@ public final class DashboardPanelStrings {
     public var energyGaugeSolarConsumedTooltip =
         "This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid."
     public var energyGraphChangeChartType = "Change chart type"
+    /// The line of what the home used in the power profile.
+    public var energyGraphConsumption = "Consumption"
     /// "Net grid cost %@"
     public var energyGraphNetCost: (String) -> String = { String(format: "Net grid cost %@", $0) }
     public var energyGraphNoData =
         "There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard."
     public var energyGraphNoDataPeriod = "There is no data for this period."
+    /// The devices of a flow diagram that use too little to be drawn one by one.
+    public var energyGraphOther = "Other"
     /// "Production %@"
     public var energyGraphProduction: (String) -> String = { String(format: "Production %@", $0) }
     /// "Total %@"

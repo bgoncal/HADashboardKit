@@ -2,7 +2,7 @@
 import HADashboardUIKit
 
 /// The energy dashboard's cards the snapshot tests draw, as the fixture preferences set them up:
-/// every card the page draws natively (the sankeys and the power profile are not yet).
+/// every card the page draws of the period. Those of this moment are `DashboardEnergyNowSnapshotTests`'.
 enum DashboardEnergySnapshotCard: String, CaseIterable {
     case distribution
     case gridBalance = "grid-balance"
@@ -14,6 +14,9 @@ enum DashboardEnergySnapshotCard: String, CaseIterable {
     case waterGraph = "water-graph"
     case devicesGraph = "devices-graph"
     case devicesDetailGraph = "devices-detail-graph"
+    case energySankey = "energy-sankey"
+    case gasSankey = "gas-sankey"
+    case waterSankey = "water-sankey"
     case compare
 
     var card: EnergyCard {
@@ -28,6 +31,9 @@ enum DashboardEnergySnapshotCard: String, CaseIterable {
         case .waterGraph: .waterGraph(combine: nil)
         case .devicesGraph: .devicesGraph
         case .devicesDetailGraph: .devicesDetailGraph
+        case .energySankey: .energySankey(groupByFloorAndArea: true)
+        case .gasSankey: .gasSankey(groupByFloorAndArea: true)
+        case .waterSankey: .waterSankey(groupByFloorAndArea: true)
         case .compare: .compare
         }
     }

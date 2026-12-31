@@ -37,7 +37,7 @@ struct DashboardEnergyDashboardCard<Host: DashboardPanelsHost>: View {
     @ViewBuilder private var content: some View {
         if card.kind == .energyDateSelection {
             dateSelection
-        } else if let energyCard = EnergyCard(configuration: card), Self.isDrawn(energyCard) {
+        } else if let energyCard = EnergyCard(configuration: card) {
             if EnergyDashboardStrategy.needsSetup(preferences) {
                 HAMessageCard(header: card.options.title ?? card.kind.rawValue, message: strings.energyNotSetUp)
             } else if let data = collection.data {
@@ -50,7 +50,8 @@ struct DashboardEnergyDashboardCard<Host: DashboardPanelsHost>: View {
                     combineFlag: collection.combinesSources,
                     isComparing: collection.isComparing,
                     currency: host.currency,
-                    titleOverride: card.options.title
+                    titleOverride: card.options.title,
+                    groupingOverride: EnergySankeyGrouping(options: card.options, hass: context.hass)
                 )
             } else if collection.hasFailed {
                 HAMessageCard(header: card.options.title ?? card.kind.rawValue, message: strings.energyFailed)
@@ -65,18 +66,6 @@ struct DashboardEnergyDashboardCard<Host: DashboardPanelsHost>: View {
                 header: context.strings.cardNotAvailable,
                 message: context.strings.cardNotAvailableMessage(card.kind.rawValue)
             )
-        }
-    }
-
-    /// Whether the energy page draws the card natively: not yet the sankeys and the power profile.
-    static func isDrawn(_ card: EnergyCard) -> Bool {
-        switch card {
-        case .energySankey, .gasSankey, .waterSankey, .powerSourcesGraph, .powerSankey, .waterFlowSankey,
-             .gasFlowSankey, .setupWizard:
-            false
-        case .compare, .distribution, .gridBalance, .gauge, .gaugeGrid, .sourcesTable, .usageGraph, .solarGraph,
-             .gasGraph, .waterGraph, .devicesDetailGraph, .devicesGraph:
-            true
         }
     }
 

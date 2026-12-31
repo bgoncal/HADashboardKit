@@ -85,9 +85,9 @@ private extension DashboardEnergyDashboardCardSnapshotTests.Card {
     /// Room for the card, on a window a phone wide.
     var height: CGFloat {
         switch self {
-        case .dateSelection, .sankey: 160
+        case .dateSelection: 160
         case .gauge: 260
-        case .distribution, .usageGraph: 480
+        case .distribution, .usageGraph, .sankey: 480
         }
     }
 }

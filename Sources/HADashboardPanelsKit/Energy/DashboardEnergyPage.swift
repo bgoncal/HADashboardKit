@@ -136,6 +136,10 @@ public struct DashboardEnergyPage<
         } else if let view, let data {
             ScrollView {
                 VStack(spacing: DesignSystem.Spaces.one) {
+                    if !view.badges.isEmpty {
+                        DashboardEnergyBadges(states: context.states, badges: view.badges, preferences: preferences)
+                            .padding(.vertical, DesignSystem.Spaces.one)
+                    }
                     ForEach(Array(Self.rows(of: view.cardsInOneColumn).enumerated()), id: \.offset) { _, row in
                         // Gauges two to a row, as on a phone (`grid_options.columns: 6`).
                         HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
@@ -171,7 +175,8 @@ public struct DashboardEnergyPage<
             card: card,
             preferences: preferences,
             data: data,
-            range: range,
+            // Without a date selection a view is of today, whatever the others show.
+            range: view.showsDateSelection ? range : EnergyRangePreset.today.range(now: Date(), calendar: calendar),
             period: range.suggestedPeriod(calendar: calendar),
             combineFlag: view.showsCombineSourcesToggle ? combinesSources : nil,
             isComparing: isComparing,
