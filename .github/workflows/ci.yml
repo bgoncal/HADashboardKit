@@ -101,9 +101,9 @@ jobs:
             -destination "platform=tvOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
             -parallel-testing-enabled NO -skipPackagePluginValidation -skipMacroValidation
 
-  # The Apple Watch renderer, whose files are empty on every other platform.
-  watch:
-    name: Watch renderer on watchOS
+  # What the renderers of the Apple TV and the Apple Watch, which are in the app, build on.
+  runtime:
+    name: Runtime on tvOS and watchOS
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -111,17 +111,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - name: Simulator
-        id: simulator
+      - name: Build
         run: |
-          # One of its own rather than one the image has: those are paired to an iPhone, which has no part
-          # in this and takes the runner's time.
-          device=$(xcrun simctl create "Unpaired watch" com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm)
-          echo "udid=$device" >> "$GITHUB_OUTPUT"
-
-      - name: Test
-        run: |
-          xcodebuild test -project Examples/HADashboardWatchKitDemo/HADashboardWatchKitDemo.xcodeproj \
-            -scheme HADashboardWatchKitDemo \
-            -destination "platform=watchOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
-            -parallel-testing-enabled NO -skipPackagePluginValidation -skipMacroValidation
+          for platform in tvOS watchOS; do
+            xcodebuild build -scheme HADashboardRuntimeKit \
+              -destination "generic/platform=$platform Simulator" ARCHS=arm64 \
+              -skipPackagePluginValidation -skipMacroValidation
+          done
