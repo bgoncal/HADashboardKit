@@ -1,8 +1,8 @@
 import Foundation
 
-/// The pages of the Serial panel, by their address under `/config/serial`.
+/// The page of the Serial panel: `/config/serial`.
 public enum SerialRoute: IntegrationPanelRoute {
-    /// `/config/serial`, `/config/serial/dashboard`.
+    /// `/config/serial` (`/config/serial/dashboard` is read as the same page).
     case dashboard
 
     public init?(address: IntegrationAddress) {
@@ -17,7 +17,7 @@ public enum SerialRoute: IntegrationPanelRoute {
 
     public var address: String {
         switch self {
-        case .dashboard: IntegrationAddress.config("serial", "dashboard")
+        case .dashboard: IntegrationAddress.config("serial")
         }
     }
 }

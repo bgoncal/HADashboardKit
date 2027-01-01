@@ -1,17 +1,22 @@
 import Foundation
 
-/// What the Serial panel reads from the server or asks it to do, one case per call, with the
-/// fields the frontend sends.
+/// What the Serial panel reads from the server (`src/data/usb.ts`).
 public enum SerialServerRequest: IntegrationPanelRequest {
+    /// `usb/list_serial_ports` with `include_usage`: the serial ports, each with who uses it, the
+    /// ones that are used but not connected among them.
+    case ports
+
     public var message: IntegrationServerMessage {
-        switch self {}
+        switch self {
+        case .ports: .command(type: "usb/list_serial_ports", data: ["include_usage": true])
+        }
     }
 
     public var changesServer: Bool {
-        switch self {}
+        false
     }
 
     public var isDestructive: Bool {
-        switch self {}
+        false
     }
 }
