@@ -34,6 +34,8 @@ public enum FrontendTranslationCategory: String, CaseIterable, Sendable {
     /// Marketplace.
     case integrationCategory = "integration_category"
     case integrationConnectivity = "integration_connectivity"
+    /// What integrations say of the commands they refuse.
+    case exceptions
 
     /// What every dashboard reads, with the rest of the server's data.
     public static var dashboardWording: [FrontendTranslationCategory] {
