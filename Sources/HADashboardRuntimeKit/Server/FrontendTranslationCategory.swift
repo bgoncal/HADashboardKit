@@ -30,6 +30,10 @@ public enum FrontendTranslationCategory: String, CaseIterable, Sendable {
     case mfaSetup = "mfa_setup"
     /// What an integration calls the settings of its own panel, as Zigbee's.
     case configPanel = "config_panel"
+    /// What the categories integrations are in, and the ways they connect, are called, read for the
+    /// Marketplace.
+    case integrationCategory = "integration_category"
+    case integrationConnectivity = "integration_connectivity"
 
     /// What every dashboard reads, with the rest of the server's data.
     public static var dashboardWording: [FrontendTranslationCategory] {
